@@ -19,12 +19,12 @@
   const sorter = (r, kinds, items) => items.forEach(([q, k, why]) => { const o = live("s-say"); const bs = kinds.map(x => btn(x, () => { bs.forEach(b => b.setAttribute("aria-pressed", b === bs[kinds.indexOf(x)])); say(o, x === k, x === k ? "Yes. " + why : "Not that one. Try again."); }, 1)); r.append(box(null, h("p", {}, q), row(bs), o)); });
   const S = window.SIMS = {};
 
-  S[1] = { title: "Crash the server", intro: "Ada sends a message. You choose when the server says “stored”, and whether it crashes.", tip: "A confirmation is a promise. Make it only after the data is safe.", run(r) {
+  S[1] = { title: "Crash the server", intro: "Alice sends a message. You choose when the server says “stored”, and whether it crashes.", tip: "A confirmation is a promise. Make it only after the data is safe.", run(r) {
     let when = "after", crash = true; const o = h("ol", { class: "s-log" }), v = live("s-say");
     const go = () => {
-      const L = ["Ada’s phone sends “Hi Bruno” to the server."]; let ok = true, m;
-      if (when === "after") { if (crash) L.push("The server crashes before saving.", "Ada’s phone gets no confirmation, so it waits and sends the message again.", "The server is back. It saves the message.", "The server replies “stored”."), m = "Safe. Ada waited longer, but nothing was lost."; else L.push("The server saves the message in the database.", "The server replies “stored”."), m = "Safe. Ada sees “sent” only after the message is saved."; }
-      else { L.push("The server replies “stored” straight away."); if (crash) L.push("The server crashes before saving.", "The server is back, but its memory is empty."), ok = false, m = "Lost! Ada’s phone says “sent”, but the message does not exist anywhere."; else L.push("The server saves the message in the database."), m = "It worked this time, and Ada’s wait was shorter. Now try it with a crash."; }
+      const L = ["Alice’s phone sends “Hi Bob” to the server."]; let ok = true, m;
+      if (when === "after") { if (crash) L.push("The server crashes before saving.", "Alice’s phone gets no confirmation, so it waits and sends the message again.", "The server is back. It saves the message.", "The server replies “stored”."), m = "Safe. Alice waited longer, but nothing was lost."; else L.push("The server saves the message in the database.", "The server replies “stored”."), m = "Safe. Alice sees “sent” only after the message is saved."; }
+      else { L.push("The server replies “stored” straight away."); if (crash) L.push("The server crashes before saving.", "The server is back, but its memory is empty."), ok = false, m = "Lost! Alice’s phone says “sent”, but the message does not exist anywhere."; else L.push("The server saves the message in the database."), m = "It worked this time, and Alice’s wait was shorter. Now try it with a crash."; }
       o.replaceChildren(...L.map(x => h("li", {}, x))); say(v, ok, m);
     };
     r.append(pick("The server replies “stored”:", [["after", "after saving the message"], ["before", "before saving the message"]], when, x => { when = x; go(); }), row(check("The server crashes halfway", crash, x => { crash = x; go(); })), o, v); go(); } };

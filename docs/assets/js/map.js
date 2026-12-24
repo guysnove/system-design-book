@@ -2,9 +2,9 @@
    ch = the chapter that adds the part. w = place on wide screens, n = place on phones. */
 (function () {
   const P = {
-    ada: { t: "client", name: "Ada’s phone", ch: 1, w: [90, 90], n: [90, 40], what: "Writes messages and shows their status.", why: "People need something to type into.", cost: "Phones lose signal, run old versions, and cannot be trusted." },
-    bruno: { t: "client", name: "Bruno’s phone", ch: 1, w: [90, 330], n: [270, 40], what: "Receives messages, and shows each one once.", why: "The other side of the conversation.", cost: "It may be offline when a message arrives." },
-    svc: { t: "server", name: "Chat service", early: "Server", ch: 1, w: [700, 210], n: [180, 300], what: "Checks each message, stores it, and arranges delivery.", why: "Someone must enforce the rules in one trusted place.", cost: "If every copy stops, nobody can send." },
+    ada: { t: "client", name: "Ada’s phone", early: "Alice’s phone", until: 5, ch: 1, w: [90, 90], n: [90, 40], what: "Writes messages and shows their status.", why: "People need something to type into.", cost: "Phones lose signal, run old versions, and cannot be trusted." },
+    bruno: { t: "client", name: "Bruno’s phone", early: "Bob’s phone", until: 5, ch: 1, w: [90, 330], n: [270, 40], what: "Receives messages, and shows each one once.", why: "The other side of the conversation.", cost: "It may be offline when a message arrives." },
+    svc: { t: "server", name: "Chat service", early: "Server", until: 12, ch: 1, w: [700, 210], n: [180, 300], what: "Checks each message, stores it, and arranges delivery.", why: "Someone must enforce the rules in one trusted place.", cost: "If every copy stops, nobody can send." },
     db: { t: "database", name: "Database", ch: 1, w: [910, 90], n: [64, 390], what: "Keeps users, chats and messages safely on disk.", why: "A server forgets everything when it restarts.", cost: "Every message waits for a write." },
     cache: { t: "cache", name: "Cache", ch: 7, w: [910, 170], n: [180, 390], what: "Keeps quick copies of popular data.", why: "The same names and photos are read again and again.", cost: "A copy can be out of date." },
     lb: { t: "lb", name: "Load balancer", ch: 8, w: [290, 210], n: [180, 130], what: "Shares incoming traffic among the servers.", why: "One server cannot handle everyone.", cost: "One more part, and it needs a spare too." },
@@ -26,6 +26,10 @@
   const E = [["ada", "svc", 1, 7], ["bruno", "svc", 1, 7], ["ada", "lb", 8], ["bruno", "lb", 8], ["lb", "svc", 8, 18], ["lb", "auth", 19], ["auth", "svc", 19], ["lb", "gw1", 20], ["lb", "gw2", 20], ["gw1", "svc", 20], ["gw2", "svc", 20],
     ["svc", "reg", 20], ["svc", "db", 1], ["svc", "cache", 7], ["svc", "queue", 9], ["db", "replica", 10], ["db", "backup", 13, 0, 1], ["queue", "notif", 12], ["queue", "search", 22], ["queue", "data", 23], ["data", "ai", 24], ["obj", "cdn", 21, 0, 1], ["cdn", "bruno", 21, 0, 1]];
   const NS = "http://www.w3.org/2000/svg", s = (t, a, k) => { const e = document.createElementNS(NS, t); for (const x in a) e.setAttribute(x, a[x]); if (k != null) e.append(k); return e; };
+  /* Some boxes have an earlier name. The lessons call the two friends Alice and Bob in chapters 1 to 4, then Ada and Bruno. */
+  const nameOf = (k, c) => P[k].early && c < P[k].until ? P[k].early : P[k].name;
+  const HINT = "Select any box to see what it does, why it is there and what it costs.", RENAMED = " The two friends were called Alice and Bob in chapters 1 to 4. From now on they are Ada and Bruno.";
+  window.SYSTEM_HINT = c => HINT + (c === 5 || c === 6 ? RENAMED : "");
   window.SYSTEM = P;
   window.SYSTEM_NEWS = c => Object.keys(P).filter(k => P[k].ch === c).map(k => P[k].name);
   window.systemMap = function (box, chapter, opt) {
@@ -38,7 +42,7 @@
       api.edges = []; api.nodes = {}; api.svg = svg; api.at = at;
       E.forEach(([a, b, f, to, dash]) => { if (c < f || (to && c > to)) return; const p = at(a), q = at(b), l = s("line", { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: "edge" + (dash ? " dash" : "") }); l.k = a + "-" + b; svg.append(l); api.edges.push(l); });
       keys.forEach(k => {
-        const [x, y] = at(k), p = P[k], nm = k === "svc" && c < 12 ? p.early : p.name;
+        const [x, y] = at(k), p = P[k], nm = nameOf(k, c);
         const g = s("g", { class: `node t-${p.t}` + (p.ch === c && c > 1 ? " new" : ""), tabindex: 0, role: "button", "aria-label": nm + ". Show what it does." });
         g.append(s("rect", { class: "hl", x: x - W / 2 - 6, y: y - H / 2 - 6, width: W + 12, height: H + 12 }), s("rect", { class: "b", x: x - W / 2, y: y - H / 2, width: W, height: H }), s("rect", { class: "side", x: x - W / 2, y: y - H / 2, width: 8, height: H }));
         const i = nm.lastIndexOf(" "), two = small && nm.length > 11 && i > 0 ? [nm.slice(0, i), nm.slice(i + 1)] : [nm];
@@ -48,7 +52,7 @@
       });
       wrap.replaceChildren(svg); api.paint();
     };
-    api.show = k => { const p = P[k]; for (const x in api.nodes) api.nodes[x].classList.toggle("sel", x === k); info.innerHTML = `<strong>${k === "svc" && api.chapter < 12 ? p.early : p.name}</strong> (added in chapter ${p.ch})<br>${p.what}<br><b>Why it is here:</b> ${p.why}<br><b>What it costs:</b> ${p.cost}`; if (api.onshow) api.onshow(k); };
+    api.show = k => { const p = P[k]; for (const x in api.nodes) api.nodes[x].classList.toggle("sel", x === k); info.innerHTML = `<strong>${nameOf(k, api.chapter)}</strong> (added in chapter ${p.ch})<br>${p.what}<br><b>Why it is here:</b> ${p.why}<br><b>What it costs:</b> ${p.cost}`; if (api.onshow) api.onshow(k); };
     api.hint = t => { info.innerHTML = t; };
     api.paint = st => { if (st) api.state = st; const q = api.state; for (const k in api.nodes) { const c = api.nodes[k].classList; c.toggle("on", !!q.on && q.on.includes(k)); c.toggle("broken", q.broken === k); } };
     api.send = path => {
@@ -56,6 +60,6 @@
       (function f(n) { const u = Math.max(0, n - t0) / T, i = Math.floor(u); if (i >= pts.length - 1 || svg !== api.svg) return d.remove(); const r = u - i; d.setAttribute("cx", pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r); d.setAttribute("cy", pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r); requestAnimationFrame(f); })(t0);
     };
     api.route = () => { const c = api.chapter; return c < 8 ? ["ada", "svc", "db", "svc", "bruno"] : c < 19 ? ["ada", "lb", "svc", "db", "svc", "lb", "bruno"] : c < 20 ? ["ada", "lb", "auth", "svc", "db", "svc", "auth", "lb", "bruno"] : ["ada", "lb", "gw1", "svc", "db", "svc", "reg", "svc", "gw2", "lb", "bruno"]; };
-    mq.addEventListener("change", api.draw); api.draw(); api.hint("Select any box to see what it does, why it is there and what it costs."); return api;
+    mq.addEventListener("change", api.draw); api.draw(); api.hint(SYSTEM_HINT(chapter)); return api;
   };
 })();
