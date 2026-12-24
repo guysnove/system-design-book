@@ -1,0 +1,89 @@
+site_name: "System Design: From Zero to Advanced"
+site_description: "A free interactive book. Follow one messaging app from a single server to a global platform."
+site_author: Guysnove
+# Change these two lines if you use another GitHub name or repository name.
+site_url: https://guysnove.github.io/system-design-book/
+repo_url: https://github.com/guysnove/system-design-book
+repo_name: guysnove/system-design-book
+edit_uri: ""
+
+theme:
+  name: material
+  custom_dir: overrides
+  font: false
+  icon: { logo: material/transit-connection-variant }
+  features: [navigation.tabs, navigation.tabs.sticky, navigation.sections, navigation.top, navigation.footer, navigation.indexes, search.suggest, search.highlight, toc.follow, content.tooltips]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Switch to dark }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Switch to light }
+
+hooks: [hooks.py]
+extra_css: [assets/css/book.css]
+extra_javascript: [assets/js/ideas.js, assets/js/map.js, assets/js/sims.js, assets/js/book.js]
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+  - toc: { permalink: false, toc_depth: 3 }
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - The book:
+      - Foundations:
+          - "1. Introduction to system design": chapters/ch01.md
+          - "2. Computer networking fundamentals": chapters/ch02.md
+          - "3. Client-server architecture": chapters/ch03.md
+          - "4. Requirements and capacity estimation": chapters/ch04.md
+      - Core building blocks:
+          - "5. APIs and communication between services": chapters/ch05.md
+          - "6. Databases and data storage": chapters/ch06.md
+          - "7. Caching systems": chapters/ch07.md
+          - "8. Load balancing and traffic management": chapters/ch08.md
+          - "9. Message queues and event-driven systems": chapters/ch09.md
+      - Distributed systems:
+          - "10. Introduction to distributed systems": chapters/ch10.md
+          - "11. Database scaling and distribution": chapters/ch11.md
+          - "12. Microservices architecture": chapters/ch12.md
+          - "13. Reliability, availability and fault tolerance": chapters/ch13.md
+          - "14. Concurrency and distributed coordination": chapters/ch14.md
+      - Architecture and infrastructure:
+          - "15. Architectural patterns": chapters/ch15.md
+          - "16. Cloud architecture": chapters/ch16.md
+          - "17. DevOps and CI/CD": chapters/ch17.md
+          - "18. Observability": chapters/ch18.md
+          - "19. Security in system design": chapters/ch19.md
+      - Specialized systems:
+          - "20. Real-time systems": chapters/ch20.md
+          - "21. Content delivery and media systems": chapters/ch21.md
+          - "22. Search and recommendation systems": chapters/ch22.md
+          - "23. Data-intensive systems": chapters/ch23.md
+          - "24. AI and machine learning systems": chapters/ch24.md
+      - Case studies:
+          - "25. Real-world case studies": chapters/ch25.md
+          - "26. Designing common infrastructure services": chapters/ch26.md
+      - Low-level design:
+          - "27. Object-oriented design": chapters/ch27.md
+          - "28. From architecture to code": chapters/ch28.md
+      - Advanced practice:
+          - "29. System design interviews": chapters/ch29.md
+          - "30. Capstone: a complete messaging platform": chapters/ch30.md
+  - Idea map: ideas.md
+  - Simulations: simulations.md
+  - Review: review.md
+  - Glossary: glossary.md
+  - About: about.md
