@@ -34,3 +34,7 @@ This book is independent. It is not connected with or approved by any company it
 The idea of building a textbook around a map of connected ideas comes from Dan McCreary's [Intelligent Textbooks](https://github.com/dmccreary/intelligent-textbooks) project. The text, pictures and code here are our own.
 
 The fonts are Atkinson Hyperlegible and Bricolage Grotesque, both under the SIL Open Font License.
+
+## About the author
+
+Guysnove is a software engineer. He created this course to teach system design to complete beginners.
