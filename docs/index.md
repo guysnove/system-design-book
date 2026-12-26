@@ -17,9 +17,11 @@ This free interactive book teaches system design from zero. You follow one messa
 
 ## How to use this book
 
-- **Read** a section, then look at its picture. Each chapter follows one video lesson of the course.
+- **Read** one lesson at a time. Each chapter has a few short lessons, and is about one topic.
 - **Try** the simulation in each chapter. Break things, because that is where the ideas become clear.
-- **Check yourself** with three quick questions at the end. If you miss one, the book tells you what to read again.
+- **Check yourself** with the question at the end of a lesson, and the quiz at the end of a chapter. If you miss one, [your review](review.md) tells you what to read again.
+- **Choose your own path.** The [learning graph](learning-graph.md) shows what to learn before each idea.
+- **Stuck?** Look at the [common questions](questions.md).
 - **Select a word with dots under it** to see what it means.
 
 You need to know what an app and a website are. If you have written a little code, that helps in some examples, but you can skip the code and still follow the ideas.

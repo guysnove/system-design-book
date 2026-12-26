@@ -1,0 +1,54 @@
+---
+title: "Ready for real life"
+description: "Chapter 28, lesson 4 of System Design: From Zero to Advanced."
+chapter: 28
+lesson: 4
+---
+
+# Ready for real life
+
+{{where}}
+
+### Telemetry from the first commit { #s29 data-t=1379 }
+
+Observability is built in from the first commit, not added after the first outage. A small middleware wraps every request: it measures the duration, and increments a request counter labelled by route template and status. Note: the route template, like /chats/{chat_id}/messages, never the actual chat ID, to avoid the cardinality problem of [Chapter 18](../ch18/index.md).
+
+<figure markdown="span">![Code: Telemetry from the first commit](../../assets/fig/28-29.webp){ width=1280 height=343 loading=lazy }</figure>
+
+It records latency in a histogram, and writes one wide, structured log line per request, with route, status, duration, version, and trace ID. OpenTelemetry libraries can add tracing automatically. A dozen lines here make the golden signals of [Chapter 18](../ch18/index.md) available for every endpoint, forever.
+
+### Logging in code: do and don’t { #s30 data-t=1433 }
+
+Logging in code, do and don’t. Do write structured fields, one event per line. Do include IDs that connect things: the trace ID, the chat ID, a user pseudonym. And do log decisions, like rejected because not a member, which explain behavior later. Don’t log message text, tokens, passwords, or email addresses, as [Chapter 19](../ch19/index.md) insisted.
+
+<div class="slide sides"><div><b>Do</b><ul><li>Structured fields, one event per line</li><li>IDs that connect: trace_id, chat_id, user pseudonym</li><li>Log decisions: ‘rejected: not a member’</li></ul></div><div><b>Don’t</b><ul><li>Message text, tokens, passwords, emails (Ch 19)</li><li>Logs inside tight loops (cost, Ch 18)</li><li>Catch-and-ignore: except: pass</li></ul></div></div>
+
+Don’t log inside tight loops, which drives up the costs we calculated in [Chapter 18](../ch18/index.md). And never catch an error and ignore it silently: an empty except clause turns a visible failure into an invisible one.
+
+### Adding a business-level span { #s31 data-t=1479 }
+
+Automatic tracing covers HTTP and database calls. Add a few business-level spans yourself, with the attributes that matter. Here, the chat send span records the chat’s size, the attribute that would have solved [Chapter 18](../ch18/index.md)’s slow messages mystery in minutes, and the message length. When a send is rejected, the span records why.
+
+<figure markdown="span">![Code: Adding a business-level span](../../assets/fig/28-31.webp){ width=1280 height=288 loading=lazy }</figure>
+
+Now, when someone asks why are sends slow for big groups, or why are messages being rejected, the answer is a query, not a code investigation.
+
+### Health endpoints: liveness vs readiness { #s32 data-t=1519 }
+
+Every service exposes health endpoints, connecting to Chapters 13 and 16. Liveness, often /healthz, answers: is the process alive? If it fails, the orchestrator restarts the process. So it must not check dependencies: a short database blip would otherwise restart every instance at once, turning a small problem into a big one. Readiness, often /readyz, answers: should I receive traffic right now? It checks that configuration is loaded, the database pool is connected, and migrations are applied.
+
+<div class="slide sides"><div><b>/healthz — liveness</b><small>‘Is the process alive?’</small><ul><li>Returns OK if the process can answer</li><li>Failing → orchestrator RESTARTS it</li><li>Never check dependencies here (a DB blip would restart everything)</li></ul></div><div><b>/readyz — readiness</b><small>‘Should I receive traffic now?’</small><ul><li>Checks: config loaded, DB pool connected, migrations applied</li><li>Failing → removed from the load balancer, not restarted</li><li>Also false while starting and while shutting down</li></ul></div></div>
+
+If it fails, the instance is removed from the load balancer, but not restarted. It’s also false while the service is starting, and while it’s shutting down, which leads to graceful shutdown.
+
+### Graceful shutdown during a deploy { #s33 data-t=1574 }
+
+Every deployment from [Chapter 17](../ch17/index.md) stops old instances, so each one must stop gracefully. The orchestrator sends a polite stop signal, SIGTERM. The instance immediately reports not ready, and the load balancer stops sending it new requests. It finishes the requests already in progress, up to a limit, say 20 seconds.
+
+<figure markdown="span">![Picture: Graceful shutdown during a deploy. It shows: SIGTERM (please stop); readiness › false; health check fails › stop sending new requests; finish in-flight requests (max 20 s); flush logs/metrics, close DB pool, commit queue offsets; exit 0; SIGKILL only if still running after the grace period)](../../assets/fig/28-33.webp){ width=1280 height=496 loading=lazy }</figure>
+
+Then it flushes logs and metrics, closes database connections, and commits its queue consumer positions, so no message is processed twice or lost. Finally, it exits cleanly. Only if it’s still running after the grace period is it killed forcefully. Without this, every deployment drops a few requests, small errors that quietly burn the error budget.
+
+### Quick check
+
+{{ask 28/4}}

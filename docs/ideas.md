@@ -1,11 +1,12 @@
 ---
-title: Idea map
+title: Learning graph
 hide: [navigation, toc]
+search: { exclude: true }
 ---
 
-# Idea map
+# The idea map has moved
 
-Every idea in this book builds on earlier ones. Choose an idea to see what to learn first, and what it helps you understand next.
+It is now the [learning graph](learning-graph.md), with more ideas.
 { .lead }
 
-<div id="idea-view"><noscript>The idea map needs JavaScript. The glossary has the same ideas as a list.</noscript></div>
+<div id="idea-view"></div>

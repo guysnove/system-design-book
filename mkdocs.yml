@@ -12,7 +12,7 @@ theme:
   custom_dir: overrides
   font: false
   icon: { logo: material/transit-connection-variant }
-  features: [navigation.tabs, navigation.tabs.sticky, navigation.sections, navigation.top, navigation.footer, navigation.indexes, search.suggest, search.highlight, toc.follow, content.tooltips]
+  features: [navigation.tabs, navigation.tabs.sticky, navigation.prune, navigation.top, navigation.footer, navigation.indexes, search.suggest, search.highlight, toc.follow, content.tooltips]
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -27,7 +27,7 @@ theme:
 
 hooks: [hooks.py]
 extra_css: [assets/css/book.css]
-extra_javascript: [assets/js/ideas.js, assets/js/map.js, assets/js/sims.js, assets/js/book.js]
+extra_javascript: [assets/js/ideas.js, assets/js/map.js, assets/js/sims.js, assets/js/book.js, assets/js/graph.js]
 
 markdown_extensions:
   - admonition
@@ -41,49 +41,304 @@ markdown_extensions:
 plugins:
   - search
 
+not_in_nav: ideas.md
+
 nav:
   - Home: index.md
   - The book:
       - Foundations:
-          - "1. Introduction to system design": chapters/ch01.md
-          - "2. Computer networking fundamentals": chapters/ch02.md
-          - "3. Client-server architecture": chapters/ch03.md
-          - "4. Requirements and capacity estimation": chapters/ch04.md
+          - "1. Introduction to system design":
+              - chapters/ch01/index.md
+              - "What a system is": chapters/ch01/1-what-a-system-is.md
+              - "Requirements and qualities": chapters/ch01/2-requirements-and-qualities.md
+              - "Worked example: a small messaging app": chapters/ch01/3-worked-example-a-small-messaging-app.md
+              - "Quiz and practice": chapters/ch01/quiz.md
+          - "2. Computer networking fundamentals":
+              - chapters/ch02/index.md
+              - "How the internet carries data": chapters/ch02/1-how-the-internet-carries-data.md
+              - "Ports, TCP and HTTP": chapters/ch02/2-ports-tcp-and-http.md
+              - "Faster connections and latency": chapters/ch02/3-faster-connections-and-latency.md
+              - "Worked example: following one message": chapters/ch02/4-worked-example-following-one-message.md
+              - "Quiz and practice": chapters/ch02/quiz.md
+          - "3. Client-server architecture":
+              - chapters/ch03/index.md
+              - "Clients, frontends and backends": chapters/ch03/1-clients-frontends-and-backends.md
+              - "Tiers and the life of a request": chapters/ch03/2-tiers-and-the-life-of-a-request.md
+              - "Where state lives": chapters/ch03/3-where-state-lives.md
+              - "Monoliths and deployment": chapters/ch03/4-monoliths-and-deployment.md
+              - "Worked example: an online shop": chapters/ch03/5-worked-example-an-online-shop.md
+              - "Quiz and practice": chapters/ch03/quiz.md
+          - "4. Requirements and capacity estimation":
+              - chapters/ch04/index.md
+              - "Requirements": chapters/ch04/1-requirements.md
+              - "Traffic": chapters/ch04/2-traffic.md
+              - "Performance": chapters/ch04/3-performance.md
+              - "Storage and bandwidth": chapters/ch04/4-storage-and-bandwidth.md
+              - "Worked example: one million daily users": chapters/ch04/5-worked-example-one-million-daily-users.md
+              - "Quiz and practice": chapters/ch04/quiz.md
       - Core building blocks:
-          - "5. APIs and communication between services": chapters/ch05.md
-          - "6. Databases and data storage": chapters/ch06.md
-          - "7. Caching systems": chapters/ch07.md
-          - "8. Load balancing and traffic management": chapters/ch08.md
-          - "9. Message queues and event-driven systems": chapters/ch09.md
+          - "5. APIs and communication between services":
+              - chapters/ch05/index.md
+              - "What an API is": chapters/ch05/1-what-an-api-is.md
+              - "REST: resources, methods and status codes": chapters/ch05/2-rest-resources-methods-and-status-codes.md
+              - "REST: good designs and safe retries": chapters/ch05/3-rest-good-designs-and-safe-retries.md
+              - "Other API styles and communication": chapters/ch05/4-other-api-styles-and-communication.md
+              - "Protecting and changing APIs": chapters/ch05/5-protecting-and-changing-apis.md
+              - "Worked example: the shop’s API": chapters/ch05/6-worked-example-the-shops-api.md
+              - "Quiz and practice": chapters/ch05/quiz.md
+          - "6. Databases and data storage":
+              - chapters/ch06/index.md
+              - "Databases and tables": chapters/ch06/1-databases-and-tables.md
+              - "SQL": chapters/ch06/2-sql.md
+              - "Indexes": chapters/ch06/3-indexes.md
+              - "Normalization and transactions": chapters/ch06/4-normalization-and-transactions.md
+              - "Faster queries": chapters/ch06/5-faster-queries.md
+              - "NoSQL, and how to choose": chapters/ch06/6-nosql-and-how-to-choose.md
+              - "Worked example: a social media database": chapters/ch06/7-worked-example-a-social-media-database.md
+              - "Quiz and practice": chapters/ch06/quiz.md
+          - "7. Caching systems":
+              - chapters/ch07/index.md
+              - "What caching is": chapters/ch07/1-what-caching-is.md
+              - "Cache servers and patterns": chapters/ch07/2-cache-servers-and-patterns.md
+              - "Keeping copies fresh": chapters/ch07/3-keeping-copies-fresh.md
+              - "When caches fail, and how to spread them": chapters/ch07/4-when-caches-fail-and-how-to-spread-them.md
+              - "Worked example: a product catalog": chapters/ch07/5-worked-example-a-product-catalog.md
+              - "Quiz and practice": chapters/ch07/quiz.md
+          - "8. Load balancing and traffic management":
+              - chapters/ch08/index.md
+              - "Overload, and the load balancer": chapters/ch08/1-overload-and-the-load-balancer.md
+              - "How load balancing works": chapters/ch08/2-how-load-balancing-works.md
+              - "Health checks and reliability": chapters/ch08/3-health-checks-and-reliability.md
+              - "Autoscaling and global traffic": chapters/ch08/4-autoscaling-and-global-traffic.md
+              - "Worked example: from one server to two continents": chapters/ch08/5-worked-example-from-one-server-to-two-continents.md
+              - "Quiz and practice": chapters/ch08/quiz.md
+          - "9. Message queues and event-driven systems":
+              - chapters/ch09/index.md
+              - "Queues": chapters/ch09/1-queues.md
+              - "Events and patterns": chapters/ch09/2-events-and-patterns.md
+              - "RabbitMQ, Kafka and the cloud": chapters/ch09/3-rabbitmq-kafka-and-the-cloud.md
+              - "Reliability and order": chapters/ch09/4-reliability-and-order.md
+              - "Flow control": chapters/ch09/5-flow-control.md
+              - "Worked example: an order pipeline": chapters/ch09/6-worked-example-an-order-pipeline.md
+              - "Quiz and practice": chapters/ch09/quiz.md
       - Distributed systems:
-          - "10. Introduction to distributed systems": chapters/ch10.md
-          - "11. Database scaling and distribution": chapters/ch11.md
-          - "12. Microservices architecture": chapters/ch12.md
-          - "13. Reliability, availability and fault tolerance": chapters/ch13.md
-          - "14. Concurrency and distributed coordination": chapters/ch14.md
+          - "10. Introduction to distributed systems":
+              - chapters/ch10/index.md
+              - "What a distributed system is": chapters/ch10/1-what-a-distributed-system-is.md
+              - "Failures": chapters/ch10/2-failures.md
+              - "Replication": chapters/ch10/3-replication.md
+              - "Consistency": chapters/ch10/4-consistency.md
+              - "The CAP theorem and coordination": chapters/ch10/5-the-cap-theorem-and-coordination.md
+              - "Worked example: a messaging app on two continents": chapters/ch10/6-worked-example-a-messaging-app-on-two-continents.md
+              - "Quiz and practice": chapters/ch10/quiz.md
+          - "11. Database scaling and distribution":
+              - chapters/ch11/index.md
+              - "Read replicas": chapters/ch11/1-read-replicas.md
+              - "Splitting the data": chapters/ch11/2-splitting-the-data.md
+              - "Shard keys and queries": chapters/ch11/3-shard-keys-and-queries.md
+              - "Consistent hashing": chapters/ch11/4-consistent-hashing.md
+              - "Transactions across machines": chapters/ch11/5-transactions-across-machines.md
+              - "Distributed databases": chapters/ch11/6-distributed-databases.md
+              - "Worked example: tens of millions of users": chapters/ch11/7-worked-example-tens-of-millions-of-users.md
+              - "Quiz and practice": chapters/ch11/quiz.md
+          - "12. Microservices architecture":
+              - chapters/ch12/index.md
+              - "What microservices are": chapters/ch12/1-what-microservices-are.md
+              - "Boundaries and independence": chapters/ch12/2-boundaries-and-independence.md
+              - "How services talk": chapters/ch12/3-how-services-talk.md
+              - "Resilience and observability": chapters/ch12/4-resilience-and-observability.md
+              - "The daily work, and when not to use them": chapters/ch12/5-the-daily-work-and-when-not-to-use-them.md
+              - "Worked example: splitting a monolith": chapters/ch12/6-worked-example-splitting-a-monolith.md
+              - "Quiz and practice": chapters/ch12/quiz.md
+          - "13. Reliability, availability and fault tolerance":
+              - chapters/ch13/index.md
+              - "Measuring reliability": chapters/ch13/1-measuring-reliability.md
+              - "Redundancy": chapters/ch13/2-redundancy.md
+              - "Disaster recovery": chapters/ch13/3-disaster-recovery.md
+              - "Resilience patterns": chapters/ch13/4-resilience-patterns.md
+              - "Testing and learning from failure": chapters/ch13/5-testing-and-learning-from-failure.md
+              - "Worked example: a payment service": chapters/ch13/6-worked-example-a-payment-service.md
+              - "Quiz and practice": chapters/ch13/quiz.md
+          - "14. Concurrency and distributed coordination":
+              - chapters/ch14/index.md
+              - "Race conditions": chapters/ch14/1-race-conditions.md
+              - "Locks and atomic operations": chapters/ch14/2-locks-and-atomic-operations.md
+              - "Transactions and concurrency control": chapters/ch14/3-transactions-and-concurrency-control.md
+              - "Locks across machines": chapters/ch14/4-locks-across-machines.md
+              - "Consensus and time": chapters/ch14/5-consensus-and-time.md
+              - "Worked example: concert tickets": chapters/ch14/6-worked-example-concert-tickets.md
+              - "Quiz and practice": chapters/ch14/quiz.md
       - Architecture and infrastructure:
-          - "15. Architectural patterns": chapters/ch15.md
-          - "16. Cloud architecture": chapters/ch16.md
-          - "17. DevOps and CI/CD": chapters/ch17.md
-          - "18. Observability": chapters/ch18.md
-          - "19. Security in system design": chapters/ch19.md
+          - "15. Architectural patterns":
+              - chapters/ch15/index.md
+              - "What a pattern is": chapters/ch15/1-what-a-pattern-is.md
+              - "Organizing one service": chapters/ch15/2-organizing-one-service.md
+              - "Event-driven architecture": chapters/ch15/3-event-driven-architecture.md
+              - "Event sourcing": chapters/ch15/4-event-sourcing.md
+              - "CQRS": chapters/ch15/5-cqrs.md
+              - "Other patterns, and what to avoid": chapters/ch15/6-other-patterns-and-what-to-avoid.md
+              - "Worked example: a digital wallet": chapters/ch15/7-worked-example-a-digital-wallet.md
+              - "Quiz and practice": chapters/ch15/quiz.md
+          - "16. Cloud architecture":
+              - chapters/ch16/index.md
+              - "The cloud and its regions": chapters/ch16/1-the-cloud-and-its-regions.md
+              - "Networks in the cloud": chapters/ch16/2-networks-in-the-cloud.md
+              - "Running your code": chapters/ch16/3-running-your-code.md
+              - "Storage, services and access": chapters/ch16/4-storage-services-and-access.md
+              - "Infrastructure as code, and cost": chapters/ch16/5-infrastructure-as-code-and-cost.md
+              - "Worked example: deploying the messaging app": chapters/ch16/6-worked-example-deploying-the-messaging-app.md
+              - "Quiz and practice": chapters/ch16/quiz.md
+          - "17. DevOps and CI/CD":
+              - chapters/ch17/index.md
+              - "DevOps and continuous integration": chapters/ch17/1-devops-and-continuous-integration.md
+              - "Continuous delivery": chapters/ch17/2-continuous-delivery.md
+              - "Replacing the running version": chapters/ch17/3-replacing-the-running-version.md
+              - "Changing databases, and going back": chapters/ch17/4-changing-databases-and-going-back.md
+              - "Delivery at scale": chapters/ch17/5-delivery-at-scale.md
+              - "Worked example: a pipeline for the chat API": chapters/ch17/6-worked-example-a-pipeline-for-the-chat-api.md
+              - "Quiz and practice": chapters/ch17/quiz.md
+          - "18. Observability":
+              - chapters/ch18/index.md
+              - "Monitoring and observability": chapters/ch18/1-monitoring-and-observability.md
+              - "Metrics": chapters/ch18/2-metrics.md
+              - "Logs and traces": chapters/ch18/3-logs-and-traces.md
+              - "Dashboards and alerts": chapters/ch18/4-dashboards-and-alerts.md
+              - "Incidents and other signals": chapters/ch18/5-incidents-and-other-signals.md
+              - "Worked example: “messages are slow”": chapters/ch18/6-worked-example-messages-are-slow.md
+              - "Quiz and practice": chapters/ch18/quiz.md
+          - "19. Security in system design":
+              - chapters/ch19/index.md
+              - "Thinking about security": chapters/ch19/1-thinking-about-security.md
+              - "Logging in": chapters/ch19/2-logging-in.md
+              - "Sessions, tokens and “Log in with …”": chapters/ch19/3-sessions-tokens-and-log-in-with.md
+              - "Who may do what": chapters/ch19/4-who-may-do-what.md
+              - "Protecting data": chapters/ch19/5-protecting-data.md
+              - "Common attacks": chapters/ch19/6-common-attacks.md
+              - "Security every day": chapters/ch19/7-security-every-day.md
+              - "Worked example: securing the messaging app": chapters/ch19/8-worked-example-securing-the-messaging-app.md
+              - "Quiz and practice": chapters/ch19/quiz.md
       - Specialized systems:
-          - "20. Real-time systems": chapters/ch20.md
-          - "21. Content delivery and media systems": chapters/ch21.md
-          - "22. Search and recommendation systems": chapters/ch22.md
-          - "23. Data-intensive systems": chapters/ch23.md
-          - "24. AI and machine learning systems": chapters/ch24.md
+          - "20. Real-time systems":
+              - chapters/ch20/index.md
+              - "What “real-time” means": chapters/ch20/1-what-real-time-means.md
+              - "Polling, server-sent events and WebSockets": chapters/ch20/2-polling-server-sent-events-and-websockets.md
+              - "Connection servers and reliable delivery": chapters/ch20/3-connection-servers-and-reliable-delivery.md
+              - "Presence, groups and order": chapters/ch20/4-presence-groups-and-order.md
+              - "Many connections": chapters/ch20/5-many-connections.md
+              - "Beyond WebSockets": chapters/ch20/6-beyond-websockets.md
+              - "Worked example: the real-time layer": chapters/ch20/7-worked-example-the-real-time-layer.md
+              - "Quiz and practice": chapters/ch20/quiz.md
+          - "21. Content delivery and media systems":
+              - chapters/ch21/index.md
+              - "Content delivery networks": chapters/ch21/1-content-delivery-networks.md
+              - "Controlling the cache": chapters/ch21/2-controlling-the-cache.md
+              - "Images and video": chapters/ch21/3-images-and-video.md
+              - "Adaptive streaming": chapters/ch21/4-adaptive-streaming.md
+              - "Cost and experience": chapters/ch21/5-cost-and-experience.md
+              - "Worked example: a video lesson platform": chapters/ch21/6-worked-example-a-video-lesson-platform.md
+              - "Quiz and practice": chapters/ch21/quiz.md
+          - "22. Search and recommendation systems":
+              - chapters/ch22/index.md
+              - "The inverted index": chapters/ch22/1-the-inverted-index.md
+              - "Ranking": chapters/ch22/2-ranking.md
+              - "Better searches": chapters/ch22/3-better-searches.md
+              - "Search at scale": chapters/ch22/4-search-at-scale.md
+              - "Search by meaning": chapters/ch22/5-search-by-meaning.md
+              - "Recommendations": chapters/ch22/6-recommendations.md
+              - "Serving and judging recommendations": chapters/ch22/7-serving-and-judging-recommendations.md
+              - "Worked example: finding the right lesson": chapters/ch22/8-worked-example-finding-the-right-lesson.md
+              - "Quiz and practice": chapters/ch22/quiz.md
+          - "23. Data-intensive systems":
+              - chapters/ch23/index.md
+              - "Two kinds of work with data": chapters/ch23/1-two-kinds-of-work-with-data.md
+              - "Storing data for analysis": chapters/ch23/2-storing-data-for-analysis.md
+              - "Batch processing": chapters/ch23/3-batch-processing.md
+              - "Stream processing": chapters/ch23/4-stream-processing.md
+              - "Moving data, and reliable pipelines": chapters/ch23/5-moving-data-and-reliable-pipelines.md
+              - "Models, quality and rules": chapters/ch23/6-models-quality-and-rules.md
+              - "Worked example: an analytics platform": chapters/ch23/7-worked-example-an-analytics-platform.md
+              - "Quiz and practice": chapters/ch23/quiz.md
+          - "24. AI and machine learning systems":
+              - chapters/ch24/index.md
+              - "What machine learning is": chapters/ch24/1-what-machine-learning-is.md
+              - "Features and training": chapters/ch24/2-features-and-training.md
+              - "Serving a model": chapters/ch24/3-serving-a-model.md
+              - "Watching a model": chapters/ch24/4-watching-a-model.md
+              - "Language models": chapters/ch24/5-language-models.md
+              - "Choices for language models": chapters/ch24/6-choices-for-language-models.md
+              - "Answers from your own documents": chapters/ch24/7-answers-from-your-own-documents.md
+              - "Safety and evaluation": chapters/ch24/8-safety-and-evaluation.md
+              - "Worked example: “Ask the course”": chapters/ch24/9-worked-example-ask-the-course.md
+              - "Quiz and practice": chapters/ch24/quiz.md
       - Case studies:
-          - "25. Real-world case studies": chapters/ch25.md
-          - "26. Designing common infrastructure services": chapters/ch26.md
+          - "25. Real-world case studies":
+              - chapters/ch25/index.md
+              - "WhatsApp": chapters/ch25/1-whatsapp.md
+              - "Netflix": chapters/ch25/2-netflix.md
+              - "Uber": chapters/ch25/3-uber.md
+              - "YouTube": chapters/ch25/4-youtube.md
+              - "Amazon": chapters/ch25/5-amazon.md
+              - "What all five teach us": chapters/ch25/6-what-all-five-teach-us.md
+              - "Quiz and practice": chapters/ch25/quiz.md
+          - "26. Designing common infrastructure services":
+              - chapters/ch26/index.md
+              - "A URL shortener": chapters/ch26/1-a-url-shortener.md
+              - "A rate limiter": chapters/ch26/2-a-rate-limiter.md
+              - "Unique IDs": chapters/ch26/3-unique-ids.md
+              - "A notification service": chapters/ch26/4-a-notification-service.md
+              - "A job scheduler": chapters/ch26/5-a-job-scheduler.md
+              - "A web crawler, and looking back": chapters/ch26/6-a-web-crawler-and-looking-back.md
+              - "Quiz and practice": chapters/ch26/quiz.md
       - Low-level design:
-          - "27. Object-oriented design": chapters/ch27.md
-          - "28. From architecture to code": chapters/ch28.md
+          - "27. Object-oriented design":
+              - chapters/ch27/index.md
+              - "Objects": chapters/ch27/1-objects.md
+              - "The SOLID principles": chapters/ch27/2-the-solid-principles.md
+              - "Design patterns": chapters/ch27/3-design-patterns.md
+              - "How to run a design exercise": chapters/ch27/4-how-to-run-a-design-exercise.md
+              - "Worked example: a parking lot": chapters/ch27/5-worked-example-a-parking-lot.md
+              - "Quiz and practice": chapters/ch27/quiz.md
+          - "28. From architecture to code":
+              - chapters/ch28/index.md
+              - "From boxes to code": chapters/ch28/1-from-boxes-to-code.md
+              - "The API layer and its tests": chapters/ch28/2-the-api-layer-and-its-tests.md
+              - "Settings and data": chapters/ch28/3-settings-and-data.md
+              - "Ready for real life": chapters/ch28/4-ready-for-real-life.md
+              - "Safe calls, events and speed": chapters/ch28/5-safe-calls-events-and-speed.md
+              - "Shipping it": chapters/ch28/6-shipping-it.md
+              - "Worked example: one request through every layer": chapters/ch28/7-worked-example-one-request-through-every-layer.md
+              - "Quiz and practice": chapters/ch28/quiz.md
       - Advanced practice:
-          - "29. System design interviews": chapters/ch29.md
-          - "30. Capstone: a complete messaging platform": chapters/ch30.md
-  - Idea map: ideas.md
+          - "29. System design interviews":
+              - chapters/ch29/index.md
+              - "What interviewers look for": chapters/ch29/1-what-interviewers-look-for.md
+              - "A method for 45 minutes": chapters/ch29/2-a-method-for-45-minutes.md
+              - "Talking while you design": chapters/ch29/3-talking-while-you-design.md
+              - "Worked example: a chat app": chapters/ch29/4-worked-example-a-chat-app.md
+              - "Going deeper into the chat app": chapters/ch29/5-going-deeper-into-the-chat-app.md
+              - "Worked example: a news feed": chapters/ch29/6-worked-example-a-news-feed.md
+              - "Three shorter examples": chapters/ch29/7-three-shorter-examples.md
+              - "Common questions and mistakes": chapters/ch29/8-common-questions-and-mistakes.md
+              - "Special interviews and lead roles": chapters/ch29/9-special-interviews-and-lead-roles.md
+              - "Practice, and the day itself": chapters/ch29/10-practice-and-the-day-itself.md
+              - "Quiz and practice": chapters/ch29/quiz.md
+          - "30. Capstone: a complete messaging platform":
+              - chapters/ch30/index.md
+              - "Requirements": chapters/ch30/1-requirements.md
+              - "Estimates, API and data": chapters/ch30/2-estimates-api-and-data.md
+              - "The architecture": chapters/ch30/3-the-architecture.md
+              - "Deep dives: messages": chapters/ch30/4-deep-dives-messages.md
+              - "Deep dives: media, safety and search": chapters/ch30/5-deep-dives-media-safety-and-search.md
+              - "Reliability and security": chapters/ch30/6-reliability-and-security.md
+              - "Watching it and changing it": chapters/ch30/7-watching-it-and-changing-it.md
+              - "Cost and teams": chapters/ch30/8-cost-and-teams.md
+              - "A prototype, measured": chapters/ch30/9-a-prototype-measured.md
+              - "How it grows": chapters/ch30/10-how-it-grows.md
+              - "The whole book, looking back": chapters/ch30/11-the-whole-book-looking-back.md
+              - "Quiz and practice": chapters/ch30/quiz.md
+  - Learning graph: learning-graph.md
   - Simulations: simulations.md
+  - Questions: questions.md
   - Review: review.md
   - Glossary: glossary.md
   - About: about.md

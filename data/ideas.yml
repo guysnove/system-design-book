@@ -1,962 +1,2201 @@
-# Every idea in the book. This one file feeds the glossary, the idea map, the pop-up definitions and the review page.
-# needs: the ideas to learn first. link: the best place to read about it.
+# Every idea in the book. This one file feeds the learning graph, the glossary, the pop-up definitions and the review page.
+# at: chapter/section, the best place to read about it. needs: the ideas to learn first. An idea can only need ideas that stand above it.
+# group: the subject. The names of the subjects are in the first part. The method is Dan McCreary's, see docs/learning-graph.md.
+
+groups:
+  BASIC: "System design basics"
+  NET: "Networks and the web"
+  API: "APIs"
+  DATA: "Databases"
+  SPEED: "Caching and scaling"
+  MSG: "Messages and events"
+  DIST: "Distributed systems"
+  REL: "Reliability"
+  CONC: "Doing things at the same time"
+  ARCH: "Architecture"
+  CLOUD: "Cloud and delivery"
+  OBS: "Watching a system"
+  SEC: "Security"
+  MEDIA: "Real-time and media"
+  AI: "Search, data and AI"
+  CODE: "Code and practice"
+
+ideas:
 - id: system
   name: "System"
-  chapter: 1
+  at: 1/4
+  group: BASIC
   needs: []
   meaning: "A set of separate parts, each with its own job, that work together toward one goal."
-  link: chapters/ch01.md#s4
-- id: client
-  name: "Client"
-  chapter: 1
-  needs: [system]
-  meaning: "The program a person uses, such as a phone app or a web browser. It asks for things."
-  link: chapters/ch01.md#s23
 - id: server
   name: "Server"
-  chapter: 1
+  at: 1/23
+  group: BASIC
   needs: [system]
   meaning: "A program, usually on a computer in a data center, that waits for requests and answers them."
-  link: chapters/ch01.md#s23
 - id: database
   name: "Database"
-  chapter: 1
+  at: 1/5
+  group: DATA
   needs: [server]
   meaning: "Software that stores information safely and finds it again quickly."
-  link: chapters/ch01.md#s5
 - id: functional-req
   name: "Functional requirement"
-  chapter: 1
+  at: 1/11
+  group: BASIC
   needs: [system]
   meaning: "Something the system must do, such as \"send a message\"."
-  link: chapters/ch01.md#s11
+- id: system-design
+  name: "System design"
+  at: 1/7
+  group: BASIC
+  needs: [functional-req]
+  meaning: "Choosing the parts of a system and how they work together, so that it does its job well."
+- id: hld-lld
+  name: "High-level and low-level design"
+  at: 1/10
+  group: BASIC
+  needs: [system-design]
+  meaning: "High-level design shows the big parts and how they connect. Low-level design plans the inside of one part."
 - id: nonfunctional-req
   name: "Non-functional requirement"
-  chapter: 1
+  at: 1/11
+  group: BASIC
   needs: [functional-req]
   meaning: "How well the system must do its job: how fast, how reliably, for how many people."
-  link: chapters/ch01.md#s11
-- id: tradeoff
-  name: "Trade-off"
-  chapter: 1
+- id: scalability
+  name: "Scalability"
+  at: 1/12
+  group: BASIC
+  needs: [nonfunctional-req, server]
+  meaning: "A system’s ability to handle more users or data when you add resources."
+- id: reliability
+  name: "Reliability"
+  at: 1/13
+  group: REL
   needs: [nonfunctional-req]
-  meaning: "Giving up one good thing to get another. Every design decision has one."
-  link: chapters/ch01.md#s18
+  meaning: "A system’s ability to do its job correctly, even when something goes wrong."
 - id: availability
   name: "Availability"
-  chapter: 1
+  at: 1/14
+  group: REL
   needs: [nonfunctional-req]
   meaning: "The share of time a system is up and answering, often written as \"99.9 percent\"."
-  link: chapters/ch01.md#s14
+- id: maintainability
+  name: "Maintainability"
+  at: 1/16
+  group: BASIC
+  needs: [nonfunctional-req]
+  meaning: "How easily people can understand, repair and change a system later."
+- id: arch-diagram
+  name: "Architecture diagram"
+  at: 1/17
+  group: BASIC
+  needs: [system-design]
+  meaning: "A drawing with boxes for the parts of a system and arrows for the messages between them."
+- id: tradeoff
+  name: "Trade-off"
+  at: 1/18
+  group: BASIC
+  needs: [nonfunctional-req]
+  meaning: "Giving up one good thing to get another. Every design decision has one."
+- id: client
+  name: "Client"
+  at: 1/23
+  group: BASIC
+  needs: [system]
+  meaning: "The program a person uses, such as a phone app or a web browser. It asks for things."
 - id: packet
   name: "Packet"
-  chapter: 2
+  at: 2/6
+  group: NET
   needs: [client, server]
   meaning: "A small chunk of data with an address on it. Networks move data as packets."
-  link: chapters/ch02.md#s6
+- id: router
+  name: "Router"
+  at: 2/7
+  group: NET
+  needs: [packet]
+  meaning: "A device that reads the address on each packet and passes it one step closer to its goal."
 - id: ip-address
   name: "IP address"
-  chapter: 2
+  at: 2/9
+  group: NET
   needs: [packet]
   meaning: "The number that identifies a device on a network, like an address on an envelope."
-  link: chapters/ch02.md#s9
+- id: nat
+  name: "NAT"
+  at: 2/10
+  group: NET
+  needs: [ip-address, router]
+  meaning: "Network address translation: many devices at home share one public address."
 - id: dns
   name: "DNS"
-  chapter: 2
+  at: 2/11
+  group: NET
   needs: [ip-address]
   meaning: "The internet's phone book. It turns a name like example.com into an IP address."
-  link: chapters/ch02.md#s11
+- id: port
+  name: "Port and socket"
+  at: 2/13
+  group: NET
+  needs: [ip-address]
+  meaning: "A port is a number for one program on a computer. A socket is one open connection to it."
 - id: tcp
   name: "TCP"
-  chapter: 2
+  at: 2/15
+  group: NET
   needs: [packet]
   meaning: "A way to send data that arrives complete and in order. Lost packets are sent again."
-  link: chapters/ch02.md#s15
+- id: handshake
+  name: "Handshake"
+  at: 2/15
+  group: NET
+  needs: [tcp]
+  meaning: "A few short messages that open a connection before any real data is sent."
 - id: udp
   name: "UDP"
-  chapter: 2
+  at: 2/16
+  group: NET
   needs: [packet]
   meaning: "A way to send data quickly without checking that it arrived. Good for live calls."
-  link: chapters/ch02.md#s16
 - id: http
   name: "HTTP"
-  chapter: 2
+  at: 2/17
+  group: NET
   needs: [tcp]
   meaning: "The request-and-reply language used by websites and most apps."
-  link: chapters/ch02.md#s17
 - id: tls
   name: "TLS"
-  chapter: 2
+  at: 2/19
+  group: NET
   needs: [http]
   meaning: "Encryption for a connection, so nobody in between can read it. HTTPS is HTTP with TLS."
-  link: chapters/ch02.md#s19
+- id: hol-blocking
+  name: "Head-of-line blocking"
+  at: 2/21
+  group: NET
+  needs: [http]
+  meaning: "One lost or slow item makes everything behind it wait."
 - id: latency
   name: "Latency"
-  chapter: 2
+  at: 2/24
+  group: NET
   needs: [packet]
   meaning: "How long one operation takes, for example the time from tapping Send to getting an answer."
-  link: chapters/ch02.md#s24
 - id: bandwidth
   name: "Bandwidth"
-  chapter: 2
+  at: 2/24
+  group: NET
   needs: [packet]
   meaning: "How much data a connection can carry per second."
-  link: chapters/ch02.md#s24
+- id: frontend-backend
+  name: "Frontend and backend"
+  at: 3/4
+  group: BASIC
+  needs: [client, server]
+  meaning: "The frontend is what people see and use. The backend is the part that runs on the servers."
+- id: two-tier
+  name: "Two-tier architecture"
+  at: 3/9
+  group: BASIC
+  needs: [client, database]
+  meaning: "The client talks directly to the database, with no server for the rules in between."
 - id: three-tier
   name: "Three-tier architecture"
-  chapter: 3
-  needs: [client, server, database]
+  at: 3/10
+  group: BASIC
+  needs: [client, database]
   meaning: "Splitting a system into what people see, the rules, and the stored data."
-  link: chapters/ch03.md#s10
+- id: request-lifecycle
+  name: "Request lifecycle"
+  at: 3/13
+  group: BASIC
+  needs: [three-tier, http]
+  meaning: "The whole journey of one request: from the client, through the servers, to the database and back."
 - id: stateless
   name: "Stateless server"
-  chapter: 3
+  at: 3/16
+  group: BASIC
   needs: [three-tier]
   meaning: "A server that remembers nothing about users between requests, so any copy can answer any request."
-  link: chapters/ch03.md#s16
-- id: stateful
-  name: "Stateful server"
-  chapter: 3
-  needs: [stateless]
-  meaning: "A server that keeps something about you in its own memory, so your next request must reach the same one."
-  link: chapters/ch03.md#s18
 - id: session
   name: "Session"
-  chapter: 3
+  at: 3/15
+  group: BASIC
   needs: [stateless]
   meaning: "The record that says you are logged in, usually kept in a shared store."
-  link: chapters/ch03.md#s15
+- id: stateful
+  name: "Stateful server"
+  at: 3/18
+  group: BASIC
+  needs: [stateless]
+  meaning: "A server that keeps something about you in its own memory, so your next request must reach the same one."
 - id: monolith
   name: "Monolith"
-  chapter: 3
-  needs: [three-tier]
+  at: 3/19
+  group: BASIC
+  needs: [three-tier, frontend-backend]
   meaning: "One application that is built and released as a single unit."
-  link: chapters/ch03.md#s19
+- id: network-zone
+  name: "Network zone"
+  at: 3/23
+  group: BASIC
+  needs: [three-tier, ip-address]
+  meaning: "A separated part of the network. Only the front servers can be reached from the internet, and the database stays inside."
 - id: rps
   name: "Requests per second"
-  chapter: 4
+  at: 4/15
+  group: BASIC
   needs: [server]
   meaning: "How many requests arrive each second. Daily requests divided by 86,400 gives the average."
-  link: chapters/ch04.md#s15
 - id: peak
   name: "Peak traffic"
-  chapter: 4
+  at: 4/17
+  group: BASIC
   needs: [rps]
   meaning: "The busiest moment. Systems are sized for the peak, not for the average."
-  link: chapters/ch04.md#s17
-- id: throughput
-  name: "Throughput"
-  chapter: 4
-  needs: [rps, latency]
-  meaning: "How much work a system completes per second."
-  link: chapters/ch04.md#s18
-- id: percentile
-  name: "Percentile (p95, p99)"
-  chapter: 4
-  needs: [latency]
-  meaning: "A p95 of 200 ms means 95 out of 100 requests finished in 200 ms or less."
-  link: chapters/ch04.md#s21
-- id: littles-law
-  name: "Little's Law"
-  chapter: 4
-  needs: [throughput, latency]
-  meaning: "Requests in progress = arrival rate × the average time each one takes."
-  link: chapters/ch04.md#s19
+- id: dau-mau
+  name: "DAU and MAU"
+  at: 4/12
+  group: BASIC
+  needs: [client]
+  meaning: "The number of different people who use a product in one day (DAU) or in one month (MAU)."
+- id: read-write-ratio
+  name: "Read-write ratio"
+  at: 4/16
+  group: BASIC
+  needs: [rps, database]
+  meaning: "How many times data is read for each time it is written. It decides which design fits."
 - id: capacity-estimate
   name: "Capacity estimate"
-  chapter: 4
-  needs: [rps, peak]
+  at: 4/3
+  group: BASIC
+  needs: [peak, dau-mau, read-write-ratio]
   meaning: "A rough calculation of the traffic, storage and bandwidth a design must handle."
-  link: chapters/ch04.md#s3
+- id: user-story
+  name: "User story"
+  at: 4/5
+  group: BASIC
+  needs: [functional-req]
+  meaning: "One short sentence about a need: “As a … I want … so that …”."
+- id: throughput
+  name: "Throughput"
+  at: 4/18
+  group: BASIC
+  needs: [rps, latency]
+  meaning: "How much work a system completes per second."
+- id: littles-law
+  name: "Little's Law"
+  at: 4/19
+  group: BASIC
+  needs: [throughput]
+  meaning: "Requests in progress = arrival rate × the average time each one takes."
+- id: percentile
+  name: "Percentile (p95, p99)"
+  at: 4/21
+  group: BASIC
+  needs: [latency]
+  meaning: "A p95 of 200 ms means 95 out of 100 requests finished in 200 ms or less."
+- id: retention
+  name: "Data retention"
+  at: 4/24
+  group: BASIC
+  needs: [database]
+  meaning: "The rule for how long data is kept, and where the old data goes."
+- id: headroom
+  name: "Headroom (N + 1)"
+  at: 4/30
+  group: BASIC
+  needs: [capacity-estimate]
+  meaning: "Spare capacity, so that the system survives when one server fails."
+- id: json
+  name: "JSON"
+  at: 5/8
+  group: API
+  needs: [http]
+  meaning: "A simple text format for data, with names and values. People and programs can both read it."
 - id: api
   name: "API"
-  chapter: 5
-  needs: [http]
+  at: 5/3
+  group: API
+  needs: [request-lifecycle, json]
   meaning: "The agreed list of requests a program accepts, and the replies it gives."
-  link: chapters/ch05.md#s3
+- id: api-contract
+  name: "API contract"
+  at: 5/6
+  group: API
+  needs: [api]
+  meaning: "The promise of an API: its addresses, its inputs, its answers and its errors."
 - id: rest
   name: "REST"
-  chapter: 5
+  at: 5/9
+  group: API
   needs: [api]
   meaning: "A style of API where addresses name things, and methods such as GET and POST say what to do."
-  link: chapters/ch05.md#s9
+- id: etag
+  name: "Conditional request (ETag)"
+  at: 5/14
+  group: API
+  needs: [rest]
+  meaning: "The client asks “has it changed?”. If not, the server answers with a few bytes, not with the whole thing again."
 - id: status-code
   name: "Status code"
-  chapter: 5
+  at: 5/15
+  group: API
   needs: [http]
   meaning: "A number in every HTTP reply that says what happened, such as 200 for success or 404 for not found."
-  link: chapters/ch05.md#s15
+- id: pagination
+  name: "Pagination"
+  at: 5/20
+  group: API
+  needs: [rest]
+  meaning: "Sending a long list in small pages."
 - id: idempotency
   name: "Idempotency"
-  chapter: 5
+  at: 5/21
+  group: API
   needs: [rest]
   meaning: "Doing something twice has the same effect as doing it once. It makes retries safe."
-  link: chapters/ch05.md#s21
+- id: graphql
+  name: "GraphQL"
+  at: 5/22
+  group: API
+  needs: [rest]
+  meaning: "An API style where the client says exactly which fields it wants."
+- id: grpc
+  name: "gRPC"
+  at: 5/23
+  group: API
+  needs: [api]
+  meaning: "A fast way for services to call each other, with a strict contract and small binary messages."
+- id: sync-async
+  name: "Synchronous and asynchronous"
+  at: 5/26
+  group: API
+  needs: [api]
+  meaning: "Synchronous: the caller waits for the answer. Asynchronous: the caller goes on, and the work is finished later."
+- id: timeout
+  name: "Timeout"
+  at: 5/27
+  group: API
+  needs: [latency]
+  meaning: "The longest time that a caller waits before it gives up."
+- id: webhook
+  name: "Webhook"
+  at: 5/28
+  group: API
+  needs: [sync-async]
+  meaning: "An API in the other direction: the other system calls you when something has happened."
 - id: rate-limit
   name: "Rate limiting"
-  chapter: 5
+  at: 5/31
+  group: API
   needs: [api]
   meaning: "Limiting how many requests one caller may make in a period of time."
-  link: chapters/ch05.md#s31
 - id: api-gateway
   name: "API gateway"
-  chapter: 5
-  needs: [api, rate-limit]
+  at: 5/29
+  group: API
+  needs: [rate-limit]
   meaning: "One front door for many services. It checks callers, applies limits and forwards requests."
-  link: chapters/ch05.md#s29
+- id: api-version
+  name: "API versioning"
+  at: 5/35
+  group: API
+  needs: [api-contract]
+  meaning: "Changing an API without breaking the clients that still use the old form."
 - id: primary-key
   name: "Primary key"
-  chapter: 6
+  at: 6/9
+  group: DATA
   needs: [database]
   meaning: "The column that uniquely identifies each row in a table."
-  link: chapters/ch06.md#s9
+- id: foreign-key
+  name: "Foreign key"
+  at: 6/10
+  group: DATA
+  needs: [primary-key]
+  meaning: "A column that points to a row in another table."
 - id: sql
   name: "SQL"
-  chapter: 6
+  at: 6/11
+  group: DATA
   needs: [primary-key]
   meaning: "The language used to ask questions of a relational database."
-  link: chapters/ch06.md#s11
+- id: join
+  name: "JOIN"
+  at: 6/12
+  group: DATA
+  needs: [sql, foreign-key]
+  meaning: "A query that combines rows of two tables which belong together."
+- id: sql-injection
+  name: "SQL injection"
+  at: 6/14
+  group: DATA
+  needs: [sql]
+  meaning: "An attack that hides SQL commands inside normal input. Parameters stop it."
 - id: index
   name: "Index"
-  chapter: 6
+  at: 6/20
+  group: DATA
   needs: [sql]
   meaning: "A sorted helper structure that lets a database find rows without reading them all."
-  link: chapters/ch06.md#s20
+- id: btree
+  name: "B-tree"
+  at: 6/17
+  group: DATA
+  needs: [index]
+  meaning: "The sorted tree inside most indexes. It finds one row among millions in a few steps."
 - id: normalization
   name: "Normalization"
-  chapter: 6
+  at: 6/24
+  group: DATA
   needs: [primary-key]
   meaning: "Storing each fact in exactly one place, so copies can never disagree."
-  link: chapters/ch06.md#s24
+- id: denormalization
+  name: "Denormalization"
+  at: 6/25
+  group: DATA
+  needs: [normalization, join]
+  meaning: "Keeping a second copy of data on purpose, so that reading is faster."
 - id: transaction
   name: "Transaction"
-  chapter: 6
+  at: 6/26
+  group: DATA
   needs: [sql]
   meaning: "A group of changes that all happen, or none of them do."
-  link: chapters/ch06.md#s26
+- id: acid
+  name: "ACID"
+  at: 6/27
+  group: DATA
+  needs: [transaction]
+  meaning: "Four promises of a transaction: all or nothing, valid data, no mixing with others, and never lost."
+- id: write-ahead-log
+  name: "Write-ahead log"
+  at: 6/28
+  group: DATA
+  needs: [transaction]
+  meaning: "A file where the database notes each change first. After a crash, it can finish or undo the work."
+- id: isolation-level
+  name: "Isolation level"
+  at: 6/30
+  group: DATA
+  needs: [acid]
+  meaning: "How strongly a database keeps transactions apart that run at the same time."
+- id: connection-pool
+  name: "Connection pool"
+  at: 6/33
+  group: DATA
+  needs: [database, handshake]
+  meaning: "A set of open database connections that requests borrow and give back."
+- id: n-plus-one
+  name: "N + 1 query problem"
+  at: 6/34
+  group: DATA
+  needs: [sql]
+  meaning: "One query for a list, and then one more query for every item in it."
 - id: nosql
   name: "NoSQL"
-  chapter: 6
-  needs: [database, index]
+  at: 6/37
+  group: DATA
+  needs: [index]
   meaning: "A family of databases that do not use tables with fixed relationships. Each kind suits certain questions."
-  link: chapters/ch06.md#s37
+- id: key-value-store
+  name: "Key-value store"
+  at: 6/38
+  group: DATA
+  needs: [nosql]
+  meaning: "A database that works like a dictionary: give the key, and get the value."
+- id: document-db
+  name: "Document database"
+  at: 6/41
+  group: DATA
+  needs: [nosql, json]
+  meaning: "A database that stores whole documents, similar to JSON."
+- id: wide-column
+  name: "Wide-column database"
+  at: 6/42
+  group: DATA
+  needs: [nosql]
+  meaning: "A database for huge amounts of data. You design each table for one question."
 - id: cache
   name: "Cache"
-  chapter: 7
+  at: 7/5
+  group: SPEED
   needs: [database, latency]
   meaning: "A small, fast store that keeps copies of data people ask for often."
-  link: chapters/ch07.md#s5
 - id: hit-ratio
   name: "Cache hit ratio"
-  chapter: 7
+  at: 7/5
+  group: SPEED
   needs: [cache]
   meaning: "The share of lookups that find what they need in the cache."
-  link: chapters/ch07.md#s5
+- id: http-cache
+  name: "HTTP caching"
+  at: 7/9
+  group: SPEED
+  needs: [cache, etag]
+  meaning: "The server tells the browser how long it may keep a copy."
+- id: redis
+  name: "Redis"
+  at: 7/12
+  group: SPEED
+  needs: [cache, key-value-store]
+  meaning: "A very fast store in memory, often used as a cache."
 - id: cache-aside
   name: "Cache-aside"
-  chapter: 7
-  needs: [hit-ratio]
+  at: 7/16
+  group: SPEED
+  needs: [hit-ratio, redis]
   meaning: "The app looks in the cache first. On a miss it asks the database, then saves a copy."
-  link: chapters/ch07.md#s16
+- id: write-through
+  name: "Write-through and write-behind"
+  at: 7/19
+  group: SPEED
+  needs: [cache-aside]
+  meaning: "Write-through saves in the cache and the database together. Write-behind saves in the cache first and in the database later."
 - id: ttl
   name: "Time to live (TTL)"
-  chapter: 7
+  at: 7/21
+  group: SPEED
   needs: [cache]
   meaning: "How long a copy may be used before it expires."
-  link: chapters/ch07.md#s21
 - id: eviction
   name: "Eviction (LRU)"
-  chapter: 7
+  at: 7/22
+  group: SPEED
   needs: [cache]
   meaning: "Choosing what to throw out when the cache is full. LRU removes the item unused for the longest time."
-  link: chapters/ch07.md#s22
+- id: lru
+  name: "LRU"
+  at: 7/22
+  group: SPEED
+  needs: [eviction]
+  meaning: "“Least recently used”: when the cache is full, remove what nobody has used for the longest time."
 - id: invalidation
   name: "Cache invalidation"
-  chapter: 7
+  at: 7/24
+  group: SPEED
   needs: [ttl, cache-aside]
   meaning: "Removing or replacing a cached copy when the original changes."
-  link: chapters/ch07.md#s24
 - id: stampede
   name: "Cache stampede"
-  chapter: 7
+  at: 7/28
+  group: SPEED
   needs: [ttl, cache-aside]
   meaning: "Many requests hitting the database at once because a popular copy just expired."
-  link: chapters/ch07.md#s28
+- id: negative-cache
+  name: "Negative caching"
+  at: 7/29
+  group: SPEED
+  needs: [cache-aside]
+  meaning: "Remembering also that something does not exist, so that the database is not asked again."
+- id: hot-key
+  name: "Hot key"
+  at: 7/31
+  group: SPEED
+  needs: [cache]
+  meaning: "One item that is so popular that a single cache server cannot handle all its requests."
+- id: utilization
+  name: "Utilization"
+  at: 8/4
+  group: SPEED
+  needs: [throughput]
+  meaning: "How busy a server is. Near 100 percent, the waiting times grow very quickly."
+- id: vertical-horizontal
+  name: "Scaling up and scaling out"
+  at: 8/5
+  group: SPEED
+  needs: [scalability, utilization]
+  meaning: "Up: a bigger machine. Out: more machines."
 - id: scaling
   name: "Horizontal scaling"
-  chapter: 8
-  needs: [stateless, capacity-estimate]
+  at: 8/5
+  group: SPEED
+  needs: [stateless, capacity-estimate, vertical-horizontal]
   meaning: "Adding more machines. Vertical scaling means using a bigger machine instead."
-  link: chapters/ch08.md#s5
 - id: load-balancer
   name: "Load balancer"
-  chapter: 8
+  at: 8/6
+  group: SPEED
   needs: [scaling]
   meaning: "The part that shares incoming requests among several servers."
-  link: chapters/ch08.md#s6
+- id: layer4-7
+  name: "Layer 4 and layer 7"
+  at: 8/8
+  group: SPEED
+  needs: [load-balancer, http]
+  meaning: "A layer 4 balancer sees only connections. A layer 7 balancer reads the HTTP request too."
+- id: reverse-proxy
+  name: "Reverse proxy"
+  at: 8/10
+  group: SPEED
+  needs: [http]
+  meaning: "A server in front of your servers. It receives every request and passes it on."
+- id: round-robin
+  name: "Round robin"
+  at: 8/12
+  group: SPEED
+  needs: [load-balancer]
+  meaning: "Giving requests to the servers in turn, one after the other."
 - id: least-connections
   name: "Least connections"
-  chapter: 8
+  at: 8/13
+  group: SPEED
   needs: [load-balancer]
   meaning: "Sending each new request to the server with the fewest requests in progress."
-  link: chapters/ch08.md#s13
+- id: sticky-session
+  name: "Sticky session"
+  at: 8/17
+  group: SPEED
+  needs: [load-balancer, stateful]
+  meaning: "Always sending the same user to the same server."
 - id: health-check
   name: "Health check"
-  chapter: 8
+  at: 8/18
+  group: SPEED
   needs: [load-balancer]
   meaning: "A regular small request that asks a server \"are you OK?\""
-  link: chapters/ch08.md#s18
 - id: draining
   name: "Connection draining"
-  chapter: 8
+  at: 8/20
+  group: SPEED
   needs: [health-check]
   meaning: "Letting a server finish its current work before it is removed."
-  link: chapters/ch08.md#s20
+- id: retry-storm
+  name: "Retry storm"
+  at: 8/21
+  group: SPEED
+  needs: [timeout, load-balancer]
+  meaning: "Many clients try again at the same time, and overload a system that is already weak."
 - id: autoscaling
   name: "Autoscaling"
-  chapter: 8
-  needs: [load-balancer, peak]
+  at: 8/25
+  group: SPEED
+  needs: [load-balancer]
   meaning: "Adding and removing servers automatically as traffic changes."
-  link: chapters/ch08.md#s25
+- id: geo-routing
+  name: "Global traffic routing"
+  at: 8/29
+  group: SPEED
+  needs: [dns, load-balancer]
+  meaning: "Sending each user to a region that is near and healthy."
 - id: queue
   name: "Message queue"
-  chapter: 9
-  needs: [api, scaling]
+  at: 9/3
+  group: MSG
+  needs: [scaling, sync-async]
   meaning: "A waiting line for work. One part adds jobs, and another takes them when it is ready."
-  link: chapters/ch09.md#s3
+- id: producer-consumer
+  name: "Producer and consumer"
+  at: 9/7
+  group: MSG
+  needs: [queue]
+  meaning: "The producer puts messages into a queue. The consumer takes them out and does the work."
 - id: pubsub
   name: "Publish-subscribe"
-  chapter: 9
-  needs: [queue]
+  at: 9/11
+  group: MSG
+  needs: [producer-consumer]
   meaning: "One event is announced once, and every interested service receives its own copy."
-  link: chapters/ch09.md#s11
-- id: at-least-once
-  name: "At-least-once delivery"
-  chapter: 9
-  needs: [queue, idempotency]
-  meaning: "A message is delivered one or more times, never zero. Receivers must cope with repeats."
-  link: chapters/ch09.md#s24
-- id: dead-letter
-  name: "Dead-letter queue"
-  chapter: 9
-  needs: [at-least-once]
-  meaning: "Where a message goes after it has failed too many times, so people can look at it."
-  link: chapters/ch09.md#s27
+- id: topic
+  name: "Topic"
+  at: 9/12
+  group: MSG
+  needs: [pubsub]
+  meaning: "A named channel. Every group that listens to it gets its own copy of each message."
+- id: schema-evolution
+  name: "Schema evolution"
+  at: 9/17
+  group: MSG
+  needs: [pubsub, api-version]
+  meaning: "Changing the form of messages while old and new programs still read them."
+- id: kafka-log
+  name: "Kafka"
+  at: 9/19
+  group: MSG
+  needs: [topic]
+  meaning: "A message system that keeps messages in order in a log, so that they can be read again."
 - id: partition-key
   name: "Partition key"
-  chapter: 9
+  at: 9/22
+  group: MSG
   needs: [pubsub]
   meaning: "The value that decides which lane an event goes into. Events in one lane stay in order."
-  link: chapters/ch09.md#s22
+- id: consumer-group
+  name: "Consumer group"
+  at: 9/20
+  group: MSG
+  needs: [kafka-log, partition-key]
+  meaning: "Consumers that share the work of one topic between them."
+- id: at-least-once
+  name: "At-least-once delivery"
+  at: 9/24
+  group: MSG
+  needs: [queue, idempotency]
+  meaning: "A message is delivered one or more times, never zero. Receivers must cope with repeats."
+- id: idempotent-consumer
+  name: "Idempotent consumer"
+  at: 9/26
+  group: MSG
+  needs: [at-least-once]
+  meaning: "A consumer that can receive the same message twice and still does the work only once."
+- id: dead-letter
+  name: "Dead-letter queue"
+  at: 9/27
+  group: MSG
+  needs: [at-least-once]
+  meaning: "Where a message goes after it has failed too many times, so people can look at it."
 - id: backpressure
   name: "Backpressure"
-  chapter: 9
+  at: 9/34
+  group: MSG
   needs: [queue]
   meaning: "Slowing down the sender when the receiver cannot keep up."
-  link: chapters/ch09.md#s34
 - id: outbox
   name: "Outbox pattern"
-  chapter: 9
+  at: 9/36
+  group: MSG
   needs: [transaction, at-least-once]
   meaning: "Saving an event in the same transaction as the data, then publishing it afterwards."
-  link: chapters/ch09.md#s36
+- id: distributed-system
+  name: "Distributed system"
+  at: 10/3
+  group: DIST
+  needs: [packet]
+  meaning: "Several computers that work together over a network and look like one system."
+- id: fallacies
+  name: "Fallacies of distributed computing"
+  at: 10/8
+  group: DIST
+  needs: [distributed-system]
+  meaning: "Wrong beliefs that beginners have, such as “the network never fails”."
 - id: partial-failure
   name: "Partial failure"
-  chapter: 10
-  needs: [scaling, packet]
+  at: 10/10
+  group: REL
+  needs: [scaling, distributed-system]
   meaning: "When some machines in a system fail while others keep working."
-  link: chapters/ch10.md#s10
+- id: heartbeat
+  name: "Heartbeat"
+  at: 10/15
+  group: REL
+  needs: [partial-failure, timeout]
+  meaning: "A small “I am alive” message that a machine sends again and again."
+- id: gossip
+  name: "Gossip"
+  at: 10/15
+  group: DIST
+  needs: [heartbeat]
+  meaning: "Machines tell a few others what they know, until the news has reached everybody."
+- id: logical-clock
+  name: "Logical clock"
+  at: 10/17
+  group: DIST
+  needs: [distributed-system]
+  meaning: "A counter that shows which event came first, without using the time of day."
 - id: replication
   name: "Replication"
-  chapter: 10
-  needs: [database, partial-failure]
+  at: 10/18
+  group: DIST
+  needs: [partial-failure]
   meaning: "Keeping copies of the same data on several machines."
-  link: chapters/ch10.md#s18
-- id: strong-consistency
-  name: "Strong consistency"
-  chapter: 10
+- id: leader-follower
+  name: "Leader and followers"
+  at: 10/22
+  group: DIST
   needs: [replication]
-  meaning: "After a write finishes, everyone who reads sees the new value."
-  link: chapters/ch10.md#s37
+  meaning: "One copy takes all the writes, and the other copies follow it."
+- id: replication-lag
+  name: "Replication lag"
+  at: 10/25
+  group: DIST
+  needs: [leader-follower]
+  meaning: "The time until a change has reached the copies."
+- id: read-your-writes
+  name: "Read your own writes"
+  at: 10/25
+  group: DIST
+  needs: [replication-lag]
+  meaning: "The promise that you always see your own changes at once."
 - id: eventual-consistency
   name: "Eventual consistency"
-  chapter: 10
+  at: 10/26
+  group: DIST
   needs: [replication]
   meaning: "Copies may disagree for a moment, but they agree in the end."
-  link: chapters/ch10.md#s26
+- id: strong-consistency
+  name: "Strong consistency"
+  at: 10/37
+  group: DIST
+  needs: [leader-follower]
+  meaning: "After a write finishes, everyone who reads sees the new value."
 - id: quorum
   name: "Quorum"
-  chapter: 10
+  at: 10/29
+  group: DIST
   needs: [strong-consistency, eventual-consistency]
   meaning: "Requiring enough replicas to answer. If W + R is greater than N, a read always meets a copy with the latest completed write."
-  link: chapters/ch10.md#s29
 - id: cap
   name: "CAP theorem"
-  chapter: 10
-  needs: [strong-consistency, eventual-consistency, partial-failure]
+  at: 10/32
+  group: DIST
+  needs: [strong-consistency, eventual-consistency]
   meaning: "When the network splits, each operation must either refuse (stay consistent) or go ahead (stay available)."
-  link: chapters/ch10.md#s32
+- id: pacelc
+  name: "PACELC"
+  at: 10/36
+  group: DIST
+  needs: [cap]
+  meaning: "An addition to CAP: even when nothing is broken, you choose between speed and fresh data."
+- id: service-discovery
+  name: "Service discovery"
+  at: 10/38
+  group: DIST
+  needs: [distributed-system, dns]
+  meaning: "How services find the current addresses of each other."
 - id: read-replica
   name: "Read replica"
-  chapter: 11
+  at: 11/8
+  group: DIST
   needs: [replication]
   meaning: "A copy of the database that answers reads, to take work off the primary."
-  link: chapters/ch11.md#s8
+- id: functional-partition
+  name: "Vertical partitioning"
+  at: 11/9
+  group: DIST
+  needs: [read-replica]
+  meaning: "Moving some tables or columns to a database of their own."
 - id: sharding
   name: "Sharding"
-  chapter: 11
-  needs: [read-replica, partition-key]
+  at: 11/11
+  group: DIST
+  needs: [partition-key, functional-partition]
   meaning: "Splitting one table's rows across several databases."
-  link: chapters/ch11.md#s11
+- id: range-hash
+  name: "Range and hash sharding"
+  at: 11/14
+  group: DIST
+  needs: [sharding]
+  meaning: "Range: neighbouring keys stay together. Hash: keys are spread evenly."
 - id: shard-key
   name: "Shard key"
-  chapter: 11
+  at: 11/18
+  group: DIST
   needs: [sharding]
   meaning: "The value that decides which shard holds a row."
-  link: chapters/ch11.md#s18
-- id: hot-partition
-  name: "Hot partition"
-  chapter: 11
+- id: scatter-gather
+  name: "Scatter-gather"
+  at: 11/21
+  group: DIST
   needs: [shard-key]
-  meaning: "A shard that gets far more traffic than the others."
-  link: chapters/ch11.md#s30
+  meaning: "Asking every shard and joining the answers. It is slow, because the slowest shard decides."
 - id: consistent-hashing
   name: "Consistent hashing"
-  chapter: 11
+  at: 11/24
+  group: DIST
   needs: [shard-key]
   meaning: "A way of placing data so that adding a server moves only a small share of it."
-  link: chapters/ch11.md#s24
+- id: virtual-node
+  name: "Virtual node"
+  at: 11/25
+  group: DIST
+  needs: [consistent-hashing]
+  meaning: "One server takes many small places on the ring, so that the load is even."
+- id: rebalancing
+  name: "Rebalancing"
+  at: 11/28
+  group: DIST
+  needs: [sharding]
+  meaning: "Moving data to new machines while the system keeps running."
+- id: hot-partition
+  name: "Hot partition"
+  at: 11/30
+  group: DIST
+  needs: [shard-key]
+  meaning: "A shard that gets far more traffic than the others."
 - id: two-phase-commit
   name: "Two-phase commit"
-  chapter: 11
+  at: 11/32
+  group: DIST
   needs: [transaction, sharding]
   meaning: "All machines first promise they can commit, then all commit together."
-  link: chapters/ch11.md#s32
 - id: saga
   name: "Saga"
-  chapter: 11
+  at: 11/35
+  group: DIST
   needs: [two-phase-commit, at-least-once]
   meaning: "A chain of small local steps. If one fails, earlier steps that can be undone are reversed by \"compensating\" steps."
-  link: chapters/ch11.md#s35
+- id: cdc
+  name: "Change data capture"
+  at: 11/46
+  group: MSG
+  needs: [write-ahead-log, queue]
+  meaning: "Reading a database’s own log to tell other systems about every change."
 - id: microservices
   name: "Microservices"
-  chapter: 12
+  at: 12/4
+  group: ARCH
   needs: [monolith, api-gateway]
   meaning: "Splitting a system into small services that are owned and released separately."
-  link: chapters/ch12.md#s4
+- id: conway
+  name: "Conway’s law"
+  at: 12/10
+  group: ARCH
+  needs: [microservices]
+  meaning: "Systems tend to look like the teams that build them."
+- id: bounded-context
+  name: "Bounded context"
+  at: 12/12
+  group: ARCH
+  needs: [microservices]
+  meaning: "The area in which a word has one clear meaning. A good border for a service."
 - id: service-boundary
   name: "Service boundary"
-  chapter: 12
-  needs: [microservices]
+  at: 12/11
+  group: ARCH
+  needs: [bounded-context]
   meaning: "The line that decides which service owns which job and which data."
-  link: chapters/ch12.md#s11
+- id: db-per-service
+  name: "Database per service"
+  at: 12/16
+  group: ARCH
+  needs: [microservices]
+  meaning: "Each service owns its data. The others must ask it."
 - id: distributed-monolith
   name: "Distributed monolith"
-  chapter: 12
+  at: 12/17
+  group: ARCH
   needs: [service-boundary]
   meaning: "Services that are split apart but must still be changed and released together."
-  link: chapters/ch12.md#s17
+- id: service-mesh
+  name: "Service mesh"
+  at: 12/27
+  group: ARCH
+  needs: [microservices, service-discovery]
+  meaning: "A layer that handles the calls between services: encryption, retries and measuring."
+- id: cascading-failure
+  name: "Cascading failure"
+  at: 12/30
+  group: REL
+  needs: [microservices, timeout]
+  meaning: "One slow service makes the services that call it slow too, until everything stops."
+- id: bulkhead
+  name: "Bulkhead"
+  at: 12/31
+  group: REL
+  needs: [cascading-failure]
+  meaning: "Separate resources for separate jobs, so that one problem cannot use up everything."
 - id: circuit-breaker
   name: "Circuit breaker"
-  chapter: 12
+  at: 12/33
+  group: REL
   needs: [microservices, partial-failure]
   meaning: "A switch that stops calling a failing service for a while, and gives a quick fallback answer."
-  link: chapters/ch12.md#s33
+- id: contract-test
+  name: "Contract test"
+  at: 12/43
+  group: ARCH
+  needs: [microservices, api-contract]
+  meaning: "A test that checks whether a service still gives the answers that its callers expect."
 - id: strangler-fig
   name: "Strangler fig migration"
-  chapter: 12
+  at: 12/46
+  group: ARCH
   needs: [service-boundary]
   meaning: "Replacing an old system piece by piece while it keeps running."
-  link: chapters/ch12.md#s46
+- id: mttr
+  name: "MTBF and MTTR"
+  at: 13/7
+  group: REL
+  needs: [availability]
+  meaning: "The average time between two failures, and the average time to repair one."
 - id: slo
   name: "Service level objective (SLO)"
-  chapter: 13
+  at: 13/31
+  group: REL
   needs: [availability, percentile]
   meaning: "A target for how reliable a service should be, such as 99.9 percent success."
-  link: chapters/ch13.md#s31
+- id: sli-sla
+  name: "SLI and SLA"
+  at: 13/8
+  group: REL
+  needs: [slo]
+  meaning: "An SLI is the value that you measure. An SLA is the promise to the customer, with a price if you break it."
 - id: error-budget
   name: "Error budget"
-  chapter: 13
+  at: 13/11
+  group: REL
   needs: [slo]
   meaning: "The amount of failure the SLO allows. When it is used up, the team focuses on reliability."
-  link: chapters/ch13.md#s11
 - id: redundancy
   name: "Redundancy"
-  chapter: 13
+  at: 13/15
+  group: REL
   needs: [availability, replication]
   meaning: "Having a spare for every important part, so no single failure stops the system."
-  link: chapters/ch13.md#s15
+- id: spof
+  name: "Single point of failure"
+  at: 13/16
+  group: REL
+  needs: [redundancy]
+  meaning: "A part with no replacement. If it fails, everything stops."
 - id: failover
   name: "Failover"
-  chapter: 13
-  needs: [redundancy, health-check]
+  at: 13/19
+  group: REL
+  needs: [redundancy, health-check, heartbeat]
   meaning: "Switching to a spare when the main part fails."
-  link: chapters/ch13.md#s19
+- id: active-active
+  name: "Active-active and active-passive"
+  at: 13/17
+  group: REL
+  needs: [failover]
+  meaning: "Active-active: all copies work. Active-passive: one works, and the other waits."
+- id: split-brain
+  name: "Split brain"
+  at: 13/20
+  group: REL
+  needs: [failover]
+  meaning: "Two machines both believe that they are the leader."
+- id: backup
+  name: "Backup"
+  at: 13/24
+  group: REL
+  needs: [database]
+  meaning: "A separate copy of the data that you can restore. Test it, or it does not count."
 - id: rto-rpo
   name: "RTO and RPO"
-  chapter: 13
-  needs: [failover]
+  at: 13/23
+  group: REL
+  needs: [failover, backup]
   meaning: "RTO is how long you can be down. RPO is how much recent data you can lose."
-  link: chapters/ch13.md#s23
+- id: disaster-recovery
+  name: "Disaster recovery"
+  at: 13/25
+  group: REL
+  needs: [rto-rpo]
+  meaning: "The plan for losing a whole data center or region."
 - id: backoff
   name: "Backoff with jitter"
-  chapter: 13
-  needs: [idempotency, partial-failure]
+  at: 13/32
+  group: REL
+  needs: [idempotency, partial-failure, retry-storm]
   meaning: "Waiting longer before each retry, plus a small random time so clients don't all retry together."
-  link: chapters/ch13.md#s32
 - id: graceful-degradation
   name: "Graceful degradation"
-  chapter: 13
+  at: 13/36
+  group: REL
   needs: [circuit-breaker]
   meaning: "Losing a small feature instead of the whole service."
-  link: chapters/ch13.md#s36
+- id: load-shedding
+  name: "Load shedding"
+  at: 13/39
+  group: REL
+  needs: [cascading-failure]
+  meaning: "Refusing some requests, so that the others still get an answer."
+- id: chaos
+  name: "Chaos engineering"
+  at: 13/41
+  group: REL
+  needs: [redundancy, slo]
+  meaning: "Breaking things on purpose, in a controlled way, to find weak points early."
+- id: postmortem
+  name: "Blameless postmortem"
+  at: 13/43
+  group: REL
+  needs: [reliability]
+  meaning: "A report after a failure. It asks what went wrong in the system, not who is guilty."
+- id: concurrency
+  name: "Concurrency"
+  at: 14/4
+  group: CONC
+  needs: [server]
+  meaning: "Several tasks are in progress during the same time."
 - id: race-condition
   name: "Race condition"
-  chapter: 14
-  needs: [transaction]
+  at: 14/8
+  group: CONC
+  needs: [transaction, concurrency]
   meaning: "A bug where the result depends on which of two actions happens first."
-  link: chapters/ch14.md#s8
+- id: critical-section
+  name: "Critical section"
+  at: 14/10
+  group: CONC
+  needs: [race-condition]
+  meaning: "A piece of code that only one worker may run at a time."
 - id: atomic
   name: "Atomic operation"
-  chapter: 14
+  at: 14/17
+  group: CONC
   needs: [race-condition]
   meaning: "A step that cannot be interrupted halfway, such as \"subtract one if stock is above zero\"."
-  link: chapters/ch14.md#s17
 - id: lock
   name: "Lock"
-  chapter: 14
-  needs: [atomic]
+  at: 14/11
+  group: CONC
+  needs: [atomic, critical-section]
   meaning: "A rule that only one worker may touch something at a time."
-  link: chapters/ch14.md#s11
+- id: deadlock
+  name: "Deadlock"
+  at: 14/14
+  group: CONC
+  needs: [lock]
+  meaning: "Two workers each hold something that the other one needs, so both wait forever."
+- id: unique-constraint
+  name: "Unique constraint"
+  at: 14/18
+  group: CONC
+  needs: [index, atomic]
+  meaning: "A database rule that allows a value only once, even when two requests arrive together."
+- id: write-skew
+  name: "Write skew"
+  at: 14/21
+  group: CONC
+  needs: [isolation-level, race-condition]
+  meaning: "Two transactions each look correct alone, but together they break a rule."
 - id: optimistic
   name: "Optimistic concurrency"
-  chapter: 14
+  at: 14/22
+  group: CONC
   needs: [atomic]
   meaning: "Work without a lock, then check before saving that nobody else changed the data."
-  link: chapters/ch14.md#s22
+- id: distributed-lock
+  name: "Distributed lock"
+  at: 14/27
+  group: CONC
+  needs: [lock, partial-failure]
+  meaning: "A lock that works for programs on different machines."
 - id: fencing-token
   name: "Fencing token"
-  chapter: 14
+  at: 14/30
+  group: CONC
   needs: [lock]
   meaning: "A number that grows with every lock given out, so old lock holders can be refused."
-  link: chapters/ch14.md#s30
 - id: leader-election
   name: "Leader election"
-  chapter: 14
-  needs: [lock, quorum]
+  at: 14/33
+  group: CONC
+  needs: [quorum, distributed-lock]
   meaning: "Machines agreeing on which one of them is in charge."
-  link: chapters/ch14.md#s33
 - id: consensus
   name: "Consensus (Raft)"
-  chapter: 14
+  at: 14/34
+  group: CONC
   needs: [leader-election]
   meaning: "A way for several machines to agree on one answer, even if some fail."
-  link: chapters/ch14.md#s34
+- id: raft
+  name: "Raft"
+  at: 14/35
+  group: CONC
+  needs: [consensus]
+  meaning: "A method for several machines to choose a leader and agree on one list of changes."
+- id: architectural-pattern
+  name: "Architectural pattern"
+  at: 15/4
+  group: ARCH
+  needs: [arch-diagram]
+  meaning: "A proven shape for a whole system, with known advantages and costs."
+- id: modular-monolith
+  name: "Modular monolith"
+  at: 15/8
+  group: ARCH
+  needs: [monolith]
+  meaning: "One program with clear walls inside. Often the best start."
 - id: layered
   name: "Layered architecture"
-  chapter: 15
+  at: 15/11
+  group: ARCH
   needs: [monolith]
   meaning: "Organizing code in layers, where each layer only talks to the one below it."
-  link: chapters/ch15.md#s11
+- id: mvc
+  name: "MVC"
+  at: 15/12
+  group: ARCH
+  needs: [layered]
+  meaning: "Model, view, controller: data, screen and control are kept apart."
+- id: dependency-inversion
+  name: "Dependency inversion"
+  at: 15/14
+  group: CODE
+  needs: [layered]
+  meaning: "The important rules do not depend on details such as the database. The details depend on the rules."
 - id: hexagonal
   name: "Hexagonal architecture"
-  chapter: 15
-  needs: [layered]
+  at: 15/13
+  group: ARCH
+  needs: [dependency-inversion]
   meaning: "Keeping business rules in the middle, with databases and web code plugged in around them."
-  link: chapters/ch15.md#s13
+- id: domain-driven
+  name: "Domain-driven design"
+  at: 15/19
+  group: ARCH
+  needs: [bounded-context]
+  meaning: "Building the software around the words and rules of the business."
+- id: choreography
+  name: "Choreography and orchestration"
+  at: 15/22
+  group: MSG
+  needs: [saga]
+  meaning: "Choreography: each service reacts to events. Orchestration: one service leads the others."
 - id: event-sourcing
   name: "Event sourcing"
-  chapter: 15
+  at: 15/28
+  group: MSG
   needs: [pubsub, transaction]
   meaning: "Storing every change that happened, not just the latest result."
-  link: chapters/ch15.md#s28
+- id: snapshot
+  name: "Snapshot"
+  at: 15/32
+  group: MSG
+  needs: [event-sourcing]
+  meaning: "A saved state, so that you do not need to replay every event from the start."
 - id: cqrs
   name: "CQRS"
-  chapter: 15
+  at: 15/33
+  group: ARCH
   needs: [event-sourcing, eventual-consistency]
   meaning: "Using one model to change data and a separate one to read it."
-  link: chapters/ch15.md#s33
+- id: adr
+  name: "Architecture decision record"
+  at: 15/44
+  group: ARCH
+  needs: [tradeoff, architectural-pattern]
+  meaning: "A short note that says what was decided, and why."
 - id: cloud
   name: "Cloud computing"
-  chapter: 16
+  at: 16/4
+  group: CLOUD
   needs: [scaling]
   meaning: "Renting computers, storage and services over the internet and paying for what you use."
-  link: chapters/ch16.md#s4
+- id: elasticity
+  name: "Elasticity"
+  at: 16/6
+  group: CLOUD
+  needs: [cloud, autoscaling]
+  meaning: "Growing and shrinking by itself with the traffic."
+- id: iaas-paas
+  name: "IaaS, PaaS and SaaS"
+  at: 16/7
+  group: CLOUD
+  needs: [cloud]
+  meaning: "Three levels of renting: machines, a platform for your code, or finished software."
+- id: shared-responsibility
+  name: "Shared responsibility"
+  at: 16/9
+  group: CLOUD
+  needs: [cloud]
+  meaning: "The provider protects the cloud itself. You protect what you put into it."
 - id: region-zone
   name: "Region and zone"
-  chapter: 16
+  at: 16/10
+  group: CLOUD
   needs: [cloud, redundancy]
   meaning: "A region is a place in the world. Zones are separate data centers inside it."
-  link: chapters/ch16.md#s10
-- id: container
-  name: "Container"
-  chapter: 16
-  needs: [cloud]
-  meaning: "An app packed with everything it needs, so it runs the same way anywhere."
-  link: chapters/ch16.md#s21
-- id: kubernetes
-  name: "Kubernetes"
-  chapter: 16
-  needs: [container, autoscaling]
-  meaning: "Software that keeps the right number of containers running across many machines."
-  link: chapters/ch16.md#s23
-- id: serverless
-  name: "Serverless function"
-  chapter: 16
-  needs: [cloud]
-  meaning: "Code that runs only when called, with no server for you to manage."
-  link: chapters/ch16.md#s25
+- id: vpc
+  name: "Private cloud network (VPC)"
+  at: 16/14
+  group: CLOUD
+  needs: [cloud, network-zone]
+  meaning: "Your own closed network inside the cloud."
 - id: least-privilege
   name: "Least privilege"
-  chapter: 16
+  at: 16/16
+  group: CLOUD
   needs: [cloud]
   meaning: "Giving each person or program only the permissions it needs."
-  link: chapters/ch16.md#s16
+- id: virtual-machine
+  name: "Virtual machine"
+  at: 16/20
+  group: CLOUD
+  needs: [cloud]
+  meaning: "A complete computer, made by software on a bigger computer."
+- id: container
+  name: "Container"
+  at: 16/21
+  group: CLOUD
+  needs: [cloud]
+  meaning: "An app packed with everything it needs, so it runs the same way anywhere."
+- id: container-image
+  name: "Container image"
+  at: 16/22
+  group: CLOUD
+  needs: [container]
+  meaning: "A package with your program and everything it needs to run."
+- id: kubernetes
+  name: "Kubernetes"
+  at: 16/23
+  group: CLOUD
+  needs: [autoscaling, container-image]
+  meaning: "Software that keeps the right number of containers running across many machines."
+- id: serverless
+  name: "Serverless function"
+  at: 16/25
+  group: CLOUD
+  needs: [cloud]
+  meaning: "Code that runs only when called, with no server for you to manage."
+- id: iac
+  name: "Infrastructure as code"
+  at: 16/37
+  group: CLOUD
+  needs: [cloud]
+  meaning: "Describing servers and networks in files, so that a tool can build them again."
+- id: unit-economics
+  name: "Unit economics"
+  at: 16/44
+  group: CLOUD
+  needs: [cloud]
+  meaning: "What one user, or one request, costs you."
+- id: lock-in
+  name: "Vendor lock-in"
+  at: 16/45
+  group: CLOUD
+  needs: [cloud, tradeoff]
+  meaning: "It is hard to leave a provider, because your system uses its special services."
+- id: version-control
+  name: "Version control (Git)"
+  at: 17/9
+  group: CLOUD
+  needs: [maintainability]
+  meaning: "A tool that remembers every version of the code and who changed what."
 - id: ci
   name: "Continuous integration"
-  chapter: 17
-  needs: [monolith]
+  at: 17/8
+  group: CLOUD
+  needs: [monolith, version-control]
   meaning: "Merging small changes often, with automatic tests every time."
-  link: chapters/ch17.md#s8
+- id: code-review
+  name: "Code review"
+  at: 17/12
+  group: CLOUD
+  needs: [version-control]
+  meaning: "Another person reads a change before it is accepted."
+- id: test-pyramid
+  name: "Testing pyramid"
+  at: 17/14
+  group: CLOUD
+  needs: [ci]
+  meaning: "Many small fast tests, fewer larger ones, and only a few through the whole system."
 - id: cd
   name: "Continuous delivery"
-  chapter: 17
+  at: 17/17
+  group: CLOUD
   needs: [ci]
   meaning: "Keeping every passing change ready to release at any moment."
-  link: chapters/ch17.md#s17
+- id: artifact
+  name: "Build artifact"
+  at: 17/19
+  group: CLOUD
+  needs: [ci, container-image]
+  meaning: "The finished package of one version. You build it once and use the same one everywhere."
+- id: rolling-update
+  name: "Rolling update"
+  at: 17/24
+  group: CLOUD
+  needs: [cd, health-check]
+  meaning: "Replacing the servers with the new version a few at a time."
+- id: blue-green
+  name: "Blue-green deployment"
+  at: 17/25
+  group: CLOUD
+  needs: [cd, load-balancer]
+  meaning: "Two complete copies of the system. The traffic moves from the old one to the new one at once."
 - id: canary
   name: "Canary release"
-  chapter: 17
+  at: 17/26
+  group: CLOUD
   needs: [cd, load-balancer]
   meaning: "Giving a new version to a small share of users first, and watching it."
-  link: chapters/ch17.md#s26
 - id: feature-flag
   name: "Feature flag"
-  chapter: 17
+  at: 17/29
+  group: CLOUD
   needs: [cd]
   meaning: "A switch that turns a feature on or off without releasing new code."
-  link: chapters/ch17.md#s29
 - id: expand-contract
   name: "Expand and contract"
-  chapter: 17
+  at: 17/31
+  group: DATA
   needs: [cd, sql]
   meaning: "Changing a database in safe steps: add the new, use both, then remove the old."
-  link: chapters/ch17.md#s31
+- id: rollback
+  name: "Rollback"
+  at: 17/33
+  group: CLOUD
+  needs: [cd]
+  meaning: "Going back to the version that worked."
+- id: gitops
+  name: "GitOps"
+  at: 17/37
+  group: CLOUD
+  needs: [iac, cd]
+  meaning: "The files in Git say what should run, and a tool keeps the real system equal to them."
+- id: dora
+  name: "DORA metrics"
+  at: 17/40
+  group: CLOUD
+  needs: [cd, mttr]
+  meaning: "A small set of numbers that shows how fast and how safely a team delivers."
 - id: observability
   name: "Observability"
-  chapter: 18
+  at: 18/4
+  group: OBS
   needs: [microservices]
   meaning: "Being able to answer new questions about a system from the data it already sends out."
-  link: chapters/ch18.md#s4
 - id: metric
   name: "Metric"
-  chapter: 18
+  at: 18/7
+  group: OBS
   needs: [observability, throughput]
   meaning: "A number measured over time, such as errors per minute."
-  link: chapters/ch18.md#s7
-- id: log
-  name: "Log"
-  chapter: 18
-  needs: [observability]
-  meaning: "A record of one thing that happened, with the time and details."
-  link: chapters/ch18.md#s16
-- id: trace
-  name: "Trace"
-  chapter: 18
-  needs: [observability, microservices]
-  meaning: "The path of one request through every service it touched, with timings."
-  link: chapters/ch18.md#s23
+- id: cardinality
+  name: "Cardinality"
+  at: 18/11
+  group: OBS
+  needs: [metric]
+  meaning: "How many different values a label has. Too many make the measuring slow and expensive."
 - id: golden-signals
   name: "Golden signals"
-  chapter: 18
+  at: 18/13
+  group: OBS
   needs: [metric, percentile]
   meaning: "Four numbers to watch first: latency, traffic, errors and saturation."
-  link: chapters/ch18.md#s13
+- id: log
+  name: "Log"
+  at: 18/16
+  group: OBS
+  needs: [observability]
+  meaning: "A record of one thing that happened, with the time and details."
+- id: structured-log
+  name: "Structured log"
+  at: 18/16
+  group: OBS
+  needs: [log]
+  meaning: "A log with named fields, so that you can search and count it."
+- id: trace
+  name: "Trace"
+  at: 18/23
+  group: OBS
+  needs: [observability]
+  meaning: "The path of one request through every service it touched, with timings."
+- id: sampling
+  name: "Trace sampling"
+  at: 18/25
+  group: OBS
+  needs: [trace]
+  meaning: "Keeping only a part of all traces, because keeping every one costs too much."
+- id: alerting
+  name: "Alerting"
+  at: 18/29
+  group: OBS
+  needs: [metric, slo]
+  meaning: "Calling a person when users are affected. Not for every small thing."
 - id: burn-rate
   name: "Burn rate"
-  chapter: 18
-  needs: [error-budget, golden-signals]
+  at: 18/30
+  group: OBS
+  needs: [error-budget, golden-signals, alerting]
   meaning: "How fast the error budget is being used compared with the planned speed."
-  link: chapters/ch18.md#s30
+- id: runbook
+  name: "Runbook"
+  at: 18/34
+  group: OBS
+  needs: [alerting]
+  meaning: "Written steps for what to do when an alert arrives."
+- id: incident
+  name: "Incident"
+  at: 18/35
+  group: OBS
+  needs: [alerting, postmortem]
+  meaning: "A failure that needs people to act, from the first alert to the lessons learned."
+- id: cia-triad
+  name: "CIA triad"
+  at: 19/4
+  group: SEC
+  needs: [nonfunctional-req]
+  meaning: "The three goals of security: secret things stay secret, data stays correct, and the system stays available."
 - id: authentication
   name: "Authentication"
-  chapter: 19
+  at: 19/12
+  group: SEC
   needs: [session]
   meaning: "Checking who someone is."
-  link: chapters/ch19.md#s12
 - id: authorization
   name: "Authorization"
-  chapter: 19
+  at: 19/25
+  group: SEC
   needs: [authentication]
   meaning: "Checking what that person is allowed to do."
-  link: chapters/ch19.md#s25
-- id: password-hash
-  name: "Password hashing"
-  chapter: 19
-  needs: [authentication]
-  meaning: "Storing a scrambled, one-way version of a password, made slowly and with a salt."
-  link: chapters/ch19.md#s14
+- id: trust-boundary
+  name: "Trust boundary"
+  at: 19/9
+  group: SEC
+  needs: [api]
+  meaning: "The line where data arrives from somebody you do not control. Check everything there."
 - id: threat-model
   name: "Threat modeling"
-  chapter: 19
-  needs: [authorization]
+  at: 19/6
+  group: SEC
+  needs: [authorization, trust-boundary, cia-triad]
   meaning: "Listing what could go wrong, and who might cause it, before you build."
-  link: chapters/ch19.md#s6
 - id: defense-in-depth
   name: "Defense in depth"
-  chapter: 19
+  at: 19/11
+  group: SEC
   needs: [threat-model, tls]
   meaning: "Using several layers of protection, so one mistake is not a disaster."
-  link: chapters/ch19.md#s11
+- id: password-hash
+  name: "Password hashing"
+  at: 19/14
+  group: SEC
+  needs: [authentication]
+  meaning: "Storing a scrambled, one-way version of a password, made slowly and with a salt."
+- id: mfa
+  name: "Multi-factor authentication"
+  at: 19/16
+  group: SEC
+  needs: [authentication]
+  meaning: "Two different proofs at login, such as a password and a phone."
+- id: token
+  name: "Signed token"
+  at: 19/21
+  group: SEC
+  needs: [authentication]
+  meaning: "A proof of login that the server signed. Nobody can change it without breaking the signature."
+- id: oauth
+  name: "OAuth and OpenID Connect"
+  at: 19/23
+  group: SEC
+  needs: [token]
+  meaning: "The standards behind “Log in with …”. You never give your password to the other app."
+- id: rbac
+  name: "Role-based access control"
+  at: 19/26
+  group: SEC
+  needs: [authorization]
+  meaning: "Rights belong to roles such as “admin”, and people get roles."
+- id: encryption-at-rest
+  name: "Encryption at rest"
+  at: 19/32
+  group: SEC
+  needs: [database, tls]
+  meaning: "Stored data is encrypted, so that a stolen disk is useless."
+- id: e2ee
+  name: "End-to-end encryption"
+  at: 19/34
+  group: SEC
+  needs: [tls]
+  meaning: "Only the sender and the receiver can read the message. The servers in between cannot."
+- id: xss
+  name: "Cross-site scripting (XSS)"
+  at: 19/37
+  group: SEC
+  needs: [trust-boundary]
+  meaning: "An attack that brings a foreign script into your web page."
+- id: csrf
+  name: "Cross-site request forgery (CSRF)"
+  at: 19/39
+  group: SEC
+  needs: [session, trust-boundary]
+  meaning: "Another website makes your browser send a request that you did not want."
+- id: ddos
+  name: "Denial of service"
+  at: 19/42
+  group: SEC
+  needs: [rate-limit, availability]
+  meaning: "An attack that sends so much traffic that real users get no answer."
+- id: audit-log
+  name: "Audit log"
+  at: 19/45
+  group: SEC
+  needs: [log, authorization]
+  meaning: "A record of who did what and when, which nobody can quietly change."
 - id: polling
   name: "Polling"
-  chapter: 20
+  at: 20/8
+  group: MEDIA
   needs: [http]
   meaning: "Asking the server again and again whether there is something new."
-  link: chapters/ch20.md#s8
+- id: long-polling
+  name: "Long polling"
+  at: 20/10
+  group: MEDIA
+  needs: [polling]
+  meaning: "The server keeps the question open until it has something to say."
 - id: sse
   name: "Server-sent events"
-  chapter: 20
+  at: 20/11
+  group: MEDIA
   needs: [polling]
   meaning: "A connection where the server keeps sending updates in one direction."
-  link: chapters/ch20.md#s11
 - id: websocket
   name: "WebSocket"
-  chapter: 20
-  needs: [polling, tcp]
+  at: 20/13
+  group: MEDIA
+  needs: [polling, handshake]
   meaning: "A connection that stays open so both sides can send at any time."
-  link: chapters/ch20.md#s13
 - id: gateway-server
   name: "Gateway server"
-  chapter: 20
+  at: 20/20
+  group: MEDIA
   needs: [websocket, stateful]
   meaning: "A server whose main job is to hold open connections to many devices."
-  link: chapters/ch20.md#s20
 - id: sequence-number
   name: "Sequence number"
-  chapter: 20
+  at: 20/14
+  group: MEDIA
   needs: [gateway-server, at-least-once]
   meaning: "A counter for each chat that shows the order, and shows when a message is missing."
-  link: chapters/ch20.md#s14
+- id: ack
+  name: "Acknowledgement"
+  at: 20/24
+  group: MEDIA
+  needs: [websocket, at-least-once]
+  meaning: "A short “I have it” that comes back for each message."
+- id: presence
+  name: "Presence"
+  at: 20/28
+  group: MEDIA
+  needs: [heartbeat, gateway-server]
+  meaning: "Showing who is online now."
 - id: fan-out
   name: "Fan-out"
-  chapter: 20
+  at: 20/32
+  group: MEDIA
   needs: [queue, cache]
   meaning: "Delivering one thing to many people, such as one post to all followers."
-  link: chapters/ch20.md#s32
+- id: push-notification
+  name: "Push notification"
+  at: 20/42
+  group: MEDIA
+  needs: [websocket, queue]
+  meaning: "A message that reaches the phone even when the app is closed."
+- id: webrtc
+  name: "WebRTC"
+  at: 20/44
+  group: MEDIA
+  needs: [udp]
+  meaning: "The standard for voice and video calls between browsers and phones."
+- id: crdt
+  name: "CRDT and OT"
+  at: 20/45
+  group: MEDIA
+  needs: [eventual-consistency, websocket]
+  meaning: "Two ways to let several people edit the same document at the same time."
 - id: cdn
   name: "CDN"
-  chapter: 21
-  needs: [cache, latency]
+  at: 21/4
+  group: MEDIA
+  needs: [http-cache]
   meaning: "A network of servers around the world that keeps copies of files close to people."
-  link: chapters/ch21.md#s4
-- id: object-storage
-  name: "Object storage"
-  chapter: 21
-  needs: [database]
-  meaning: "Storage made for big files such as photos and videos."
-  link: chapters/ch21.md#s26
+- id: edge
+  name: "Edge server"
+  at: 21/4
+  group: MEDIA
+  needs: [cdn, geo-routing]
+  meaning: "A server near the users that keeps copies of your files."
+- id: origin-shield
+  name: "Origin shield"
+  at: 21/9
+  group: MEDIA
+  needs: [cdn, stampede]
+  meaning: "One more cache in front of your own server, so that it gets fewer requests."
 - id: versioned-url
   name: "Versioned file name"
-  chapter: 21
+  at: 21/14
+  group: MEDIA
   needs: [cdn, invalidation]
   meaning: "Giving each new version of a file a new name, so old copies are never shown."
-  link: chapters/ch21.md#s14
+- id: codec
+  name: "Codec and compression"
+  at: 21/24
+  group: MEDIA
+  needs: [bandwidth]
+  meaning: "A method to make video or audio much smaller."
+- id: object-storage
+  name: "Object storage"
+  at: 21/26
+  group: MEDIA
+  needs: [database]
+  meaning: "Storage made for big files such as photos and videos."
+- id: resumable-upload
+  name: "Resumable upload"
+  at: 21/25
+  group: MEDIA
+  needs: [object-storage, idempotency]
+  meaning: "A big file is sent in parts, so that a broken connection costs only one part."
 - id: transcoding
   name: "Transcoding"
-  chapter: 21
+  at: 21/26
+  group: MEDIA
   needs: [object-storage, queue]
   meaning: "Making several versions of a video, in different sizes and qualities."
-  link: chapters/ch21.md#s26
+- id: segment
+  name: "Segment and playlist"
+  at: 21/29
+  group: MEDIA
+  needs: [transcoding]
+  meaning: "A video is cut into pieces of a few seconds, and a list tells the player the order."
 - id: adaptive-bitrate
   name: "Adaptive bitrate streaming"
-  chapter: 21
-  needs: [transcoding, bandwidth, cdn]
+  at: 21/31
+  group: MEDIA
+  needs: [cdn, segment, codec]
   meaning: "The player switches video quality as the connection gets faster or slower."
-  link: chapters/ch21.md#s31
 - id: inverted-index
   name: "Inverted index"
-  chapter: 22
+  at: 22/6
+  group: AI
   needs: [index]
   meaning: "A list of every word, with the documents that contain it."
-  link: chapters/ch22.md#s6
+- id: tokenization
+  name: "Text analysis"
+  at: 22/8
+  group: AI
+  needs: [inverted-index]
+  meaning: "Turning a text into simple search words, for example “Running” into “run”."
 - id: relevance
   name: "Relevance ranking"
-  chapter: 22
+  at: 22/12
+  group: AI
   needs: [inverted-index]
   meaning: "Ordering search results so that the most useful come first."
-  link: chapters/ch22.md#s12
+- id: autocomplete
+  name: "Autocomplete"
+  at: 22/17
+  group: AI
+  needs: [inverted-index, cache]
+  meaning: "Suggesting complete searches while the person is typing."
+- id: facet
+  name: "Filters and facets"
+  at: 22/20
+  group: AI
+  needs: [inverted-index]
+  meaning: "Making a result list smaller by choosing properties, such as language or price."
 - id: vector-search
   name: "Vector search"
-  chapter: 22
+  at: 22/29
+  group: AI
   needs: [relevance]
   meaning: "Finding items with a similar meaning, by comparing lists of numbers that represent them."
-  link: chapters/ch22.md#s29
+- id: hybrid-search
+  name: "Hybrid search"
+  at: 22/30
+  group: AI
+  needs: [vector-search]
+  meaning: "Using search by words and search by meaning together."
 - id: collaborative
   name: "Collaborative filtering"
-  chapter: 22
+  at: 22/35
+  group: AI
   needs: [relevance]
   meaning: "Recommending things liked by people who behave like you."
-  link: chapters/ch22.md#s35
+- id: candidate-ranking
+  name: "Candidates and ranking"
+  at: 22/37
+  group: AI
+  needs: [collaborative]
+  meaning: "First choose a few hundred possible items quickly, and then put them in order carefully."
 - id: cold-start
   name: "Cold start"
-  chapter: 22
+  at: 22/39
+  group: AI
   needs: [collaborative]
   meaning: "Having no history yet for a new person or a new item."
-  link: chapters/ch22.md#s39
+- id: ab-test
+  name: "A/B test"
+  at: 22/50
+  group: OBS
+  needs: [feature-flag, metric]
+  meaning: "Two groups of users get two versions, and you measure which one works better."
 - id: oltp-olap
   name: "Transactions vs analytics"
-  chapter: 23
+  at: 23/6
+  group: AI
   needs: [sql, read-replica]
   meaning: "Running the business with many small updates is one job. Studying it with few huge questions is another."
-  link: chapters/ch23.md#s6
 - id: columnar
   name: "Column storage"
-  chapter: 23
+  at: 23/9
+  group: AI
   needs: [oltp-olap]
   meaning: "Storing each column together, so a report reads only the columns it needs."
-  link: chapters/ch23.md#s9
+- id: warehouse-lake
+  name: "Data warehouse and data lake"
+  at: 23/13
+  group: AI
+  needs: [oltp-olap, object-storage]
+  meaning: "A warehouse holds clean tables for questions. A lake holds raw files of every kind."
+- id: elt
+  name: "ETL and ELT"
+  at: 23/16
+  group: AI
+  needs: [warehouse-lake]
+  meaning: "Taking data out, changing its form and loading it: in this order (ETL), or loading it first (ELT)."
 - id: batch-stream
   name: "Batch and streaming"
-  chapter: 23
+  at: 23/20
+  group: AI
   needs: [oltp-olap, pubsub]
   meaning: "Batch handles a big pile of data at once. Streaming handles each event as it arrives."
-  link: chapters/ch23.md#s20
+- id: mapreduce
+  name: "MapReduce"
+  at: 23/21
+  group: AI
+  needs: [batch-stream]
+  meaning: "Many machines each work on one part (map), and then the results are put together (reduce)."
+- id: dag
+  name: "Pipeline as a DAG"
+  at: 23/26
+  group: AI
+  needs: [batch-stream]
+  meaning: "A plan of tasks and which one must finish first. It never goes in a circle."
 - id: event-time
   name: "Event time"
-  chapter: 23
+  at: 23/28
+  group: AI
   needs: [batch-stream]
   meaning: "When something really happened, as opposed to when the system heard about it."
-  link: chapters/ch23.md#s28
+- id: window
+  name: "Window"
+  at: 23/29
+  group: AI
+  needs: [event-time]
+  meaning: "A piece of time, such as five minutes, in which events are counted together."
 - id: watermark
   name: "Watermark"
-  chapter: 23
-  needs: [event-time]
+  at: 23/31
+  group: AI
+  needs: [window]
   meaning: "The system's estimate that all events up to a certain time have probably arrived."
-  link: chapters/ch23.md#s31
+- id: backfill
+  name: "Backfill"
+  at: 23/40
+  group: AI
+  needs: [dag, idempotency]
+  meaning: "Calculating old days again after an error was repaired."
+- id: star-schema
+  name: "Star schema"
+  at: 23/43
+  group: AI
+  needs: [columnar, join]
+  meaning: "One big table of events in the middle, with small tables of descriptions around it."
+- id: data-quality
+  name: "Data quality check"
+  at: 23/46
+  group: AI
+  needs: [dag]
+  meaning: "An automatic check that the data is complete and makes sense."
+- id: ml-model
+  name: "Machine learning model"
+  at: 24/4
+  group: AI
+  needs: [functional-req]
+  meaning: "A program that learned its rules from examples."
 - id: training
   name: "Training and inference"
-  chapter: 24
-  needs: [batch-stream]
+  at: 24/21
+  group: AI
+  needs: [batch-stream, ml-model]
   meaning: "Training teaches a model from examples. Inference uses it to give answers."
-  link: chapters/ch24.md#s21
+- id: overfitting
+  name: "Overfitting"
+  at: 24/10
+  group: AI
+  needs: [training]
+  meaning: "The model has learned the examples by heart, and fails with new ones."
+- id: precision-recall
+  name: "Precision and recall"
+  at: 24/11
+  group: AI
+  needs: [training]
+  meaning: "Precision: how many of the alarms are right. Recall: how many of the real cases are found."
 - id: skew
   name: "Training-serving skew"
-  chapter: 24
+  at: 24/14
+  group: AI
   needs: [training]
   meaning: "When data is prepared differently in training and in real use, so results get worse."
-  link: chapters/ch24.md#s14
+- id: feature-store
+  name: "Feature store"
+  at: 24/15
+  group: AI
+  needs: [skew]
+  meaning: "One place that calculates the inputs of a model, for training and for real use."
+- id: inference
+  name: "Inference"
+  at: 24/19
+  group: AI
+  needs: [training]
+  meaning: "Using a trained model to get an answer."
 - id: drift
   name: "Model drift"
-  chapter: 24
+  at: 24/25
+  group: AI
   needs: [training, metric]
   meaning: "When the world changes, so an old model slowly gets worse."
-  link: chapters/ch24.md#s25
+- id: llm
+  name: "Large language model"
+  at: 24/31
+  group: AI
+  needs: [ml-model]
+  meaning: "A model that has learned from very much text and writes the next words."
+- id: embedding
+  name: "Embedding"
+  at: 24/32
+  group: AI
+  needs: [ml-model]
+  meaning: "A list of numbers for the meaning of a text. Similar meanings have similar numbers."
+- id: llm-token
+  name: "Tokens and context"
+  at: 24/33
+  group: AI
+  needs: [llm]
+  meaning: "A language model reads text in small pieces called tokens, and only a limited number at once."
 - id: rag
   name: "Retrieval-augmented generation"
-  chapter: 24
-  needs: [vector-search, training]
+  at: 24/44
+  group: AI
+  needs: [vector-search, training, llm, embedding]
   meaning: "Finding relevant documents first, then asking the AI model to answer from them."
-  link: chapters/ch24.md#s44
+- id: tool-use
+  name: "Tools and agents"
+  at: 24/49
+  group: AI
+  needs: [llm, api]
+  meaning: "Letting a language model call other programs, with clear limits."
 - id: prompt-injection
   name: "Prompt injection"
-  chapter: 24
+  at: 24/50
+  group: AI
   needs: [rag, threat-model]
   meaning: "Text that tries to trick an AI model into ignoring its instructions."
-  link: chapters/ch24.md#s50
+- id: guardrail
+  name: "Guardrail"
+  at: 24/51
+  group: AI
+  needs: [prompt-injection]
+  meaning: "A check around a model that stops bad inputs and bad answers."
+- id: evaluation
+  name: "Evaluation set"
+  at: 24/52
+  group: AI
+  needs: [rag, precision-recall]
+  meaning: "A fixed list of questions with good answers, to test every new version."
 - id: documented-fact
   name: "Fact or hypothesis"
-  chapter: 25
+  at: 25/9
+  group: BASIC
   needs: [tradeoff]
   meaning: "Keeping what a company has published apart from what you only guess."
-  link: chapters/ch25.md#s9
+- id: erasure-coding
+  name: "Erasure coding"
+  at: 25/54
+  group: REL
+  needs: [replication, object-storage]
+  meaning: "Storing pieces plus some extra pieces, so that lost ones can be calculated again. Cheaper than full copies."
+- id: static-stability
+  name: "Static stability"
+  at: 25/64
+  group: REL
+  needs: [redundancy, autoscaling]
+  meaning: "The system goes on working in a failure without having to change anything."
+- id: cell
+  name: "Cells and shuffle sharding"
+  at: 25/65
+  group: REL
+  needs: [sharding, bulkhead]
+  meaning: "Many small copies of the whole system, so that one failure reaches only a few customers."
 - id: base62
   name: "Base62 code"
-  chapter: 26
+  at: 26/11
+  group: DATA
   needs: [primary-key]
   meaning: "Writing a number with 62 characters (0–9, a–z, A–Z) to make it short."
-  link: chapters/ch26.md#s11
+- id: sliding-window
+  name: "Sliding window"
+  at: 26/23
+  group: API
+  needs: [rate-limit]
+  meaning: "Counting the requests of the last minute, not of the clock’s minute."
 - id: token-bucket
   name: "Token bucket"
-  chapter: 26
+  at: 26/24
+  group: API
   needs: [rate-limit, atomic]
   meaning: "A limiter that spends one token per request and refills at a steady speed."
-  link: chapters/ch26.md#s24
 - id: unique-id
   name: "Unique ID generator"
-  chapter: 26
+  at: 26/33
+  group: DIST
   needs: [sharding, primary-key]
   meaning: "A way for many machines to create IDs that never clash."
-  link: chapters/ch26.md#s33
+- id: snowflake-id
+  name: "Snowflake ID"
+  at: 26/36
+  group: DIST
+  needs: [unique-id]
+  meaning: "A number made of the time, the machine and a counter. New ones are always larger."
+- id: digest
+  name: "Digest"
+  at: 26/51
+  group: MSG
+  needs: [push-notification]
+  meaning: "Many small events in one message, so that people are not disturbed."
 - id: lease
   name: "Lease"
-  chapter: 26
+  at: 26/60
+  group: CONC
   needs: [fencing-token]
   meaning: "A lock that expires by itself, so a crashed worker cannot hold it forever."
-  link: chapters/ch26.md#s60
+- id: scheduler
+  name: "Job scheduler"
+  at: 26/57
+  group: MSG
+  needs: [queue, lease]
+  meaning: "A service that starts work at the right time, once."
+- id: crawler
+  name: "Web crawler"
+  at: 26/68
+  group: AI
+  needs: [queue, inverted-index]
+  meaning: "A program that follows links and collects web pages, politely."
+- id: class-object
+  name: "Class and object"
+  at: 27/4
+  group: CODE
+  needs: [system]
+  meaning: "A class is the plan. An object is one thing made from it, with its own data and behaviour."
+- id: encapsulation
+  name: "Encapsulation"
+  at: 27/8
+  group: CODE
+  needs: [class-object]
+  meaning: "An object protects its data. Others can change it only through its methods."
+- id: interface
+  name: "Interface"
+  at: 27/12
+  group: CODE
+  needs: [class-object]
+  meaning: "A list of what an object can do, without saying how."
+- id: polymorphism
+  name: "Polymorphism"
+  at: 27/11
+  group: CODE
+  needs: [interface]
+  meaning: "Different objects answer the same call, each in its own way."
 - id: single-responsibility
   name: "Single responsibility"
-  chapter: 27
+  at: 27/18
+  group: CODE
   needs: [layered]
   meaning: "Each class or module has one clear job."
-  link: chapters/ch27.md#s18
 - id: composition
   name: "Composition"
-  chapter: 27
-  needs: [single-responsibility]
+  at: 27/13
+  group: CODE
+  needs: [single-responsibility, interface]
   meaning: "Building something from small parts, instead of inheriting from a big parent."
-  link: chapters/ch27.md#s13
+- id: solid
+  name: "SOLID"
+  at: 27/15
+  group: CODE
+  needs: [single-responsibility, interface]
+  meaning: "Five rules for code that is easy to change."
+- id: coupling
+  name: "Coupling and cohesion"
+  at: 27/16
+  group: CODE
+  needs: [single-responsibility]
+  meaning: "Coupling: how much parts depend on each other. Cohesion: how well the inside of one part fits together."
+- id: dependency-injection
+  name: "Dependency injection"
+  at: 27/22
+  group: CODE
+  needs: [interface, dependency-inversion]
+  meaning: "An object receives what it needs from outside. It does not make it by itself."
+- id: test-double
+  name: "Test double"
+  at: 27/23
+  group: CODE
+  needs: [dependency-injection, test-pyramid]
+  meaning: "A simple replacement for a real part, used in a test."
 - id: strategy
   name: "Strategy pattern"
-  chapter: 27
-  needs: [composition]
+  at: 27/25
+  group: CODE
+  needs: [composition, polymorphism]
   meaning: "Putting each way of doing something in its own class, so you can swap them."
-  link: chapters/ch27.md#s25
+- id: factory-adapter
+  name: "Factory and adapter"
+  at: 27/27
+  group: CODE
+  needs: [interface]
+  meaning: "A factory decides which object to make. An adapter makes one interface look like another."
+- id: state-pattern
+  name: "State pattern"
+  at: 27/29
+  group: CODE
+  needs: [polymorphism]
+  meaning: "Each state of an object is a class of its own, which knows what is allowed next."
 - id: observer
   name: "Observer pattern"
-  chapter: 27
+  at: 27/44
+  group: CODE
   needs: [composition, pubsub]
   meaning: "Listeners sign up to be told when something happens."
-  link: chapters/ch27.md#s44
-- id: composition-root
-  name: "Composition root"
-  chapter: 28
-  needs: [hexagonal]
-  meaning: "The one place where all the parts of a program are connected."
-  link: chapters/ch28.md#s36
 - id: migration
   name: "Schema migration"
-  chapter: 28
+  at: 28/27
+  group: DATA
   needs: [expand-contract]
   meaning: "A small, numbered script that changes the database structure."
-  link: chapters/ch28.md#s27
 - id: graceful-shutdown
   name: "Graceful shutdown"
-  chapter: 28
+  at: 28/33
+  group: CLOUD
   needs: [draining]
   meaning: "Finishing current work before a program stops."
-  link: chapters/ch28.md#s33
+- id: composition-root
+  name: "Composition root"
+  at: 28/36
+  group: CODE
+  needs: [hexagonal, dependency-injection]
+  meaning: "The one place where all the parts of a program are connected."
 - id: interview-framework
   name: "Design interview framework"
-  chapter: 29
+  at: 29/9
+  group: CODE
   needs: [capacity-estimate, tradeoff]
   meaning: "Clarify, estimate, API and data, high-level design, deep dives, wrap-up."
-  link: chapters/ch29.md#s9
+- id: interview-estimate
+  name: "Thinking aloud"
+  at: 29/13
+  group: CODE
+  needs: [interview-framework]
+  meaning: "Saying why you choose something, so that others can follow your thinking."
 - id: deep-dive
   name: "Deep dive"
-  chapter: 29
-  needs: [interview-framework]
+  at: 29/29
+  group: CODE
+  needs: [interview-estimate]
   meaning: "Looking closely at the one or two hardest parts of a design."
-  link: chapters/ch29.md#s29
-- id: roadmap
-  name: "Phased roadmap"
-  chapter: 30
-  needs: [deep-dive, monolith]
-  meaning: "A plan to start simple and add parts only when measurements show they are needed."
-  link: chapters/ch30.md#s61
 - id: saturation
   name: "Saturation"
-  chapter: 30
+  at: 30/58
+  group: OBS
   needs: [littles-law, golden-signals]
   meaning: "The point where a machine is full, and more work only makes everyone wait."
-  link: chapters/ch30.md#s58
+- id: prototype
+  name: "Prototype and load test"
+  at: 30/60
+  group: CODE
+  needs: [capacity-estimate, percentile]
+  meaning: "Building a small working part and measuring it before you trust your numbers."
+- id: roadmap
+  name: "Phased roadmap"
+  at: 30/61
+  group: CODE
+  needs: [deep-dive, modular-monolith, adr]
+  meaning: "A plan to start simple and add parts only when measurements show they are needed."

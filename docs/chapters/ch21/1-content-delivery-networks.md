@@ -1,0 +1,64 @@
+---
+title: "Content delivery networks"
+description: "Chapter 21, lesson 1 of System Design: From Zero to Advanced."
+chapter: 21
+lesson: 1
+---
+
+# Content delivery networks
+
+{{where}}
+
+### A CDN: copies close to viewers { #s4 data-t=186 }
+
+A content delivery network, or CDN, which we first met in [Chapter 8](../ch08/index.md), solves both problems. The origin keeps the master copy of every file. The CDN operates hundreds of edge locations, also called points of presence, in cities around the world.
+
+<figure markdown="span">![Picture: A CDN: copies close to viewers. It shows: Origin; the master copy; fe; fetch once; Edge Sao Paulo; Edge Mumbai; Edge Frankfurt; 10 ms; Brazil; India; Germany](../../assets/fig/21-04.webp){ width=1274 height=786 loading=lazy }</figure>
+
+The first time someone in Brazil requests a video segment, the São Paulo edge fetches it from the origin, once, and keeps a copy. Every following viewer in Brazil gets it from São Paulo, about 10 milliseconds away, instead of 200. And the origin sends each file once per edge, instead of once per viewer.
+
+50,000 viewers might cause only a few hundred requests to the origin. Large CDN providers include Cloudflare, Akamai, Fastly, Amazon CloudFront, and Google’s Cloud CDN. Netflix and others also build their own.
+
+### An analogy: newspaper distribution { #s5 data-t=251 }
+
+An analogy. Imagine a newspaper with one printing press, where every reader must drive to the press to collect their copy. Long trips, and a traffic jam at the press every morning. Real newspapers deliver bundles to local newsstands overnight. Readers walk to the corner, and the press prints once for everyone.
+
+<figure markdown="span">![Code: An analogy: newspaper distribution](../../assets/fig/21-05.webp){ width=1280 height=313 loading=lazy }</figure>
+
+A CDN’s edges are the newsstands; the origin is the press. The difference: a CDN stocks a newsstand only after the first reader in that neighborhood asks.
+
+### How a viewer reaches the nearest edge { #s6 data-t=290 }
+
+How does a viewer reach the nearest edge? Two main techniques. With DNS-based routing, from [Chapter 2](../ch02/index.md), our domain name points to the CDN’s DNS service, which answers each lookup with the address of a nearby, healthy edge, based on where the request came from. With anycast, many edge locations all announce the same IP address to the internet.
+
+<figure markdown="span">![Code: How a viewer reaches the nearest edge](../../assets/fig/21-06.webp){ width=1280 height=313 loading=lazy }</figure>
+
+The internet’s routing system, called BGP, naturally delivers each packet to the nearest location announcing it. If an edge fails, it stops announcing, and traffic flows to the next nearest. Many CDNs combine both techniques.
+
+### Cache hit, cache miss { #s7 data-t=340 }
+
+Let’s follow an edge at work. The first viewer requests segment five of lesson 21, at 720p. The edge doesn’t have it: a cache miss. It fetches it from the origin, which replies with the file and a header saying it may be cached for a year. The edge stores it and sends it on. That first viewer waited 180 milliseconds.
+
+<figure markdown="span">![Picture: Cache hit, cache miss. It shows: GET /lessons/21/720p/seg\_005.ts; in cache? NO › miss; GET seg\_005.ts; 1.5 MB, Cache-Control: max-age=31536000; 1.5 MB (miss: 180 ms); next viewer: GET seg\_005.ts; 1.5 MB from cache (hit: 12 ms)](../../assets/fig/21-07.webp){ width=1280 height=496 loading=lazy }</figure>
+
+The next viewer requests the same segment. Now it’s a cache hit, served directly from the edge in 12 milliseconds. The most important number for a CDN is the cache hit ratio: the percentage of requests served from the edge. For video and images, good systems reach 95% or more. Every miss costs latency for the viewer and load on the origin.
+
+### Why every percent of hit ratio matters { #s8 data-t=395 }
+
+Let’s see why every percent of hit ratio matters. Suppose the CDN delivers 150 gigabits per second to viewers. With a 90% hit ratio, the origin must serve the other 10%: 15 gigabits per second, more than our original server’s link. With 99%, the origin serves only 1.5 gigabits per second.
+
+<div class="slide sums"><p class="soft">CDN serves 150 Gbit/s to viewers</p><p>Hit ratio 90% → origin serves 10% = 15 Gbit/s</p><p>Hit ratio 99% → origin serves 1% = 1.5 Gbit/s</p><p class="key">Going from 90% to 99% cuts origin load and egress cost 10×</p></div>
+
+Going from 90 to 99% sounds like a small improvement, but it cuts the origin’s load, and its egress cost, by ten times. That’s why so much of this chapter is about protecting the hit ratio.
+
+### Origin shield: protecting the origin { #s9 data-t=442 }
+
+With hundreds of edges, a popular new video could cause hundreds of simultaneous misses, all hitting the origin at once: the cache stampede from [Chapter 7](../ch07/index.md), at global scale. The fix is an origin shield: a middle layer of regional caches. Edges that miss ask the shield, not the origin.
+
+<figure markdown="span">![Picture: Origin shield: protecting the origin. It shows: miss; only; Shield (regional cache); Edge B; Origin; one per region; Edge C](../../assets/fig/21-09.webp){ width=1280 height=659 loading=lazy }</figure>
+
+The shield also combines identical simultaneous requests into one, a technique called request collapsing. Now the origin sees just one request per file per shield. This tiered caching often raises the overall hit ratio from the origin’s point of view to 99% or more.
+
+### Quick check
+
+{{ask 21/1}}

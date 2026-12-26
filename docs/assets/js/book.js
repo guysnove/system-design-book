@@ -1,4 +1,4 @@
-/* Page behaviour: chapter map, simulations, quizzes, word pop-ups, idea map and review. */
+/* Page behaviour: chapter map, simulations, quizzes, word pop-ups, learning graph links and review. */
 (function () {
   const D = document, $ = (q, r) => (r || D).querySelector(q), $$ = (q, r) => [...(r || D).querySelectorAll(q)];
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("sdbook:" + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("sdbook:" + k, JSON.stringify(v)); } catch (e) { } } };
@@ -10,12 +10,22 @@
   function sims() {
     $$(".sim[data-sim]").forEach((box, i) => { const s = SIMS[box.dataset.sim]; if (!s || box.dataset.on) return; box.dataset.on = 1; if (!i) box.id = "try-it"; const body = el("div"); box.replaceChildren(el("h3", "", "Try it: " + s.title), el("p", "", s.intro), body, el("p", "s-tip", "<strong>What to notice:</strong> " + s.tip)); s.run(body); });
   }
+  /* Finished pages. A lesson is saved as "6-3". Before the book had lessons, whole chapters were saved. */
+  const pages = n => [...LESSONS[n].map((_, k) => `${n}-${k + 1}`), `${n}-quiz`], whole = n => pages(n).every(p => finished().includes(p));
+  function finished() { let f = store.get("lessons"); if (!f) { f = store.get("done", []).flatMap(n => LESSONS[n] ? pages(n) : []); store.set("lessons", f); } return f; }
+  function oldAddress() { const top = $(".chapter-top"), m = location.hash.match(/^#s(\d+)$/), n = top && +top.dataset.chapter, k = m && n && SECTIONS[n][m[1]]; if (k) { location.replace(`${LESSONS[n][k - 1][0]}/${location.hash}`); return true; } if (top && /^#try-it/.test(location.hash)) { const s = SIMPAGES[location.hash === "#try-it-2" ? 31 : n]; if (s) { location.replace(base + s); return true; } } }
+  function lesson() {
+    const w = $(".where[data-lesson]"); if (!w) return; const n = +w.dataset.chapter, k = w.dataset.lesson; store.set("last", n); store.set("page", location.pathname.replace(new URL(base).pathname, ""));
+    const v = w.dataset.video; if (v) times(v);
+    const f = el("div", "finish"), l = el("label", "s-opt"), c = el("input"); c.type = "checkbox"; c.checked = finished().includes(`${n}-${k}`); c.onchange = () => { const s = new Set(finished()); c.checked ? s.add(`${n}-${k}`) : s.delete(`${n}-${k}`); store.set("lessons", [...s]); }; l.append(c, k === "quiz" ? "I finished this chapter’s quiz" : "I finished this lesson"); f.append(l); $(".md-content__inner").append(f);
+  }
+  const times = v => $$("h3[data-t]").forEach(h => { const u = new URL(v), t = +h.dataset.t; u.searchParams.set("t", t + "s"); const a = el("a", "watch", `Watch at ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`); a.href = u.href; h.append(" ", a); });
   function chapter() {
     const top = $(".chapter-top"); if (!top) return; const n = +top.dataset.chapter, news = SYSTEM_NEWS(n), box = $(".chapter-map", top); store.set("last", n);
     const m = el("div"), txt = n === 1 ? "The app you will build starts with these parts." : news.length ? `New in the app: <mark>${news.join("</mark> and <mark>")}</mark>` : "";
     if (txt) { box.append(el("p", "", txt), m); systemMap(m, n); } else { const d = el("details", "", "<summary>See the messaging app so far</summary>"); d.append(m); box.append(d); let on; d.addEventListener("toggle", () => { if (!on) { on = 1; systemMap(m, n); } }); }
-    const v = top.dataset.video; if (v) $$("h3[data-t]").forEach(h => { const u = new URL(v), t = +h.dataset.t; u.searchParams.set("t", t + "s"); const a = el("a", "watch", `Watch at ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`); a.href = u.href; h.append(" ", a); });
-    const f = el("div", "finish"), l = el("label", "s-opt"), c = el("input"); c.type = "checkbox"; c.checked = store.get("done", []).includes(n); c.onchange = () => { const s = new Set(store.get("done", [])); c.checked ? s.add(n) : s.delete(n); store.set("done", [...s]); }; l.append(c, "I finished this chapter"); f.append(l); $(".md-content__inner").append(f);
+    if (top.dataset.video) times(top.dataset.video);
+    $$(".lessons li").forEach((li, i) => { const all = pages(n); if (finished().includes(all[i])) li.append(el("span", "done-mark", " ✓ finished")); });
   }
   function zoom() {
     const d = el("dialog", "zoom"), x = el("button", "s-btn", "Close"), w = el("div"); x.type = "button"; x.onclick = () => d.close(); d.append(x, w); d.addEventListener("click", e => { if (e.target === d) d.close(); }); D.body.append(d);
@@ -36,27 +46,23 @@
   function home() {
     const box = $("#grow-map"); if (!box) return; const m = systemMap(box, 1, { fixed: true }), r = $("#grow"), o = $("#grow-text");
     const f = () => { m.chapter = +r.value; m.draw(); const n = SYSTEM_NEWS(m.chapter), t = CHAPTERS[m.chapter]; o.textContent = `Chapter ${r.value}: ${t}. ` + (r.value === "1" ? "Two phones, one server and one database." : n.length ? "New: " + n.join(", ") + "." : "No new boxes. You make the existing ones better."); r.setAttribute("aria-valuetext", o.textContent); m.hint(SYSTEM_HINT(m.chapter)); }; r.addEventListener("input", f); f(); $("#send").onclick = () => m.send(m.route());
-    const last = store.get("last"), a = $("#start"), done = store.get("done", []); if (last > 1) { a.href = `chapters/ch${String(last).padStart(2, "0")}/`; a.textContent = `Continue with chapter ${last}`; }
-    $$('a[href*="chapters/ch"]', $(".md-content__inner")).forEach(x => { if (x !== a && done.includes(+x.href.match(/ch(\d+)/)[1])) x.after(el("span", "done-mark", " ✓ finished")); });
+    const last = store.get("last"), a = $("#start"), page = store.get("page"); if (page) { a.href = page; a.textContent = `Continue in chapter ${last}`; } else if (last > 1) { a.href = `chapters/ch${String(last).padStart(2, "0")}/`; a.textContent = `Continue with chapter ${last}`; }
+    $$('a[href*="chapters/ch"]', $(".md-content__inner")).forEach(x => { if (x !== a && whole(+x.href.match(/ch(\d+)/)[1])) x.after(el("span", "done-mark", " ✓ finished")); });
     const h = $("#contents"), w = el("div", "home-contents"); let g, e = h.nextElementSibling; h.after(w); while (e && !e.classList.contains("small")) { const nx = e.nextElementSibling; if (e.tagName === "H3") { g = el("div"); w.append(g); } (g || w).append(e); e = nx; }
   }
   const chip = (id, go) => { const s = state()[id], b = el("button", "idea" + (s ? " " + s : "")); b.type = "button"; b.textContent = I[id][0]; b.title = s === "ok" ? "You answered this correctly" : s === "miss" ? "You missed this one" : ""; b.dataset.id = id; b.onclick = () => go(id); return b; };
-  function ideas() {
-    const box = $("#idea-view"); if (!box) return; const top = el("div", "ideas-top"), L = el("div"), M = el("div", "main"), R = el("div"); M.setAttribute("aria-live", "polite"); top.append(L, M, R); const all = el("div"); box.replaceChildren(top, el("h2", "", "All ideas"), el("p", "", "A tick means you answered its question correctly. An exclamation mark means you missed it."), all);
-    const go = (id, scroll) => { const i = I[id]; const fill = (e, t, l, none) => { e.replaceChildren(el("h3", "", t)); l && l.length ? l.forEach(k => e.append(chip(k, go))) : e.append(el("p", "", none)); }; fill(L, "Learn first", i[2], "Nothing. You can start here."); fill(R, "Helps you understand", leads[id], "This is the end of a path."); M.replaceChildren(el("h2", "", i[0]), el("p", "", i[3])); const a = el("a", "s-btn", `Read it in ${ch(i[1])}`); a.href = url(id); M.append(a); $$(".idea", all).forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id)); history.replaceState(null, "", "#" + id); if (scroll !== false && top.getBoundingClientRect().top < 0) top.scrollIntoView(); };
-    for (const n in CHAPTERS) { const r = el("div", "idea-row"), c = el("div"); r.append(el("strong", "", `${n}. ${CHAPTERS[n]}`), c); for (const k in I) if (I[k][1] == n) c.append(chip(k, go)); all.append(r); }
-    go(I[location.hash.slice(1)] ? location.hash.slice(1) : "load-balancer", false);
-  }
+  /* The address of the old idea map leads to the learning graph. */
+  function ideas() { if ($("#idea-view")) location.replace(base + "learning-graph/" + location.hash); }
   function review() {
     const box = $("#review-view"); if (!box) return; const st = state(), miss = Object.keys(st).filter(k => st[k] === "miss" && I[k]), ok = Object.keys(st).filter(k => st[k] === "ok").length; box.replaceChildren();
-    if (!miss.length) { box.append(el("p", "", ok ? `Nothing to review. You know ${ok} idea${ok > 1 ? "s" : ""} so far.` : "You have not answered any questions yet. Each chapter ends with three.")); const a = el("a", "s-btn", "Go to the book"); a.href = base; box.append(a); return; }
+    if (!miss.length) { box.append(el("p", "", ok ? `Nothing to review. You know ${ok} idea${ok > 1 ? "s" : ""} so far.` : "You have not answered any questions yet. Most lessons end with one, and each chapter ends with three.")); const a = el("a", "s-btn", "Go to the book"); a.href = base; box.append(a); return; }
     box.append(el("p", "", `You know ${ok} idea${ok === 1 ? "" : "s"}. ${miss.length === 1 ? "One needs" : miss.length + " need"} another look. Start at the top, because later ideas build on earlier ones.`));
-    miss.sort((a, b) => I[a][1] - I[b][1]).forEach(k => { const i = I[k], d = el("div", "rev"), r = el("a", "s-btn", `Read it in ${ch(i[1])}`), b = el("button", "s-btn alt", "I know it now"); d.append(el("h3", "", i[0]), el("p", "", i[3])); const need = i[2].filter(x => st[x] !== "ok"); if (need.length) { const p = el("p", "", "Make sure you know these first: "); need.forEach(x => p.append(chip(x, y => { location.href = base + "ideas/#" + y; }))); d.append(p); } r.href = url(k); b.type = "button"; b.onclick = () => { const s = state(); s[k] = "ok"; store.set("ideas", s); review(); }; const w = el("div", "s-row"); w.append(r, b); d.append(w); box.append(d); });
+    miss.sort((a, b) => I[a][1] - I[b][1]).forEach(k => { const i = I[k], d = el("div", "rev"), r = el("a", "s-btn", `Read it in ${ch(i[1])}`), b = el("button", "s-btn alt", "I know it now"); d.append(el("h3", "", i[0]), el("p", "", i[3])); const need = i[2].filter(x => st[x] !== "ok"); if (need.length) { const p = el("p", "", "Make sure you know these first: "); need.forEach(x => p.append(chip(x, y => { location.href = base + "learning-graph/#" + y; }))); d.append(p); } r.href = url(k); b.type = "button"; b.onclick = () => { const s = state(); s[k] = "ok"; store.set("ideas", s); review(); }; const w = el("div", "s-row"); w.append(r, b); d.append(w); box.append(d); });
   }
   function lists() {
-    const l = $("#sim-list"); if (l) { l.replaceChildren(); Object.keys(SIMS).sort((a, b) => (a == 31 ? 29.5 : a) - (b == 31 ? 29.5 : b)).forEach(n => { const c = n == 31 ? 29 : n, d = el("div", "sim-card"), a = el("a", "", SIMS[n].title); a.href = `${base}chapters/ch${String(c).padStart(2, "0")}/#try-it${n == 31 ? "-2" : ""}`; d.append(a, el("br"), `Chapter ${c}. ${SIMS[n].intro}`); l.append(d); }); }
+    const l = $("#sim-list"); if (l) { l.replaceChildren(); Object.keys(SIMS).sort((a, b) => (a == 31 ? 29.5 : a) - (b == 31 ? 29.5 : b)).forEach(n => { const c = n == 31 ? 29 : n, d = el("div", "sim-card"), a = el("a", "", SIMS[n].title); a.href = base + SIMPAGES[n]; d.append(a, el("br"), `Chapter ${c}. ${SIMS[n].intro}`); l.append(d); }); }
     const g = $("#gsearch"); if (g) g.addEventListener("input", () => { const q = g.value.trim().toLowerCase(); let n = 0; $$(".gloss>div").forEach(d => { const hit = d.textContent.toLowerCase().includes(q); d.hidden = !hit; n += hit; }); $("#gnone").hidden = n > 0; });
   }
-  function start() { chapter(); sims(); const two = $$(".sim")[1]; if (two) two.id = "try-it-2"; quiz(); zoom(); terms(); home(); ideas(); review(); lists(); if (/^#try-it/.test(location.hash)) { const t = D.getElementById(location.hash.slice(1)); t && t.scrollIntoView(); } }
+  function start() { if (oldAddress()) return; chapter(); lesson(); sims(); quiz(); zoom(); terms(); home(); ideas(); review(); lists(); if (/^#try-it/.test(location.hash)) { const t = D.getElementById(location.hash.slice(1)); t && t.scrollIntoView(); } }
   D.readyState === "loading" ? D.addEventListener("DOMContentLoaded", start) : start();
 })();

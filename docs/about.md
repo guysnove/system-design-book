@@ -5,7 +5,7 @@ hide: [navigation]
 
 # About this book
 
-This book goes with the 30-chapter video course "System Design: From Zero to Advanced" by Guysnove. The text comes from the spoken lessons, and the pictures are the slides from the videos. The simulations, quizzes, idea map and glossary were made for the book.
+This book goes with the 30-chapter video course "System Design: From Zero to Advanced" by Guysnove. The text comes from the spoken lessons, and the pictures are the slides from the videos. Slides that hold only words, such as tables and lists, are shown as real text. The simulations, questions, learning graph and glossary were made for the book.
 
 The course and this book were made with the help of AI (Claude). If you find a mistake, please report it on the book's GitHub page.
 
@@ -29,9 +29,9 @@ This book is independent. It is not connected with or approved by any company it
 - **Data platforms and AI:** Apache Spark documentation, Google Cloud's MLOps guides
 - **Design interviews:** The System Design Primer
 
-## Inspiration
+## Thanks to Dan McCreary
 
-The idea of building a textbook around a map of connected ideas comes from Dan McCreary's [Intelligent Textbooks](https://github.com/dmccreary/intelligent-textbooks) project. The text, pictures and code here are our own.
+The [learning graph](learning-graph.md) follows the method and the file format of [Dan McCreary](https://github.com/dmccreary), from his work [Building Intelligent Textbooks With AI](https://dmccreary.github.io/intelligent-textbooks/) and his [Agent Skills for Intelligent Textbooks](https://github.com/dmccreary/ibook-skills). His books also gave the idea for the page of [common questions](questions.md). His work has the license [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), and the learning graph of this book has the same license. The other text, pictures and code were made for this book.
 
 ## Where the numbers come from
 
