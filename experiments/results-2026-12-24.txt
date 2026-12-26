@@ -1,0 +1,37 @@
+Re-run on 24 December 2026. Linux, 2 processor cores, Python 3.13.18.
+
+== ch06_index
+without index: SCAN posts -> 14 rows in 32.310 ms
+with index:    SEARCH posts USING INDEX idx_posts_user (user_id=?) -> 14 rows in 0.068 ms
+
+== ch08_load_balancing
+round robin        p50   50 ms   p95  360 ms   p99  567 ms
+least connections  p50   50 ms   p95  132 ms   p99  301 ms
+
+== ch10_quorum
+W=1 R=1  W+R>N: False  stale reads:  66.6%
+W=1 R=2  W+R>N: False  stale reads:  33.3%
+W=2 R=1  W+R>N: False  stale reads:  33.5%
+W=2 R=2  W+R>N: True   stale reads:   0.0%
+W=3 R=1  W+R>N: True   stale reads:   0.0%
+
+== ch11_hashing
+hash modulo N:      80.1% of keys move
+consistent hashing: 19.4% of keys move
+
+== ch19_password_hash
+scrypt (n=16384, r=8, p=1): 41 ms each, about 24 guesses per second
+SHA-256:                    about 1.6 million guesses per second
+
+== chat_service (pytest)
+5 passed in 0.45s
+
+== ch30_load_test, first run
+  1 clients:   642 requests/s | one send+read: mean    3.1  median    3.0  p95    3.9  p99    5.3 ms | Little's law:    3.1 ms | errors 0
+ 10 clients:   948 requests/s | one send+read: mean   20.0  median   12.5  p95   56.8  p99   93.6 ms | Little's law:   21.1 ms | errors 0
+ 50 clients:   585 requests/s | one send+read: mean  166.0  median  126.8  p95  433.5  p99  724.7 ms | Little's law:  171.0 ms | errors 0
+
+== ch30_load_test, second run
+  1 clients:   642 requests/s | one send+read: mean    3.1  median    3.0  p95    4.0  p99    4.9 ms | Little's law:    3.1 ms | errors 0
+ 10 clients:   943 requests/s | one send+read: mean   19.7  median   12.5  p95   55.5  p99   83.6 ms | Little's law:   21.2 ms | errors 0
+ 50 clients:   500 requests/s | one send+read: mean  195.8  median  151.1  p95  512.0  p99  808.3 ms | Little's law:  199.9 ms | errors 0

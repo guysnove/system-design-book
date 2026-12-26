@@ -33,6 +33,22 @@ This book is independent. It is not connected with or approved by any company it
 
 The idea of building a textbook around a map of connected ideas comes from Dan McCreary's [Intelligent Textbooks](https://github.com/dmccreary/intelligent-textbooks) project. The text, pictures and code here are our own.
 
+## Where the numbers come from
+
+- **Results from small programs** come from programs that were really run while the lessons were made. Six of them were run again in December 2026, and you can [run them yourself](https://github.com/guysnove/system-design-book/tree/main/experiments).
+- **Prices, user numbers and capacities** of the example apps are made up for teaching. Always check current prices, and measure your own system.
+- **Facts about real companies** in chapter 25 come from what those companies and their investors have published.
+
+These sources were used to check key facts:
+
+- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) (chapter 5)
+- [Apache Cassandra: Dynamo architecture](https://cassandra.apache.org/doc/stable/cassandra/architecture/dynamo.html) (chapter 10)
+- [RFC 9562: Universally Unique IDentifiers](https://www.rfc-editor.org/rfc/rfc9562) (chapter 11)
+- [Microsoft: Saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) (chapter 12)
+- [DORA: software delivery performance metrics](https://dora.dev/guides/dora-metrics/) (chapter 17)
+- [OWASP Top 10: 2025](https://owasp.org/Top10/2025/0x00_2025-Introduction/) (chapter 19)
+- [Sequoia Capital: four numbers about WhatsApp](https://sequoiacap.com/article/four-numbers-that-explain) (chapter 25)
+
 The fonts are Atkinson Hyperlegible and Bricolage Grotesque, both under the SIL Open Font License.
 
 ## About the author

@@ -160,7 +160,7 @@
   name: "Little's Law"
   chapter: 4
   needs: [throughput, latency]
-  meaning: "Requests in progress = arrival rate × time each one takes."
+  meaning: "Requests in progress = arrival rate × the average time each one takes."
   link: chapters/ch04.md#s19
 - id: capacity-estimate
   name: "Capacity estimate"
@@ -388,7 +388,7 @@
   name: "Quorum"
   chapter: 10
   needs: [strong-consistency, eventual-consistency]
-  meaning: "Requiring enough replicas to answer. If W + R is greater than N, a read always meets the latest write."
+  meaning: "Requiring enough replicas to answer. If W + R is greater than N, a read always meets a copy with the latest completed write."
   link: chapters/ch10.md#s29
 - id: cap
   name: "CAP theorem"
@@ -436,7 +436,7 @@
   name: "Saga"
   chapter: 11
   needs: [two-phase-commit, at-least-once]
-  meaning: "A chain of small local steps. If one fails, earlier steps are undone by \"compensating\" steps."
+  meaning: "A chain of small local steps. If one fails, earlier steps that can be undone are reversed by \"compensating\" steps."
   link: chapters/ch11.md#s35
 - id: microservices
   name: "Microservices"
