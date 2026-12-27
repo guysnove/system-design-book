@@ -67,7 +67,7 @@ Defenses: mark cookies Same Site lax or strict, so browsers don’t send them on
 
 Server-side request forgery, or SSRF, is especially dangerous in the cloud. Our messaging app generates link previews: when you paste a URL, a server fetches it. An attacker pastes a URL pointing not to a website, but to an internal address.
 
-<figure markdown="span">![Picture: Server-side request forgery (SSRF). It shows: Cloud metadata 169.254.169.254; temporary credentials!; eview http://169.254.169.254/.; Attacker; Link-preview service; fetches any URL it’s given; Internal admin API](../../assets/fig/19-40.webp){ width=1280 height=558 loading=lazy }</figure>
+<figure markdown="span">![An attacker asks a link-preview service to open an internal address. The service opens any address it is given. So the attacker can reach the cloud metadata, with temporary credentials, and the internal admin API.](../../assets/fig/19-40.webp){ width=1280 height=558 loading=lazy }</figure>
 
 The server, inside our network, happily fetches the cloud metadata service, which can return temporary credentials, or an internal admin API that was never meant to be reachable from outside. A breach at Capital One in 2019 involved this kind of attack.
 
@@ -85,7 +85,7 @@ Defenses: rate limit login attempts, per IP address and per account, for example
 
 A distributed denial of service attack uses thousands of compromised machines, a botnet, to flood a service. The first layer of defense is the edge: providers like Cloudflare, Akamai, and the big clouds absorb huge network floods across hundreds of locations, far more bandwidth than any single company has.
 
-<figure markdown="span">![Picture: Denial of service: defense in layers. It shows: less; much less; Botnet; WAF + rate limits; Edge / DDoS protection; App (autoscaled); 1 million req/s; absorbs network floods; blocks bad patterns; load shedding (Ch 13); Each layer removes some attack traffic before it reaches the next](../../assets/fig/19-42.webp){ width=1280 height=350 loading=lazy }</figure>
+<figure markdown="span">![Four layers against an attack. A botnet sends 1 million requests per second. The edge protection absorbs the floods. The firewall and rate limits block bad patterns. The app grows and drops less important work. Each layer lets less attack traffic through.](../../assets/fig/19-42.webp){ width=1280 height=350 loading=lazy }</figure>
 
 Next, a web application firewall and rate limits block known bad patterns and abusive clients. Then the application itself, autoscaled, with the load shedding from [Chapter 13](../ch13/index.md), protecting its most important work. Each layer removes some attack traffic before the next.
 

@@ -45,7 +45,7 @@ It’s automated end to end, with a human approval before the canary, because a 
 
 Humans and models work best together. Uncertain cases, scores between 0.6 and 0.9, plus user appeals, plus a 1% random sample, go into a review queue, prioritized by impact, for example accounts messaging many people. Reviewers decide each case, and every decision becomes a high-quality label in the label store, feeding the next training run. The random sample keeps quality measurement honest.
 
-<figure markdown="span">![Picture: Humans in the loop: the review queue. It shows: Reviewers; decide + label; ertain + appeals + 1% rand; Spam model; Review queue; score 0.6-0.9 = uncertain; prioritized by impact; Label store; next training run](../../assets/fig/24-29.webp){ width=1280 height=582 loading=lazy }</figure>
+<figure markdown="span">![People help the model. When the spam model is not sure, with a score from 0.6 to 0.9, the message goes to a review queue, together with appeals and 1% random ones. Reviewers decide. Their decisions are stored as labels for the next training.](../../assets/fig/24-29.webp){ width=1280 height=582 loading=lazy }</figure>
 
 This loop, called active learning when the model chooses what humans review, gets the most value from limited human time.
 
@@ -53,7 +53,7 @@ This loop, called active learning when the model chooses what humans review, get
 
 Let’s put the spam system together. On the send path, the fast model decides inline in about 12 milliseconds, using features from the feature store. A deeper model runs asynchronously, and can act seconds later. Uncertain cases and appeals go to the review queue, producing labels. A weekly retraining pipeline builds new versions, which pass through shadow and canary.
 
-<figure markdown="span">![Picture: Putting the spam system together. It shows: Fast model (inline); Feature store; 12 ms; new version; Chat send path; Weekly retrain; shadow canary; labels; uncertain; Deep model (async); Review queue; seconds later; Monitoring; drift, precision](../../assets/fig/24-30.webp){ width=1280 height=556 loading=lazy }</figure>
+<figure markdown="span">![The spam system. When a message is sent, a fast model with the feature store checks it in 12 ms. Seconds later a deeper model checks it again, and sends uncertain cases to a review queue. The labels from there are used to train a new version every week. Monitoring watches the quality.](../../assets/fig/24-30.webp){ width=1280 height=556 loading=lazy }</figure>
 
 And monitoring watches drift and precision throughout. Every part of our opening story’s failure now has a defense: drift is detected, skew is prevented, and quality is measured.
 

@@ -21,7 +21,7 @@ Results are ready in seconds, which matters for fraud detection, abuse detection
 
 Big batch processing grew from an idea Google published in 2004, called MapReduce. Split the input into chunks, and give each chunk to a worker. In the map step, each worker turns each record into key value pairs: for a message log line, the key is the day and country, and the value is one.
 
-<figure markdown="span">![Picture: MapReduce: the idea behind big batch processing. It shows: Map x4; Shuffle; Reduce; Input: 1M log lines; line › (day, country), 1; group by key; sum per key; split into 4 chunks](../../assets/fig/23-21.webp){ width=1280 height=159 loading=lazy }</figure>
+<figure markdown="span">![MapReduce. An input of 1 million log lines is split into 4 parts. Four map workers turn each line into a day, a country and the number 1. Shuffle groups the same keys together. Reduce adds the numbers for each key.](../../assets/fig/23-21.webp){ width=1280 height=159 loading=lazy }</figure>
 
 In the shuffle step, all pairs with the same key are brought together, on the same machine. In the reduce step, each key’s values are combined, here summed. The beauty is that map and reduce are simple functions, while the framework handles distribution, retries, and machine failures, so the same code runs on four workers or 4,000. Hadoop made this popular; today Apache Spark is the usual tool.
 
@@ -83,7 +83,7 @@ Write the result, overwriting that day’s partition only, so the job is idempot
 
 Real batch pipelines have many steps with dependencies. They are described as a DAG, a directed acyclic graph: tasks connected by arrows, with no cycles. At two in the morning, load raw events, and load a database snapshot. Then clean and deduplicate the events. Join users with events, but only after both inputs are ready.
 
-<figure markdown="span">![Picture: Orchestrating batch pipelines: DAGs. It shows: Load raw events; Clean & dedupe; Daily metrics; 02:00; Join users events; Load DB snapshot; Data quality checks; block publish if failing](../../assets/fig/23-26.webp){ width=1280 height=461 loading=lazy }</figure>
+<figure markdown="span">![Tasks with an order. At 02:00 two tasks start: load the raw events, then clean them; and load a snapshot of the database. When both are ready, users and events are joined. Then the daily metrics are calculated, and the data quality is checked. If a check fails, nothing is published.](../../assets/fig/23-26.webp){ width=1280 height=461 loading=lazy }</figure>
 
 Then compute daily metrics, and run data quality checks that can block publishing if something looks wrong. An orchestrator, such as Apache Airflow, Dagster, or Prefect, runs the DAG: in the right order, with retries, alerts, and a history of every run.
 

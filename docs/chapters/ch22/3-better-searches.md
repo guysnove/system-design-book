@@ -13,7 +13,7 @@ lesson: 3
 
 Autocomplete suggests queries as you type, so it must answer within a few tens of milliseconds, after almost every keystroke. The app waits briefly after each key, about a hundred milliseconds, called debouncing, so a fast typist doesn’t send a request for every letter.
 
-<figure markdown="span">![Picture: Autocomplete: answering after every keystroke. It shows: Prefix table / trie; kub › top 10 completions; in-memory, ‹ 10 ms; Typing ‘kub’; Suggest service; debounce ~100 ms; prefix › top queries; Built offline from popular past queries; refreshed hourly; filtered for safety](../../assets/fig/22-17.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Autocomplete. Someone types kub, and the app waits about 100 ms before it asks. The suggest service looks up the letters in a table in memory, which holds the top 10 completions, in less than 10 ms. The table is built from popular searches, renewed every hour, and filtered for safety.](../../assets/fig/22-17.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The suggest service looks up the prefix, “kub”, in an in-memory structure such as a trie, or a simple table of prefixes, each holding its top completions, ranked by how often people searched them: kubernetes basics, then kubernetes networking. This table is built offline from popular past queries, refreshed hourly, and filtered to remove offensive or private suggestions. Precomputing the answers is what makes autocomplete fast.
 

@@ -23,7 +23,7 @@ QUIC builds its own reliability, but per stream, so a lost packet only delays it
 
 Let’s picture the problem HTTP/3 fixes. With HTTP/2, three responses, an image, a script, and some text, share one TCP connection. But TCP only knows about one ordered stream of bytes.
 
-<figure markdown="span">![Picture: Head-of-line blocking, pictured. It shows: HTTP/2 over TCP: one; ordered byte stream; A lost packet in A blocks B; and C too; Stream A: image; packet lost; HTTP/3 over QUIC: each; stream ordered separately; Stream B: script; Only A waits; B and C are; waiting…; delivered](../../assets/fig/02-21.webp){ width=1280 height=447 loading=lazy }</figure>
+<figure markdown="span">![A server sends three streams to a browser: an image, a script and text. A packet of the image stream is lost. With HTTP/2 over TCP, the script and the text must wait too. With HTTP/3 over QUIC, only the image waits.](../../assets/fig/02-21.webp){ width=1280 height=447 loading=lazy }</figure>
 
 If a packet belonging to the image is lost, TCP refuses to hand over anything that came after it, even the complete script and text, until the lost packet is resent. That is called head-of-line blocking. QUIC keeps each stream’s order separately. A lost packet in the image stream only delays the image. The script and the text are delivered immediately.
 
@@ -71,7 +71,7 @@ Now both sides exchange small messages in either direction, whenever they like. 
 
 Now two numbers that every system designer must understand: latency and [bandwidth](../../glossary.md#bandwidth){.term}. Picture a water pipe. Latency is how long it takes for the first drop to travel from one end to the other. It is a delay, measured in milliseconds.
 
-<figure markdown="span">![Picture: Latency vs bandwidth. It shows: Latency: how long one bit; takes to arrive (delay); Bandwidth: how many bits per; second fit (capacity); Round trip time (RTT) = there; and back; Receiver; Small messages: latency; matters most - Big files:; bandwidth matters most](../../assets/fig/02-24.webp){ width=1280 height=372 loading=lazy }</figure>
+<figure markdown="span">![One arrow from a sender to a receiver. Latency is how long one bit takes to arrive. Bandwidth is how many bits fit each second. For small messages latency matters most, and for big files bandwidth matters most.](../../assets/fig/02-24.webp){ width=1280 height=372 loading=lazy }</figure>
 
 Bandwidth is how wide the pipe is: how much water, or data, can flow per second, measured in megabits or gigabits per second. A wide pipe does not make the first drop arrive sooner. And a short pipe does not let more water through.
 

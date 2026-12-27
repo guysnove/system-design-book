@@ -13,7 +13,7 @@ lesson: 3
 
 Two words appear in every performance discussion: throughput and latency. Throughput is how many requests the system completes per second. Latency is how long one request takes, from start to finish. They are related, but different. Think of a highway. Latency is how long your car takes to drive from one city to another. Throughput is how many cars arrive per hour.
 
-<figure markdown="span">![Picture: Throughput vs latency. It shows: Throughput: how many; requests finish per second; Latency: how long ONE; request takes; Related, but not the same; thing; Server; 8 workers](../../assets/fig/04-18.webp){ width=1280 height=328 loading=lazy }</figure>
+<figure markdown="span">![Requests go into a server with 8 workers, and responses come out. Throughput is how many requests finish per second. Latency is how long one request takes. They are related, but not the same.](../../assets/fig/04-18.webp){ width=1280 height=328 loading=lazy }</figure>
 
 Adding lanes increases throughput, but does not make your car faster. And if the highway gets too busy, traffic jams make every car slower. A system can have high throughput and terrible latency, or the reverse. Requirements usually specify both.
 

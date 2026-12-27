@@ -13,7 +13,7 @@ lesson: 2
 
 A queue delivers each message to one consumer. But often, several different services care about the same event. When an order is placed, the email service, the warehouse, and analytics all need to know. Publish-subscribe, or pub-sub, solves this. The producer publishes to a topic. Every subscriber to that topic receives its own copy of every message.
 
-<figure markdown="span">![Picture: Publish-subscribe: one event, many listeners. It shows: Email service; Warehouse service; OrderPlaced; TOPIC; Order service; Topic: order-events; publishes; Analytics service; Fraud check (new!)](../../assets/fig/09-11.webp){ width=1280 height=711 loading=lazy }</figure>
+<figure markdown="span">![The order service publishes one OrderPlaced event to a topic. Four services each get their own copy: email, warehouse, analytics, and a new fraud check. The order service did not have to change for the new one.](../../assets/fig/09-11.webp){ width=1280 height=711 loading=lazy }</figure>
 
 The email service sends a receipt, the warehouse prepares a parcel, and analytics records the sale, each at its own pace. Now the company adds a fraud checking service. It simply subscribes to the same topic. The order service is not changed at all. It does not even know the fraud service exists.
 
@@ -31,7 +31,7 @@ Commands, which ask for something to be done, are named like instructions: pack 
 
 What if a user asks for something slow, like a 40-second sales report, but still needs the result? Use asynchronous request-reply. The API puts a job on a queue and immediately answers 202, accepted, with a status address for this job. A worker generates the report.
 
-<figure markdown="span">![Picture: Asynchronous request-reply. It shows: POST /reports; GenerateReport job 55; 202 Accepted - status at /reports/55; take job 55 (takes 40 s); GET /reports/55 › ‘running’; job 55 done › file URL; GET /reports/55 › ‘ready’ + link](../../assets/fig/09-13.webp){ width=1280 height=497 loading=lazy }</figure>
+<figure markdown="span">![A long report as a background job. The page asks the API for a report. The API puts job 55 in a queue and answers at once: accepted. A worker takes the job, which needs 40 seconds. The page asks for the status and hears: running. When the worker is done, the page asks again and gets a link to the file.](../../assets/fig/09-13.webp){ width=1280 height=497 loading=lazy }</figure>
 
 Meanwhile, the user interface checks the status address every few seconds, seeing running, and finally ready, with a link to the file. Instead of polling, the server could also notify the client through a WebSocket or a webhook, as in Chapters 2 and 5. This pattern keeps the API fast and the workers scalable, while the user still gets their answer.
 
@@ -39,7 +39,7 @@ Meanwhile, the user interface checks the status address every few seconds, seein
 
 When pub-sub becomes the main way services communicate, we call it event-driven architecture. Services announce what happened, order placed, payment succeeded, through an event backbone. Other services react to the events they care about. Inventory reacts to order placed. Shipping reacts to payment succeeded. Notifications react to both. No central program tells everyone what to do.
 
-<figure markdown="span">![Picture: Event-driven architecture. It shows: Inventory; Orders; OrderPlaced; Event backbone; Shipping; Kafka / RabbitMQ / cloud bus; PaymentSucceeded; Payments; Notifications](../../assets/fig/09-14.webp){ width=1280 height=622 loading=lazy }</figure>
+<figure markdown="span">![The orders service sends OrderPlaced events, and the payments service sends PaymentSucceeded events, to an event backbone such as Kafka or RabbitMQ. From there the events go to the inventory, shipping and notifications services. The services don’t call each other directly.](../../assets/fig/09-14.webp){ width=1280 height=622 loading=lazy }</figure>
 
 The benefits are loose coupling and easy extension. The costs: the overall flow of a business process is no longer visible in one place, it is spread across many reactions. Debugging requires tracing events across services, which [Chapter 18](../ch18/index.md) covers, and designing events carefully becomes as important as designing APIs.
 

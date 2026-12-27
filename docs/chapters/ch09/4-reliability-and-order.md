@@ -27,7 +27,7 @@ Kafka offers exactly-once features within its own system, but once your consumer
 
 Let’s see exactly why duplicates happen. The broker delivers a message. The consumer updates the database, marking order 7731 as paid. Then, before it sends the acknowledgment, it crashes. From the broker’s point of view, the message was never confirmed, so after a timeout, it redelivers it. A second consumer receives the same message, and processes it again.
 
-<figure markdown="span">![Picture: Why duplicates happen: the acknowledgment window. It shows: deliver PaymentSucceeded #88; mark order 7731 PAID; CRASH before sending ack; no ack within 30 s › redeliver; deliver PaymentSucceeded #88 again; mark PAID again? send 2nd email?](../../assets/fig/09-25.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Why a message can arrive twice. The broker delivers payment message 88. The consumer marks order 7731 as paid, but crashes before it confirms. After 30 seconds without a confirmation, the broker delivers the message again. Now the consumer must not send a second email.](../../assets/fig/09-25.webp){ width=1280 height=444 loading=lazy }</figure>
 
 If processing means setting a status to paid, no harm is done. But if it means sending an email, the customer gets two. If it means charging a card, the customer pays twice. The opposite order, acknowledge first and then process, would avoid duplicates but lose messages whenever a consumer crashed. There is no ordering that avoids both problems. So we design consumers to be idempotent.
 
@@ -113,7 +113,7 @@ Already paid? Do nothing. Notice the check makes the consumer idempotent and saf
 
 Not all messages are equally urgent. If a million newsletter emails sit in the same queue as a one-time login code, the login code may wait hours, and the user gives up. The simplest fix is separate queues by priority, each with its own reserved workers.
 
-<figure markdown="span">![Picture: Priorities: separate queues for urgent work. It shows: seconds; urgent (password reset, OTP); rgent workers; always reserved; Notification producer; hours ok; Bulk workers; bulk (newsletters); 1,000,000 waiting](../../assets/fig/09-30.webp){ width=1280 height=512 loading=lazy }</figure>
+<figure markdown="span">![A notification producer uses two queues. Urgent messages, such as password resets, have their own workers and leave within seconds. Newsletters go to a bulk queue, where a million may wait for hours. The newsletters cannot slow down the urgent messages.](../../assets/fig/09-30.webp){ width=1280 height=512 loading=lazy }</figure>
 
 Urgent messages like password resets and one-time codes go to a small, fast lane, and bulk work goes to its own lane. Some brokers, like RabbitMQ, also support priority levels within a queue, but separate queues are easier to reason about and monitor. This is the same idea as an express lane at the supermarket.
 
@@ -121,7 +121,7 @@ Urgent messages like password resets and one-time codes go to a small, fast lane
 
 Some messages can never be processed: a missing field, a value that breaks the code, an order that refers to a deleted product. These are called poison messages. If the consumer keeps retrying, a poison message can block the queue and waste resources forever.
 
-<figure markdown="span">![Picture: Dead-letter queues and poison messages. It shows: order-events.DLQ; parked, not lost; after max attempts; inspect, fix, replay; order-events; Consumer; fails 5 times; Alert: DLQ; Engineer](../../assets/fig/09-31.webp){ width=1280 height=590 loading=lazy }</figure>
+<figure markdown="span">![A consumer takes a message from the order-events queue and fails 5 times. The message moves to a dead-letter queue, where it is parked and not lost. An alert tells an engineer, who looks at it, fixes the problem, and sends it again.](../../assets/fig/09-31.webp){ width=1280 height=590 loading=lazy }</figure>
 
 So after the maximum attempts, the broker or consumer moves it to a dead-letter queue, a separate queue for messages that could not be processed. The main queue keeps flowing. The message is parked, not lost. Then people get involved. An alert fires whenever the dead-letter queue is not empty.
 
@@ -133,7 +133,7 @@ An engineer inspects the message and the error, fixes the bug or the data, and r
 
 Does order matter? Often, yes. For one order, the events created, paid, and cancelled must be applied in that sequence. Applying cancelled before paid could leave the order in the wrong final state. But with competing consumers, order breaks easily. Worker one takes created, worker two takes paid. Worker one is slow, so paid is processed before created.
 
-<figure markdown="span">![Picture: Message ordering. It shows: Worker 1; slow: handles ‘Created’; Order service; Queue; Paid processed before Created!; Created, Paid, Cancelled; Worker 2; fast: handles](../../assets/fig/09-32.webp){ width=1280 height=455 loading=lazy }</figure>
+<figure markdown="span">![One queue holds the events Created, Paid and Cancelled of an order. Worker 1 takes Created and is slow. Worker 2 takes Paid and is fast. So Paid is processed before Created, in the wrong order.](../../assets/fig/09-32.webp){ width=1280 height=455 loading=lazy }</figure>
 
 Retries break order too: a failed message is retried after later ones have succeeded. Parallelism and strict ordering fight each other. The question is: how much order do we really need?
 
@@ -141,7 +141,7 @@ Retries break order too: a failed message is retried after later ones have succe
 
 The standard solution is ordering per key, rather than global ordering. In Kafka, the producer attaches a key to each message, here the order ID. The key is hashed to choose a partition, so every event for order 7731 lands in the same partition, partition two, in the order sent.
 
-<figure markdown="span">![Picture: Ordering per key: partitions. It shows: TOPIC; Partition O; Consumer A; hash › 1; Producer; Partition 1; Consumer B; key = order\_id; order-7732 events; hash › 2; in order; Partition 2; Consumer C; order-7731, 7733 events](../../assets/fig/09-33.webp){ width=1280 height=560 loading=lazy }</figure>
+<figure markdown="span">![The producer uses the order ID as the key. A hash of the key chooses the partition: events of order 7732 go to partition 1, and events of orders 7731 and 7733 go to partition 2. Each partition has one consumer, so the events of one order stay in order.](../../assets/fig/09-33.webp){ width=1280 height=560 loading=lazy }</figure>
 
 Within a consumer group, each partition is read by exactly one consumer at a time, in order. So all events for one order are processed in sequence, while different orders are processed in parallel by different consumers. We get order where it matters, and parallelism everywhere else.
 

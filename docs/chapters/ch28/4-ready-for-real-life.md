@@ -65,7 +65,7 @@ If it fails, the instance is removed from the load balancer, but not restarted. 
 
 Every deployment from [Chapter 17](../ch17/index.md) stops old instances, so each one must stop gracefully. The orchestrator sends a polite stop signal, SIGTERM. The instance immediately reports not ready, and the load balancer stops sending it new requests. It finishes the requests already in progress, up to a limit, say 20 seconds.
 
-<figure markdown="span">![Picture: Graceful shutdown during a deploy. It shows: SIGTERM (please stop); readiness › false; health check fails › stop sending new requests; finish in-flight requests (max 20 s); flush logs/metrics, close DB pool, commit queue offsets; exit 0; SIGKILL only if still running after the grace period)](../../assets/fig/28-33.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Stopping politely. The orchestrator asks the chat instance to stop. The instance says that it is not ready any more, so the load balancer sends no new requests. It finishes the open requests, for at most 20 seconds, writes its last logs, closes its connections, and ends. Only if it is still running after that time, it is stopped by force.](../../assets/fig/28-33.webp){ width=1280 height=496 loading=lazy }</figure>
 
 Then it flushes logs and metrics, closes database connections, and commits its queue consumer positions, so no message is processed twice or lost. Finally, it exits cleanly. Only if it’s still running after the grace period is it killed forcefully. Without this, every deployment drops a few requests, small errors that quietly burn the error budget.
 

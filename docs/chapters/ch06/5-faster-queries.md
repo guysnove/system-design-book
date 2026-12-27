@@ -21,7 +21,7 @@ Pulling thousands of rows into the application to filter or count them, when the
 
 Here is a scaling issue that surprises many teams. Opening a database connection is slow, involving a TCP handshake, authentication, and setup, and each open connection uses memory on the database server. Imagine 40 application servers, each running 20 workers, each with its own connection: 800 connections. A database server can struggle with that many. The solution is connection pooling.
 
-<figure markdown="span">![Picture: Connection pooling. It shows: App server 1; App server 2; Connection pool; reuses ~100 connections; PostgreSQL; each connection costs memory; 40 servers](../../assets/fig/06-33.webp){ width=1280 height=510 loading=lazy }</figure>
+<figure markdown="span">![40 app servers connect to one connection pool. The pool uses about 100 connections to PostgreSQL again and again, because each connection costs memory.](../../assets/fig/06-33.webp){ width=1280 height=510 loading=lazy }</figure>
 
 A pool keeps a fixed set of connections open and lends one to each request for as long as it needs it, then takes it back. Pools live inside each application, and for large deployments, in a separate pooling service in front of the database, such as PgBouncer for PostgreSQL.
 
@@ -31,7 +31,7 @@ This is another case of reusing an expensive setup, exactly like reusing HTTP co
 
 Here is the N plus one problem. The app loads 20 posts with one query. Then, in a loop, it fetches the author of each post, one query per post. That is 21 round trips to the database instead of one or two. At 1 millisecond each, 21 milliseconds, and for a page with a hundred items, much worse.
 
-<figure markdown="span">![Picture: The N + 1 query problem. It shows: SELECT  FROM posts LIMIT 20; SELECT name FROM users WHERE id = 1; SELECT name FROM users WHERE id = 2; 18 more single-row queries …; 21 round trips x 1 ms = 21ms; Better: one JOIN, or WHERE id IN (1, 2, …, 20); 1-2 round trips = 2 ms](../../assets/fig/06-34.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![The N plus one problem. The application first asks for 20 posts, and then asks for the author’s name of each post, one by one: 21 round trips, about 21 ms. Better: one JOIN, or one query with all the IDs: 1 or 2 round trips, about 2 ms.](../../assets/fig/06-34.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The fix is to fetch everything at once: a join, or one query asking for all 20 authors with where ID in a list. One or two round trips. This bug is very common with tools that hide SQL behind objects, called ORMs, because a simple loop in the code silently becomes hundreds of queries. Remember the [latency](../../glossary.md#latency){.term} lessons from [Chapter 2](../ch02/index.md): round trips are expensive.
 

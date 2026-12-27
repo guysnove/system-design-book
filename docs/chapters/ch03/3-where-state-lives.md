@@ -13,7 +13,7 @@ lesson: 3
 
 Now one of the most important ideas in system design: state. State is information the system remembers between requests, like what is in your shopping cart. A server is called stateful if it keeps that information in its own memory. Suppose the shopper adds the lamp, and server A remembers the cart in memory. Now we grow and add server B.
 
-<figure markdown="span">![Picture: Stateful servers: the problem. It shows: Request 1 goes to A: cart; saved in A’s memory; Request 2 goes to B: 'your; Server A; cart is empty'; cart in memory: lamp; add lamp; if Arestarts: the cart is gone; Shopper; view cart; Server B; cart in memory: empty](../../assets/fig/03-15.webp){ width=1280 height=503 loading=lazy }</figure>
+<figure markdown="span">![A shopper’s first request, add lamp, goes to server A, which keeps the cart in its own memory. The next request, view cart, goes to server B, where the cart is empty. If server A restarts, the cart is gone.](../../assets/fig/03-15.webp){ width=1280 height=503 loading=lazy }</figure>
 
 The shopper’s next request, view my cart, happens to go to B. B has never seen this shopper. Your cart is empty. Worse, if server A restarts for an update, every cart in its memory disappears. Stateful servers make it hard to add servers, hard to remove them, and hard to survive crashes.
 
@@ -23,7 +23,7 @@ There is a workaround, called sticky [sessions](../../glossary.md#session){.term
 
 The solution is to make the application servers stateless. A stateless server keeps nothing about a user in its own memory between requests. Instead, every request carries what is needed to identify the user, usually a token, and any lasting state, like the cart, is kept in a shared database or cache that all servers can reach.
 
-<figure markdown="span">![Picture: Stateless servers: the solution. It shows: Each request carries who you; are (token); State lives in a shared; database or cache; ServerA; no memory of users; Any server can answer any; request; Shopper; Shared store; Add, remove, restart servers; sends token with every request; carts - sessions; freely; Server B](../../assets/fig/03-16.webp){ width=1280 height=430 loading=lazy }</figure>
+<figure markdown="span">![A shopper sends a token with every request, to server A or server B. Neither server remembers users. Both read carts and sessions from one shared store. So any server can answer any request, and servers can be added, removed or restarted freely.](../../assets/fig/03-16.webp){ width=1280 height=430 loading=lazy }</figure>
 
 Now any server can answer any request. We can add ten servers during a sale, remove them afterwards, and restart them one by one for updates, and no shopper notices. Notice that the state did not disappear. It moved, to a place designed to store it safely.
 
@@ -33,7 +33,7 @@ This is why the rule in modern design is: keep application servers stateless, an
 
 If servers keep no memory, how does the shop know who you are on every request? There are two common methods. In the first, when you log in, the server creates a random session ID, saves it in a shared session store, and sends it to your browser in a cookie.
 
-<figure markdown="span">![Picture: How does a stateless server know who you are?. It shows: POST /login (email + password); save session abc123 › user 981; Set-Cookie: session=abc123; GET /cart (Cookie: session=abc123); who is abc123?; user 981; or: verify a signed token — no lookup needed](../../assets/fig/03-17.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Login with a session. The browser sends the email and password to any app server. The server saves session abc123 for user 981 in the session store, and gives the browser a cookie with abc123. Next time, the browser sends the cookie, and the server asks the store who abc123 is. Another way is a signed token, which needs no lookup.](../../assets/fig/03-17.webp){ width=1280 height=496 loading=lazy }</figure>
 
 From then on, the browser automatically attaches that cookie to every request. Whichever server receives it looks up the session ID in the shared store, and learns that this is user 981. The second method is a signed token. The server puts the user’s ID inside a token and signs it with a secret key.
 

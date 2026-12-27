@@ -13,7 +13,7 @@ lesson: 5
 
 Deep dive C: media. The phone asks the media API for a pre-signed upload address, and uploads directly to a raw bucket, so 75 terabytes a day never pass through our servers. An event triggers processing: malware scanning, resizing images into a few sizes, stripping GPS location data, and [transcoding](../../glossary.md#transcoding){.term} videos into a small ladder, from [Chapter 21](../ch21/index.md).
 
-<figure markdown="span">![Picture: Deep dive C: media. It shows: Media API; Processing; pre-signed URL; scan, resize, strip GPS, transcode; 3 event; WwW; 2 PUT; Phone; Raw bucket; 4 view; Media bucket; lifecycle tiers; CDN; signed URLs](../../assets/fig/30-32.webp){ width=1280 height=662 loading=lazy }</figure>
+<figure markdown="span">![A photo in Relay, in four steps. 1. The phone asks the media API for a special address. 2. It sends the photo straight to a raw bucket. 3. An event starts the processing: scan, resize, remove the GPS data. The result goes to the media bucket, and from there to the CDN. 4. Phones view the photo through the CDN, with signed addresses.](../../assets/fig/30-32.webp){ width=1280 height=662 loading=lazy }</figure>
 
 Results land in a media bucket with lifecycle tiers, served through the CDN with signed addresses, so only chat members can view them. With end-to-end encryption, a later phase, files would be encrypted on the phone before upload, and processing would move onto devices.
 
@@ -37,7 +37,7 @@ If a zone is down, deploys wait until it is back.
 
 Deep dive E: safety. Two layers. On the send path, cheap rules and a fast model, within a 30-millisecond budget, from [Chapter 24](../ch24/index.md), catch obvious spam. Off the critical path, streaming detectors consume message events, looking for patterns like many messages to new contacts in five minutes, from [Chapter 23](../ch23/index.md).
 
-<figure markdown="span">![Picture: Deep dive E: safety and spam. It shows: Inline rules + fast model; 30 ms on send path; TOPIC; message.sent events; Actions; Reviewers; limit - label - review queue; labels › retraining (Ch 24); Streaming detectors; rate of new contacts (Ch 23)](../../assets/fig/30-34.webp){ width=1280 height=489 loading=lazy }</figure>
+<figure markdown="span">![Safety in Relay. Rules and a fast model check each message while it is sent, in at most 30 ms. At the same time, message events flow to detectors that watch, for example, how many new contacts someone writes to. Both can start actions: limit, label or review. Reviewers decide, and their decisions train the next model.](../../assets/fig/30-34.webp){ width=1280 height=489 loading=lazy }</figure>
 
 Actions are graded: reversible rate limits first, warning labels, and a review queue. Reviewers’ decisions become labels for retraining. And users can always report and block. Safety designed as a system, with humans in the loop, not as a single model.
 
@@ -45,7 +45,7 @@ Actions are graded: reversible rate limits first, warning labels, and a review q
 
 Deep dive: search, planned for version 2, from [Chapter 22](../ch22/index.md). An indexer consumes message events, and builds inverted indexes partitioned by user ID, because a user only ever searches their own chats. When Ada searches for dinner, only her partition is queried, filtered to chats she’s still a member of. Partitioning by user keeps queries small and private.
 
-<figure markdown="span">![Picture: Deep dive: search in v2. It shows: Search index; partitioned by user\_id; TOPIC; Indexer; filter: member chats; message events; per-user postings; User searches ‘dinner’; only their own chats](../../assets/fig/30-35.webp){ width=1280 height=640 loading=lazy }</figure>
+<figure markdown="span">![Search in Relay. Message events go to an indexer, which adds the words to a search index, divided by user. When a user searches for dinner, the search looks only at the chats of this user.](../../assets/fig/30-35.webp){ width=1280 height=640 loading=lazy }</figure>
 
 With end-to-end encryption in phase three, the server can no longer read messages, so search moves onto devices, which is exactly why the roadmap orders these phases carefully.
 

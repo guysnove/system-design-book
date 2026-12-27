@@ -13,7 +13,7 @@ lesson: 7
 
 Let’s follow one request through every layer we built. The phone posts a message, with its token and idempotency key. The gateway verifies the token, passes Ada’s user ID inward, and starts a trace. The HTTP layer validates the body and calls the domain’s send.
 
-<figure markdown="span">![Picture: One request through every layer. It shows: POST /chats/c7/messages + token + Idempotency-Key; verified user ID = ada; trace started; send(c7, ada, k1); is\_member? › append (message + outbox, 1 tx); Message seq 1042; 201 {seq: 1042} - log line - metrics - span](../../assets/fig/28-48.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![One message through the files of the code. The phone sends it with a token and a key. The gateway checks who it is: Ada. The file api/http.py calls the ChatService in the domain. That checks the membership and saves the message through the Postgres adapter, with an outbox row, in one transaction. Number 1042 comes back, and the phone gets 201, while a log line, metrics and a trace are written.](../../assets/fig/28-48.webp){ width=1280 height=444 loading=lazy }</figure>
 
 The domain checks membership and the rules, and asks the Postgres adapter to append, which writes the message and its outbox event in one transaction, returning sequence 1042. The API layer returns 201, while the middleware writes one log line, updates metrics, and closes the span.
 
@@ -23,7 +23,7 @@ Every arrow of the whiteboard diagram is now a concrete line of code, with a tes
 
 And the error path, which matters just as much. Eve, not a member, requests chat seven’s messages. The gateway verifies her token. The API calls history, and the domain raises not a member. The API layer returns 404, in the standard problem format, with a trace ID, and with no hint that the chat exists.
 
-<figure markdown="span">![Picture: The error path, through every layer. It shows: GET /chats/c7/messages; user = eve; history(c7, eve); raise NotAMember; 404 problem+json (trace\_id) — no hint the chat exists; log: rejected=not\_member - metric: 404 count - span attribute](../../assets/fig/28-49.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![A request that is not allowed. Eve asks for the messages of chat c7. The gateway passes on that it is Eve. The domain finds that she is not a member and raises an error. The API answers 404, without a hint that the chat exists. The rejection is written to the log, the metrics and the trace.](../../assets/fig/28-49.webp){ width=1280 height=427 loading=lazy }</figure>
 
 Meanwhile, telemetry records the rejection in logs, metrics, and the trace. If this rejection rate suddenly rose, an alert could reveal someone probing for chats. Errors are designed, tested, and observable, just like successes.
 

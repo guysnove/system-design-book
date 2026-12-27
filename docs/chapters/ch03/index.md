@@ -15,7 +15,7 @@ In [Chapter 2](../ch02/index.md), we followed a request across the internet, all
 
 Imagine you are shopping online. You found a desk lamp, 25 dollars, three left in stock. You tap buy now. About a second later, you see: order confirmed. In that second, the shop checked who you are, checked the stock, charged your card through a bank, created an order, and reduced the stock to two, all without selling the last lamp twice.
 
-<figure markdown="span">![Picture: One tap on “Buy now”. It shows: Buy now; Shop app; Shopper](../../assets/fig/03-01.webp){ width=1209 height=255 loading=lazy }</figure>
+<figure markdown="span">![A shopper uses a shop app and presses Buy now. The arrow goes into a box with a question mark.](../../assets/fig/03-01.webp){ width=1209 height=255 loading=lazy }</figure>
 
 Which part of the system did each of those jobs? And how should those parts be arranged so the shop stays fast, safe, and easy to change? That is what client-server architecture is about.
 

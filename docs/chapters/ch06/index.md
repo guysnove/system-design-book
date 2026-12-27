@@ -15,7 +15,7 @@ Every system we have designed so far has a cylinder at the end of its arrows, la
 
 Imagine a social app with 2 billion posts. Two questions. First: a user opens Ada’s profile. The app must find Ada’s 20 newest posts among 2 billion, in a few milliseconds. Reading every post to check its author would take minutes. How? Second: someone transfers money in the app, and at that exact moment, the server loses power, halfway through saving.
 
-<figure markdown="span">![Picture: Two hard questions. It shows: Find Ada’s 20 newest posts — in; Social app; Database; 2 billion posts; Power cut mid-save — what survives?](../../assets/fig/06-01.webp){ width=1280 height=426 loading=lazy }</figure>
+<figure markdown="span">![A social app with 2 billion posts asks its database for Ada’s 20 newest posts, in 5 ms. A second question: if the power goes out during a save, what survives?](../../assets/fig/06-01.webp){ width=1280 height=426 loading=lazy }</figure>
 
 What is on the disk when it comes back? Half a transfer? Databases are the technology built to answer both questions. By the end of this chapter, you will understand how.
 

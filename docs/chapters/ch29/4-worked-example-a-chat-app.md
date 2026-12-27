@@ -63,6 +63,6 @@ The API step should take five minutes, not 15: it’s the foundation, not the ma
 
 Step four: the high-level design. Phones hold WebSocket connections through layer four load balancers to stateful gateways. Numbered flow. One: the gateway forwards a send to the stateless chat service. Two: it checks membership, assigns the next sequence for the chat, and stores the message in the sharded messages store, then acknowledges the sender.
 
-<figure markdown="span">![Picture: Chat app: Step 4: high-level design. It shows: 2 store; Chat service; Messages; rules, seq, store; sharded by chat\_id; 4 deliver; ra; 3 where?; 5 offline; Phones; L4LB; Gateways; WebSockets, stateful; EXTERNAL; APNs / FCM; Session registry; offline users](../../assets/fig/29-28.webp){ width=1280 height=513 loading=lazy }</figure>
+<figure markdown="span">![The chat design in an interview, with numbered steps. 1. Phones connect through a load balancer to gateways, which hold the WebSockets. 2. The chat service stores the message in a database sharded by chat. 3. It asks the session registry where the others are. 4. It delivers through their gateways. 5. Offline users get push notifications.](../../assets/fig/29-28.webp){ width=1280 height=513 loading=lazy }</figure>
 
 Three: it asks the session registry where the recipients are connected. Four: it delivers through their gateways. Five: offline recipients get a push notification, and catch up with resume when they reconnect. This is enough to explain the whole system in two minutes. Now we earn the senior signals in the deep dives.

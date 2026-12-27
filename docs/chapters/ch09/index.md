@@ -15,7 +15,7 @@ Until now, almost every arrow in our diagrams has been a request that waits for 
 
 Here is a checkout written the simple way. The order service charges the card, reserves stock, sends a receipt email, and records the sale for analytics, one after another, waiting for each. The shopper stares at a spinner for almost four seconds, mostly waiting for an email to be sent.
 
-<figure markdown="span">![Picture: Checkout, done the slow way. It shows: Place order; charge (800 ms); reserve (120 ms); send receipt (2,500 ms); record sale (300 ms); 3.7 s later:; email down? › whole checkout fails!](../../assets/fig/09-01.webp){ width=1280 height=486 loading=lazy }</figure>
+<figure markdown="span">![A shopper places an order, and the order service does everything one after another: charge, 800 ms; reserve stock, 120 ms; send the receipt, 2,500 ms; record the sale, 300 ms. The shopper waits about 3.7 seconds. And if email is down, the whole checkout fails.](../../assets/fig/09-01.webp){ width=1280 height=486 loading=lazy }</figure>
 
 Worse, if the email service is down, the whole checkout fails, even though the payment succeeded and the lamp was reserved. The shop loses a sale because of a receipt. Some of these steps must happen before we answer the shopper. Others can safely happen a moment later. Separating them is what this chapter is about.
 

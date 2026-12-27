@@ -21,7 +21,7 @@ The sender does not know, or care, who is listening. And an event is a fact abou
 
 Here is publish subscribe in action. When someone signs up, the user service publishes a user signed up event to a topic. The email service subscribes and sends a welcome email. Analytics subscribes and counts sign-ups. The user service does not call either of them. It does not even know they exist.
 
-<figure markdown="span">![Picture: Publish-subscribe: adding features without touching the sender. It shows: Email service; welcome email; TOPIC; event; User service; UserSignedUp; Analytics; publishes; count sign-ups; Rewards (new!); give 100 points](../../assets/fig/15-21.webp){ width=1280 height=678 loading=lazy }</figure>
+<figure markdown="span">![The user service publishes one event, UserSignedUp, to a topic. The email service sends a welcome email, analytics counts the sign-up, and a new rewards service gives 100 points. The user service was not changed for the new one.](../../assets/fig/15-21.webp){ width=1280 height=678 loading=lazy }</figure>
 
 Now the business wants a new feature: give every new user 100 reward points. With events, we simply add a rewards service that subscribes to the same topic. We did not change, redeploy, or even talk to the user service team. This is the main benefit of event-driven architecture: loose coupling. Producers and consumers evolve independently, and new features plug in by listening.
 

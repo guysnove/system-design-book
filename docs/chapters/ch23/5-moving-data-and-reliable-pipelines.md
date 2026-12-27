@@ -15,7 +15,7 @@ lesson: 5
 
 How do database changes reach the data platform without slowing the database, or changing application code? Change data capture. Every database keeps a log of changes for its own recovery and replication, the write-ahead log from [Chapter 6](../ch06/index.md). ACDC tool, such as Debezium, reads that log, just like a replica would.
 
-<figure markdown="span">![Picture: Change data capture (CDC). It shows: UPDATE users SET country='PT' WHERE id=981; write-ahead log entry; read the log (like a replica); event: users 981 country BR › PT; apply change (merge into table)](../../assets/fig/23-36.webp){ width=1280 height=389 loading=lazy }</figure>
+<figure markdown="span">![How a change in a database reaches the lakehouse. The chat app changes the country of user 981. Postgres writes the change to its log. Debezium reads the log and sends an event to Kafka: country from Brazil to Portugal. The lakehouse applies the change to its table.](../../assets/fig/23-36.webp){ width=1280 height=389 loading=lazy }</figure>
 
 Each change becomes an event: user nine eighty-one’s country changed from Brazil to Portugal. Events flow through Kafka, and are merged into the lakehouse table within seconds. Unlike nightly snapshots, CDC captures every change, including deletes, with almost no load on the database. We’ve relied on it in several chapters; this is how it works.
 

@@ -13,7 +13,7 @@ lesson: 6
 
 Phones close background connections to save battery, so when the app is not open, there is no WebSocket. The chat service sees that Bruno is not connected, and puts a notification job on a queue. A push sender passes it to Apple’s push notification service or Google’s Firebase Cloud Messaging, using the device token Bruno’s phone registered earlier.
 
-<figure markdown="span">![Picture: When the app is closed: mobile push notifications. It shows: EXTERNAL; queue; device token; Chat service; Push sender; APNs / FCM; Bruno’s phone; Bruno not connected; Apple / Google push services; wakes, shows notification](../../assets/fig/20-42.webp){ width=1280 height=137 loading=lazy }</figure>
+<figure markdown="span">![Bruno is not connected. The chat service puts the message in a queue for a push sender. The sender uses his device token to call the push service of Apple or Google. That service wakes his phone, which shows a notification.](../../assets/fig/20-42.webp){ width=1280 height=137 loading=lazy }</figure>
 
 These services keep one efficient connection to each phone for all apps, and wake the phone to show the notification. Push delivery is best effort, can be delayed, and should contain minimal content, especially with end-to-end encryption. When Bruno taps it, the app opens a WebSocket and catches up from its last sequence number.
 
@@ -29,7 +29,7 @@ Respect quiet hours and mute settings, and rate limit notifications per user, or
 
 Voice and video calls need even lower latency, and huge bandwidth, so media usually doesn’t pass through our servers at all. Browsers and apps use WebRTC. First, the two devices exchange connection offers and network addresses through a signaling server, which can be our existing WebSocket connection. Then they try to connect directly, peer to peer, with encrypted audio and video.
 
-<figure markdown="span">![Picture: Voice and video calls: WebRTC. It shows: Signaling (our WebSocket); exchange offers & addresses; direct media (peer-to-peer, encrypted); Ada; Bruno; TURN relay; fallback when direct fails](../../assets/fig/20-44.webp){ width=1280 height=579 loading=lazy }</figure>
+<figure markdown="span">![A call between Ada and Bruno. First they exchange offers and addresses through our signaling server. Then sound and video go directly from one to the other, encrypted. If a direct connection fails, a relay server passes the data on.](../../assets/fig/20-44.webp){ width=1280 height=579 loading=lazy }</figure>
 
 STUN servers help each device discover its public address. When firewalls prevent a direct connection, a TURN server relays the media, at a bandwidth cost. Group calls usually use a selective forwarding unit, a server that receives each person’s stream once and forwards it to the others.
 
@@ -45,7 +45,7 @@ Conflict-free replicated data types, or CRDTs, are data structures designed so t
 
 Ride-sharing and delivery apps stream live locations. Drivers send their GPS position every few seconds. The location service keeps only the latest position, not every point, and updates a geospatial index that divides the map into cells, so finding drivers near a rider is fast. We revisit this idea with Uber in [Chapter 25](../ch25/index.md).
 
-<figure markdown="span">![Picture: Live locations: geospatial real-time. It shows: Geo index; cells › drivers nearby; update cell; position; Drivers; Location service; GPS every 4s; latest position only; push (coalesced); Rider watching map; subscribed to ONE driver](../../assets/fig/20-46.webp){ width=1280 height=489 loading=lazy }</figure>
+<figure markdown="span">![Drivers send their GPS position every 4 seconds to a location service, which keeps only the latest one. The service updates an index that knows which drivers are in each map cell. A rider who looks at the map gets the position of only one driver.](../../assets/fig/20-46.webp){ width=1280 height=489 loading=lazy }</figure>
 
 A rider watching their car subscribes to just one driver’s updates, coalesced and pushed over a WebSocket. Movement between updates is smoothed on the phone by animation, so the car glides instead of jumping. Real-time design is often as much about what you don’t send as what you do.
 

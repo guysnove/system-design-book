@@ -25,7 +25,7 @@ In the next few minutes, we will look at four of the most important non-function
 
 First, scalability. Scalability is a system’s ability to handle more work, more users, more data, more requests, by adding resources, without being redesigned from scratch. Imagine our single server starts to struggle. We have two basic options. Option one: replace it with a bigger, more powerful machine. More processor cores, more memory. This is called vertical scaling, or scaling up.
 
-<figure markdown="span">![Picture: Scalability. It shows: Server 1; Server; small; Users; Server 2; BIGGER server; vertical scaling; Server 3; horizontal scaling](../../assets/fig/01-12.webp){ width=1280 height=706 loading=lazy }</figure>
+<figure markdown="span">![Two ways to grow from one small server. Vertical scaling: use one bigger server. Horizontal scaling: use three servers next to each other.](../../assets/fig/01-12.webp){ width=1280 height=706 loading=lazy }</figure>
 
 It is simple, because nothing else changes. But there is always a biggest machine you can buy, it gets expensive, and it is still just one machine. Option two: add more machines of the same size, and share the work between them. This is called horizontal scaling, or scaling out. In principle, you can keep adding machines.
 
@@ -35,7 +35,7 @@ But now you need something to split the traffic, and the machines must coordinat
 
 Second, reliability. Amazon’s Well-Architected Framework describes reliability as a workload’s ability to perform its intended function correctly and consistently, whenever it is expected to. For a messaging app, being reliable means: the right message reaches the right person, messages appear in the order they were sent, and each message is delivered once. It is not lost, and it is not shown twice.
 
-<figure markdown="span">![Picture: Reliability. It shows: Right message; Right person; Right order; Delivered once, not lost; Server](../../assets/fig/01-13.webp){ width=1280 height=338 loading=lazy }</figure>
+<figure markdown="span">![A message goes from Alice through the server to Bob. A reliable system delivers the right message, to the right person, in the right order, once, and does not lose it.](../../assets/fig/01-13.webp){ width=1280 height=338 loading=lazy }</figure>
 
 One important idea: in large systems, hardware failure is normal, not rare. Disks die. Networks drop. So reliable systems are not built from parts that never fail. They are built to keep working correctly even when parts fail. We call that fault tolerance, and [Chapter 13](../ch13/index.md) covers it in depth.
 
@@ -73,7 +73,7 @@ If every cable is labeled and neatly organized, an electrician fixes a problem i
 
 Now that we have the vocabulary, let’s learn to draw. Architecture diagrams are the main way engineers communicate designs. Throughout this book, every diagram uses the same shapes and colors, so you can read them at a glance. A blue rounded box is a client: anything the user touches, like a phone app or a browser.
 
-<figure markdown="span">![Picture: The language of architecture diagrams. It shows: Client; Server; Database; phone app - browser; runs our code; stores data; Cache; Load balancer; Message queue; fast temporary copy; shares traffic; work for later; Synchronous call (waits for the answer); Asynchronous message (doesn’t wait); A request travelling right now](../../assets/fig/01-17.webp){ width=1280 height=569 loading=lazy }</figure>
+<figure markdown="span">![The shapes used in this book. Boxes with a colored edge: client is blue, server is green, cache is red, load balancer is teal, message queue is purple. A cylinder is a database. A solid arrow is a call that waits for the answer. A dashed arrow is a message that does not wait. An orange dot is a request that is travelling.](../../assets/fig/01-17.webp){ width=1280 height=569 loading=lazy }</figure>
 
 A green box is a server, running our application code. And an orange cylinder is a database. In later chapters, you will meet more shapes. A red box for a cache, which is fast temporary storage. A teal box for a load balancer, which shares traffic between servers.
 
@@ -85,7 +85,7 @@ And a moving dot shows a request travelling right now. Three rules for good diag
 
 The last core idea of this chapter is the most important one in the whole book. In system design, there is almost never a perfect answer. Every decision is a trade-off: you gain something, and you pay for it with something else. Simplicity versus scalability. One server is easy to build and understand.
 
-<figure markdown="span">![Picture: Every decision is a trade-off](../../assets/fig/01-18.webp){ width=1280 height=539 loading=lazy }</figure>
+<figure markdown="span">![Four scales, each with two sides that pull against each other: simplicity or scalability, lower cost or higher availability, speed or up-to-date data, shipping fast or building for the future.](../../assets/fig/01-18.webp){ width=1280 height=539 loading=lazy }</figure>
 
 Many servers handle more users, but add coordination, complexity, and new ways to fail. Lower cost versus higher availability. We just saw that every extra nine requires spare machines and more operations work. Speed versus up-to-date data. Keeping copies of data close to users makes the app faster, but a copy can be slightly out of date.
 

@@ -15,7 +15,7 @@ Welcome to [System](../../glossary.md#system){.term} Design, from Zero to Advanc
 
 Let’s begin with a question. Imagine Alice opens a messaging app on her phone. She types, hi Bob, are you free tonight? And she taps send. Less than a second later, Bob’s phone buzzes, on the other side of the city. Or maybe on the other side of the world. So what happened in between? Where did the message go? Who stored it? And how did Bob’s phone know it had arrived? Now make the question harder.
 
-<figure markdown="span">![Picture: A question to start with. It shows: Alice’s phone; Bob’s phone; Alice; Bob](../../assets/fig/01-01.webp){ width=1280 height=203 loading=lazy }</figure>
+<figure markdown="span">![Alice’s phone sends a message into a box with a question mark, and the message comes out at Bob’s phone.](../../assets/fig/01-01.webp){ width=1280 height=203 loading=lazy }</figure>
 
 What if it is not one Alice, but 1 million people, all sending messages at the same moment? Designing what goes inside that box is called system design.
 

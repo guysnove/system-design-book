@@ -13,7 +13,7 @@ lesson: 1
 
 A distributed system is a collection of independent computers that communicate only by sending messages over a network, and cooperate so that, to their users, they appear as a single coherent system. Three words in that definition matter. Independent: each computer has its own memory and its own clock, and can fail on its own.
 
-<figure markdown="span">![Picture: What is a distributed system?](../../assets/fig/10-03.webp){ width=1280 height=664 loading=lazy }</figure>
+<figure markdown="span">![Four computers work together over a network: two servers, a database and a cache. In the middle, the user sees only one service.](../../assets/fig/10-03.webp){ width=1280 height=664 loading=lazy }</figure>
 
 Messages: they share nothing except what they send each other, and the network can delay or lose those messages. Single coherent system: the user should not notice the machinery.
 
@@ -49,7 +49,7 @@ Every one of these benefits comes with the same cost: the network now sits betwe
 
 It helps to picture where machines physically live, because failures follow geography. Servers sit in racks, maybe 40 per rack, sharing power and a network switch. A failed switch takes out a whole rack at once. Racks fill a data center building. Cloud providers call an independent building, or group of buildings, with its own power and networking, an availability zone.
 
-<figure markdown="span">![Picture: Where machines live: racks, zones, regions. It shows: inside; Rack 1; 40 servers, shared power; a data center building; Region; e.g. Frankfurt: 3+ zones, km apart; Rack 2; Zone B; separate power & network](../../assets/fig/10-07.webp){ width=1280 height=531 loading=lazy }</figure>
+<figure markdown="span">![From small to large. Racks of about 40 servers with shared power are inside a zone, which is a data center building. Zones with separate power and network are inside a region, for example Frankfurt, with three or more zones some kilometers apart.](../../assets/fig/10-07.webp){ width=1280 height=531 loading=lazy }</figure>
 
 A fire or flood affects one zone. Several zones, a few kilometers apart, form a region, such as Frankfurt. Zones in a region are connected by fast links, round trips of a millisecond or two, so synchronous replication between zones is practical. Regions are hundreds or thousands of kilometers apart, so replication between them is usually asynchronous. This geography directly shapes the choices in this chapter.
 

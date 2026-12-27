@@ -15,7 +15,7 @@ lesson: 5
 
 How do we know all these defenses actually work? Not by hoping. Chaos engineering is the practice of experimenting on a system, by deliberately injecting failures, to build confidence that it survives them. Netflix made it famous with a tool called Chaos Monkey, which randomly terminated production servers during working hours.
 
-<figure markdown="span">![Picture: Chaos engineering: break it on purpose. It shows: 1. Hypothesis; 2. Inject failure; 3. Observe SLIs; losing a zone doesn’t hurt checkout’; kill zone servers (small scope); checkout success, latency; repeat; 4. Learn and fix; weaknesses found before customers find them](../../assets/fig/13-41.webp){ width=1280 height=498 loading=lazy }</figure>
+<figure markdown="span">![Chaos engineering as a circle of four steps. 1. A hypothesis: losing a zone does not hurt checkout. 2. Cause the failure in a small part. 3. Watch checkout success and latency. 4. Learn and fix. Then repeat.](../../assets/fig/13-41.webp){ width=1280 height=498 loading=lazy }</figure>
 
 Every experiment starts with a hypothesis: losing a zone does not hurt checkout. Then inject the failure, starting small: a few servers, a small fraction of traffic, in staging first, with a quick way to stop. Watch the indicators that matter: checkout success and latency. Then learn. Perhaps failover took four minutes, not one, because a DNS TTL was too long.
 

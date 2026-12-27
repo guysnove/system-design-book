@@ -15,7 +15,7 @@ Computers are fast because they do many things at the same time. But when many t
 
 An online shop has exactly one lamp left. Ada clicks buy. 2 milliseconds later, Bruno clicks buy. Their requests land on two different servers, running at the same time. Server one asks the database: is there stock? Yes, one. Server two asks the same question at almost the same moment. Yes, one.
 
-<figure markdown="span">![Picture: Two customers, one lamp. It shows: Ada; Server 1; clicks Buy at 10:00:00.000; stock › 0? yes; Stock =1; the last lamp; Bruno; Server 2; clicks Buy at 10:00:00.002](../../assets/fig/14-01.webp){ width=1280 height=516 loading=lazy }</figure>
+<figure markdown="span">![Ada clicks Buy at 10:00:00.000, through server 1. Bruno clicks Buy 2 ms later, through server 2. Both servers ask the database if there is stock, and both hear yes. But there is only one lamp.](../../assets/fig/14-01.webp){ width=1280 height=516 loading=lazy }</figure>
 
 Both servers take payment, both subtract one, and both send a confirmation email. The shop has sold two lamps, but owns one. The stock now says minus one. Someone will get an apology instead of a lamp. Nothing crashed. Every line of code was correct on its own. The bug lives in the timing between them.
 

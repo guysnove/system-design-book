@@ -21,7 +21,7 @@ Continuous deployment goes all the way: every passing change is released to prod
 
 Here is a deployment pipeline. A commit triggers the build and the fast unit tests. In about two minutes, the developer knows if something basic is broken. Fast checks run first, so most problems are found quickly. The build produces an artifact, for example the container image chat API 1.42, stored in a registry. This artifact is built once, and never rebuilt.
 
-<figure markdown="span">![Picture: A deployment pipeline. It shows: Staging; integration + e2e; deploy; promote; Commit; Build + unit tests; Production; Artifact: image 1.42; 2 min; built ONCE; canary › 100%; Fast feedback first - the same artifact moves forward](../../assets/fig/17-18.webp){ width=1280 height=521 loading=lazy }</figure>
+<figure markdown="span">![A delivery pipeline. A commit is built and unit-tested in 2 minutes, and becomes one image, version 1.42, which is built only once. The same image goes to staging for bigger tests, and then to production, first for a few users and then for all.](../../assets/fig/17-18.webp){ width=1280 height=521 loading=lazy }</figure>
 
 The same artifact is deployed to staging, where slower integration and end-to-end tests run, and then promoted to production, gradually, with a canary. Building once is a key rule: if you rebuild for production, you are releasing something you never tested. Only the configuration differs between environments.
 

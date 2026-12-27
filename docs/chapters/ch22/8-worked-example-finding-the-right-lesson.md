@@ -21,7 +21,7 @@ And traffic: 1 million learners a day, with peaks of 3,000 searches per second.
 
 Step one: the architecture. The app calls one search and recommendations API. Autocomplete answers from in-memory prefix tables. Search queries go to a cluster with three shards and two replicas each, holding both the inverted index for BM25 and a vector index for semantic search. Recommendations come from a recommendation service with candidate generation and a ranker.
 
-<figure markdown="span">![Picture: Step 1: The architecture. It shows: Autocomplete; in-memory prefixes; Lessons DB; API GATEWAY; Learner app; Search / recs API; Search cluster; 3 shards = 2 replicas, BM25 + vectors; indexer; TOPIC; events; CDC events; nightly; Rec service; candidates + ranker; Click & watch logs; training data](../../assets/fig/22-46.webp){ width=1280 height=566 loading=lazy }</figure>
+<figure markdown="span">![The whole search system. The learner app asks the search API, which uses autocomplete, the search cluster and the recommendation service. Changes in the lessons database flow as events into the search cluster. Clicks and views from the app go into logs, which train the recommendations every night.](../../assets/fig/22-46.webp){ width=1280 height=566 loading=lazy }</figure>
 
 The lessons database feeds the search cluster through change data capture and an indexer, keeping it within seconds of the truth. The app sends click and watch events into logs, which become training data: nightly jobs rebuild item similarities, autocomplete tables, and the ranking model.
 
@@ -29,7 +29,7 @@ The lessons database feeds the search cluster through change data capture and an
 
 Step two: one search, end to end. A beginner asks: how to make queries faster. The API sends a hybrid query: BM25 and vector nearest neighbors together, filtered to published English lessons. The cluster merges both result lists with reciprocal rank fusion, and returns the top hundred in 35 milliseconds.
 
-<figure markdown="span">![Picture: Step 2: One search, end to end. It shows: how to make queries faster’ (level: beginner); hybrid: BM25 + vector KNN, filter: published, language=en; top 100 merged (reciprocal rank fusion) — 35 ms; re-rank with completion rate, level match; top 10 — 12 ms; 1. Database indexes (beginner) 2. Reading query plans …](../../assets/fig/22-47.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![One search. A beginner asks: how to make queries faster. The search API sends a combined word and vector search to the cluster, and gets the best 100 in 35 ms. A re-ranker sorts them with the completion rate and the level, 12 ms, and returns 10. The learner sees first: Database indexes, for beginners.](../../assets/fig/22-47.webp){ width=1280 height=444 loading=lazy }</figure>
 
 A light re-ranker adjusts the top hundred using the lesson’s completion rate, and how well its level matches the learner, in 12 milliseconds. The learner sees database indexes for beginners first, then reading query plans. About 50 milliseconds in total, well within our 200-millisecond target.
 

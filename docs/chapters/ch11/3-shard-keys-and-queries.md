@@ -23,7 +23,7 @@ Sharding by customer ID keeps all of a customer’s orders together, so that que
 
 A powerful trick is to shard several related tables by the same key, so that everything belonging to one user lands on the same shard: their user row, their orders, their addresses. Now, the queries that matter most, show my orders with their addresses, can still use ordinary joins, and a change touching only one user’s data is an ordinary, single-shard transaction.
 
-<figure markdown="span">![Picture: Keep related data together. It shows: users row; user 981; orders; Shard 12; JOINs and transactions stay on ONE shard; customer\_id 981; everything for user 981; addresses; user\_id 981](../../assets/fig/11-19.webp){ width=1280 height=561 loading=lazy }</figure>
+<figure markdown="span">![The user row, the orders and the addresses of user 981 are all on shard 12. So a JOIN or a transaction for this user needs only one shard.](../../assets/fig/11-19.webp){ width=1280 height=561 loading=lazy }</figure>
 
 This is called co-location, and some databases make it explicit, with features like interleaved or co-located tables. Most of the pain of sharding disappears when the operations that must be fast and atomic stay within one shard.
 
@@ -31,7 +31,7 @@ This is called co-location, and some databases make it explicit, with features l
 
 When the application needs user 981, something must translate the key into a shard. That routing logic can live in three places: in a library inside the application, in a proxy between the application and the databases, such as Vitess for MySQL, or inside the database itself, in systems designed for sharding, like Cassandra, MongoDB, or CockroachDB.
 
-<figure markdown="span">![Picture: How a query finds its shard. It shows: Shard 1; user 981; only shard 2; Shard router; App server; Shard 2; hash(user\_id) › shard; Shard 3](../../assets/fig/11-20.webp){ width=1280 height=681 loading=lazy }</figure>
+<figure markdown="span">![An app server asks for user 981. The shard router calculates a hash of the user ID, and sends the query only to shard 2. Shards 1 and 3 do nothing.](../../assets/fig/11-20.webp){ width=1280 height=681 loading=lazy }</figure>
 
 Here, the router computes the hash, and sends the query only to shard two. The goal is that almost every query includes the shard key, and touches exactly one shard. Those queries are fast, and they scale perfectly as shards are added. Queries without the shard key are the expensive exception, and we will see them next.
 
@@ -39,7 +39,7 @@ Here, the router computes the hash, and sends the query only to shard two. The g
 
 Now a query that does not include the shard key, like an admin searching for users named Ada. The router has no idea which shard holds them, so it sends the query to every shard, and combines the answers. This is called scatter-gather.
 
-<figure markdown="span">![Picture: Queries without the shard key: scatter-gather. It shows: Every shard does work —; cost grows with shard count; Shard 1; Latency = the slowest shard; Sorting/limits must be merged; in the router; Fix: a secondary index keyed; Admin search; Router; differently, or a search; users named Ada’; ask ALL shards; Shard 2; system (Ch 22); Shard 3](../../assets/fig/11-21.webp){ width=1280 height=516 loading=lazy }</figure>
+<figure markdown="span">![An admin searches for users named Ada. The name is not the shard key, so the router must ask all three shards. Every shard works, the answer is as slow as the slowest shard, and the router must combine the results. A second index or a search system solves this.](../../assets/fig/11-21.webp){ width=1280 height=516 loading=lazy }</figure>
 
 It works, but with a hundred shards, one query becomes a hundred queries, and its latency is that of the slowest shard. Sorting and limits must be merged in the router. If such queries are rare, like admin tools, that is fine.
 

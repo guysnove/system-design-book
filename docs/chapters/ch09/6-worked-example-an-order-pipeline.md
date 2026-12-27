@@ -21,7 +21,7 @@ If payment fails, the reserved stock must be released. And during sales, up to 2
 
 Step one: the components. The shopper calls the order service synchronously. That is the only synchronous call. The order service saves the order as pending, along with an outbox event, in its own database.
 
-<figure markdown="span">![Picture: Step 1: The services and the event backbone. It shows: Inventory; POST /orders; OrderPlaced; Order service; Kafka; Shopper; Payment; DB + outbox; topic: order-events, key = order\_id; Notification](../../assets/fig/09-41.webp){ width=1280 height=593 loading=lazy }</figure>
+<figure markdown="span">![A shopper sends an order to the order service, which saves it with an outbox row. The OrderPlaced event goes to Kafka, with the order ID as the key. Three services read it: inventory, payment and notification.](../../assets/fig/09-41.webp){ width=1280 height=593 loading=lazy }</figure>
 
 The outbox relay publishes order placed to a Kafka topic called order events, using the order ID as the key, so all events for one order stay in order. Three services subscribe: inventory, payment, and notification. Each has its own consumer group, its own database, and its own pace.
 
@@ -41,7 +41,7 @@ This modest table is what guarantees that every saved order is announced, and no
 
 Step two: the happy path. The order service publishes order placed, and immediately answers the shopper: order received, processing. That took under 300 milliseconds. Inventory consumes order placed, reserves two lamps with a conditional update in its own database, and publishes stock reserved.
 
-<figure markdown="span">![Picture: Step 2: The happy path, event by event. It shows: OrderPlaced 7731; OrderPlaced; StockReserved 7731; StockReserved; PaymentSucceeded 7731 (key = event id); PaymentSucceeded › order CONFIRMED; PaymentSucceeded › email + push](../../assets/fig/09-43.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A good order, event by event. The order service publishes OrderPlaced for 7731. Inventory reads it, reserves the stock and publishes StockReserved. Payment reads that, charges, and publishes PaymentSucceeded. Then the order becomes confirmed, and the notification service sends an email and a push message. All events go through Kafka.](../../assets/fig/09-43.webp){ width=1280 height=496 loading=lazy }</figure>
 
 Payment consumes stock reserved, and charges the card through the provider, passing the event ID as the idempotency key, so a redelivered event can never charge twice. It publishes payment succeeded. The order service consumes payment succeeded, and marks the order confirmed. Notification consumes it too, and sends the email and a push notification.
 
@@ -51,7 +51,7 @@ The shopper’s app updates to confirmed, typically a second or two after placin
 
 Step three: what if the card is declined? Nothing can be rolled back in one transaction, because each service has its own database. Instead, payment publishes payment failed. Inventory reacts by releasing the two reserved lamps, and announces stock released. The order service marks the order cancelled. Notification tells the shopper that the payment did not go through.
 
-<figure markdown="span">![Picture: Step 3: When payment fails: compensating. It shows: card declined; PaymentFailed 7731; PaymentFailed › release 2 lamps; StockReleased 7731; PaymentFailed › order CANCELLED; PaymentFailed › 'payment didn’t go](../../assets/fig/09-44.webp){ width=1280 height=445 loading=lazy }</figure>
+<figure markdown="span">![A declined card. Payment publishes PaymentFailed for order 7731. Inventory reads it and releases the 2 lamps. The order service marks the order as cancelled. The notification service tells the shopper that the payment did not go through.](../../assets/fig/09-44.webp){ width=1280 height=445 loading=lazy }</figure>
 
 Undoing earlier steps with new, opposite actions like this is called compensation, and a business process built from local steps and compensations is called a saga. [Chapter 11](../ch11/index.md) studies sagas carefully. Here, notice that the failure path is designed as deliberately as the happy path.
 
@@ -59,7 +59,7 @@ Undoing earlier steps with new, opposite actions like this is called compensatio
 
 Step four: the payment service crashes for ten minutes during a sale. In the synchronous design, every checkout would fail. Here, the order service keeps accepting orders, inventory keeps reserving stock, and stock reserved events simply accumulate in Kafka. At 2,300 orders per minute, about 23,000 events pile up, and a lag alert wakes an engineer.
 
-<figure markdown="span">![Picture: Step 4: When the payment service is down for 10 minutes. It shows: Order service; Kafka; Payment service; down; keeps accepting orders; StockReserved piling up; Lag alert; 23,000 events behind](../../assets/fig/09-45.webp){ width=1280 height=425 loading=lazy }</figure>
+<figure markdown="span">![The payment service is down. The order service keeps accepting orders, and the events wait in Kafka. An alert shows that payment is 23,000 events behind. When the service is back, it catches up.](../../assets/fig/09-45.webp){ width=1280 height=425 loading=lazy }</figure>
 
 Shoppers see processing for longer than usual. When payment restarts, it continues from its last committed offset, and works through the backlog. If necessary, the autoscaler adds payment consumers, up to the number of partitions, to catch up quickly. No order is lost, none is charged twice. The outage became a delay instead of a failure. That is the essential promise of asynchronous design.
 
@@ -67,7 +67,7 @@ Shoppers see processing for longer than usual. When payment restarts, it continu
 
 Now a poison message. A payment succeeded event arrives for an order whose customer record has no email address, because of an old bug. The notification service fails five times, recognizes the error as permanent, parks the event in its dead-letter queue, and commits its offset. Orders 7791 onward continue normally.
 
-<figure markdown="span">![Picture: Step 4b: A poison message in the pipeline. It shows: PaymentSucceeded 7790 (email field missing); attempt 1-5 fail: invalid data; park the event; commit offset › continue with 7791, 7792…; alert: DLQ size =1; fix data, replay 7790](../../assets/fig/09-46.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![A bad message. The event for order 7790 has no email field, and the notification service fails 5 times. It parks the event in the dead-letter queue and continues with 7791 and 7792. The queue alerts an engineer, who fixes the data and sends 7790 again.](../../assets/fig/09-46.webp){ width=1280 height=444 loading=lazy }</figure>
 
 Without this, one bad event would block every notification behind it in that partition. An alert fires, the engineer finds the missing email, fixes the customer record, and replays the parked event. The customer receives their confirmation, a little late. One bad record never became an outage.
 

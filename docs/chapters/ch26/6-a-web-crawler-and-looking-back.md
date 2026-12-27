@@ -15,7 +15,7 @@ lesson: 6
 
 A bonus design, short but classic: a web crawler, the system search engines use to fetch pages across the web, and a great exercise in queues, deduplication, and politeness. The crawler’s heart is the URL frontier: a set of queues of addresses to fetch, ordered by priority, like how important or how stale a page is, and organized per website.
 
-<figure markdown="span">![Picture: Web crawler: architecture. It shows: Parser; extract text + links; Page store; indexer (Ch 22); HTML; new links?; URL frontier; Fetchers xN; priority + per-host queues; respect robots.txt, rate per host; unseen only; Seen URLs / content hashes; dedupe](../../assets/fig/26-68.webp){ width=1280 height=526 loading=lazy }</figure>
+<figure markdown="span">![A web crawler. The URL frontier is a queue of addresses, with a separate queue for each host. Fetchers take addresses, respect robots.txt and don’t ask one host too often. A parser takes the text and the links from each page. Pages go to a store. New links are checked against the ones already seen, and only unseen ones go back to the frontier.](../../assets/fig/26-68.webp){ width=1280 height=526 loading=lazy }</figure>
 
 Fetchers take addresses from the frontier, check each site’s robots.txt rules, and download pages. A parser extracts the text and the links. Pages go to a page store, feeding the indexer of [Chapter 22](../ch22/index.md). New links are checked against the set of addresses already seen, and content hashes detect duplicate pages under different addresses. Only unseen links return to the frontier. A loop that grows by itself, which is exactly why it needs limits.
 

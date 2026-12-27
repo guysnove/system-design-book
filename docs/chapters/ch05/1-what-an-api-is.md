@@ -13,7 +13,7 @@ lesson: 1
 
 API stands for application programming interface. An interface is the surface where two things meet. Think of a restaurant menu again. The menu lists what you can ask for, and how: choose a dish by name or number, maybe pick a size. You do not need to know the recipe, the kitchen layout, or which cook is working today.
 
-<figure markdown="span">![Picture: What is an API?. It shows: order dish #12; Menu + waiter; Kitchen; the interface; hidden details; You; You don’t need to know the recipe — just how to order](../../assets/fig/05-03.webp){ width=1280 height=429 loading=lazy }</figure>
+<figure markdown="span">![You order dish number 12 through the menu and the waiter, which are the interface. The kitchen behind them has the hidden details. You don’t need to know the recipe, only how to order.](../../assets/fig/05-03.webp){ width=1280 height=429 loading=lazy }</figure>
 
 And the kitchen can change its equipment or its cooks, and as long as the menu stays the same, customers do not notice. An API is exactly this for software: a published list of operations a program offers, with the exact format of each request and response. It hides the inside, and promises the outside.
 

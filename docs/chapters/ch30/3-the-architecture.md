@@ -13,7 +13,7 @@ lesson: 3
 
 Step four: the architecture. Apps reach two front doors. REST calls and media go through the edge, with the CDN, web application firewall, and denial of service protection, to the API gateway, which authenticates and rate limits. Real-time WebSockets go through layer four load balancers to 75 stateful gateways.
 
-<figure markdown="span">![Picture: Relay: the architecture. It shows: API GATEWAY; Edge: CDN, WAF, DDoS; API gateway; Messages; Media; auth, rate limits; sharded; object storage; REST, media; Apps; Chat service; rules, seq, store; ws; outbox; Push / notify; TOPIC; L4LB; Kafka; Gateways x75; WebSockets; message events; Spam / safety](../../assets/fig/30-20.webp){ width=1280 height=542 loading=lazy }</figure>
+<figure markdown="span">![The whole Relay system. Apps use two ways in. REST and media go through the edge to the API gateway. WebSockets go through a load balancer to 75 gateways. Both lead to the chat service, which stores messages in a sharded database. Media are in object storage. Through an outbox, message events go to Kafka, and from there to the push service and to the spam and safety model.](../../assets/fig/30-20.webp){ width=1280 height=542 loading=lazy }</figure>
 
 Both front doors call the stateless chat service, which enforces the rules, assigns sequence numbers, and stores messages in the sharded messages store, before acknowledging. Through the outbox, every stored message becomes an event in Kafka. Consumers react independently: push notifications for offline users, and the spam and safety models. Media flows directly between apps and object storage, through the edge.
 
@@ -25,7 +25,7 @@ Notice the shape: a thin, fast, synchronous core for sending, and everything els
 
 Real-time routing in detail. For small chats, the chat service looks up each recipient in the session registry, user to gateway and connection, with a 70-second expiry refreshed by heartbeats, and sends directly to the right gateways.
 
-<figure markdown="span">![Picture: Realtime routing in detail. It shows: Session registry; user › gateway, conn (TTL 70 s); small chats: look up; Gateway 31; direct; Chat service; groups › 100; Gateway 47; TOPIC; Pub/sub channels; chat:{id} for big groups](../../assets/fig/30-21.webp){ width=1280 height=649 loading=lazy }</figure>
+<figure markdown="span">![Two ways to deliver. For small chats, the chat service asks the session registry where each user is connected, and sends straight to that gateway. For groups with more than 100 members, it publishes to a channel for the chat, and the gateways that listen to it deliver the message.](../../assets/fig/30-21.webp){ width=1280 height=649 loading=lazy }</figure>
 
 For groups with more than a hundred members, it publishes once to the chat’s channel, and every gateway with members of that chat delivers locally, the per-gateway fan-out from [Chapter 29](../ch29/index.md). A threshold chosen by measurement, written in configuration, so it can be tuned.
 
@@ -49,7 +49,7 @@ We split services only where scaling or team ownership differs, the lesson of [C
 
 When the recipient is offline. The chat service finds no connection for Bruno in the registry. The message event, already published through the outbox, is consumed by the notification service, which sends a push notification through Apple or Google, with a collapse key per chat, so ten messages don’t create ten notifications.
 
-<figure markdown="span">![Picture: When the recipient is offline. It shows: Bruno connected? › no; message.sent (already, via outbox); consume: Bruno offline › push; APNs/FCM: 'New message from (collapse key per chat); opens app › WebSocket › resume {chat 7: 1041}; messages 1042…](../../assets/fig/30-24.webp){ width=1280 height=445 loading=lazy }</figure>
+<figure markdown="span">![Bruno is offline. The registry says that he is not connected. The message event is already in Kafka. The notification service reads it, and his phone shows: new message from Ada. He opens the app, which connects and says that it has chat 7 up to 1041. The chat service sends everything from 1042.](../../assets/fig/30-24.webp){ width=1280 height=445 loading=lazy }</figure>
 
 When Bruno opens the app, it connects, and resumes from sequence 1041 in chat seven, receiving everything since. The push was only a nudge; the messages store was the reliable path, exactly as [Chapter 20](../ch20/index.md) taught.
 

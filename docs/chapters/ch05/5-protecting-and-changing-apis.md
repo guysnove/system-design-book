@@ -15,7 +15,7 @@ lesson: 5
 
 As a backend grows into several services, clients should not need to know about each one. An [API gateway](../../glossary.md#api-gateway){.term} is a single front door for all API traffic. Its first job is routing. A request for /products goes to the catalog service. A request for /orders goes to the order service. Clients see one API, even though several services sit behind it.
 
-<figure markdown="span">![Picture: The API gateway. It shows: Routes each path to the right; service; Catalog; Checks authentication once; Mobile apps; Enforces rate limits and; products; quotas; API GATEWAY; TLS, logging, metrics in one; orders; Web app; API gateway; Orders; place; one front door; EXTERNAL; Partners](../../assets/fig/05-29.webp){ width=1280 height=479 loading=lazy }</figure>
+<figure markdown="span">![Mobile apps, a web app and partners all enter through one API gateway. It sends /products to the catalog service, /orders to the orders service and /users to the users service. The gateway also checks who is calling, limits the number of requests, and handles TLS, logs and metrics in one place.](../../assets/fig/05-29.webp){ width=1280 height=479 loading=lazy }</figure>
 
 Because every request passes through it, the gateway is the natural place for common jobs: checking authentication once, enforcing rate limits, handling [TLS](../../glossary.md#tls){.term}, and recording logs and metrics. Each service can then focus on its business logic.
 
@@ -25,7 +25,7 @@ The trade-offs: the gateway is an extra network hop, adding a little [latency](.
 
 A related pattern deserves a name: backend for frontend, or BFF. Different clients have different needs. A phone on a slow network wants small responses and few round trips. A desktop web page wants rich data, like reviews, in one go.
 
-<figure markdown="span">![Picture: Backend for frontend (BFF). It shows: API GATEWAY; Catalog; Mobile app; Mobile BFF; small, phone-shaped responses; Orders; Web BFF; Web app; rich pages; Reviews](../../assets/fig/05-30.webp){ width=1280 height=549 loading=lazy }</figure>
+<figure markdown="span">![Two gateways, one for each kind of app. The mobile app uses a mobile backend with small answers, which calls the catalog and orders services. The web app uses a web backend for rich pages, which calls catalog, orders and reviews.](../../assets/fig/05-30.webp){ width=1280 height=549 loading=lazy }</figure>
 
 So instead of one general API, each kind of client gets its own thin backend layer, owned by the team that builds that client. The mobile BFF calls the catalog and order services, and combines the results into exactly what one phone screen needs, in one round trip. The web BFF does the same for web pages.
 
@@ -35,7 +35,7 @@ It solves the same problem as GraphQL, in a different way. The cost is more code
 
 Rate limiting protects an API from being overwhelmed, whether by a buggy client stuck in a loop, a bot, or an attack. The most popular algorithm is the token bucket. Imagine each client has a bucket that holds up to 20 tokens, and ten new tokens drip in every second. Every request takes one token.
 
-<figure markdown="span">![Picture: Rate limiting: the token bucket. It shows: Average rate limit: 10; requests/second; Bursts allowed up to 20 at; once; 10 tokens every second; Limits per user, per API key,; Allowed; or per IP; uses 1 token; Client requests; Token bucket; Reply 429 + Retry-After; holds up to 20 tokens; header; 429 Too Many Requests; bucket empty](../../assets/fig/05-31.webp){ width=1280 height=419 loading=lazy }</figure>
+<figure markdown="span">![A token bucket. It holds up to 20 tokens and gets 10 new ones every second. Each client request takes one token and is allowed. If the bucket is empty, the request gets 429 Too Many Requests, with a header that says when to try again. So the average is 10 per second, with short bursts of up to 20.](../../assets/fig/05-31.webp){ width=1280 height=419 loading=lazy }</figure>
 
 If a token is available, the request is allowed. So a client can make a quick burst of up to 20 requests, but on average, only ten per second. If the bucket is empty, the request is rejected immediately with status 429, too many requests, and usually a retry after header saying when to try again.
 

@@ -15,7 +15,7 @@ In the last chapters we drew arrows between clients and servers, and estimated h
 
 Think about an online shop. It has a website, an iPhone app, and an Android app, built by different teams in different programming languages. All three must show the same products, the same prices, and the same orders. Then a partner company wants to sell our products on their site.
 
-<figure markdown="span">![Picture: Many clients, one backend. It shows: EXTERNAL; Website; Payment provider; Shop backend; one API; iPhone app; Courier service; Android app; Partner shop; sells our products](../../assets/fig/05-01.webp){ width=1280 height=565 loading=lazy }</figure>
+<figure markdown="span">![A website, an iPhone app, an Android app and a partner shop all use one shop backend through one API. The backend itself uses the APIs of a payment provider and a courier service.](../../assets/fig/05-01.webp){ width=1280 height=565 loading=lazy }</figure>
 
 Our backend must charge cards through a payment provider and book deliveries with a courier company, whose systems we have never seen. How can all of these programs, written by different people, at different times, work together reliably? The answer is a carefully designed [API](../../glossary.md#api){.term}. By the end of this chapter, you will be able to design one.
 

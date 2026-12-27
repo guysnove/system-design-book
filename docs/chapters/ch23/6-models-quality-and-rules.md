@@ -13,7 +13,7 @@ lesson: 6
 
 How should analytical tables be designed? A classic, still widely used approach is the star schema, from Ralph Kimball’s work on data warehousing. At the center, a fact table records events: one row per message, with keys and numeric measures, like size or delivery time.
 
-<figure markdown="span">![Picture: Modelling for analysis: the star schema. It shows: dim\_user; dim\_date; age band, plan, signup date; day, week, holiday?; fact\_messages; one row per message: keys + measures; dim\_device; dim\_country; name, region; OS, app version](../../assets/fig/23-43.webp){ width=1280 height=706 loading=lazy }</figure>
+<figure markdown="span">![A star schema. In the middle is a table with one row per message. Around it are four tables that describe it: user, date, country and device.](../../assets/fig/23-43.webp){ width=1280 height=706 loading=lazy }</figure>
 
 Around it, dimension tables describe the context: users, with their plan and signup date; dates, with weeks and holidays; countries, with regions; and devices, with operating system and app version. Analysts can ask: messages per region, per week, by app version, with simple joins. Unlike OLTP design in [Chapter 6](../ch06/index.md), analytics favors some duplication, denormalization, for easy, fast queries.
 
@@ -69,7 +69,7 @@ Data mesh, an idea popularized by Zhamak Dehghani, gives ownership to domain tea
 
 Data platforms don’t only feed dashboards. Insights flow back into products. Suppose a gold table identifies users at risk of leaving. Reverse ETL tools, and feature pipelines, copy such results out of the warehouse. Into customer relationship and support tools, so the support team can reach out, and into product services, for recommendations, or abuse limits.
 
-<figure markdown="span">![Picture: Closing the loop: data back into products. It shows: EXTERNAL; CRM, support tools; Reverse ETL / feature pipelines; Gold tables; users at risk of; Product services; recommendations, limits](../../assets/fig/23-50.webp){ width=1280 height=561 loading=lazy }</figure>
+<figure markdown="span">![Data goes back into the product. Gold tables, such as users who may leave, are read by a pipeline. It sends them to the tools of the sales and support teams, and to product services for recommendations and limits.](../../assets/fig/23-50.webp){ width=1280 height=561 loading=lazy }</figure>
 
 Now the data platform is part of the product, so its freshness and quality need the same reliability standards as any production service. Machine learning, our next chapter, is the biggest example of this loop.
 

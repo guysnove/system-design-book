@@ -21,7 +21,7 @@ And rollback must be automatic, within two minutes. Let’s build the pipeline t
 
 Step one: the stages. On every pull request, linting and unit tests run in about four minutes, meeting our ten-minute feedback target. After merge, the pipeline builds the image, scans it, signs it, and tags it with the commit ID. Integration and contract tests run against real Postgres and Redis containers, in about six minutes.
 
-<figure markdown="span">![Picture: Step 1: The pipeline stages. It shows: Pull request; lint + unit: 4 min; Prod canary 5%›25%100%; 30 min, auto-judged; Merge to main; Build + scan + sign; Integration + contract; Staging + e2e; image chat-api:‹sha›; 6 min; 10 min](../../assets/fig/17-44.webp){ width=1280 height=439 loading=lazy }</figure>
+<figure markdown="span">![The pipeline of the chat app. A pull request gets quick checks, 4 minutes. After the merge to main: build, scan and sign the image; integration and contract tests, 6 minutes; staging with full tests, 10 minutes; and then production, 5%, 25% and 100% of users, in 30 minutes, judged automatically.](../../assets/fig/17-44.webp){ width=1280 height=439 loading=lazy }</figure>
 
 The same image goes to staging, where end-to-end tests run for about ten minutes. Then production, with a canary: 5%, then 25, then 100, automatically judged, over about 30 minutes. Total lead time from merge to everyone: about 50 minutes, under our one-hour target.
 
@@ -57,7 +57,7 @@ And Docker’s layer cache rebuilds only the layers that changed, cutting image 
 
 Step three: a bad release. Version 1.44 contains a bug that breaks message sending for users with very long names. The pipeline sends 5% of traffic to it. By minute four, the canary judge sees errors at 3.2%, against a baseline of 0.2. It immediately routes 0% to the canary. It marks the release failed, and notifies the team with the evidence.
 
-<figure markdown="span">![Picture: Step 3: A bad release, caught automatically. It shows: send 5% to v1.44; 5% of real traffic; minute 4: errors; ROLLBACK: route 0% to v1.44; mark release failed, notify team; main stays deployable; bug fixed in next change](../../assets/fig/17-47.webp){ width=1280 height=429 loading=lazy }</figure>
+<figure markdown="span">![A bad release is stopped. The pipeline sends 5% of real traffic to version 1.44. After 4 minutes the canary judge sees too many errors. It sends 0% to the new version, marks the release as failed, and tells the team. The bug is fixed in the next change.](../../assets/fig/17-47.webp){ width=1280 height=429 loading=lazy }</figure>
 
 Total impact: about 5% of users, for about four minutes, within our requirement, and no one was woken up. The developer writes a fix and a test for long names, and the next small change goes through the pipeline normally.
 

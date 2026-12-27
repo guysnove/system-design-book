@@ -15,7 +15,7 @@ lesson: 4
 
 In the cloud, we do not have to guess the number of servers in advance. Autoscaling adjusts it automatically, based on measurements. An autoscaler watches a metric, such as average processor use, or requests per second per server, and compares it with a target. If average CPU stays above 60% for a few minutes, it launches more servers.
 
-<figure markdown="span">![Picture: Autoscaling. It shows: CPU above target for 3 min ›; add servers; Server 1; Below target for 15 min ›; Metrics; remove servers; avg CPU, requests/s; Min and max limits keep it; safe; New servers need time to; Load balancer; Server 2; boot and warm up; launch; Autoscaler; target: CPU 60%; Server 3 (new)](../../assets/fig/08-25.webp){ width=1280 height=479 loading=lazy }</figure>
+<figure markdown="span">![Metrics such as average CPU go to an autoscaler with a target of 60% CPU. When CPU is above the target for 3 minutes, the autoscaler starts a new server, here server 3, behind the load balancer. Below the target for 15 minutes, it removes servers. New servers need time to start.](../../assets/fig/08-25.webp){ width=1280 height=479 loading=lazy }</figure>
 
 If it stays well below for longer, it removes some. Scaling in is deliberately slower than scaling out, so a brief dip does not remove capacity we will need a minute later. New servers register with the load balancer once their readiness checks pass.
 
@@ -51,7 +51,7 @@ The healthy host count is a key alert: if it drops from 20 to 12, something is w
 
 So far, our load balancer lives in one data center region. But users are spread around the world, and [Chapter 2](../ch02/index.md) taught us that distance is latency. Global traffic routing sends each user to the best region.
 
-<figure markdown="span">![Picture: Global traffic routing. It shows: User in Lagos; Region: Africa; Johannesburg; nearest healthy; Geo / latency-based DNS; or anycast; User in Frankfurt; Region: Europe; Frankfurt](../../assets/fig/08-29.webp){ width=1280 height=524 loading=lazy }</figure>
+<figure markdown="span">![A user in Lagos and a user in Frankfurt both ask DNS. DNS sends each one to the nearest healthy region: the user in Lagos to Johannesburg, and the user in Frankfurt to Frankfurt.](../../assets/fig/08-29.webp){ width=1280 height=524 loading=lazy }</figure>
 
 The most common tool is DNS: the same name returns different addresses depending on where the user is, or which region is measured to be fastest for them. A user in Lagos is sent to the African region, a user in Frankfurt to the European one.
 

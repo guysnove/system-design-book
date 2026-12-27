@@ -23,7 +23,7 @@ Filter outputs, for example blocking links to unknown domains, and monitor for s
 
 Production LLM features wrap the model in guardrails. Input checks redact personal data that shouldn’t be sent, block abusive requests, and limit length, which also limits cost. Output checks verify the answer: does it cite sources, does it follow content policy, and does it leak personal data? Failing answers are replaced by a safe fallback.
 
-<figure markdown="span">![Picture: Guardrails around the model. It shows: LLM + RAG; Input checks; Output checks; Pll redaction, abuse, length; citations present? policy?; sample / escalate; Human review; low confidence, appeals](../../assets/fig/24-51.webp){ width=1280 height=440 loading=lazy }</figure>
+<figure markdown="span">![Guardrails. Before the language model, input checks remove personal data and stop abuse. After it, output checks look for sources, rule breaks and personal data. Samples and doubtful answers go to human review.](../../assets/fig/24-51.webp){ width=1280 height=440 loading=lazy }</figure>
 
 And humans stay in the loop: a sample of conversations, low-confidence answers, and user complaints go to human review. The model is one component; the system makes it safe.
 

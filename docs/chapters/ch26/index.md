@@ -15,7 +15,7 @@ Almost every product needs the same handful of building blocks: short links, rat
 
 Imagine a growing product team. Marketing wants to share long links in text messages: they need a URL shortener. One customer’s buggy script floods the API with requests: they need a rate limiter. 50 servers create orders at the same time, and need unique IDs without a single bottleneck: they need an ID generator.
 
-<figure markdown="span">![Picture: Five problems every product meets. It shows: One client floods the API; Need IDs on 50 servers; Share a long link; URL shortener; rate limiter; unique ID generator; Your order shipped'; Send reminder tomorrow 9:00’; notification service; job scheduler](../../assets/fig/26-01.webp){ width=1280 height=546 loading=lazy }</figure>
+<figure markdown="span">![Five needs and the building block for each. To share a long link: a URL shortener. When one client floods the API: a rate limiter. For IDs on 50 servers: a unique ID generator. To say your order shipped: a notification service. To send a reminder tomorrow at 9:00: a job scheduler.](../../assets/fig/26-01.webp){ width=1280 height=546 loading=lazy }</figure>
 
 Users must be told their order shipped, by push, email, or text: a notification service. And thousands of reminders must be sent at exactly the right time, even if servers crash: a job scheduler. Each sounds simple. Each hides traps that have caused real outages.
 

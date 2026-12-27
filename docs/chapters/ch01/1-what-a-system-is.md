@@ -13,7 +13,7 @@ lesson: 1
 
 So, what is a system? Before we talk about computers at all, let’s look at something you already understand: a restaurant. Customers come in and tell a waiter what they want. The waiter’s job is to take orders and bring food back. The waiter does not cook. The waiter passes the order to the kitchen. The kitchen’s job is to cook.
 
-<figure markdown="span">![Picture: What is a system? Start with a restaurant. It shows: order; ticket; fetch; Waiter; Kitchen; Pantry; takes orders; cooks food; stores ingredients; Customers; Separate parts - each with one job - working together toward one goal](../../assets/fig/01-04.webp){ width=1280 height=512 loading=lazy }</figure>
+<figure markdown="span">![A restaurant as a chain of parts. Customers give an order to the waiter, the waiter gives a ticket to the kitchen, and the kitchen fetches ingredients from the pantry. Each part has one job, and they work together toward one goal.](../../assets/fig/01-04.webp){ width=1280 height=512 loading=lazy }</figure>
 
 The cooks never talk to customers directly. And the kitchen gets ingredients from the pantry, where food is stored. Notice what is going on. Each part has one clear job. The parts pass requests to each other in a fixed order. And together, they achieve one goal that no single part could achieve alone: a customer gets a meal.
 
@@ -23,7 +23,7 @@ That is the idea of a system. A system is a set of separate parts, each with its
 
 Here is the restaurant again, on the top row. Now let’s draw the software version underneath. The customer becomes the user: a person. The waiter becomes the [client](../../glossary.md#client){.term}. A client is the program the user touches directly, like an app on a phone, or a website in a browser. Its job is to collect what the user wants and show the results.
 
-<figure markdown="span">![Picture: From restaurant to software. It shows: Customer; request; query; Server; Client app; Database; phone or browser; runs the logic; stores data; User](../../assets/fig/01-05.webp){ width=1280 height=512 loading=lazy }</figure>
+<figure markdown="span">![Two chains, one above the other. Above: customer, waiter, kitchen, pantry. Below, the same shape in software: a user uses a client app, the app sends a request to the server, and the server sends a query to the database.](../../assets/fig/01-05.webp){ width=1280 height=512 loading=lazy }</figure>
 
 The kitchen becomes the server. A server is simply a computer, usually in a data center, that runs a program which waits for requests and does the real work. The client sends it a request. The server sends back a response. And the pantry becomes the database. A database is a program designed to store information safely and find it again quickly.
 
@@ -55,7 +55,7 @@ Software can be redesigned later, but redesigning a running system with real use
 
 Why does this matter? Here is a very common story. A student builds a chat app for their friends. A hundred people use it. One server handles everything. It works perfectly. Then the app becomes popular. Now a million people use exactly the same design. The single server receives far more requests than it can handle. Responses slow down.
 
-<figure markdown="span">![Picture: Why does system design matter?. It shows: Slow responses; Errors and timeouts; Lost data; 100 users; One server; works fine; Unhappy users leave; 1,000,000 users; same design; overloaded](../../assets/fig/01-08.webp){ width=1280 height=530 loading=lazy }</figure>
+<figure markdown="span">![The same design with two amounts of users. 100 users send requests to one server, and it works fine. 1,000,000 users send requests to one server, and it is overloaded. The results: slow responses, errors and timeouts, lost data, and unhappy users who leave.](../../assets/fig/01-08.webp){ width=1280 height=530 loading=lazy }</figure>
 
 Then requests start to fail. If the server crashes while writing data, messages can be lost. Nothing in the code was wrong. The design was wrong for the new situation. System design is how engineers think ahead, so that growth and failure are planned for, instead of being emergencies.
 
@@ -73,7 +73,7 @@ For example, how should the code that saves a message be organized so it is easy
 
 Inside system design itself, there are two common levels of detail. They are called high-level design, often shortened to HLD, and low-level design, or LLD. High-level design is the big picture. On the left, you see boxes and arrows: the client, the server, the database, and how requests flow between them.
 
-<figure markdown="span">![Picture: High-level design vs low-level design. It shows: on the left the client, the server and the database with arrows between them; on the right the details inside the server](../../assets/fig/01-10.webp){ width=1280 height=562 loading=lazy }</figure>
+<figure markdown="span">![High-level design on the left: a client sends to a server, and the server sends to a database. A dotted line leads from the server to low-level design on the right: the data fields and the functions inside that one server.](../../assets/fig/01-10.webp){ width=1280 height=562 loading=lazy }</figure>
 
 ```{ .text title="Inside the server: a message, and two functions" }
 Message

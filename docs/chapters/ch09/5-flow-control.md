@@ -13,7 +13,7 @@ lesson: 5
 
 Queues absorb spikes beautifully. But if producers send 2,000 messages per second, and consumers can only finish 800, the queue grows by 1,200 messages every second, forever. After an hour, that is over 4 million messages, and each new message waits longer and longer. A queue does not create capacity. It only buys time.
 
-<figure markdown="span">![Picture: Backpressure: when work arrives faster than it’s done. It shows: Queues absorb short spikes; not permanent overload; Unbounded queue › memory; or disk fills, delays grow; Options: scale consumers,; slow producers (429),; Producers; Queue; Consumers; bound the queue, or shed; 2,000 msg/s; growing by 1,200/s; 800 msg/s max; low-priority work](../../assets/fig/09-34.webp){ width=1280 height=346 loading=lazy }</figure>
+<figure markdown="span">![Producers send 2,000 messages per second, but the consumers can handle only 800. The queue between them grows by 1,200 every second. A queue helps with short peaks, not with permanent overload. Add consumers, slow down the producers, limit the queue, or drop less important work.](../../assets/fig/09-34.webp){ width=1280 height=346 loading=lazy }</figure>
 
 Backpressure means letting the slow part push back on the fast part. The options: add consumers if the bottleneck can scale. Slow the producers down, for example by having the API return 429 when the queue is too long. Put a maximum size on the queue, so it refuses new work rather than growing without limit.
 
@@ -33,7 +33,7 @@ Acceptable for analytics, maybe not for order confirmations. And if arrivals nev
 
 Here is a subtle problem that bites almost every event-driven system. The order service must do two things: save the order in its database, and publish order placed to the broker. If it saves, then crashes before publishing, the order exists but nobody hears about it.
 
-<figure markdown="span">![Picture: The dual-write problem and the outbox pattern. It shows: BEGIN; INSERT order 7731; INSERT outbox: OrderPlaced 7731; COMMIT (both or neither); read new outbox rows; publish OrderPlaced 7731; mark row as sent](../../assets/fig/09-36.webp){ width=1280 height=497 loading=lazy }</figure>
+<figure markdown="span">![The outbox pattern. In one transaction, the order service saves order 7731 and also a row in an outbox table: both or neither. A separate relay reads new outbox rows, publishes OrderPlaced to the broker, and marks the row as sent.](../../assets/fig/09-36.webp){ width=1280 height=497 loading=lazy }</figure>
 
 If it publishes first, then the database write fails, everyone hears about an order that does not exist. Two systems cannot be updated in one transaction. This is called the dual-write problem. The [outbox pattern](../../glossary.md#outbox){.term} fixes it. Inside one database transaction, the service writes the order and also writes the event into an outbox table in the same database.
 

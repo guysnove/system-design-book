@@ -75,7 +75,7 @@ That one answer, as we will see, changes storage needs by about a hundred times.
 
 Behind the technical requirements sit business requirements: the reasons the system exists. The business goal might be: grow to 5 million users in two years. That tells us to design for growth, but not to build for 5 million on day one. The budget limits what we can run. 20,000 dollars a month rules out some designs immediately. The deadline matters too.
 
-<figure markdown="span">![Picture: Business requirements: the why behind the what. It shows: Business goal; Deadline; grow to 5M users in 2 years; launch in 4 months; Design decisions; shaped by all four; Budget; Compliance; 20k / month infrastructure; EU data stays in the EU](../../assets/fig/04-10.webp){ width=1280 height=406 loading=lazy }</figure>
+<figure markdown="span">![Four things shape the design decisions: the business goal (grow to 5 million users in 2 years), the deadline (launch in 4 months), the budget (20,000 dollars a month) and compliance (data of EU users stays in the EU).](../../assets/fig/04-10.webp){ width=1280 height=406 loading=lazy }</figure>
 
 Launching in four months with three engineers means choosing familiar, managed tools over building everything ourselves. And compliance, meaning laws and regulations, can force design choices. For example, European privacy rules may require that European users’ data is stored in Europe. Healthcare and payment data have their own strict rules.
 

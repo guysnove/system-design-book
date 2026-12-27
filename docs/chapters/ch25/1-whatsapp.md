@@ -39,7 +39,7 @@ Its servers relay encrypted messages they cannot read, the design choice we weig
 
 Here’s our hypothesis for delivering one message, built from [Chapter 20](../ch20/index.md)’s tools, not from WhatsApp’s code. Ada’s phone encrypts the message for Bruno, and sends ciphertext over its persistent connection. The server acknowledges: one tick. It routes the message to the server holding Bruno’s connection. Bruno’s phone receives it and acknowledges, and Ada sees two ticks.
 
-<figure markdown="span">![Picture: WhatsApp: hypothesis: delivering one message. It shows: encrypted message for Bruno (ciphertext); server received; route to Bruno’s connection; deliver; ack; vv delivered; if Bruno offline: hold until delivered (then delete)](../../assets/fig/25-09.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A WhatsApp message, as we imagine it. Ada’s phone sends an encrypted message to a connection server, which confirms with one check mark. It goes to the server that has Bruno’s connection, and to his phone, which confirms: two check marks for Ada. If Bruno is offline, the message is kept until it is delivered, and then deleted.](../../assets/fig/25-09.webp){ width=1280 height=496 loading=lazy }</figure>
 
 If Bruno is offline, the message waits in an offline store until he reconnects. WhatsApp’s own help pages describe undelivered messages being kept on its servers for a limited time, and removed once delivered. So, unlike our earlier designs, the server is a relay, not a long-term archive: chat history lives on users’ devices, and in backups users control.
 
@@ -65,7 +65,7 @@ The storage service holds only unreadable data, while the CDN and pre-signed upl
 
 In 2021, WhatsApp’s engineering blog described how it added multi-device support without breaking end-to-end encryption. Each device, phone, laptop, or tablet, has its own identity key, and can work even when the phone is offline.
 
-<figure markdown="span">![Picture: WhatsApp: multi-device (documented: engineering blog, 2021). It shows: Ada’s phone; Bruno’s phone; encrypted per device; WhatsApp servers; relay only; copy for Ada’s other device; Bruno’s tablet; Ada’s laptop; own identity key](../../assets/fig/25-12.webp){ width=1280 height=507 loading=lazy }</figure>
+<figure markdown="span">![One message, many devices. Ada’s phone encrypts the message separately for each device. The WhatsApp servers only pass the copies on: to Bruno’s phone, to Bruno’s tablet, and to Ada’s own laptop. Each device has its own key.](../../assets/fig/25-12.webp){ width=1280 height=507 loading=lazy }</figure>
 
 When Ada sends a message, her phone encrypts it separately for each of Bruno’s devices, and for her own other devices, so her laptop shows the conversation too. The servers still only relay ciphertext. It’s a clear example of how a strong privacy promise turns a simple feature into a careful distributed design, and why it took years.
 

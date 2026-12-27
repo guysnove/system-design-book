@@ -29,7 +29,7 @@ But every reader must cope with messy data. The layers we just saw combine them:
 
 Data platforms usually organize data in layers, sometimes called the medallion architecture. Bronze holds raw data exactly as received, append-only: events, database changes, logs. Silver holds cleaned data: duplicates removed, types fixed, bad records quarantined, and related data joined. Gold holds business-ready tables: daily active users, messages per country, revenue, the numbers dashboards and executives use.
 
-<figure markdown="span">![Picture: Raw, clean, ready: the medallion layers. It shows: clean; aggregate; Sources; Bronze: raw; Silver: clean; Gold: ready; apps, DB changes, logs; exactly as received, append-only; deduplicated, typed, joined; business tables & metrics; Keep raw forever (cheap) › any layer can be rebuilt](../../assets/fig/23-15.webp){ width=1280 height=338 loading=lazy }</figure>
+<figure markdown="span">![Three layers of data. Sources such as apps, databases and logs flow into bronze: raw, exactly as received. After cleaning comes silver: no duplicates, right types, joined. After summing up comes gold: ready tables for the business. Raw data is cheap, so keep it forever. Then every layer can be built again.](../../assets/fig/23-15.webp){ width=1280 height=338 loading=lazy }</figure>
 
 Keeping the raw bronze data is the key design decision. Object storage is cheap, and if a cleaning step had a bug, every later layer can be rebuilt from raw. It’s the [event sourcing](../../glossary.md#event-sourcing){.term} idea from [Chapter 15](../ch15/index.md), applied to a whole company’s data.
 

@@ -15,7 +15,7 @@ So far we have studied building blocks: databases, [caches](../../glossary.md#ca
 
 A customer calls a digital wallet company, upset. Yesterday my balance was 120 dollars. Today it is 70. Where did 50 dollars go? The support engineer opens the database. It has one row for the customer, with one number: balance, 70. That is all. The database stores only the current state. Every update overwrote the previous number.
 
-<figure markdown="span">![Picture: Where did the money go?. It shows: why?; SELECT balance; Customer; Wallet service; My balance was $120; accounts; balance = 70](../../assets/fig/15-01.webp){ width=1280 height=192 loading=lazy }</figure>
+<figure markdown="span">![A customer asks why the balance is not 120 any more, as yesterday. The wallet service asks the database, which knows only the balance now: 70. It cannot say why.](../../assets/fig/15-01.webp){ width=1280 height=192 loading=lazy }</figure>
 
 There is no way to see what happened, in what order, or why. The engineer cannot answer the customer, the auditor, or even themselves. The problem is not a bug. It is the shape of the design.
 

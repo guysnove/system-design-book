@@ -15,7 +15,7 @@ lesson: 5
 
 A long-lived version of a lock is leader election. Instead of locking each job, the group chooses one node as leader, and the leader does the special work: running scheduled jobs, accepting database writes, or assigning tasks. The leader sends heartbeats, small I am alive messages, to the followers several times per second. If the leader crashes, heartbeats stop.
 
-<figure markdown="span">![Picture: Leader election: choosing one in charge. It shows: Leader; does the job - sends heartbeats; heartbeat; Follower](../../assets/fig/14-33.webp){ width=1280 height=727 loading=lazy }</figure>
+<figure markdown="span">![A leader does the job and sends heartbeats to three followers. The leader fails, and the heartbeats stop. So the followers know that they must choose a new leader.](../../assets/fig/14-33.webp){ width=1280 height=727 loading=lazy }</figure>
 
 After a timeout, the followers hold an election and choose a new leader. Many systems you have met use this: the database primary from [Chapter 10](../ch10/index.md), Kafka partition leaders, and Kubernetes controllers. The hard part is making sure there is never more than one leader at a time, even when the network splits. That is what consensus algorithms solve.
 
@@ -62,7 +62,7 @@ And a node only votes for a candidate whose log is at least as up to date as its
 
 Once there is a leader, Raft keeps a replicated log: an ordered list of commands that every node applies in the same order. A client asks the leader to set x to five. The leader appends this as entry number nine in its log. It sends the entry to the followers.
 
-<figure markdown="span">![Picture: Raft log replication. It shows: setx=5; append to log, entry #9 (term 7); append entry #9; ok; majority (2 of 3) has it › COMMITTED, apply; done; commit index = 9 (next heartbeat)](../../assets/fig/14-37.webp){ width=1280 height=556 loading=lazy }</figure>
+<figure markdown="span">![One change with Raft. The client asks the leader to set x to 5. The leader writes it as entry 9 in its log, and sends it to two followers. Follower 1 confirms. Now 2 of 3 nodes have it, a majority, so it is committed, and the client hears: done. With the next heartbeat, follower 2 learns it too.](../../assets/fig/14-37.webp){ width=1280 height=556 loading=lazy }</figure>
 
 As soon as a majority, including itself, has stored the entry, here the leader and follower one, the entry is committed. It will never be lost, because any future leader must have it: you cannot win a majority vote without at least one voter who has it. The leader applies the command and answers the client.
 
@@ -72,7 +72,7 @@ The other followers learn the commit with the next heartbeat. Because every node
 
 What happens to Raft when the network splits? Suppose five nodes are cut into two groups: the old leader, N one, with N two on one side, and three nodes on the other. The three-node side has a majority, so N three wins an election for term eight, and keeps serving.
 
-<figure markdown="span">![Picture: Raft during a network split. It shows: N3 › leader term 8; majority side; N1 (old leader, term 7); minority side; x network split](../../assets/fig/14-38.webp){ width=1280 height=705 loading=lazy }</figure>
+<figure markdown="span">![A network split with five nodes. On one side are N1, the old leader of term 7, and N2: only two nodes, so they cannot commit anything. On the other side are N3, N4 and N5: a majority. They choose N3 as the leader for term 8 and continue to work.](../../assets/fig/14-38.webp){ width=1280 height=705 loading=lazy }</figure>
 
 The old leader on the two-node side still believes it leads term seven, but it can never commit anything, because it can only reach two of five nodes, not a majority. Clients there get errors or timeouts. When the network heals, N one sees term eight, steps down, and copies the new leader’s log. No split brain, and no conflicting data: the majority rule makes it impossible.
 

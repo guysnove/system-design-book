@@ -13,7 +13,7 @@ lesson: 2
 
 Inside the cloud, your resources live in your own private network, called a virtual private cloud, or VPC. It is isolated from every other customer, with its own range of private addresses, for example 10.0.0.0/16, which gives about 65,000 addresses. The VPC is divided into subnets, smaller address ranges, each inside one zone.
 
-<figure markdown="span">![Picture: A virtual private cloud (VPC). It shows: Public subnet; load balancer, NAT; Internet; Internet gateway; Private subnet; app servers; Private data subnet; databases, caches; VPC 10.0.0.0/16 — your own isolated network](../../assets/fig/16-14.webp){ width=1280 height=561 loading=lazy }</figure>
+<figure markdown="span">![A private network in the cloud. Traffic from the internet comes through the internet gateway to the public subnet, with the load balancer. From there it goes to a private subnet with the app servers, and from there to a private data subnet with the databases and caches.](../../assets/fig/16-14.webp){ width=1280 height=561 loading=lazy }</figure>
 
 A public subnet has a route to the internet through an internet gateway. Only things that must be reachable from the internet live here, like the [load balancer](../../glossary.md#load-balancer){.term}. Private subnets have no direct route from the internet. The application servers live in a private subnet, and the databases and caches in an even more restricted data subnet.
 
@@ -39,7 +39,7 @@ And the database’s group allows port 5432, only from the app servers’ group.
 
 But app servers in a private subnet sometimes need to reach the internet: to call a payment provider, or download security updates. For that, we use a NAT gateway, short for network address translation, placed in a public subnet. The app server sends its request through the NAT gateway, which forwards it, and passes the answer back.
 
-<figure markdown="span">![Picture: How private servers reach the internet: NAT. It shows: EXTERNAL; outbound; App server; NAT gateway; Payment provider, updates; private subnet; public subnet; Outbound only: the internet cannot start a connection to the app server](../../assets/fig/16-17.webp){ width=1280 height=343 loading=lazy }</figure>
+<figure markdown="span">![An app server in a private subnet can reach the payment provider and download updates through a NAT gateway in the public subnet. It works only from inside to outside. The internet cannot start a connection to the app server.](../../assets/fig/16-17.webp){ width=1280 height=343 loading=lazy }</figure>
 
 It works in one direction only: the private server can start connections outward, but nobody on the internet can start a connection inward. Like a company mailroom: employees can send letters out, but strangers cannot walk into the office. One warning for later: NAT gateways charge for every gigabyte passing through, a common surprise on cloud bills.
 

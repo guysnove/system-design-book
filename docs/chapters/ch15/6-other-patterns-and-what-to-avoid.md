@@ -13,7 +13,7 @@ lesson: 6
 
 Let’s meet a few more patterns. Pipes and filters arranges processing as a chain of independent steps, called filters, connected by pipes, often queues. When a photo is uploaded to our messaging app, it flows through a virus scan, then resizing into three sizes, then removing GPS location data for privacy, and finally making a thumbnail.
 
-<figure markdown="span">![Picture: Pipes and filters. It shows: Virus scan; Resize x3; Make thumbnail; Uploaded photo; Strip GPS data; Each filter: one job, same input/output shape, reorderable](../../assets/fig/15-38.webp){ width=1280 height=328 loading=lazy }</figure>
+<figure markdown="span">![A chain of small steps. An uploaded photo goes through a virus scan, a resize to 3 sizes, a step that removes the GPS data, and a step that makes a thumbnail. Each step has one job and the same kind of input and output, so the order can be changed.](../../assets/fig/15-38.webp){ width=1280 height=328 loading=lazy }</figure>
 
 Each filter does one job, and takes and produces data in the same shape, so filters can be added, removed, reordered, and scaled independently. If resizing is slow, run more resize workers. The Unix command line works this way, with its pipe symbol, and so do data pipelines, which we study in [Chapter 23](../ch23/index.md).
 
@@ -29,7 +29,7 @@ And the original input is always kept, so any step can be re-run later, for exam
 
 The microkernel, or plug-in architecture, has a small, stable core system that provides the essential features, and a defined way for plug-ins to extend it. Plug-ins add features: PDF export, a dark theme, spell checking, Git support. Each plug-in can be developed, installed, and removed independently, often by other companies.
 
-<figure markdown="span">![Picture: Microkernel (plug-in) architecture. It shows: Plug-in: PDF export; Plug-in: dark theme; Core system; minimal, stable; Plug-in: spell check; Plug-in: Git support](../../assets/fig/15-40.webp){ width=1280 height=635 loading=lazy }</figure>
+<figure markdown="span">![A small, stable core system in the middle, with four plug-ins around it: PDF export, dark theme, spell check and Git support.](../../assets/fig/15-40.webp){ width=1280 height=635 loading=lazy }</figure>
 
 Code editors like Visual Studio Code, web browsers with extensions, and tax software with yearly rule plug-ins all use this pattern. It shines when many optional features must be added without changing the core.
 
@@ -37,7 +37,7 @@ Code editors like Visual Studio Code, web browsers with extensions, and tax soft
 
 A modern combination of patterns is serverless, event-driven functions. When a photo is uploaded, the storage service emits an event, which triggers a small function that resizes it. The function runs only when triggered, scales automatically from zero to thousands of copies, and you pay only for the time it runs.
 
-<figure markdown="span">![Picture: Serverless, event-driven functions. It shows: trigger; Function: resize; Photo uploaded; Thumbnails; event; runs only when triggered](../../assets/fig/15-41.webp){ width=1280 height=173 loading=lazy }</figure>
+<figure markdown="span">![When a photo is uploaded to storage, this event starts a resize function, which runs only then. The function saves the thumbnails in another storage.](../../assets/fig/15-41.webp){ width=1280 height=173 loading=lazy }</figure>
 
 It is pipes and filters and event-driven architecture, with the servers managed by the cloud provider. It is excellent for spiky, independent tasks, and less suited to long-running or latency-critical work. We explore serverless properly in the next chapter.
 

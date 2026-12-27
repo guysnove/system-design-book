@@ -21,7 +21,7 @@ Drivers get a ticket on entry, and pay on exit, and the business warns that pric
 
 Step one: classes and responsibilities. The parking lot has many spots, handles entering and exiting, and finds a spot for each vehicle. A spot knows its size, and whether a vehicle fits. A vehicle has a plate and a size. A ticket records the vehicle, the spot, and the entry time.
 
-<figure markdown="span">![Picture: Step 1: Classes and responsibilities. It shows: ParkingLot; enter(), exit(); finds spots; uses; has many; issues; Spot; PricingStrategy; id, size; fits(vehicle); price(minutes); isa; refers to; Vehicle; Ticket; HourlyPricing; plate, size; id, vehicle, spot, entered; is a PricingStrategy](../../assets/fig/27-40.webp){ width=1280 height=781 loading=lazy }</figure>
+<figure markdown="span">![The classes of a parking lot. ParkingLot has many spots, issues tickets, and uses a pricing strategy. A ticket refers to one vehicle and one spot. HourlyPricing is one kind of pricing strategy.](../../assets/fig/27-40.webp){ width=1280 height=781 loading=lazy }</figure>
 
 Pricing is separated into its own abstraction, pricing strategy, with one method: price for a number of minutes. Hourly pricing is one implementation. The lot uses a strategy, but doesn’t know which. Because the business said pricing changes often, we isolated exactly the part that changes: the [strategy pattern](../../glossary.md#strategy){.term}, and the open closed principle, applied.
 
@@ -78,7 +78,7 @@ The motorbike, after an hour and a half, pays for just the remaining half hour, 
 
 Step three b: the requirement to show free spots per size. Rather than making the parking lot call each display, the lot publishes a spot changed event whenever a spot is taken or freed. The entrance display board, the mobile app, and an occupancy statistics module all subscribe, with the observer pattern.
 
-<figure markdown="span">![Picture: Step 3b: Display boards with the observer pattern. It shows: Entrance board; Small 0 - Medium 3 - Large 1’; ParkingLot; Mobile app; publishes SpotChanged; Occupancy stats; for pricing analysis](../../assets/fig/27-44.webp){ width=1060 height=785 loading=lazy }</figure>
+<figure markdown="span">![The parking lot publishes SpotChanged. Three listeners react: the board at the entrance, which shows free places, the mobile app, and the statistics for prices. The parking lot does not know who listens.](../../assets/fig/27-44.webp){ width=1060 height=785 loading=lazy }</figure>
 
 Adding a new subscriber, say, a sign on the highway, never changes the parking lot class. Inside one program it’s the observer pattern; across services, it would be the event-driven architecture of [Chapter 15](../ch15/index.md).
 
@@ -96,7 +96,7 @@ Running code to find surprises like this is exactly why we build, not just draw.
 
 Step five: concurrency. A real lot has several entry gates. Two cars arrive at the last free medium spot at the same moment. Both calls see B one free, and both assign it: two cars, one spot, the race condition from [Chapter 14](../ch14/index.md), inside an object. The fix: make finding and claiming a spot atomic.
 
-<figure markdown="span">![Picture: Step 5: Two cars, one last spot (chapter 14 again). It shows: enter(car X); enter(car Y) (same millisecond); both see B1 free › both assign it x; fix: lock per lot (simple) or atomic claim per spot; ticket: B1; lot full](../../assets/fig/27-46.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Two cars arrive at two gates in the same millisecond. Both see that spot B1 is free, and both get it, which is wrong. The fix: a lock for the whole lot, or a claim of each spot in one step. Then car X gets the ticket for B1, and car Y hears: lot full.](../../assets/fig/27-46.webp){ width=1280 height=444 loading=lazy }</figure>
 
 For one process, a lock around the lot’s enter method is simple and fine. If the lot’s state lives in a database, shared by several servers, use the atomic conditional update: claim spot B one only if it’s still free. Car X gets B one; car Y is told the lot is full. Object design and system design meet here.
 

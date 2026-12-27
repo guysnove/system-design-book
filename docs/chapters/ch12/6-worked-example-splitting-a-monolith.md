@@ -21,7 +21,7 @@ Orders and payments are the core, and change together, so they will come later, 
 
 Step two. Inside the monolith, code that sent emails directly is replaced by publishing events, order paid, through an outbox, as in [Chapter 9](../ch09/index.md). A new notification service, owned by the engagement team, subscribes to those events, and sends emails and push messages, with its own small database of templates and user preferences.
 
-<figure markdown="span">![Picture: Step 2: Extract notifications (events, not calls). It shows: Notification service; own DB: templates, prefs; OrderPaid; Monolith; Kafka; publishes OrderPaid via outbox; EXTERNAL; Email + push providers](../../assets/fig/12-49.webp){ width=1280 height=489 loading=lazy }</figure>
+<figure markdown="span">![The first step of the split. The monolith publishes OrderPaid events to Kafka. A new notification service, with its own database, reads them and calls the email and push providers.](../../assets/fig/12-49.webp){ width=1280 height=489 loading=lazy }</figure>
 
 Checkout no longer waits for email at all, and a provider outage no longer affects orders. Because the monolith never calls the new service directly, the two are loosely coupled from day one. This first extraction also forces the organization to build its platform: Kafka, a pipeline template, logging, and tracing.
 
@@ -29,7 +29,7 @@ Checkout no longer waits for email at all, and a provider outage no longer affec
 
 Step three: the catalog, which owns data, is harder. First, the product tables are copied into a new catalog database, and kept in sync from the monolith using change data capture, from [Chapter 11](../ch11/index.md). Then the gateway routes product reads to the new catalog service, starting with 1% of traffic, comparing results, and increasing gradually.
 
-<figure markdown="span">![Picture: Step 3: Extract the catalog, with its data. It shows: 1. copy product tables; keep in sync via CDC; 2. route GET /v1/products/ (1% › 100%); 3. writes move: catalog becomes owner; 4. publish ProductUpdated › monolith keeps a read copy; 5. delete old product-writing code](../../assets/fig/12-50.webp){ width=1280 height=388 loading=lazy }</figure>
+<figure markdown="span">![Moving the catalog out of the monolith. 1. Copy the product tables and keep them in sync. 2. Send reads to the catalog service, from 1% to 100%. 3. Move the writes, so the catalog owns the data. 4. Send product changes back as events, so the monolith keeps a read copy. 5. Delete the old code.](../../assets/fig/12-50.webp){ width=1280 height=388 loading=lazy }</figure>
 
 Next, ownership of writes moves: editors now change products through the catalog service, which becomes the source of truth, and publishes product updated events. The monolith, which still needs product names for orders, keeps a local read-only copy from those events. Finally, the old product-writing code is deleted from the monolith.
 
@@ -39,7 +39,7 @@ The catalog team now deploys ten times a day, on its own. This step took weeks, 
 
 Step four: orders and payments, extracted together because they change together. The orders service runs the checkout saga as an orchestrator, reserving stock from an inventory service. It calls the payments service synchronously, because the shopper waits for the result, with a four second timeout, a circuit breaker, and an idempotency key.
 
-<figure markdown="span">![Picture: Step 4: Orders and payments, together. It shows: EXTERNAL; Payments; Card provider; PCI scope only here; charge (timeout 4 s, break; Orders; saga orchestrator; API GATEWAY; Gateway; Inventory; Kafka](../../assets/fig/12-51.webp){ width=1280 height=542 loading=lazy }</figure>
+<figure markdown="span">![The checkout after the split. The gateway calls orders, which leads the saga. Orders reserves stock in inventory, and asks payments to charge, with a timeout of 4 seconds and a circuit breaker. Only payments talks to the card provider. At the end, orders publishes OrderConfirmed to Kafka.](../../assets/fig/12-51.webp){ width=1280 height=542 loading=lazy }</figure>
 
 Isolating payments has a valuable side effect: strict payment industry rules now apply only to this one small service, instead of the entire monolith. When the saga completes, orders publishes order confirmed, and the notification service, already built, reacts. Every pattern from this chapter appears here: a clear boundary, a database per service, a saga, events, timeouts, and a breaker.
 
@@ -47,7 +47,7 @@ Isolating payments has a valuable side effect: strict payment industry rules now
 
 Step five: the same incident that took down the whole shop earlier in this chapter. The card provider slows to 30 seconds. Payments times out after three seconds, and as failures pass the threshold, its circuit breaker opens. Now checkout calls fail in 5 milliseconds, not 30 seconds. Shoppers see a clear message, payment is temporarily unavailable, your cart is saved.
 
-<figure markdown="span">![Picture: Step 5: The card provider slows down. It shows: charge › 30s… timeout; failure rate 60% › breaker OPEN; charge › fails fast (5 ms); Payment temporarily unavailable — your cart is saved’; catalog, cart, history: unaffected; after 30 s: trial call › OK › CLOSED](../../assets/fig/12-52.webp){ width=1280 height=445 loading=lazy }</figure>
+<figure markdown="span">![The card provider becomes slow. Payments stops waiting after 3 seconds. When 60% of calls fail, its circuit breaker opens, and calls fail in 5 ms. Shoppers read: payment temporarily unavailable, your cart is saved. The rest of the shop works. After 30 seconds a trial call succeeds, and the breaker closes.](../../assets/fig/12-52.webp){ width=1280 height=445 loading=lazy }</figure>
 
 And because of bulkheads and timeouts, browsing, carts, and order history keep working normally. 30 seconds later, a trial call succeeds, and the circuit closes. The incident cost a few minutes of failed checkouts, instead of a full outage of the entire shop. This is the payoff of designing for failure.
 

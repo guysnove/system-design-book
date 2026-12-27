@@ -29,7 +29,7 @@ We will get to real-time later. Third, about a thousand users at launch, with ro
 
 Step two: components. Which parts do we need, and why? First, the client: the messaging app on Alice’s phone and on Bob’s phone. It shows conversations and lets users type. Notice that Alice’s phone never talks directly to Bob’s phone. Phones switch off and change networks, so they are not reliable meeting points.
 
-<figure markdown="span">![Picture: Step 2: Components. It shows: Alice’s app; SQL; Application server; Database; messaging logic; HTTPS; users - messages; Bob’s app](../../assets/fig/01-21.webp){ width=1280 height=435 loading=lazy }</figure>
+<figure markdown="span">![Alice’s app and Bob’s app both send HTTPS requests to one application server, which holds the messaging logic. The server uses SQL to talk to one database with the users and messages.](../../assets/fig/01-21.webp){ width=1280 height=435 loading=lazy }</figure>
 
 So we add a server, one machine that is always on and that every phone can reach. Its job: check who the user is, accept messages, and hand back conversations. Clients talk to it over the internet, using a secure protocol called HTTPS. [Chapter 2](../ch02/index.md) explains exactly how that works. Finally, a database. Why not just keep messages in the server’s memory? Because memory is wiped when a program restarts or crashes.
 
@@ -80,7 +80,7 @@ The important idea here is that the client and server agree on a contract, and a
 
 Step five: let’s follow one message through the system. Alice types, are you free tonight, and taps send. Her app sends the post request to our server. The server checks the request. Is Alice really signed in? Is Bob a real user? Is the message empty, or impossibly long? Never trust input from the outside.
 
-<figure markdown="span">![Picture: Step 5: Following one message. It shows: 1 Alice taps Send; 2 Server checks: signed in?; valid?; Alice’s app; 3 Database saves the row; 4 Server replies: stored v; Application server; 5 Bob’s app asks: anything; Database; new?; 6 Server returns the message; Bob’s app](../../assets/fig/01-24.webp){ width=1280 height=432 loading=lazy }</figure>
+<figure markdown="span">![Alice’s app and Bob’s app connect to the application server, and the server connects to the database. The steps: 1. Alice taps Send. 2. The server checks if she is signed in and the message is valid. 3. The database saves the row. 4. The server replies: stored. 5. Bob’s app asks if there is anything new. 6. The server returns the message.](../../assets/fig/01-24.webp){ width=1280 height=432 loading=lazy }</figure>
 
 If anything is wrong, the server rejects the request right here. If everything is fine, the server asks the database to save a new row in the messages table. The database writes it to disk and confirms. Only now does the server reply to Alice: stored, here is the message ID. Her app shows the message as sent.
 
@@ -127,7 +127,7 @@ It returns every message addressed to that user with a time later than the last 
 
 Good designers always ask: what happens when something fails? Suppose the server crashes in the middle of handling Alice’s message, before saving it. Alice never receives the stored confirmation. Her app shows the message as not sent yet, and tries again later. Nothing is lost, because nobody was promised anything.
 
-<figure markdown="span">![Picture: What if the server crashes?. It shows: Crash BEFORE save › no v; app retries; Crash AFTER save ›; message is safe on disk; Rule: confirm only after the; data is stored; Alice’s app; Application server; Database; Retry risk: duplicates; Chapter 9)](../../assets/fig/01-26.webp){ width=1280 height=346 loading=lazy }</figure>
+<figure markdown="span">![Alice’s app sends to the application server, which has crashed, and behind it is the database. If the crash comes before the save, Alice sees no check mark and her app tries again. If it comes after the save, the message is safe on disk. The rule: confirm only after the data is stored. The risk of trying again: duplicates.](../../assets/fig/01-26.webp){ width=1280 height=346 loading=lazy }</figure>
 
 Now suppose the crash happens after the database saved the message, but before the reply reached Alice. The message is safe on disk. When the server restarts, Bob will still receive it. This is why we confirm only after the data is stored.
 
@@ -141,7 +141,7 @@ Solving that cleanly uses an idea called idempotency, which we will meet in [Cha
 
 Step six: evaluate the design honestly against our requirements. It meets them for a thousand users. But let’s find its weaknesses, because that is where the next chapters begin. Weakness one: there is only one server. If it crashes, or needs an update, nobody can send anything. A component whose failure stops the whole system is called a single point of failure.
 
-<figure markdown="span">![Picture: Step 6: Honest evaluation. It shows: One server = single point of; failure › Ch 8, 13; One database = single point; of failure › Ch 11; Alice’s app; Polling wastes requests and; adds delay › Ch 20; Every read hits the database; Application server; Database; Ch7; Bob’s app](../../assets/fig/01-27.webp){ width=1280 height=432 loading=lazy }</figure>
+<figure markdown="span">![The same small app, with its weak points marked. The one application server and the one database can each stop the whole system. Two more weak points: asking again and again for new messages wastes requests, and every read goes to the database.](../../assets/fig/01-27.webp){ width=1280 height=432 loading=lazy }</figure>
 
 Load balancing and redundancy, in Chapters 8 and 13, fix this. Weakness two: the database is also a single point of failure, and one day it will be too small. Database replication and scaling come in [Chapter 11](../ch11/index.md). Weakness three: polling. If a million phones each ask every few seconds, most of those requests return nothing.
 

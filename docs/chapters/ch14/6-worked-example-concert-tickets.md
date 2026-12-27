@@ -21,7 +21,7 @@ Payments must happen at most once per order, using the idempotency from [Chapter
 
 Here is the architecture we will build up. Fans first enter a waiting room, which admits them at a steady rate. Admitted fans reach a pool of stateless ticket API servers. Reading the seat map goes to a cache, refreshed every second or two.
 
-<figure markdown="span">![Picture: The ticket system architecture. It shows: Seat map cache; refreshed every 1-2 s; read; EXTERNAL; Fans; Waiting room; Ticket API xN; Payments; admits at a steady rate; stateless; idempotent; hold / sell; Seats DB (sharded); atomic holds](../../assets/fig/14-44.webp){ width=1280 height=550 loading=lazy }</figure>
+<figure markdown="span">![The ticket system. Fans first go to a waiting room, which lets them in at a steady rate. The ticket servers read the seat map from a cache, which is refreshed every 1 or 2 seconds. They hold and sell seats in the sharded seats database, and call the payment provider.](../../assets/fig/14-44.webp){ width=1280 height=550 loading=lazy }</figure>
 
 The operations that must be correct, holding and selling seats, go to the seats database, sharded by section, using atomic updates. And payments go to the idempotent payment service from [Chapter 13](../ch13/index.md). Let’s walk through each concurrency decision.
 
@@ -54,7 +54,7 @@ If three rows were updated, we commit. If fewer, someone took one of them, so we
 
 Step two: the race we feared. Fan A and fan B both try to hold seat B12, 1 millisecond apart, through different servers. Both conditional updates reach the database. The database locks the row for the first update. The second waits a moment, then re-checks the condition, and finds the seat is now held, so it updates zero rows.
 
-<figure markdown="span">![Picture: Step 2: Two fans, one seat. It shows: hold B12; hold B12 (1 ms later); UPDATE … WHERE status = FREE (for A); UPDATE … WHERE status = FREE (for B); A: 1row rows x (row lock: B waited, then saw HELD); held for you until 10:10; B12 just taken — try B13?](../../assets/fig/14-47.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Two fans want seat B12. Fan A asks to hold it, and fan B asks 1 ms later. The API tries both updates, each only if the seat is free. The update for A changes 1 row. The update for B changes 0 rows. Fan A hears: held for you until 10:10. Fan B hears: B12 was just taken, try B13?](../../assets/fig/14-47.webp){ width=1280 height=496 loading=lazy }</figure>
 
 Fan A gets the seat. Fan B immediately sees: B12 was just taken, would you like B13? No overselling, and a helpful message, in a few milliseconds.
 
@@ -82,7 +82,7 @@ That is a compensating action, from the saga pattern in [Chapter 12](../ch12/ind
 
 Step five. Expired holds are already treated as free by the hold query, but we also want a background job to release them visibly, update the seat map, and admit more fans from the waiting room. We run two sweeper workers for [redundancy](../../glossary.md#redundancy){.term}, but only one should be active. So they use leader election through etcd, with a lease.
 
-<figure markdown="span">![Picture: Step 5: Releasing expired holds with one leader. It shows: release, token 51; Sweeper 1; Seats DB; LEADER (lease via etcd); expired holds › FREE; renew lease; etcd; leader key + fencing token; watch; Sweeper 2; Waiting room; standby; admit more fans](../../assets/fig/14-50.webp){ width=1280 height=576 loading=lazy }</figure>
+<figure markdown="span">![Freeing the seats that were held too long. Sweeper 1 is the leader. It keeps its lease in etcd, and sets expired holds in the seats database back to free, with the fencing token 51. Then the waiting room lets more fans in. Sweeper 2 stands by, and watches etcd to take over.](../../assets/fig/14-50.webp){ width=1280 height=576 loading=lazy }</figure>
 
 The leader renews its lease, releases expired holds, and tells the waiting room that seats were freed. Its writes carry its fencing token. If the leader pauses and the standby takes over, the old leader’s token is rejected. And even if two sweepers ran at once, releasing an expired hold is idempotent, so nothing breaks. Defense in depth.
 

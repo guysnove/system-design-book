@@ -52,7 +52,7 @@ Item similarities can be computed offline, for example nightly, and stored; reco
 
 Item-to-item similarity works well, but larger systems often learn taste as vectors. Imagine a huge table, with learners as rows and lessons as columns, marking what each learner completed. It is mostly empty: each learner has seen only a tiny fraction of the lessons.
 
-<figure markdown="span">![Picture: Learning taste as vectors (matrix factorization). It shows: Learner vectors; Ada = (0.9 databases, 0.1 frontend…); factorize; Learner x lesson matrix; Predicted interest = dot product (Ada - lesson); mostly empty; Lesson vectors; Indexes = (0.95 databases, 0.0 …)](../../assets/fig/22-36.webp){ width=1280 height=540 loading=lazy }</figure>
+<figure markdown="span">![A large table with learners and lessons is mostly empty. It is split into two smaller sets of numbers: one row for each learner, such as Ada, 0.9 databases, and one for each lesson, such as Indexes, 0.95 databases. Multiplying the two predicts how interesting a lesson is for Ada.](../../assets/fig/22-36.webp){ width=1280 height=540 loading=lazy }</figure>
 
 Matrix factorization learns a short vector for every learner and every lesson, so that multiplying a learner’s vector with a lesson’s vector, a dot product, predicts interest. The dimensions often end up meaning something, like how much about databases, without anyone defining them. The Netflix Prize competition, around 2008, made this approach famous.
 
@@ -62,7 +62,7 @@ Modern systems learn similar embeddings with neural networks, and use them for c
 
 At scale, recommendation systems work in two stages. Scoring all 20,000 lessons with an expensive model for every learner, on every page view, is too slow. So first, candidate generation uses several cheap sources, co-watched lessons, the same topic, popular items, and nearest neighbors in embedding space, to pick about 500 candidates in a few milliseconds.
 
-<figure markdown="span">![Picture: Two stages: candidate generation, then ranking. It shows: 500; 10; Candidate generation; 20,000 lessons; Ranking model; Top 10, re-ranked; cheap, fast › ~500; many features › scores; diversity, rules; Sources: co-watched - same topic - popular - embedding neighbors](../../assets/fig/22-37.webp){ width=1280 height=321 loading=lazy }</figure>
+<figure markdown="span">![Recommending in steps. From 20,000 lessons, a cheap and fast step picks about 500 candidates: watched together, same topic, popular, or similar. A ranking model scores the 500 and keeps 10. The last step puts the 10 in order, with rules for variety.](../../assets/fig/22-37.webp){ width=1280 height=321 loading=lazy }</figure>
 
 Then a ranking model scores those 500 with many features: the learner’s level, recent activity, the lesson’s completion rate, the time of day, and predicts the chance the learner will start and finish each one. Finally, a re-ranking step adds diversity, so the top ten aren’t ten nearly identical lessons, and applies business rules.
 

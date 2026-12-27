@@ -21,7 +21,7 @@ But the forecast, built with [Chapter 4](../ch04/index.md)’s methods, shows 40
 
 Stage one, year two: 10 million users, 20,000 reads per second. Reads are the problem, so we use the read-side moves first. A Redis cache serves profiles and sessions, absorbing about 90% of reads. The remaining 2,000 reads per second go to two read replicas, with read-your-writes routing for users who just edited their profile.
 
-<figure markdown="span">![Picture: Stage 1 (year 2): Replicas and a cache. It shows: Redis; profiles - sessions; 90% of reads; REPLICA; Replica 1; writes; App servers; Primary; writes 1,500/s; Replica 2; Standby; other zone](../../assets/fig/11-48.webp){ width=1280 height=736 loading=lazy }</figure>
+<figure markdown="span">![Stage 1. App servers get 90% of their reads from Redis. Writes, 1,500 per second, go to the primary database. Other reads go to replicas 1 and 2. A standby in another zone is ready to take over.](../../assets/fig/11-48.webp){ width=1280 height=736 loading=lazy }</figure>
 
 And a synchronous standby in another zone protects against losing the primary. Writes, at 1,500 per second, still fit comfortably on one primary. This stage is cheap, and buys a year.
 
@@ -37,7 +37,7 @@ So we run three replicas. And the primary, handling 1,500 writes per second agai
 
 Stage two, year three. Writes reach 6,000 per second, and the data a terabyte. Measuring shows that 5,000 of those writes, and most of the data, are the activity log: logins, clicks, settings changes. Only a thousand writes per second are actual profile and credential changes. So we partition vertically.
 
-<figure markdown="span">![Picture: Stage 2 (year 3): Split off the activity log. It shows: Users DB; profiles, credentials: 300 GB; 1,000 writes/s; App servers; UserActed; Event queue; Activity store; Cassandra: 5,000 writes/s](../../assets/fig/11-50.webp){ width=1280 height=511 loading=lazy }</figure>
+<figure markdown="span">![Stage 2. App servers write profiles to the users database, 1,000 writes per second. User activity goes as events into a queue, and from there into a separate activity store, Cassandra, with 5,000 writes per second.](../../assets/fig/11-50.webp){ width=1280 height=511 loading=lazy }</figure>
 
 The activity log moves out of PostgreSQL into a write-optimized wide-column store, fed asynchronously through a queue, as in [Chapter 9](../ch09/index.md), and partitioned by user ID and day. The users database shrinks to about 300 gigabytes and a thousand writes per second. Once again, it fits on one primary.
 
@@ -64,7 +64,7 @@ Each partition now holds one user’s activity for one day, so partitions stay b
 
 Stage three, year four: 80 million users, and the profile and credential writes alone are again approaching the limits of one primary. Now we shard. Following our earlier advice, we create 1,024 logical shards, keyed by a hash of the user ID, and place 256 of them on each of four physical servers, each with its own replicas.
 
-<figure markdown="span">![Picture: Stage 3 (year 4): Shard the users table. It shows: ServerA; logical shards 0-255; user 981 › shard 301; 256-511; logi; DY; App + shard router; Email › user\_id index; user\_id › logical shard › server; sharded by email; Server C; 512-767; Server D; 768-1023](../../assets/fig/11-52.webp){ width=1280 height=671 loading=lazy }</figure>
+<figure markdown="span">![Stage 3. The app has a shard router. Four servers, A to D, each hold 256 of the 1,024 logical shards. User 981 belongs to logical shard 301, which is on server B. To log in by email, the app first asks a separate index that turns an email into a user ID.](../../assets/fig/11-52.webp){ width=1280 height=671 loading=lazy }</figure>
 
 The application’s shard router maps user 981 to logical shard 301, which lives on server B. Almost every query, my profile, my settings, includes the user ID, so it touches exactly one server. Login is the exception: it starts with an email. So we add a global index, mapping email to user ID, itself sharded by email.
 
@@ -74,7 +74,7 @@ Login reads one index shard, then one user shard. The index is written in the sa
 
 Moving 80 million users to shards cannot mean a weekend of downtime. The common approach has six steps. One: the old database remains the source of truth. Two: the application starts writing every change to both the old database and the new shards. Three: a background job copies historical data into the shards, in small batches.
 
-<figure markdown="span">![Picture: Stage 3b: Migrating to shards without downtime. It shows: 1. writes go to old DB (as before); 2. dual-write: also write to shards; 3. backfill history in batches; 4. compare old; 5. move reads to shards (1% › 100%); 6. stop writing old DB; keep as backup](../../assets/fig/11-53.webp){ width=1280 height=428 loading=lazy }</figure>
+<figure markdown="span">![Moving to shards without closing. 1. The app writes to the old database, as before. 2. It also writes to the new shards. 3. Old data is copied in batches. 4. The old and new data are compared. 5. Reads move to the shards, from 1% to 100%. 6. The app stops writing to the old database, and keeps it as a backup.](../../assets/fig/11-53.webp){ width=1280 height=428 loading=lazy }</figure>
 
 Four: a verifier compares old and new, and fixes any differences. Five: reads move to the shards gradually, 1% of users, then ten, then all, watching errors at each step, the same canary idea from [Chapter 8](../ch08/index.md). Six: writes to the old database stop, and it is kept for a while as a safety net.
 
@@ -108,7 +108,7 @@ With headroom, we plan 12 servers, each holding about 85 logical shards. And eac
 
 A failure drill. Server B dies. Its replica, in another zone, is promoted, as in [Chapter 10](../ch10/index.md), in about 30 seconds. Who was affected? Only users whose data lives on server B: a quarter of users, for about 30 seconds, and only for writes and uncached reads. The other three quarters noticed nothing. Sharding is not only about capacity.
 
-<figure markdown="span">![Picture: Failure drill: a shard server dies. It shows: Server B (down); shards 256-511; App; Only users on B are affected — % of users, for; after failover; REPLICA; B’s replica; promoted in](../../assets/fig/11-57.webp){ width=1280 height=489 loading=lazy }</figure>
+<figure markdown="span">![Server B, with shards 256 to 511, is down. After about 30 seconds its replica takes over, and the app uses it. Only the users on server B, one quarter of all users, notice it.](../../assets/fig/11-57.webp){ width=1280 height=489 loading=lazy }</figure>
 
 It also limits the blast radius of a failure: one broken shard affects a fraction of users, not all of them. Some companies deliberately make this unit of failure small, an idea called cell-based architecture.
 

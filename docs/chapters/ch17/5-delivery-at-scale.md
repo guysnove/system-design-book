@@ -15,7 +15,7 @@ lesson: 5
 
 A popular way to deploy to Kubernetes is GitOps. The desired state of every environment, which image version, how many replicas, which settings, is stored in a Git repository. To deploy, an engineer, or the pipeline, opens a pull request changing the image tag from 1.42 to 1.43.
 
-<figure markdown="span">![Picture: GitOps: Git as the source of truth for deployments. It shows: pull request; watch; make it match; Engineer; Config repo; GitOps agent (Argo CD, Flux); Cluster; chat-api: image 1.43, replicas 6; inside the cluster; actual state](../../assets/fig/17-37.webp){ width=1280 height=136 loading=lazy }</figure>
+<figure markdown="span">![GitOps. An engineer changes the config repository with a pull request: image 1.43, 6 replicas. An agent inside the cluster watches the repository, and changes the cluster until it matches.](../../assets/fig/17-37.webp){ width=1280 height=136 loading=lazy }</figure>
 
 An agent running inside the cluster, such as Argo CD or Flux, watches the repository, and continuously makes the cluster match it. To roll back, revert the commit. Every deployment is a reviewed, recorded Git change, and if someone changes the cluster by hand, the agent puts it back, the same drift idea from [Chapter 16](../ch16/index.md).
 

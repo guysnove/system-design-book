@@ -82,7 +82,7 @@ None is best in general. And real systems often use all three, each in the place
 
 Whatever the API style, there are two fundamentally different ways for services to communicate. In synchronous communication, the caller sends a request and waits for the answer, like a phone call. The order service must know whether the payment succeeded before it can confirm the order, so it calls the payment service and waits.
 
-<figure markdown="span">![Picture: Synchronous vs asynchronous communication. It shows: Sync: caller waits for the; answer; Payment service; Use when the result decides; must answer now; what happens next; charge — wait; Async: caller sends and; moves on; Order service; Use for work that can happen; OrderPaid event; later; survives slow or down; Email worker; receivers; Message queue; Analytics worker](../../assets/fig/05-26.webp){ width=1280 height=484 loading=lazy }</figure>
+<figure markdown="span">![The order service talks in two ways. It calls the payment service and waits, because the answer decides what happens next. It also sends an OrderPaid event to a message queue and moves on. An email worker and an analytics worker take the event from the queue later.](../../assets/fig/05-26.webp){ width=1280 height=484 loading=lazy }</figure>
 
 In asynchronous communication, the caller drops a message into a queue and moves on immediately, like leaving a voicemail. Sending the receipt email and updating analytics do not need to finish before the customer sees, order confirmed. Asynchronous messages also survive a receiver that is slow or temporarily down: the queue holds the message until it can be processed.
 
@@ -102,7 +102,7 @@ And on every single call, set a timeout. A caller without a timeout can hang for
 
 Sometimes the other side needs to tell us something later, maybe hours later. Polling every minute, asking, is it done yet, would be wasteful. Instead, many external APIs use webhooks. We register a URL of ours with the provider. We start a slow operation, like a bank transfer, and the provider answers 202, accepted: it will take a while.
 
-<figure markdown="span">![Picture: Webhooks: APIs that call you back. It shows: Register: notify https://shop.example/hooks/payments; Start a bank transfer payment for order 7731; 202 Accepted — this takes hours; later: transfer cor; POST /hooks/payments {order 7731: PAID} + signature; verify signature - mark PAID (idempotently); 200 OK — gotit](../../assets/fig/05-28.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![A webhook. Our shop gives the payment provider an address to notify, and starts a bank transfer for order 7731. The provider answers: accepted, this takes hours. When the transfer is complete, the provider calls our address: order 7731 is paid, with a signature. We check the signature, mark the order as paid, and answer 200 OK.](../../assets/fig/05-28.webp){ width=1280 height=477 loading=lazy }</figure>
 
 When the transfer completes, the provider calls us: it sends a post request to our webhook address, with the result. Two important rules. First, verify the signature on the webhook, because anyone on the internet could send a fake, payment succeeded, message to that address.
 

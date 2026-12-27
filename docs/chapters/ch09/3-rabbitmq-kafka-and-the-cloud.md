@@ -13,7 +13,7 @@ lesson: 3
 
 Two brokers dominate. RabbitMQ is a classic message broker. Producers send messages to an exchange, with a routing key such as order.placed. The exchange copies each message into the queues whose binding rules match the key: the email queue wants everything starting with order, the warehouse queue only wants order placed, and the audit queue wants everything.
 
-<figure markdown="span">![Picture: RabbitMQ: smart routing to queues. It shows: email-queue; Email workers; order.; order.placed; routing key: order.placed; Producer; Exchange; warehouse-queue; routes by rules; audit-queue](../../assets/fig/09-18.webp){ width=1280 height=488 loading=lazy }</figure>
+<figure markdown="span">![RabbitMQ. A producer sends a message with the key order.placed to an exchange, which follows rules. The rule order.* sends a copy to the email queue, with its workers. The rule order.placed sends a copy to the warehouse queue. The rule #, which means everything, sends a copy to the audit queue.](../../assets/fig/09-18.webp){ width=1280 height=488 loading=lazy }</figure>
 
 Consumers then take messages from queues, and acknowledge each one, after which it is deleted. RabbitMQ shines at flexible routing, per-message acknowledgments, priorities, and classic work queues. It is a smart broker: it tracks what each consumer has received.
 
@@ -23,7 +23,7 @@ Its traditional model deletes messages once consumed, so it is not designed for 
 
 Apache Kafka, created at LinkedIn and now open source, takes a different approach. A Kafka topic is a log: an append-only list of messages stored durably on disk. To scale, each topic is split into partitions, spread across many broker machines. Each message gets a position number in its partition, called an offset.
 
-<figure markdown="span">![Picture: Apache Kafka: a distributed, replayable log. It shows: opic: order-events; TOPIC; Partition O; 012345…; Group: warehouse; at offset 5; Producers; Partition 1; Group: analytics; at offset 2; Partition 2; 01234…](../../assets/fig/09-19.webp){ width=1280 height=583 loading=lazy }</figure>
+<figure markdown="span">![Kafka. Producers write to a topic with three partitions. Each partition is a numbered list of events. Two groups read partition 0 at their own speed: the warehouse group is at position 5, and the analytics group is at position 2. Reading does not remove the events.](../../assets/fig/09-19.webp){ width=1280 height=583 loading=lazy }</figure>
 
 Consumers read the log in order, and simply remember the offset they have reached. Messages are not deleted when read. They are kept for a configured time, say seven days. So two consumer groups, warehouse and analytics, read the same partition independently, each at its own offset. This design has powerful consequences.
 
@@ -35,7 +35,7 @@ Kafka has become the standard backbone for event streams and data pipelines, whi
 
 In Kafka, the consumers of one service form a consumer group, and Kafka assigns each partition to exactly one consumer in the group. With four partitions and two consumers, each consumer reads two partitions. When a third consumer joins, or one crashes, Kafka rebalances: it redistributes the partitions among the current members.
 
-<figure markdown="span">![Picture: Kafka consumer groups and rebalancing. It shows: TOPIC; Partition 0; Consumer 1; PO + P1; Partition 1; Consumer 3 joins; takes P1+ P3; Partition 2; Consumer 2; P2+P3; Partition 3](../../assets/fig/09-20.webp){ width=1280 height=637 loading=lazy }</figure>
+<figure markdown="span">![Four partitions and one consumer group. Consumer 1 reads partitions 0 and 1, and consumer 2 reads partitions 2 and 3. When consumer 3 joins, it takes over partitions 1 and 3.](../../assets/fig/09-20.webp){ width=1280 height=637 loading=lazy }</figure>
 
 Each consumer periodically commits its offset, so after a rebalance, the new owner of a partition continues from the last committed position. Anything processed after the last commit, but before the change, will be processed again, which is one more reason consumers must be idempotent.
 

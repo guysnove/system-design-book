@@ -88,7 +88,7 @@ And a request ID travels with the request through every service, so engineers ca
 
 Here is a neat HTTP feature that saves [bandwidth](../../glossary.md#bandwidth){.term} and time. The first time an app requests product 42, the response includes an ETag, say v7, a fingerprint of this version. The app stores both the product and the fingerprint. Next time, the app asks: give me product 42, if it does not match v7.
 
-<figure markdown="span">![Picture: Conditional requests: “has it changed?”. It shows: GET /v1/products/42; 200 OK - ETag: “v7” - full product (8 KB); store product + “v7”; later: GET /v1/products/42 - If-None-Match: “v7”; still version v7?; 304 Not Modified — no body ( 0 KB); reuse the stored copy](../../assets/fig/05-14.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![Asking again without downloading again. The mobile app asks for product 42. The API sends the full product, 8 KB, with the tag v7, and the app stores both. Later the app asks again and says it has v7. The API sees that v7 is still current, and answers 304 Not Modified with almost no data. The app uses its stored copy.](../../assets/fig/05-14.webp){ width=1280 height=477 loading=lazy }</figure>
 
 If nothing changed, the server replies 304, not modified, with no body at all. The app reuses its stored copy. Instead of 8 kilobytes, almost nothing crosses the network. ETags can also prevent lost updates: a client can say, update this only if it is still version v7, and get an error if someone else changed it first. That is optimistic concurrency, which we study in [Chapter 14](../ch14/index.md).
 

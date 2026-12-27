@@ -31,7 +31,7 @@ Otherwise, servers keep doing work for requests nobody is waiting for anymore, w
 
 Why do timeouts matter so much? Because of cascading failure. Imagine the bank becomes slow, taking 30 seconds per call. The payments service has, say, 200 worker threads. Each payment ties up a thread for 30 seconds, so very soon all 200 are waiting.
 
-<figure markdown="span">![Picture: How one slow service takes down everything. It shows: API GATEWAY; EXTERNAL; Orders; Slow bank; API gateway; Payments; threads all waiting; 30 s per call](../../assets/fig/13-31.webp){ width=1280 height=155 loading=lazy }</figure>
+<figure markdown="span">![A slow bank needs 30 seconds per call. All threads of payments wait for it, then all threads of orders wait for payments, then all threads of the API gateway wait for orders. One slow service makes everything stop.](../../assets/fig/13-31.webp){ width=1280 height=155 loading=lazy }</figure>
 
 Now payments cannot answer anyone, so orders’ threads fill up waiting for payments, and then the gateway’s threads fill up waiting for orders. Even pages that have nothing to do with payments stop working, because the gateway has no free threads. One slow dependency froze the entire system. Timeouts, bulkheads, and circuit breakers exist to stop exactly this chain reaction.
 
@@ -105,7 +105,7 @@ Flags also let a team disable a broken new feature within seconds, instead of wa
 
 Bulkheads are named after the walls inside a ship’s hull: if one compartment floods, the walls stop the water from sinking the whole ship. In software, we give each kind of work its own separate pool of threads or connections. Here, sending messages has 50 threads, link previews have ten, and search has 20.
 
-<figure markdown="span">![Picture: Bulkheads: contain the damage. It shows: Pool: send message; 50 threads; Pool: link previews; Messaging API; 10 threads; Pool: search; 20 threads](../../assets/fig/13-38.webp){ width=1280 height=750 loading=lazy }</figure>
+<figure markdown="span">![A messaging API with separate thread pools: 50 for sending messages, 10 for link previews and 20 for search. The link preview pool is full and fails, but sending and search continue.](../../assets/fig/13-38.webp){ width=1280 height=750 loading=lazy }</figure>
 
 Now the service that fetches link previews becomes very slow. Its ten threads fill up, and preview requests start failing. But that is all that fails. Sending messages still has its own 50 threads, completely unaffected. Users see messages without pretty previews for a while, which is much better than no messages at all. That is a bulkhead turning a total outage into graceful degradation.
 
@@ -113,7 +113,7 @@ Now the service that fetches link previews becomes very slow. Its ten threads fi
 
 What if traffic exceeds capacity, say 150%, faster than autoscaling can react? Without protection, every request slows down, queues grow, timeouts hit everyone, and [throughput](../../glossary.md#throughput){.term} collapses: the hockey stick from [Chapter 8](../ch08/index.md). Everyone gets nothing. Load shedding deliberately rejects some requests quickly, with 503 and a retry after header, to keep the load the system accepts at a healthy level.
 
-<figure markdown="span">![Picture: Load shedding: serve some, rather than fail all. It shows: Served normally; checkout, logged-in users first; Traffic: 150% of capacity Admission control; keeps load at ~90%; Shed quickly: 503; low-priority, retry later](../../assets/fig/13-39.webp){ width=1280 height=530 loading=lazy }</figure>
+<figure markdown="span">![Traffic is 150% of what the system can handle. Admission control keeps the load at about 90%. About two thirds are served normally, with checkout and logged-in users first. About one third, the less important requests, quickly get a 503 answer and can try again later.](../../assets/fig/13-39.webp){ width=1280 height=530 loading=lazy }</figure>
 
 The admitted requests are served normally, fast. And shedding is prioritized: checkout and logged-in users are admitted first, while background refreshes and low-value requests are shed first. Serving two thirds of users well is far better than serving everyone badly. Large services like Google’s describe shedding as a core part of handling overload.
 

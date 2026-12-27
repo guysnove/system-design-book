@@ -35,7 +35,7 @@ Browsers help too: the srcset attribute lets a page offer several sizes, and the
 
 Instead of generating every size in advance, many systems resize on the fly. The app requests photo 82 at width 900, in an automatic format. The CDN’s cache key includes the photo, the width, and the chosen format.
 
-<figure markdown="span">![Picture: On-the-fly image resizing. It shows: miss only; CDN; Resize service; App; Originals; cache key: p82 + 900 + webp; resize, convert, strip metadata; one master per image](../../assets/fig/21-21.webp){ width=1280 height=156 loading=lazy }</figure>
+<figure markdown="span">![Resizing images when needed. The app asks the CDN for photo 82 with a width of 900. If the CDN has that size, it answers. Only on a miss does a resize service load the original, resize it, convert it, and remove extra data. Only one master of each image is stored.](../../assets/fig/21-21.webp){ width=1280 height=156 loading=lazy }</figure>
 
 Only on a cache miss does the request reach a resize service, which reads the single original, resizes it, converts it, strips private metadata like GPS location, and returns it for the CDN to cache. Allow only a fixed set of widths, so attackers can’t request a million different sizes and overload the resizer. Services like Cloudinary and imgix, and many CDNs, offer this ready-made.
 
@@ -71,7 +71,7 @@ The main trick: most of each frame repeats the previous one, so the codec stores
 
 Before any processing, the master file must arrive. Uploading 4 gigabytes in one request is fragile: one network hiccup, and it starts over. So large uploads are split into parts, here 400 parts of 10 megabytes. The upload API returns an upload ID and a pre-signed URL for each part, and the laptop uploads them, several in parallel.
 
-<figure markdown="span">![Picture: Uploading huge files reliably. It shows: start upload: 4 GB, 400 parts of 10 MB; upload id + pre-signed URL per part; parts 1-250 v; Wi-Fi drops at part 251; resume: parts 251-400 v (several in parallel); complete › storage joins parts › event](../../assets/fig/21-25.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![A large upload that can continue. The creator’s laptop starts an upload of 4 GB in 400 parts of 10 MB. The upload API gives an address for each part. Parts 1 to 250 go straight to object storage. Then the Wi-Fi fails. After that, the laptop continues with parts 251 to 400. At the end, the storage joins the parts.](../../assets/fig/21-25.webp){ width=1280 height=444 loading=lazy }</figure>
 
 The Wi-Fi drops at part 251. No problem: the laptop resumes with the missing parts only. When all parts are uploaded, it tells the API to complete the upload, storage joins the parts into one file, and an event starts the pipeline. [Object storage](../../glossary.md#object-storage){.term} services support this as multipart upload; protocols like tus offer the same for browsers.
 
@@ -81,7 +81,7 @@ The Wi-Fi drops at part 251. No problem: the laptop resumes with the missing par
 
 Here is the video pipeline. A creator uploads a large master file, perhaps 4 gigabytes, directly to object storage, using resumable uploads, so a dropped connection resumes instead of starting over, with pre-signed URLs from [Chapter 16](../ch16/index.md). The upload triggers an event, and a job goes onto a queue.
 
-<figure markdown="span">![Picture: From upload to playable video. It shows: Transcoders xN; parallel chunks; able; ven; Creator uploads; Job queue; 4 GB master file; Raw storage; Media storage; renditions + manifests; Packager; HLS / DASH segments; CDN](../../assets/fig/21-26.webp){ width=1280 height=493 loading=lazy }</figure>
+<figure markdown="span">![From upload to CDN. A creator uploads a master file of 4 GB to raw storage. An event puts jobs into a queue. Many transcoders work on pieces at the same time. A packager cuts the results into short segments. These go to media storage, and from there to the CDN.](../../assets/fig/21-26.webp){ width=1280 height=493 loading=lazy }</figure>
 
 Transcoders convert the master into several versions, called renditions, at different resolutions and bitrates. To go faster, the video is split into chunks of a few seconds, transcoded in parallel on many workers, and joined again: a ten-minute video can be ready in about a minute.
 

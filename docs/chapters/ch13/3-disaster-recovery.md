@@ -13,7 +13,7 @@ lesson: 3
 
 Disaster recovery planning uses two numbers. The recovery point objective, or RPO, is how much data you can afford to lose, measured in time: the gap between the last safe copy of your data and the disaster. An RPO of one hour means losing up to an hour of transactions is acceptable.
 
-<figure markdown="span">![Picture: RTO and RPO. It shows: DISASTER; service restored; last good copy; RPO; RTO; data you can afford to lose; time you can afford to be down](../../assets/fig/13-23.webp){ width=1280 height=415 loading=lazy }</figure>
+<figure markdown="span">![A timeline: the last good copy, the disaster, the service restored. The time before the disaster is the RPO: how much data you can afford to lose. The time after it is the RTO: how long you can afford to be down.](../../assets/fig/13-23.webp){ width=1280 height=415 loading=lazy }</figure>
 
 An RPO of zero means no committed data may ever be lost. The recovery time objective, or RTO, is how long you can afford to be down: from the disaster until service is restored. An RTO of four hours, or of one minute.
 
@@ -53,7 +53,7 @@ Banks and hospitals usually pay for warm standby or more. A small startup often 
 
 Here is a warm standby across two regions. The primary region serves all traffic at full capacity, with its database. The standby region runs the same software at, say, 20% capacity, with a replica database about a second behind.
 
-<figure markdown="span">![Picture: A warm-standby multi-region deployment. It shows: Global DNS / front door; 100%; Primary region; Standby region; full capacity; 20% capacity, scales on failover; REPLICA; Primary DB; Replica DB](../../assets/fig/13-27.webp){ width=1167 height=780 loading=lazy }</figure>
+<figure markdown="span">![Warm standby. Global DNS sends 100% of users to the primary region, which now fails together with its database. A standby region runs with 20% of the capacity and a replica database that is about 1 second behind. On failover, it grows and gets the users.](../../assets/fig/13-27.webp){ width=1167 height=780 loading=lazy }</figure>
 
 It is tested regularly with a small amount of real traffic, so nobody discovers on the day of a disaster that it does not actually work. When the primary region fails, the replica is promoted, [autoscaling](../../glossary.md#autoscaling){.term} grows the standby to full capacity, and the global DNS, or front door service, redirects users. RPO: about one second, the replication lag.
 

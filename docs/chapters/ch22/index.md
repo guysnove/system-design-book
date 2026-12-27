@@ -15,7 +15,7 @@ When a platform holds millions of products, songs, videos, or lessons, the harde
 
 Our video lesson platform from the last chapter now has 20,000 lessons. A learner types sql join into the search box. The API runs a database query: find titles containing the exact text sql join. The database must scan every row, taking 900 milliseconds.
 
-<figure markdown="span">![Picture: 20,000 lessons, and nobody can find anything. It shows: full scan, 900 ms; Learner; Lesson AP; lessons; types join'; WHERE title LIKE join%'; 20,000 rows, scanned every time; 0 results - 'SQL Joins exists!](../../assets/fig/22-01.webp){ width=1280 height=384 loading=lazy }</figure>
+<figure markdown="span">![A learner types sql join. The lesson API searches for exactly these letters in the titles, reads all 20,000 rows, and needs 900 ms. The result: nothing, although a lesson called SQL Joins Explained exists.](../../assets/fig/22-01.webp){ width=1280 height=384 loading=lazy }</figure>
 
 And it returns zero results, even though a lesson called SQL Joins Explained exists, because the exact text sql join, with a space, then join, doesn’t appear: the title says joins. Search is not just looking up text. It needs to understand words, rank results by usefulness, and answer in milliseconds.
 

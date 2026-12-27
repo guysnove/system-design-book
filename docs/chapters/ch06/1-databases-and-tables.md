@@ -15,7 +15,7 @@ lesson: 1
 
 A database is an organized collection of data. In everyday speech we also use the word for the software that manages it, more precisely called a database management system. Your application sends it questions and changes, usually written in a language called SQL.
 
-<figure markdown="span">![Picture: What is a database?. It shows: SQL query; read / write pages; Application; Database engine; Disk; asks questions; plans - locks - checks; data files + log](../../assets/fig/06-03.webp){ width=1280 height=170 loading=lazy }</figure>
+<figure markdown="span">![An application sends an SQL query to the database engine. The engine plans the work, handles locks and checks, and reads and writes pages on the disk, where the data files and the log are.](../../assets/fig/06-03.webp){ width=1280 height=170 loading=lazy }</figure>
 
 The database engine decides the fastest way to answer each question, coordinates many users changing data at the same time, checks the data obeys its rules, and stores everything durably on disk, in data files plus a special log. Think of a great librarian. You do not walk the shelves yourself.
 
@@ -89,7 +89,7 @@ The [trade-off](../../glossary.md#tradeoff){.term}: sequential numbers are compa
 
 Data is connected. A user writes many posts, and each post has exactly one author. This is a one-to-many relationship. We store it by putting the author’s ID in each post, in a column called user ID. That column is a foreign key: a reference to a primary key in another table.
 
-<figure markdown="span">![Picture: Foreign keys and relationships. It shows: One-to-many; many › one; users; posts; id - name - email; id - user\_id › users; Many-to-many (via a join table); students; enrollments; courses; id - name; student\_id - course\_id; id - title](../../assets/fig/06-10.webp){ width=1280 height=529 loading=lazy }</figure>
+<figure markdown="span">![Two kinds of relations. One-to-many: many posts point to one user, through the column user_id. Many-to-many: a join table called enrollments points to both students and courses, with one row for each student in each course.](../../assets/fig/06-10.webp){ width=1280 height=529 loading=lazy }</figure>
 
 The database guarantees every post points to a real user, and can refuse to delete a user who still has posts. Some relationships are many-to-many. A student takes many courses, and a course has many students. We cannot store a list inside one column, so we add a third table, called a join table, here enrollments.
 

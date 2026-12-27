@@ -21,7 +21,7 @@ Paid lessons must not be shareable by copying a link. And a newly uploaded lesso
 
 Step one: the architecture. Instructors upload master files to an upload bucket with resumable uploads. An event starts the transcode and package pipeline, which runs chunked, in parallel, and writes HLS renditions and subtitle files to the media origin. The media origin sits behind an origin shield, and the CDN’s edges serve everything, checking signed URLs on every request.
 
-<figure markdown="span">![Picture: Step 1: The architecture. It shows: event; Instructor; Transcode + package; Upload bucket; Media origin; chunked, parallel; HLS + subtitles; Origin shield; segments; Lesson API; Learner app; CDN edges; ABR player; signed URLs checked; entitlements, tokens](../../assets/fig/21-39.webp){ width=1280 height=554 loading=lazy }</figure>
+<figure markdown="span">![The lesson platform. An instructor uploads to a bucket, an event starts transcoding and packaging, and the result goes to the media origin. From there it goes through an origin shield to the CDN edges. The learner app gets the segments from the CDN edges, which check signed addresses. The lesson API decides who may watch, and gives out the tokens.](../../assets/fig/21-39.webp){ width=1280 height=554 loading=lazy }</figure>
 
 The learner’s app asks the lesson API for permission to play. The API checks the learner’s entitlement, whether they bought the course, and returns a short-lived playback token. Then the adaptive player streams segments directly from the nearest edge. The API handles small requests; the CDN handles almost all the bytes.
 
@@ -45,7 +45,7 @@ The master playlist is cached for five minutes, so a corrected ladder spreads qu
 
 Step four: pressing play. The app asks the lesson API to play lesson 2107. The learner is entitled, so the API returns the master playlist URL, with a token valid for six hours. The app fetches the master playlist from the nearest edge, a cache hit.
 
-<figure markdown="span">![Picture: Step 4: Pressing play. It shows: play lesson 2107; entitled v › master URL + token (valid 6 h); master.m3u8?token=… (hit); 360p playlist + first segment (fast start); first frame at 1.1s; next segments: 720p › 1080p as buffer grows](../../assets/fig/21-42.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Pressing play. The learner app asks the lesson API for lesson 2107. The API checks that the learner may watch it, and gives an address with a token for 6 hours. The app gets the playlist and a first small segment in 360p from the CDN edge. The first picture appears after 1.1 seconds. Then the quality rises to 720p and 1080p.](../../assets/fig/21-42.webp){ width=1280 height=444 loading=lazy }</figure>
 
 To start quickly, the player begins with a lower rendition and a short first segment, so the first frame appears in about 1.1 seconds. As the buffer fills and throughput is measured, it climbs to 720p, then 1080p, exactly as in our simulation. Fast start, then best quality.
 

@@ -15,7 +15,7 @@ lesson: 4
 
 Presence shows who is online. The simplest reliable design uses heartbeats and expiry times. Bruno’s phone sends a heartbeat every 30 seconds. The gateway refreshes a key in a presence store, like Redis: Bruno online, expiring in 70 seconds. If the phone disappears without saying goodbye, because the battery died or the train entered a tunnel, no more heartbeats arrive.
 
-<figure markdown="span">![Picture: Presence: who is online?. It shows: heartbeat; refresh TTL; Presence store; Bruno’s phone; Gateway; ping every 30s; bruno: online, TTL 70 s; No ping for 70 s › key expires › seen 21:04'](../../assets/fig/20-28.webp){ width=1280 height=357 loading=lazy }</figure>
+<figure markdown="span">![Showing who is online. Bruno’s phone sends a ping to the gateway every 30 seconds. The gateway renews the entry, Bruno is online, for 70 seconds. If no ping comes for 70 seconds, the entry ends, and others see: last seen 21:04.](../../assets/fig/20-28.webp){ width=1280 height=357 loading=lazy }</figure>
 
 After 70 seconds, the key expires automatically, and Bruno is shown as last seen at four minutes past nine. The expiry is longer than two heartbeat intervals, so one lost heartbeat doesn’t make users flicker between online and offline. A clean disconnect can update presence immediately.
 
@@ -73,7 +73,7 @@ What we build instead is an exactly-once effect: at-least-once delivery with ret
 
 What happens when a client can’t keep up? A busy channel produces 200 messages per second, but one phone, on a weak mobile network, can only receive five per second. The gateway’s send buffer for that connection grows, and grows, consuming memory, until the gateway itself is in danger. This is backpressure: the need to push back when a consumer is slow.
 
-<figure markdown="span">![Picture: Slow consumers and backpressure. It shows: Busy channel; Gateway; Phone on weak 2G; 200 messages/s; per-connection send buffer; can take 5 messages/s; Buffer limit reached › drop ephemeral, coalesce, or disconnect + resync](../../assets/fig/20-35.webp){ width=1280 height=368 loading=lazy }</figure>
+<figure markdown="span">![A busy channel produces 200 messages per second, but a phone on a weak network can take only 5. The gateway between them keeps a buffer for each connection. When the buffer is full, it drops unimportant messages, combines several into one, or disconnects the phone, which later catches up.](../../assets/fig/20-35.webp){ width=1280 height=368 loading=lazy }</figure>
 
 Each connection gets a buffer limit. When it is reached, the gateway drops ephemeral data first, like typing indicators, coalesces updates, sending only the latest score instead of every change, and finally disconnects the client, which reconnects and resyncs from its last sequence number. One slow phone must never hurt everyone else on the gateway.
 

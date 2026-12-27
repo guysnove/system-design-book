@@ -13,7 +13,7 @@ lesson: 2
 
 The foundation of availability is redundancy: having more than one of every component whose failure would stop the system. Walk along a request’s path and ask, for each box: if this one fails, what happens? Here: two load balancers, application servers in two zones, a database primary with a standby in another zone, kept up to date by synchronous [replication](../../glossary.md#replication){.term}.
 
-<figure markdown="span">![Picture: Redundancy: no single point of failure. It shows: App x3 (zone A); DB primary (A); sync replication; Load balancers x2; REPLICA; App x3 (zone B); DB standby (B)](../../assets/fig/13-15.webp){ width=1280 height=555 loading=lazy }</figure>
+<figure markdown="span">![DNS points to two load balancers. They share requests between three app servers in zone A, which has failed, and three in zone B. The primary database in zone A copies every change at once to a standby in zone B. So one zone can fail, and the system continues.](../../assets/fig/13-15.webp){ width=1280 height=555 loading=lazy }</figure>
 
 Now any single box can fail, even a whole zone, and the system keeps working. Remember the warning from [Chapter 10](../ch10/index.md): redundancy only helps if failures are independent. Two servers in the same rack, on the same power supply, running the same faulty software version, can fail together.
 
@@ -23,7 +23,7 @@ So redundancy is spread across failure domains: racks, zones, and sometimes regi
 
 A single point of failure is any component whose failure alone takes the whole system down. Here is a simple exercise: look at this design and ask, for each box, if this one dies, does everything stop? The two servers are fine: if one dies, the other continues. But there is only one load balancer, and only one database.
 
-<figure markdown="span">![Picture: Finding single points of failure. It shows: Server 1; One load balancer; One database; Server 2](../../assets/fig/13-16.webp){ width=1280 height=470 loading=lazy }</figure>
+<figure markdown="span">![Finding single points of failure. Users and DNS lead to one load balancer, then to two servers, then to one database. If a server fails, the other one continues. The one load balancer and the one database are marked: if either fails, everything stops.](../../assets/fig/13-16.webp){ width=1280 height=470 loading=lazy }</figure>
 
 Either one failing stops everything. These are the single points of failure. The fix is redundancy: a pair of load balancers sharing a floating address, and a database with a standby.
 
@@ -59,7 +59,7 @@ That fits comfortably in a 22-minute monthly error budget, even with one failove
 
 Automatic failover has a famous danger called split brain. Suppose the network between two zones is cut. The standby cannot reach the primary, assumes it died, and promotes itself. But the old primary is still alive. Now there are two primaries, each accepting writes from different clients, and their data diverges. Merging it later can be painful or impossible.
 
-<figure markdown="span">![Picture: The danger of failover: split brain. It shows: x network partition; Old primary; New primary; network cut — still alive; promoted by failover; writes; Clients in zone A; Clients in zone B](../../assets/fig/13-20.webp){ width=1280 height=464 loading=lazy }</figure>
+<figure markdown="span">![Split brain. The network is cut. The old primary database is still alive, and clients in zone A write to it. A new primary was promoted, and clients in zone B write to that one. Now there are two different versions of the data.](../../assets/fig/13-20.webp){ width=1280 height=464 loading=lazy }</figure>
 
 The cures, from earlier chapters, are a majority vote, so only the side with most nodes can elect a leader, and fencing, so the old leader’s writes are rejected. This is why databases usually use three nodes, or a separate witness, rather than just two.
 
@@ -67,7 +67,7 @@ The cures, from earlier chapters, are a majority vote, so only the side with mos
 
 Recall the geography from [Chapter 10](../ch10/index.md). Zones in one region are a millisecond or two apart, so synchronous replication between them costs little, and a multi-zone design protects against a building’s power or network failure with no data loss. For most applications, multi-zone is the sweet spot of cost and availability.
 
-<figure markdown="span">![Picture: Zones vs regions. It shows: 1ms apart; Region 1: synchronou: replication is practical; Region 2; 50-150 ms away; Zone B; async replication between regions](../../assets/fig/13-21.webp){ width=1280 height=604 loading=lazy }</figure>
+<figure markdown="span">![Zones A and B in one region are about 1 ms apart, so every change can be copied at once, before the answer. Region 2 is 50 to 150 ms away, so changes are copied to it a little later.](../../assets/fig/13-21.webp){ width=1280 height=604 loading=lazy }</figure>
 
 Regions are tens to hundreds of milliseconds apart, so replication between them is usually asynchronous, as we saw. Multi-region protects against the rare failure of an entire region, and serves distant users faster, but costs much more, and asynchronous replication means a regional failover may lose recent writes. Choosing between them is a business decision, made with the next two numbers.
 

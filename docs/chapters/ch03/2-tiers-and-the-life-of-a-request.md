@@ -15,7 +15,7 @@ lesson: 2
 
 Now, the classic arrangements. The simplest is two-tier architecture. The client application talks directly to the database. This was common for office software in the 1990s: a desktop program on each computer, all connected to one shared database on the office network. It is simple, but look at the problems.
 
-<figure markdown="span">![Picture: Two-tier architecture. It shows: Simple: only two kinds of; component; Desktop app; Every client holds database; UI + business logic; credentials; SQL; Logic copied into every client; hard to update; Database must accept; Database; connections from everyone; shared](../../assets/fig/03-09.webp){ width=1280 height=513 loading=lazy }</figure>
+<figure markdown="span">![Two tiers. Three desktop apps, each with its own user interface and business logic, all send SQL straight to one shared database. It is simple, but every client holds the database password, the logic is copied into every client, and the database must accept everyone.](../../assets/fig/03-09.webp){ width=1280 height=513 loading=lazy }</figure>
 
 Every client needs the database password, so anyone who inspects the app can get full access to all the data. The business rules live inside every copy of the client, so changing a rule means updating every installed app. And the database must accept connections from everyone, which is dangerous on the open internet.
 
@@ -25,7 +25,7 @@ Two-tier still makes sense for small internal tools on a trusted network. For a 
 
 The fix is to put a middle tier between them. This is three-tier architecture, the standard shape of web and mobile applications. The presentation tier shows information and collects input. The logic tier, our application servers, applies every business rule and security check. And the data tier stores data safely. The usual rule: each tier talks only to its neighbor. This is a design choice, not a law of nature. Some systems let a tier skip its neighbor, for example a phone uploading a photo straight to storage, but only through a deliberate, protected path.
 
-<figure markdown="span">![Picture: Three-tier architecture. It shows: Presentation: shows data,; collects input; Logic: rules, validation,; security checks; Data: stores and retrieves; reliably; HTTPS / API; SQL; Presentation tier; Logic tier; Data tier; Each tier talks only to its; browser mobile app; application servers; database; neighbor](../../assets/fig/03-10.webp){ width=1280 height=346 loading=lazy }</figure>
+<figure markdown="span">![Three tiers in a row. The presentation tier (browser or mobile app) talks over HTTPS to the logic tier (application servers), which talks in SQL to the data tier (database). Each tier talks only to its neighbor.](../../assets/fig/03-10.webp){ width=1280 height=346 loading=lazy }</figure>
 
 The browser never talks to the database. Now the database password lives only on our servers. A rule changes in one place, the logic tier, and every user gets it instantly. And each tier can be scaled separately: if the logic tier is busy, we add more application servers, without touching the database.
 
@@ -35,7 +35,7 @@ This is the same shape as [Chapter 1](../ch01/index.md)’s messaging app, and t
 
 One more benefit of the tiers deserves a picture. The presentation tier scales by itself, for free: every new user brings their own phone or laptop to run it. The logic tier, if it is stateless, scales by adding identical application servers side by side. That is horizontal scaling from [Chapter 1](../ch01/index.md).
 
-<figure markdown="span">![Picture: Each tier grows on its own. It shows: App server 1; Millions of clients; App server 2; Database; one bigger machine; App server 3](../../assets/fig/03-11.webp){ width=1280 height=507 loading=lazy }</figure>
+<figure markdown="span">![Millions of clients send requests to three app servers. All three app servers use the same single database, which runs on one bigger machine.](../../assets/fig/03-11.webp){ width=1280 height=507 loading=lazy }</figure>
 
 The data tier is the hardest to scale, because it holds the state, and copies of state must agree with each other. Early on, teams usually give the database one bigger machine, which is vertical scaling, and later use replicas and partitioning, which we will study in [Chapter 11](../ch11/index.md).
 
@@ -45,7 +45,7 @@ So a good rule of thumb is: push work out of the database wherever you safely ca
 
 As systems grow, the three tiers get split further. This is called N-tier architecture, where N simply means some number of layers. A load balancer appears in front of several application servers, sharing the traffic. A content delivery network stores static files on servers close to users around the world.
 
-<figure markdown="span">![Picture: N-tier: adding specialized layers. It shows: CDN; static files near users; Cache; Clients; Load balancer; App servers; Database; Search service](../../assets/fig/03-12.webp){ width=1280 height=661 loading=lazy }</figure>
+<figure markdown="span">![Clients get static files from a CDN near them. Their other requests go to a load balancer, then to the app servers. The app servers use three helpers: a cache, a database and a search service.](../../assets/fig/03-12.webp){ width=1280 height=661 loading=lazy }</figure>
 
 A cache keeps frequently read data in fast memory, so the database does less work. And specialized services appear, like a search engine for the product catalog. Each new layer solves a specific problem, and each one adds cost, network hops, and new ways to fail. So we add a layer only when a requirement demands it.
 
@@ -57,7 +57,7 @@ Over the next six chapters, you will learn each of these building blocks in dept
 
 Let’s put it together and follow one request through its full life. First, the browser does what we learned in [Chapter 2](../ch02/index.md): a [DNS](../../glossary.md#dns){.term} lookup, then [TCP](../../glossary.md#tcp){.term} and TLS handshakes, usually reusing an open connection. Then it sends: get /products/42. The web server decrypts the request, reads the path, and decides where it goes.
 
-<figure markdown="span">![Picture: The request-response lifecycle. It shows: GET /products/42; decrypt, parse, route; forward request; authenticate - validate; SELECT  FROM products WHERE id=42; row: Desk lamp, $25, stock 3; build JSON / HTML; 200 OK + body; response (compressed, encrypted); render the page](../../assets/fig/03-13.webp){ width=1280 height=568 loading=lazy }</figure>
+<figure markdown="span">![One request, step by step. The browser connects and asks for GET /products/42. The web server decrypts it and forwards it to the app server. The app server checks who asks, and reads the product from the database: desk lamp, 25 dollars, stock 3. It builds the answer. The answer goes back through the web server to the browser, which shows the page.](../../assets/fig/03-13.webp){ width=1280 height=568 loading=lazy }</figure>
 
 Paths under products go to the application server, so it forwards the request. The application code runs. First, who is this user? Is the request well-formed? Never skip this step. Then it asks the database for product 42, and gets back a row: desk lamp, 25 dollars, three in stock.
 

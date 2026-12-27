@@ -23,7 +23,7 @@ Local development gets harder: a developer cannot easily run 40 services on a la
 
 Microservices work best with a matching team structure. Stream-aligned teams each own a slice of the business end to end: the checkout team owns orders and payments, from code to production, including being on call. A platform team builds the shared tools those teams use: deployment pipelines, the container platform, logging, tracing, and the message broker, offered as self-service.
 
-<figure markdown="span">![Picture: Team shapes that make microservices work](../../assets/fig/12-40.webp){ width=1280 height=652 loading=lazy }</figure>
+<figure markdown="span">![A platform team gives self-service tools to the checkout team and the catalog team. This is called a paved road: the easy way is the right way.](../../assets/fig/12-40.webp){ width=1280 height=652 loading=lazy }</figure>
 
 The goal is a paved road: the easiest way to create and run a service is also the correct way, with tracing, security, and alerts built in. These ideas are described in the book Team Topologies. Without a platform team, every product team reinvents infrastructure, and progress slows to a crawl.
 
@@ -47,7 +47,7 @@ Managed container services from cloud providers remove much of the operational w
 
 How do you know a catalog release will not break the orders service, without running every service together in a giant test environment? With contract tests. The consumer, orders, writes down exactly what it expects from the catalog’s API: get a product by ID, and receive a name and a price. That expectation, the contract, is shared and versioned.
 
-<figure markdown="span">![Picture: Testing services: contract tests. It shows: Contract; shared, versioned; Vv; publishes expectations; checked against; Orders (consumer); Catalog (provider); expects: GET /products/{id} › name, price; verifies it still satisfies all contracts; Catalog’s CI; breaking change ~› build fails](../../assets/fig/12-43.webp){ width=1280 height=618 loading=lazy }</figure>
+<figure markdown="span">![A contract test. Orders, the consumer, writes down what it expects from the catalog: name and price. This contract is shared. The catalog, the provider, checks its new versions against all contracts. A change that breaks one makes its build fail.](../../assets/fig/12-43.webp){ width=1280 height=618 loading=lazy }</figure>
 
 Every time the catalog team builds a new version, its pipeline automatically checks it against the contracts of all its consumers. If a change would remove the price field, the catalog’s build fails, before it ever reaches production. Tools such as Pact support this. Contract tests are what make independent deployment safe. [Chapter 28](../ch28/index.md) covers testing in more depth.
 
@@ -77,7 +77,7 @@ Then a monolith with a few extracted services, for the parts that genuinely beha
 
 How do you move from a monolith to services without a risky big-bang rewrite? Martin Fowler named the most widely used approach after a strangler fig, a plant that grows around a tree until it can stand on its own. Step one: put a routing layer, such as the API gateway, in front of the monolith.
 
-<figure markdown="span">![Picture: The strangler fig pattern. It shows: Monolith; shrinking; everything else; API GATEWAY; Clients; Routing layer; path by path; v1/notifications/; New service; growing](../../assets/fig/12-46.webp){ width=1280 height=545 loading=lazy }</figure>
+<figure markdown="span">![Clients go through a routing layer, which decides path by path. Paths that start with /v1/notifications/ go to the new service, which grows. Everything else still goes to the monolith, which shrinks.](../../assets/fig/12-46.webp){ width=1280 height=545 loading=lazy }</figure>
 
 At first, it sends everything to the monolith. Step two: build one new service for one capability, and route just its paths to it. If something goes wrong, flip the route back. Step three: repeat, capability by capability. The monolith shrinks, the services grow, and the system keeps working throughout.
 
@@ -87,7 +87,7 @@ Rewrites from scratch, by contrast, have a long history of running late and fail
 
 New services must often talk to the old monolith, or to an external partner, whose data models are messy: strange field names, old formats, mixed meanings. If the new service adopts those models directly, the mess spreads into it. An anti-corruption layer, another idea from domain-driven design, is a small translation component at the boundary.
 
-<figure markdown="span">![Picture: Anti-corruption layer. It shows: ORD\_SHP\_REC v1; Shipment; New Shipping service; Anti-corruption layer; Legacy monolith / partner; clean model; translates both ways; odd names, old formats](../../assets/fig/12-47.webp){ width=1280 height=165 loading=lazy }</figure>
+<figure markdown="span">![The new shipping service has a clean model. An anti-corruption layer translates between it and the old system, which has odd names and old formats. So the old names never enter the new service.](../../assets/fig/12-47.webp){ width=1280 height=165 loading=lazy }</figure>
 
 The new service speaks its clean model, shipment, and the layer translates to and from the legacy format. When the legacy system is finally retired, only the translation layer changes.
 

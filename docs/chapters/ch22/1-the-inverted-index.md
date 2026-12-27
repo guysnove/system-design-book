@@ -29,7 +29,7 @@ And as you check out, they say: readers who borrowed this also enjoyed that one.
 
 The core data structure of search is the inverted index. Think of the index at the back of a textbook: instead of reading the whole book to find joins, you look up the word, and it lists the pages. A normal table maps each document to its words. An inverted index flips that around.
 
-<figure markdown="span">![Picture: The inverted index: like the index at the back of a book. It shows: split into words, invert; Documents; Inverted index; lesson titles + descriptions; sql › 1,5,6 join › 1,4,6; Query ‘sql join’ = look up 2 lists, combine › 1, 6 (+4, 5)](../../assets/fig/22-06.webp){ width=1280 height=486 loading=lazy }</figure>
+<figure markdown="span">![Documents, the titles and descriptions of lessons, are split into words. The inverted index lists for each word the lessons that contain it: sql is in 1, 5 and 6; join is in 1, 4 and 6. The search for sql join looks up two lists and combines them: 1 and 6 have both words, 4 and 5 have only one.](../../assets/fig/22-06.webp){ width=1280 height=486 loading=lazy }</figure>
 
 For each word, called a term, it stores the list of documents containing it, called a postings list, often with how many times, and where. Sql appears in documents one, five, and six. Join appears in one, four, and six. To answer sql join, the engine looks up just two lists, and combines them.
 

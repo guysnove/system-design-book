@@ -13,7 +13,7 @@ lesson: 5
 
 Keyword search has a limit: it matches words, not meaning. A learner types: how do I make my queries faster? The best lesson, about database indexes, uses different words. Semantic search uses an embedding model, a neural network that turns text into a list of numbers, called a vector, perhaps 768 numbers long, such that texts with similar meaning get similar vectors.
 
-<figure markdown="span">![Picture: Semantic search: matching meaning, not words. It shows: Vector index; nearest neighbors; query vector; how do I make my queries faster’; text › 768 numbers; Database indexes: how B-trees make queries fast’ (shares only ‘queries’)](../../assets/fig/22-28.webp){ width=1280 height=531 loading=lazy }</figure>
+<figure markdown="span">![Semantic search. The question how do I make my queries faster goes into an embedding model, which turns the text into 768 numbers. The vector index finds the texts with the nearest numbers. It finds the lesson about database indexes, although the two texts share only one word: queries.](../../assets/fig/22-28.webp){ width=1280 height=531 loading=lazy }</figure>
 
 Every lesson’s text is embedded in advance and stored in a vector index. At query time, the query is embedded too, and the index finds the nearest vectors, using approximate nearest neighbor algorithms such as HNSW, which avoid comparing with every vector. The indexes lesson is found, although it shares almost no words with the question. We study embeddings and models further in [Chapter 24](../ch24/index.md).
 

@@ -21,7 +21,7 @@ Availability faces denial of service on login and send: high. And admin tools fa
 
 Step one: the secured architecture. All traffic enters through the edge, which provides denial of service protection, a web application firewall, rate limits, and TLS 1.3. Logins go to a dedicated auth service, supporting passkeys and multi-factor authentication, issuing short-lived tokens. All other API calls pass through the gateway, which verifies those tokens. The gateway calls services over mutual TLS.
 
-<figure markdown="span">![Picture: Step 1: The secured architecture. It shows: Auth service; Audit + alerts; passkeys, MFA, tokens; login; Apps; Edge: DDoS + WAF; TLS 1.3, rate limits; API; API GATEWAY; mTLS; Gateway; Chat service; verifies tokens; Messages DB; membership checks; KMS-encrypted](../../assets/fig/19-50.webp){ width=1280 height=465 loading=lazy }</figure>
+<figure markdown="span">![The security design of the chat app. Apps connect to the edge, with attack protection, TLS 1.3 and rate limits. Logins go to the auth service. API calls go to the gateway, which checks the tokens, and then over mutual TLS to the chat service, which checks membership. It uses an encrypted messages database. The auth and chat services send to an audit log with alerts.](../../assets/fig/19-50.webp){ width=1280 height=465 loading=lazy }</figure>
 
 The chat service checks membership on every request. The messages database is encrypted with keys in the KMS. And security events flow to audit logs with alerts. Every arrow and box now has a deliberate defense.
 
@@ -29,7 +29,7 @@ The chat service checks membership on every request. The messages database is en
 
 Step two: login. The phone posts the email and password. The edge checks the IP address rate limit. The auth service checks the account’s recent attempts in Redis: two of five allowed in 15 minutes. It verifies the password with scrypt, which succeeds, and since the account has multi-factor enabled, asks for a second factor.
 
-<figure markdown="span">![Picture: Step 2: Login, step by step. It shows: POST /login (email + password); rate limit: IP ok; account attempts: 2 of 5 in 15 min v; scrypt verify v › MFA required; authenticator code v; access token (15 min) + refresh token (30 days, revocable); audit: login ok, device, country](../../assets/fig/19-51.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A secure login. The phone sends the email and password. The edge checks the number of requests. The auth service checks in Redis how many attempts this account had: 2 of 5 in 15 minutes. It checks the password, and asks for a code from the authenticator app. The phone gets an access token for 15 minutes and a refresh token for 30 days. The login is written to the audit log.](../../assets/fig/19-51.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The user enters the authenticator code, which is checked. The auth service issues a fifteen-minute access token, and a 30-day refresh token, stored so it can be revoked if the phone is lost. And it writes an audit event: login succeeded, with device and country. Users who choose passkeys skip the password entirely.
 

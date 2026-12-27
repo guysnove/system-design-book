@@ -73,7 +73,7 @@ And the fixed window flaw: with a limit of ten per minute, ten requests just bef
 
 Where does the limiter live? Usually in the API gateway, as middleware, so every request is checked before reaching any service, and services don’t each reinvent it. Counters live in a shared Redis cluster, keyed by the limited identity, with expiry times, so all gateways enforce one shared limit.
 
-<figure markdown="span">![Picture: Rate limiter: where it lives. It shows: Rules config; user: 100/min login: 5/15min; pushed; API GATEWAY; allowed; Clients; API servers; API gateway; limiter middleware; atomic check+update; Redis cluster; counters by key, TTL](../../assets/fig/26-25.webp){ width=1280 height=710 loading=lazy }</figure>
+<figure markdown="span">![The rate limiter. Clients call the API gateway, which has the limiter inside. The rules, for example 100 requests per minute for a user and 5 logins in 15 minutes, are sent to the gateway. For each request, the gateway checks and updates a counter in Redis in one step. Allowed requests go on to the API servers.](../../assets/fig/26-25.webp){ width=1280 height=710 loading=lazy }</figure>
 
 The check and the update must happen atomically, in one step, or two gateways could both read 99 and both allow, the race condition of [Chapter 14](../ch14/index.md). Redis scripts, or atomic increment commands, solve this. Limit rules live in configuration, pushed to gateways, so they change without deployment.
 
@@ -106,7 +106,7 @@ Alternatively, each gateway keeps local buckets in memory, and syncs usage with 
 
 Fixed numbers, like a hundred per minute, protect against greedy clients, but not against the service itself getting slower. Adaptive concurrency limits watch the service’s latency, and adjust how many requests may be in flight at once.
 
-<figure markdown="span">![Picture: Beyond fixed limits: adaptive concurrency limits. It shows: latency signal; Requests; Adaptive limiter; Service; allowed in-flight: 120 › 80; latency rising; Latency up › allow fewer concurrent requests; latency down › allow more](../../assets/fig/26-28.webp){ width=1280 height=356 loading=lazy }</figure>
+<figure markdown="span">![An adaptive limiter stands before a service and watches how long the answers take. When the service becomes slower, the limiter allows fewer requests at the same time, here 80 instead of 120. When it becomes faster, it allows more.](../../assets/fig/26-28.webp){ width=1280 height=356 loading=lazy }</figure>
 
 When latency rises, a sign of overload, the limit drops, from 120 to 80, shedding load before the service collapses; when latency recovers, the limit grows again. It’s the load shedding of [Chapter 13](../ch13/index.md), driven automatically by measurements, similar to how TCP adapts its sending rate to network congestion.
 

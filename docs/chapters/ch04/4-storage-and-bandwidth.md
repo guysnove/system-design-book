@@ -77,7 +77,7 @@ A common practice is to run servers at no more than about 50 to 70% of their cap
 
 Headroom deserves one picture. Suppose three servers share the peak load, each 60% busy. Now server three fails. Its share moves to the other two, and they jump to 90%, dangerously close to full, where latency explodes.
 
-<figure markdown="span">![Picture: Headroom for failure: N + 1. It shows: Server 1; 60% busy; Load balancer; Server 2; Server 3 fails › others jump to 90%; Server 3](../../assets/fig/04-30.webp){ width=1280 height=509 loading=lazy }</figure>
+<figure markdown="span">![A load balancer shares requests between three servers, each 60% busy. Server 3 fails, and the other two jump to 90%. So keep spare capacity on every server.](../../assets/fig/04-30.webp){ width=1280 height=509 loading=lazy }</figure>
 
 So capacity plans include spares: if the load needs N servers, run at least N plus one, so that losing any one server still leaves enough capacity. Larger systems plan for losing a whole data center building, which in cloud terms is called an availability zone, as we will see in Chapters 13 and 16.
 

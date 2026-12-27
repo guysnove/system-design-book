@@ -13,7 +13,7 @@ lesson: 1
 
 Here’s a familiar piece of our architecture: the gateway calls the chat service, which stores messages in a database and publishes events. On the whiteboard, the chat service is one box. Zoom into that box, and you find a whole design: an HTTP API, domain rules, adapters for the database and the event stream, configuration, and telemetry.
 
-<figure markdown="span">![Picture: Zooming into one box. It shows: API GATEWAY; Gateway; Chat service; Messages DB; this chapter; zoom; Events; Inside the box; PI - domain rules adapters - config - telemetry](../../assets/fig/28-04.webp){ width=1280 height=687 loading=lazy }</figure>
+<figure markdown="span">![From the big picture to the code. The gateway calls the chat service, which uses the messages database and sends events. This chapter zooms into the chat service and shows what is inside: the API, the rules, adapters, settings and telemetry.](../../assets/fig/28-04.webp){ width=1280 height=687 loading=lazy }</figure>
 
 The C4 model, by Simon Brown, describes exactly this zooming: from the system context, to containers like services, to the components inside them, and finally to code. Good projects let you zoom smoothly, with each level matching the one above.
 

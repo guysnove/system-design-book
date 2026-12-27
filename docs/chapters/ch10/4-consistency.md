@@ -33,7 +33,7 @@ Each step up is easier for users and developers to reason about. Knowing the nam
 
 Here is the monotonic reads problem in action. Bruno loads a post’s comments from follower one, which is up to date. He sees three comments, including Ada’s new one. He pulls to refresh, and this time the request reaches follower two, five seconds behind. Ada’s comment has vanished. To Bruno, it looks like a bug, or like Ada deleted it.
 
-<figure markdown="span">![Picture: When time goes backwards: monotonic reads. It shows: load comments; 3 comments, including Ada’s new one; pull to refresh; 2 comments — Ada’s is gone!; fix: pin this user’s reads to one replica (e.g. hash of user ID)](../../assets/fig/10-28.webp){ width=1280 height=388 loading=lazy }</figure>
+<figure markdown="span">![Bruno loads comments from follower 1, which is up to date, and sees 3 comments. He refreshes, and now follower 2 answers, which is 5 seconds behind: 2 comments, and Ada’s new one is gone. The fix: always send the same user to the same replica.](../../assets/fig/10-28.webp){ width=1280 height=388 loading=lazy }</figure>
 
 A simple fix: always route a given user’s reads to the same replica, for example by hashing their user ID. They may see slightly old data, but never data going backwards.
 

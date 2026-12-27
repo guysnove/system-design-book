@@ -21,7 +21,7 @@ User preferences: people opt out per channel and type, set quiet hours, and have
 
 The architecture. Other services call the notification API with an event, like order 981 shipped, and an idempotency key. The API checks the user’s preferences and quiet hours, picks the channels, and renders the right template in the user’s language.
 
-<figure markdown="span">![Picture: Notification service: architecture. It shows: High-priority queue; security, transactional; EXTERNAL; Other services; Notification API; Channel workers; Providers; order 981; validate, idempotency key; push - email - SMS; APNs, FCM, email, SMS; marketing; Bulk queue; Preferences + templates](../../assets/fig/26-44.webp){ width=1280 height=521 loading=lazy }</figure>
+<figure markdown="span">![The notification service. Other services report events, such as order 981 shipped, to the notification API. It checks them, and reads the user’s preferences and the templates. Security and order messages go to a high-priority queue, and marketing goes to a bulk queue. Workers for push, email and SMS take from both, and call the outside providers.](../../assets/fig/26-44.webp){ width=1280 height=521 loading=lazy }</figure>
 
 Then it places the work on separate queues by priority: a high-priority queue for security codes and transactional messages, and a bulk queue for marketing. Separate queues are bulkheads, from [Chapter 13](../ch13/index.md): a ten-million message campaign can never delay someone’s login code. Channel workers send through external providers: Apple and Google for push, and email and SMS providers.
 
@@ -63,7 +63,7 @@ If a translation is missing, fall back to English, and log it so translators can
 
 One notification, safely. The orders service asks to notify user 42 that order 981 shipped, with the idempotency key order 981 shipped. The API hasn’t seen that key, so it records it, checks preferences, push is allowed, and enqueues the job.
 
-<figure markdown="span">![Picture: Notification service: one notification, safely. It shows: notify(user 42, key=order981-shipped); seen key? no › record - prefs: push v; enqueue; retry (timeout) same key; already accepted — no duplicate; send to device tokens; ok / invalid token › remove](../../assets/fig/26-47.webp){ width=1280 height=498 loading=lazy }</figure>
+<figure markdown="span">![One notification, and a retry. The orders service asks to tell user 42 that the order was shipped, with a key. The API has not seen the key, so it saves it, checks the preferences, and puts the message in the queue. The orders service asks again with the same key, and hears: already accepted. A push worker sends the message to the phone. Invalid device tokens are removed.](../../assets/fig/26-47.webp){ width=1280 height=498 loading=lazy }</figure>
 
 The orders service times out and retries with the same key; the API recognizes it, and doesn’t create a duplicate, the idempotency of [Chapter 13](../ch13/index.md). The push worker sends to the user’s device tokens. If the provider reports a token is invalid, perhaps the app was uninstalled, the token is removed, as [Chapter 20](../ch20/index.md) recommended.
 
@@ -79,7 +79,7 @@ Rate-limit code requests per phone number and per address: attackers abuse SMS s
 
 External providers fail. Suppose SMS provider A starts failing 40% of requests. A circuit breaker per provider, from [Chapter 12](../ch12/index.md), notices the error rate and opens, so workers stop sending to A, rather than wasting time and retries. Traffic routes to provider B instead.
 
-<figure markdown="span">![Picture: Notification service: when a provider fails. It shows: EXTERNAL; SMS provider A; errors 40% x; open › stop; SMS worker; Circuit breaker per provider; Ch 12; route here; Na; SMS provider B; fallback v; Dead-letter queue; after N attempts](../../assets/fig/26-49.webp){ width=1280 height=680 loading=lazy }</figure>
+<figure markdown="span">![An SMS provider fails. The SMS worker sends through a circuit breaker for each provider. Provider A has 40% errors, so its breaker opens, and the messages go to provider B. Messages that fail too often go to a dead-letter queue.](../../assets/fig/26-49.webp){ width=1280 height=680 loading=lazy }</figure>
 
 Messages that still fail after several attempts go to a dead-letter queue, from [Chapter 9](../ch09/index.md), where they can be inspected and retried later. Security codes might also fall back to another channel, such as email or push, if text messages are failing. Two providers cost more, but notifications that silently stop are worse.
 
@@ -95,7 +95,7 @@ And the campaign is spread across the hour, respecting each user’s time zone a
 
 Digests turn many events into one notification. When the comments service reports a new comment on a post, the notification API buffers it for the user, with a ten-minute window. More comments arrive, and join the same buffer. When the window closes, the buffer holds five events, and the user receives one notification: five new comments on your post.
 
-<figure markdown="span">![Picture: Digests: many events, one notification. It shows: new comment on post 7 (x1); buffer for user 42, window 10 min; new comment (x2 … x5); window closes › 5 events; 5 new comments on your post’](../../assets/fig/26-51.webp){ width=1280 height=389 loading=lazy }</figure>
+<figure markdown="span">![Five comments, one message. Each new comment on post 7 is reported to the notification API. It collects them for user 42 for 10 minutes. When the time is over, the user gets one message: 5 new comments on your post.](../../assets/fig/26-51.webp){ width=1280 height=389 loading=lazy }</figure>
 
 It’s the windowing of [Chapter 23](../ch23/index.md), used for kindness. Pick windows per type: security alerts never wait; social activity can.
 

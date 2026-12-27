@@ -21,7 +21,7 @@ Worked example two: design a news feed, like the home timeline of a social netwo
 
 Here’s what the clarifying conversation might sound like. Chronological or ranked? Start chronological; ranking later. Any accounts with huge followings? Yes, some with tens of millions. That one answer reveals the whole interview’s key challenge. How fresh must the feed be? A few seconds is fine, which permits asynchronous fan-out. Three questions, and the design space is clear. Good questions aren’t a formality; they find the problem’s shape.
 
-<figure markdown="span">![Picture: News feed: the clarifying conversation. It shows: Chronological or ranked feed?’; Start chronological; ranking later.'; Any accounts with huge followings?’; some with tens of millions.'; How fresh must the feed be?’; A few seconds is](../../assets/fig/29-40.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Good first questions about a news feed. By time or ranked? Start by time, ranking comes later. Are there accounts with very many followers? Yes, some have tens of millions. How fresh must the feed be? A few seconds is fine.](../../assets/fig/29-40.webp){ width=1280 height=444 loading=lazy }</figure>
 
 ### News feed: the numbers (runnable) { #s41 data-t=1845 }
 
@@ -63,7 +63,7 @@ Stating that the feed is a cache, not the source of truth, earns credit: it mean
 
 The hybrid design. When a normal user posts, a queue triggers fan-out workers, which push the post’s ID into each follower’s feed cache, a list of a few hundred recent post IDs per user. Writes are spread out asynchronously, meeting the five second freshness goal. When a celebrity posts, we don’t fan out at all; the post is simply stored.
 
-<figure markdown="span">![Picture: News feed: the hybrid design. It shows: push IDs; Fan-out workers; Normal user posts; Feed cache per user; via queue (Ch 9); list of post IDs, ~800; Viewer; store only; followed celebrities; Celebrity posts; Feed service; Celebrity posts store; pulled at read time; merge + rank + hydrate](../../assets/fig/29-43.webp){ width=1280 height=514 loading=lazy }</figure>
+<figure markdown="span">![A mixed news feed. When a normal user posts, workers add the post ID to a prepared list for each follower, in a cache, about 800 IDs. When a celebrity posts, the post is only stored. When someone opens the feed, the feed service takes the prepared list, adds the posts of followed celebrities, sorts them, and sends them.](../../assets/fig/29-43.webp){ width=1280 height=514 loading=lazy }</figure>
 
 Accounts above a threshold, say a hundred thousand followers, are treated as pull accounts. When a user views their feed, the feed service reads their pushed feed cache, pulls recent posts from the few celebrities they follow, merges them, ranks them, and then hydrates the IDs into full posts from a post cache.
 

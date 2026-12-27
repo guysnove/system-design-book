@@ -23,7 +23,7 @@ It offers great flexibility, but is complex to operate, so it suits companies wi
 
 How do virtual machines work? A physical server, perhaps with 64 cores and 512 gigabytes of memory, runs a special program called a hypervisor, which divides the hardware into isolated slices. Each slice is a virtual machine, which behaves exactly like a separate computer, with its own operating system.
 
-<figure markdown="span">![Picture: Virtual machines](../../assets/fig/16-20.webp){ width=1241 height=676 loading=lazy }</figure>
+<figure markdown="span">![One physical server with 64 cores and 512 GB. A hypervisor divides it safely into virtual machines: one for customer A, one for customer B and one for you.](../../assets/fig/16-20.webp){ width=1241 height=676 loading=lazy }</figure>
 
 Customer A, customer B, and you may share the same physical server, without being able to see each other. You choose a machine type: how many virtual CPUs and how much memory. Providers offer hundreds of types, optimized for computing, memory, storage, or graphics processors for machine learning.
 
@@ -59,7 +59,7 @@ Docker build turns this recipe into an image, here about 120 megabytes, tagged w
 
 Kubernetes runs containers across a cluster of machines, called nodes. You tell its control plane the desired state, for example: I want six copies of the chat API. Kubernetes schedules them as pods onto nodes with free capacity. The control plane’s state is stored in etcd, which, as we learned in [Chapter 14](../ch14/index.md), uses Raft.
 
-<figure markdown="span">![Picture: Kubernetes in one picture. It shows: Control plane; desired state: ‘chat-api x 6’; Node 1; Node 2; Node 3; pods: chat, chat, auth; pods: chat, chat, search; pods: chat, chat; Node dies its pods are recreated elsewhere automatically](../../assets/fig/16-23.webp){ width=1271 height=773 loading=lazy }</figure>
+<figure markdown="span">![Kubernetes. The control plane knows the wish: six copies of chat-api. It places them as pods on three nodes, two on each, next to other pods such as auth and search. If a node dies, its pods are created again on other nodes.](../../assets/fig/16-23.webp){ width=1271 height=773 loading=lazy }</figure>
 
 Then Kubernetes constantly compares reality with the desired state. If a node dies, its pods are recreated on other nodes automatically. If you ask for ten copies, four more appear. This idea, describing what you want and letting a controller make it happen, is called declarative management.
 
@@ -108,7 +108,7 @@ The compute comes to about 65 million gigabyte-seconds, roughly 1,100 dollars, p
 
 Autoscaling is how startup B survived. A metric, such as average CPU usage or requests per server, is watched constantly. A scaling policy sets a target, for example: keep average CPU around 60%. This style is called target tracking. When CPU rises to 85%, the policy adds servers to the group, which register with the load balancer automatically.
 
-<figure markdown="span">![Picture: Autoscaling: matching capacity to demand. It shows: Scaling policy; target: CPU 60%; CPU = 85%; add 3 servers; Metric; average CPU, requests per server; register; Load balancer; Group of servers; min 4 - max 200; adds new servers automatically](../../assets/fig/16-27.webp){ width=1280 height=586 loading=lazy }</figure>
+<figure markdown="span">![Autoscaling. The average CPU is 85%, above the target of 60%. So the scaling policy adds 3 servers to the group, which may have between 4 and 200. The new servers are added to the load balancer automatically.](../../assets/fig/16-27.webp){ width=1280 height=586 loading=lazy }</figure>
 
 When traffic falls, servers are removed. Always set a minimum, so you never scale to too few, and a maximum, so a bug or an attack cannot create a huge bill. Two practical tips: new servers take time to start, so scale out early and scale in slowly. And for predictable peaks, like a daily evening rush, schedule extra capacity in advance.
 

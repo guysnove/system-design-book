@@ -31,7 +31,7 @@ Most conversations are local, so most writes are fast, and since each conversati
 
 Step two: the architecture. Each region runs a full stack, and users connect to their nearest region, using the latency-based DNS from [Chapter 8](../ch08/index.md). Each region’s database is the leader for conversations whose home is that region.
 
-<figure markdown="span">![Picture: Step 2: The chosen architecture. It shows: Region Africa; Ada (Lagos); Africa: leader for Africa-home chats; follower of Europe data; replicate; Global username registry; consensus across regions; Region Europe; Bruno (Berlin); Europe: leader for Europe-home chats; follower of Africa data](../../assets/fig/10-44.webp){ width=1280 height=541 loading=lazy }</figure>
+<figure markdown="span">![Two regions. Ada in Lagos uses the Africa region, which leads the chats whose home is Africa. Bruno in Berlin uses the Europe region, which leads the chats whose home is Europe. Each region also keeps a copy of the other’s data. Both use one global username registry, where the regions must agree.](../../assets/fig/10-44.webp){ width=1280 height=541 loading=lazy }</figure>
 
 Each region also holds an asynchronous follower copy of the other region’s conversations, so it can show them quickly, and take over if the other region fails. And one small, special component: a global username registry, replicated across regions with a consensus protocol, because usernames must be strongly consistent.
 
@@ -41,7 +41,7 @@ It handles only sign-ups and renames, a tiny fraction of traffic, so its slower,
 
 Step three: Ada in Lagos sends a message to Bruno in Berlin, in a conversation whose home is Africa. Her phone writes to the nearby African leader in about 20 milliseconds. The leader assigns the next sequence number in this conversation, 418, commits, and confirms: Ada sees her check mark.
 
-<figure markdown="span">![Picture: Step 3: Ada (Lagos) messages Bruno (Berlin). It shows: send msg (chat home = Africa) 20 ms; leader assigns sequence #418, commits; stored; replicate #418 =~ 90 ms; push to Bruno’s open connection 20 ms; sees #418 in orde](../../assets/fig/10-45.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![A message from Ada to Bruno. Her phone sends it to the Africa region, about 20 ms. The leader gives it number 418, saves it, and confirms. The copy goes to the Europe region, about 90 ms, which pushes it to Bruno’s phone, about 20 ms. He sees number 418 in the right order.](../../assets/fig/10-45.webp){ width=1280 height=427 loading=lazy }</figure>
 
 The message replicates to Europe asynchronously, taking roughly 90 milliseconds, and the European region pushes it to Bruno’s open connection. Bruno sees it about 130 milliseconds after Ada pressed send. Because one leader assigns sequence numbers for the whole conversation, both see messages in exactly the same order, never relying on the phones’ clocks. That satisfies our ordering requirement.
 
@@ -67,7 +67,7 @@ Every design has someone who pays a little latency. The skill is choosing who, a
 
 Step five: profiles. Ada’s profile lives in her home region. When she renames herself, the write goes to the African leader, and for the next minute, her own profile reads also go there, so she always sees her change: read your own writes. Bruno reads Ada’s profile from his local European copy, which may be a second behind.
 
-<figure markdown="span">![Picture: Step 5: Profiles: eventual, but read-your-writes. It shows: Africa (her home); leader for Ada’s profile; a4; write + read own profile; Ada; renames herself; local read; Bruno; Europe copy; sees new name a moment later; 1s behind](../../assets/fig/10-48.webp){ width=1280 height=517 loading=lazy }</figure>
+<figure markdown="span">![Ada renames herself. She writes and reads her own profile in Africa, her home, so she sees the new name at once. The copy in Europe is about 1 second behind, so Bruno, who reads there, sees the new name a moment later.](../../assets/fig/10-48.webp){ width=1280 height=517 loading=lazy }</figure>
 
 For a moment, he might see her old name. That is eventual consistency, and for a display name, it is perfectly acceptable. Notice we did not make everything strongly consistent. We gave each kind of data the weakest guarantee that still satisfies its requirement, because weaker guarantees are faster and more available.
 
@@ -75,7 +75,7 @@ For a moment, he might see her old name. That is eventual consistency, and for a
 
 Step six: a network partition cuts the link between the regions. Both regions are running. What happens? Conversations homed in Africa, between African users, keep working normally in Africa, and the same in Europe. Most traffic is unaffected.
 
-<figure markdown="span">![Picture: Step 6: The link between regions breaks. It shows: Africa; Europe; chats homed here: OK; Cross-region chats: messages queued, shown as ‘sending’; New usernames: refused if the registry has no majority (CP)](../../assets/fig/10-49.webp){ width=1053 height=578 loading=lazy }</figure>
+<figure markdown="span">![The connection between Africa and Europe is broken. Chats that have their home in one region still work there. Messages between the regions wait and are shown as sending. New usernames are refused if the registry has no majority.](../../assets/fig/10-49.webp){ width=1053 height=578 loading=lazy }</figure>
 
 For cross-region conversations, a user can still read everything their region has, which may be slightly old, and send messages, which are queued and marked as sending until the link returns. We chose availability for chatting, with a delay, rather than errors. But the username registry chooses consistency.
 
@@ -93,7 +93,7 @@ They watch how many username registry nodes are healthy: with two of three, it s
 
 Step seven: the African region fails entirely. The health monitor sees no heartbeats for 60 seconds, confirms the failure from several independent locations, to avoid reacting to a mere partition, and then promotes Europe’s follower copy of African conversations to be their leader. DNS starts sending African users to Europe. They experience higher latency, but the service works. Two hard truths.
 
-<figure markdown="span">![Picture: Step 7: A whole region fails. It shows: no heartbeat for 60 s; confirm from several vantage points; promote Africa-data follower › leader; route African users to Europe; last 1s of un-replicated writes may be missing; when back: fenced off, rejoins as follower](../../assets/fig/10-51.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![A whole region fails. The health monitor gets no heartbeat from Africa for 60 seconds, and checks from several places. It makes Europe the leader for the African data, and DNS sends African users to Europe. The last second of writes may be missing. When Africa is back, it joins again as a follower.](../../assets/fig/10-51.webp){ width=1280 height=444 loading=lazy }</figure>
 
 Because replication was asynchronous, the last second or so of messages that Africa accepted but had not yet replicated may be missing. That is the price of fast writes, measured as a recovery point objective in [Chapter 13](../ch13/index.md). And when Africa comes back, it must not act as a leader again, or two leaders would accept conflicting writes: split brain.
 

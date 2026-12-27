@@ -95,7 +95,7 @@ Saturation predicts trouble: a connection pool at 95% is a problem about to happ
 
 Here is saturation in action. A chat server handles 200 concurrent requests, but its database connection pool has only 20 connections. All 20 are in use, and 45 requests are waiting in line for one. Meanwhile, the database’s CPU is only 35%. If you looked only at CPU, everything looks fine. But users wait, because the bottleneck is the pool.
 
-<figure markdown="span">![Picture: Saturation in action: a connection pool. It shows: need a connection; Chat server; DB connection pool; 200 concurrent requests; 20 connections - 20 in use - 45 waiting; Postgres; CPU only 35%](../../assets/fig/18-14.webp){ width=1280 height=183 loading=lazy }</figure>
+<figure markdown="span">![A full connection pool. The chat server has 200 requests at the same time. The pool has only 20 connections, all in use, and 45 requests wait. The database behind it is only at 35% CPU. So the slow part is the pool, not the database.](../../assets/fig/18-14.webp){ width=1280 height=183 loading=lazy }</figure>
 
 Saturation metrics, like connections in use and requests waiting, reveal hidden queues like this. The fix might be a bigger pool, faster queries, or fewer queries per request.
 

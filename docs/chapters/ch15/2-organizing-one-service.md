@@ -13,7 +13,7 @@ lesson: 2
 
 The most common way to organize a service is layered architecture, also called n-tier. The code is divided into horizontal layers, like floors of a building. At the top, the presentation layer handles HTTP requests, the user interface, and JSON. In the middle, the business layer contains the rules, such as messages may have at most 4,096 characters.
 
-<figure markdown="span">![Picture: Layered (n-tier) architecture. It shows: Presentation layer; HTTP handlers, Ul, JSON; calls; Business (domain) layer; rules: ‘messages = 4,096 chars’; Data access layer; SQL queries, repositories; Database](../../assets/fig/15-09.webp){ width=323 height=779 loading=lazy }</figure>
+<figure markdown="span">![Three layers, one above the other. The presentation layer, with HTTP, user interface and JSON, calls the business layer. The business layer has the rules, for example: messages have at most 4,096 characters. It calls the data access layer, with the SQL, which uses the database.](../../assets/fig/15-09.webp){ width=323 height=779 loading=lazy }</figure>
 
 At the bottom, the data access layer talks to the database. The rule: each layer only calls the layer directly below it. The presentation layer never writes SQL, and the data layer never formats a web page. This separation means a developer knows where every kind of code belongs. Layered architecture is simple, familiar, and a good default for many applications. Most web frameworks, like Django, Rails, and Spring, encourage it.
 
@@ -21,7 +21,7 @@ At the bottom, the data access layer talks to the database. The rule: each layer
 
 Let’s follow a request through the layers. The client posts a new message as JSON. The presentation layer parses it, and calls the business layer: send, in chat seven, from Ada, the text hi. The business layer checks the rules: is the text a valid length, and is Ada a member of chat seven? Then it asks the data access layer to save the message, which runs the SQL, and returns the new ID, 9912.
 
-<figure markdown="span">![Picture: A request travelling through the layers. It shows: POST /messages {text:; send(chat=7, sender=ada, text='hi'); check rules: length, membership; save(message); id = 9912; Message 9912; 201 Created {id: 9912}](../../assets/fig/15-10.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![One request through the layers. The client posts the message hi. The presentation layer calls the business layer: send to chat 7, from Ada. The business layer checks the length and the membership, and asks the data access layer to save. The ID 9912 comes back through all layers, and the client gets: 201 Created.](../../assets/fig/15-10.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The answer travels back up, and the presentation layer turns it into an HTTP 201 created response. Each layer did one kind of job, and only spoke to its neighbor.
 
@@ -37,7 +37,7 @@ Testing a rule often needs a real database, and switching from one database to a
 
 A close relative of layering, for user interfaces, is model view controller, or MVC, invented in the 1970s. The view is what the user sees. The controller handles user input, like a click on send. The model holds the data and the rules. When the user clicks, the controller updates the model, and when the model changes, the view redraws.
 
-<figure markdown="span">![Picture: MVC: a pattern for user interfaces. It shows: Controller; handles input; user clicks; update; changed › redraw; View; Model; what the user sees; data + rules](../../assets/fig/15-12.webp){ width=1280 height=394 loading=lazy }</figure>
+<figure markdown="span">![Model, view and controller. The view is what the user sees. A click goes from the view to the controller, which handles the input and updates the model, with the data and rules. When the model changes, the view draws itself again.](../../assets/fig/15-12.webp){ width=1280 height=394 loading=lazy }</figure>
 
 Web frameworks like Rails and Django, and mobile apps, use MVC or its cousins, such as MVVM. The principle is the same as layering: keep what things look like separate from what they mean, so you can redesign the screen without rewriting the rules.
 
@@ -45,7 +45,7 @@ Web frameworks like Rails and Django, and mobile apps, use MVC or its cousins, s
 
 Hexagonal architecture, invented by Alistair Cockburn, and also called ports and adapters, puts the business logic in the center. The core knows nothing about HTTP, databases, or any technology. It contains only the rules of the business. The core talks to the outside world only through ports. A port is an interface, a promise of what can be done, without saying how.
 
-<figure markdown="span">![Picture: Hexagonal architecture: ports and adapters. It shows: HTTP adapter; Port: SendMessage; Port: MessageStore; Postgres adapter; input port; output port; Core: business logic; no SQL, no HTTP; EXTERNAL; Test adapter; Port: Notifier; Push adapter](../../assets/fig/15-13.webp){ width=1280 height=448 loading=lazy }</figure>
+<figure markdown="span">![Ports and adapters. In the middle is the core, with the business logic, without SQL or HTTP. An HTTP adapter and a test adapter both use the input port SendMessage to reach it. The core uses two output ports: MessageStore, with a Postgres adapter behind it, and Notifier, with a push adapter behind it.](../../assets/fig/15-13.webp){ width=1280 height=448 loading=lazy }</figure>
 
 An input port, like send message, says what the application offers. Output ports, like message store and notifier, say what the core needs from the outside. Adapters plug into ports, like devices into sockets. An HTTP adapter turns web requests into calls to the send message port. A Postgres adapter implements the message store port with SQL.
 
@@ -97,7 +97,7 @@ A developer who runs the tests 30 times a day waits two and a half hours in one 
 
 Clean architecture, popularized by Robert Martin, is a close cousin of hexagonal architecture, drawn as circles inside circles. At the center are entities, the core business rules. Around them, use cases: the actions the application performs, like send message or transfer money. Then interface adapters, like controllers and database gateways.
 
-<figure markdown="span">![Picture: Clean architecture: the dependency rule. It shows: Use cases; application actions; Source code dependencies point INWARD only; Entities; Frameworks & drivers; core business rules; web, DB, devices; Interface adapters; controllers, gateways](../../assets/fig/15-17.webp){ width=1280 height=497 loading=lazy }</figure>
+<figure markdown="span">![Clean architecture. In the center are the entities, with the core business rules. Around them are the use cases, then the interface adapters, then frameworks such as web and database. The code may depend only on things further inside, never on things further outside.](../../assets/fig/15-17.webp){ width=1280 height=497 loading=lazy }</figure>
 
 And on the outside, frameworks and drivers: the web framework, the database, and devices. Its single most important rule is the dependency rule: source code dependencies point inward only. Inner circles never mention anything in outer circles. The business rules don’t know which web framework you use.
 

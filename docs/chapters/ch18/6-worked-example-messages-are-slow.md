@@ -29,7 +29,7 @@ By chat size: chats with fewer than 50 members are fast, 90 milliseconds, but ch
 
 Step two: open a slow trace, using an exemplar from the latency graph. The message was sent to chat seven, with 2,400 members. The chat service asks members for the member list, to fan out the message. Members runs one query, select from chat members where chat ID is seven, ordered by joined at. It takes 1,140 milliseconds.
 
-<figure markdown="span">![Picture: Step 2: Traces: find where the time goes. It shows: POST /messages (chat 7, 2,400 members); list members for fan-out; SELECT … FROM chat\_members WHERE chat\_id = 7 ORDER BY joined\_at; 1,140 ms; 2,400 members (1,150 ms); 201 after 1,240 ms](../../assets/fig/18-45.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![The trace of the slow request. A message goes to chat 7 with 2,400 members. Chat asks the members service for the list. Members asks Postgres, and that takes 1,140 ms. So the answer comes back after 1,240 ms, and almost all of it is one database query.](../../assets/fig/18-45.webp){ width=1280 height=444 loading=lazy }</figure>
 
 The whole request took 1.24 seconds, and 92% of it was that single query. The trace tells us where. Now we need to know why.
 

@@ -78,7 +78,7 @@ The difference is that it never ends: it emits a new row every time a window clo
 
 A typical streaming job reads from a Kafka topic, from [Chapter 9](../ch09/index.md), partitioned by user. A stream processor, such as Apache Flink, Kafka Streams, or Spark Structured Streaming, runs as several parallel instances, each handling some partitions. It keeps state, such as the open windows and per-user counters, in memory.
 
-<figure markdown="span">![Picture: A stream processing job. It shows: Results; per-minute counts; TOPIC; Kafka topic: messages; Flink job x8; windows + state; partitioned by user; Alerts; spam spike!; Checkpoints; state snapshots every 30 s](../../assets/fig/23-33.webp){ width=1280 height=586 loading=lazy }</figure>
+<figure markdown="span">![A streaming job. Eight Flink workers read messages from Kafka and count them in time windows. They write counts per minute to a results database, send alerts about spam, and save their state every 30 seconds, so that they can continue after a crash.](../../assets/fig/23-33.webp){ width=1280 height=586 loading=lazy }</figure>
 
 Every 30 seconds, it saves a consistent snapshot of its state, and its position in each partition, called a checkpoint. If a machine dies, the job restarts from the last checkpoint, and re-reads events from that position in Kafka. Results go to a database, and alerts, such as a sudden spike of spam, go to the alerting system.
 
@@ -88,7 +88,7 @@ With transactional writes to the output, Flink and Kafka can provide exactly-onc
 
 Streams often need context. A message sent event contains only a user ID, but the abuse rule wants the sender’s account age and plan. The users table arrives as a stream too: its CDC changelog. A stream-table join keeps the latest row for each user in its state, updated by the changelog, and attaches it to each passing event.
 
-<figure markdown="span">![Picture: Enriching a stream with a table. It shows: TOPIC; message\_sent events; Stream-table join; enriched events; keeps latest user row in state; country, plan; users (CDC changelog); country, plan, signup](../../assets/fig/23-34.webp){ width=1280 height=505 loading=lazy }</figure>
+<figure markdown="span">![Joining a stream with a table. One stream has the events of sent messages. The other has the changes of the users table. The join job keeps the latest row of each user in memory, and adds the country and plan to each message event.](../../assets/fig/23-34.webp){ width=1280 height=505 loading=lazy }</figure>
 
 The output, enriched events, carries the country and plan. No database lookups per event, and the enrichment stays correct as users change. This pattern turns CDC streams into live lookup tables.
 

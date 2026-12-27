@@ -15,7 +15,7 @@ lesson: 3
 
 How does a load balancer know a server is broken? With health checks. Every few seconds, it sends a small request to each server, often to an endpoint like /health, which we met in [Chapter 3](../ch03/index.md). Server one answers 200, okay. Server two does not answer in time.
 
-<figure markdown="span">![Picture: Health checks. It shows: GET /health (every 5 s); 200 OK; GET /health; timeout; GET /health › timeout; 2 failures in a row › mark Server 2 UNHEALTHY; all traffic › Server 1; later: 200 OK x 3 › HEALTHY again](../../assets/fig/08-18.webp){ width=1280 height=557 loading=lazy }</figure>
+<figure markdown="span">![Health checks. Every 5 seconds the load balancer asks each server for /health. Server 1 answers 200 OK. Server 2 does not answer, twice in a row, so it is marked unhealthy, and all traffic goes to server 1. Later server 2 answers 200 OK three times, and it is healthy again.](../../assets/fig/08-18.webp){ width=1280 height=557 loading=lazy }</figure>
 
 One failure could be a blip, so the load balancer waits for a threshold, say two failures in a row, and then marks server two as unhealthy. All new traffic goes to the remaining healthy servers. The checks continue, and when server two passes several checks in a row, it is marked healthy and receives traffic again.
 
@@ -33,7 +33,7 @@ If readiness fails, stop sending traffic, but do not restart it. One classic mis
 
 Removing a server for an update needs care, or users whose requests are in progress get errors. [Connection draining](../../glossary.md#draining){.term} solves this. The deployment tool tells the load balancer to deregister server two. The load balancer stops sending it new requests, but lets the requests already in progress finish, up to a time limit, perhaps 30 seconds.
 
-<figure markdown="span">![Picture: Connection draining: removing a server politely. It shows: deregister Server 2; no NEW requests to Server 2; finish in-flight r; stop, update, restart; health checks pass; register Server 2 again](../../assets/fig/08-20.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![Updating a server without errors. The deploy tool takes server 2 out of the load balancer, so it gets no new requests, and it finishes the ones it already has. Then it is stopped, updated and started again. When its health checks pass, the tool adds it back.](../../assets/fig/08-20.webp){ width=1280 height=427 loading=lazy }</figure>
 
 Then the server is stopped, updated, and restarted. Once it passes its health checks, it is registered again. Repeat for each server, one at a time, and the whole fleet is updated with zero downtime. This is called a rolling deployment, and it is only possible because of the load balancer, health checks, and stateless servers working together.
 
@@ -53,7 +53,7 @@ When servers are overloaded, every request fails slowly, and if every request is
 
 We removed the single point of failure among the servers, and created a new one: the load balancer itself. If it dies, nobody reaches anything. The classic fix is a pair of load balancers. One is active, and the other is a standby, watching the active one through a frequent heartbeat signal. Clients connect to a floating IP address.
 
-<figure markdown="span">![Picture: Who balances the load balancer?. It shows: The load balancer is now a; single point of failure; Floating IP 203.0.113.20; Run two: active + standby; sharing a floating IP; Standby takes over the IP; within seconds; Clients; LB A (active); Server pool; Cloud load balancers do this; for you, across zones; LB B (standby); heartbeat](../../assets/fig/08-22.webp){ width=1280 height=457 loading=lazy }</figure>
+<figure markdown="span">![Clients use one floating IP address. It belongs to load balancer A, which is active and sends requests to the servers. Load balancer B stands by and listens to heartbeats. If A fails, B takes over the address within seconds.](../../assets/fig/08-22.webp){ width=1280 height=457 loading=lazy }</figure>
 
 If the active one stops responding, the standby claims the floating address, within seconds, and traffic continues. Managed cloud load balancers do this for you: they run on many machines spread across several data center buildings, called [availability](../../glossary.md#availability){.term} zones, and present one stable name.
 

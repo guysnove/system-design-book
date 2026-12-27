@@ -13,7 +13,7 @@ lesson: 4
 
 Now let’s leave the single database behind. Imagine three worker servers, and a nightly billing job that must run exactly once. If all three run it, customers are billed three times. If none runs it, the company is not paid. The workers must agree: who does it? On one machine, a lock solves this.
 
-<figure markdown="span">![Picture: When one machine is not enough. It shows: Worker 1; Worker 2; Nightly billing job; must run exactly once; Worker 3; No shared memory - messages delayed - machines pause](../../assets/fig/14-26.webp){ width=1280 height=609 loading=lazy }</figure>
+<figure markdown="span">![Three workers all ask: should I run the nightly billing job? It must run exactly once. The workers share no memory, messages can be late, and machines can pause.](../../assets/fig/14-26.webp){ width=1280 height=609 loading=lazy }</figure>
 
 Across machines, it is much harder, for three reasons. There is no shared memory. Messages between machines can be delayed or lost. And any machine can pause, for example during a long garbage collection, and then wake up, not knowing time has passed. This is the world of distributed coordination.
 
@@ -21,7 +21,7 @@ Across machines, it is much harder, for three reasons. There is no shared memory
 
 A distributed lock lives in a separate, highly available lock service, such as etcd, ZooKeeper, or Redis. Worker one asks to acquire the lock named billing. It is free, so the service records: billing belongs to worker one. Worker two asks for the same lock, and is told it is taken. So worker two skips the job, or waits.
 
-<figure markdown="span">![Picture: A distributed lock. It shows: Worker 1; acquire v; Lock service; lock: billing › Worker 1; etcd - ZooKeeper - Redis; expires in 30s; acquire x taken; Worker 2](../../assets/fig/14-27.webp){ width=1280 height=517 loading=lazy }</figure>
+<figure markdown="span">![Worker 1 asks a lock service, such as etcd, ZooKeeper or Redis, for the billing lock, and gets it for 30 seconds. Worker 2 asks for the same lock, and hears that it is taken.](../../assets/fig/14-27.webp){ width=1280 height=517 loading=lazy }</figure>
 
 But here is the hard question: what if worker one crashes while holding the lock? On one machine, the operating system would clean up. Here, the lock service cannot tell if worker one crashed, or is just slow. If the lock is held forever, the job never runs again.
 
@@ -37,7 +37,7 @@ It is like a hotel key card that stops working at checkout time: if you leave wi
 
 Worker A acquires a 30-second lease. Then it freezes for 40 seconds. Perhaps the language runtime paused for garbage collection, or the virtual machine was briefly suspended. From A’s point of view, no time passed at all. Meanwhile, the lease expires. Worker B acquires the lock, correctly, and starts writing to storage. Then A wakes up.
 
-<figure markdown="span">![Picture: The paused worker problem. It shows: acquire lease (30 s) v; long pause: 40 s garbage collection; lease expired; acquire lease v; write file; wakes up, still thinks it holds the lock: write file!; corrupted: two](../../assets/fig/14-29.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![An old lock holder does damage. Worker A gets a lock for 30 seconds, and then its program pauses for 40 seconds. The lock expires, worker B gets it and writes the file. Then worker A wakes up, still thinks it holds the lock, and writes the file too. The file is corrupted.](../../assets/fig/14-29.webp){ width=1280 height=477 loading=lazy }</figure>
 
 It still believes it holds the lock, because it never noticed the pause, and it writes too. Now two workers have written, and the data is corrupted. Checking the time before writing does not fully help, because the pause can happen right after the check. We need the storage itself to reject the old holder.
 
@@ -75,7 +75,7 @@ Distributed locks are a tool of last resort. Experienced engineers avoid them wh
 
 One elegant way to avoid locks is to give every piece of data a single owner. Send all updates for the same account into the same partition of a queue, using the account ID as the key, as we learned with Kafka in [Chapter 9](../ch09/index.md). Each partition is processed by exactly one consumer, in order.
 
-<figure markdown="span">![Picture: Avoiding locks: a single owner per key. It shows: Consumer 1; accounts A-M only; partition 0; TOPIC; Producers; Partitioned queue; key = account id; partition 1; Consumer 2; accounts N-Z only](../../assets/fig/14-32.webp){ width=1280 height=595 loading=lazy }</figure>
+<figure markdown="span">![Producers put work into a queue that is divided by account ID. Partition 0 goes to consumer 1, for accounts A to M only. Partition 1 goes to consumer 2, for accounts N to Z only. No two workers ever touch the same account, so no lock is needed.](../../assets/fig/14-32.webp){ width=1280 height=595 loading=lazy }</figure>
 
 Consumer one handles accounts A to M, and consumer two handles N to Z. Since only one worker ever touches a given account, there is nothing to race against, and no lock is needed. Concurrency happens between different accounts, never within one. This single writer principle powers many high-throughput systems, including trading engines.
 

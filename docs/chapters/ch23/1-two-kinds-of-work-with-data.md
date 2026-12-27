@@ -39,7 +39,7 @@ An analytics platform is columnar and parallel, answering in seconds over billio
 
 Warehouses store data differently. A row store, used by OLTP databases, keeps each row’s values together on disk: the ID, user, country, text, and time of one message, then the next message. Perfect for fetching or updating one whole message in one place. A column store keeps each column’s values together: all the countries, then all the times, then all the texts.
 
-<figure markdown="span">![Picture: Row storage vs columnar storage. It shows: Fetch one whole message: one place on disk; Row store (OLTP); id, user, country, text, time) (id, user, …); Column store (OLAP); SELECT country, count() reads ONLY the country column; country: BR BR IN IN IN DE … I time: … I text:](../../assets/fig/23-09.webp){ width=1280 height=578 loading=lazy }</figure>
+<figure markdown="span">![Two ways to store the same data. A row store keeps all values of one message together, so it is fast to get one whole message. A column store keeps all countries together, all times together, and so on. So counting messages by country reads only the country column.](../../assets/fig/23-09.webp){ width=1280 height=578 loading=lazy }</figure>
 
 Now, counting messages by country reads only the country column, skipping the texts entirely, which are most of the bytes. And a column full of similar values, BR, BR, IN, IN, compresses extremely well, often ten times or more. Reading less data is the main reason analytical queries over billions of rows can finish in seconds.
 

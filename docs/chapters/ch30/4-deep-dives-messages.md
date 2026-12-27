@@ -13,7 +13,7 @@ lesson: 4
 
 Deep dive A: one message, end to end. Ada’s phone sends hi to chat seven, with client ID c91. Gateway 12 forwards it with Ada’s verified identity. The chat service checks membership, takes the next sequence, and inserts the message and an outbox row in one transaction. Ada receives the acknowledgement, sequence 1042, in around 15 milliseconds: one tick.
 
-<figure markdown="span">![Picture: Deep dive A: one message, end to end. It shows: send {client\_id: c-91, chat 7, 'hi'}; forward (user = ada, verified); member? - next seq - insert + outbox; ack seq 1042 v 15 ms); registry › Bruno on gateway 31 › deliver; msg 1042 › ack vv; outbox relay › message.sent (safety, push,](../../assets/fig/30-26.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![A message from Ada to Bruno. Her phone sends hi for chat 7 to gateway 12, which passes it to the chat service. The service checks her membership, gives the message the next number, and stores it with an outbox row in one transaction. Ada gets the confirmation for 1042 after about 15 ms. The registry says that Bruno is on gateway 31, so the message goes there, and his phone confirms. The outbox sends the event to Kafka for safety checks and push.](../../assets/fig/30-26.webp){ width=1280 height=477 loading=lazy }</figure>
 
 The registry says Bruno is on gateway 31, which delivers the message; Bruno’s phone acknowledges, and Ada sees two ticks. Meanwhile, the outbox relay publishes message sent, which the safety models, push notifications, and analytics consume, without slowing the sender down. Chapters 5, 6, 9, 13, 14, and 20, in one sequence diagram.
 

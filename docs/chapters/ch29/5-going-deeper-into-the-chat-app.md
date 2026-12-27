@@ -61,7 +61,7 @@ For multiple devices, the registry lists all of a user’s connections, and each
 
 Deep dive six: photos and videos. The phone asks the media API for permission to upload, receives a pre-signed URL, from [Chapter 16](../ch16/index.md), and uploads directly to object storage, so the chat servers never carry large files. Then it sends an ordinary message containing just the media key and a small thumbnail. Recipients download the file through the CDN, from [Chapter 21](../ch21/index.md).
 
-<figure markdown="span">![Picture: Chat app: deep dive 6: photos and videos. It shows: upload request (size, type); pre-signed URL (Ch 16); PUT media directly; send message {media\_key, thumbnail}; recipients downl](../../assets/fig/29-35.webp){ width=1280 height=373 loading=lazy }</figure>
+<figure markdown="span">![Sending a photo in the chat design. The phone asks the media API for an upload, and gets a special address. It sends the photo straight to object storage. Then it sends a message to the chat service with only the key of the photo and a small preview. The others download the photo when they need it.](../../assets/fig/29-35.webp){ width=1280 height=373 loading=lazy }</figure>
 
 In an interview, two sentences like this cover a feature that would otherwise eat ten minutes.
 

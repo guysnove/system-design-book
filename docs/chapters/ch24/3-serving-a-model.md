@@ -21,7 +21,7 @@ Online inference puts the model behind an API, and scores each request as it hap
 
 Here’s online serving for the spam check. On every send, the chat service calls a spam model service with the text and sender. The model service fetches the sender’s features from the online store, and computes a score with model version 12, on ordinary CPUs, in about 15 milliseconds at p99.
 
-<figure markdown="span">![Picture: Online serving for the spam check. It shows: Online feature store; features; text + sender; Chat service; Spam model service; on every send; v12 - CPU - p99 15 ms; Decision; 20.9 hide - 0.6-0.9 label - else deliver; Timeout 30 ms › fail open: deliver, flag for async review](../../assets/fig/24-20.webp){ width=1280 height=576 loading=lazy }</figure>
+<figure markdown="span">![Checking a message for spam. On every send, the chat service gives the text and sender to the spam model, which gets features from the online store. A score of 0.9 or more hides the message, 0.6 to 0.9 adds a label, and less delivers it. If there is no answer in 30 ms, the message is delivered and checked later.](../../assets/fig/24-20.webp){ width=1280 height=576 loading=lazy }</figure>
 
 A decision layer turns the score into action: above 0.9, hide the message; between 0.6 and 0.9, deliver it with a warning label; otherwise, deliver normally. Keeping the policy separate from the model lets the product team adjust thresholds without retraining. And what if the model service is slow or down? It must never block messaging, so the chat service waits at most 30 milliseconds, then fails open: it delivers the message, and flags it for asynchronous review.
 

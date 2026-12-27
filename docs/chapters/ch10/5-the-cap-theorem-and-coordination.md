@@ -15,7 +15,7 @@ lesson: 5
 
 Now, the most famous result in the field: the CAP theorem, conjectured by Eric Brewer around the year 2000, and proved by Seth Gilbert and Nancy Lynch in 2002. Let’s understand it with a picture, not a slogan. Two replicas hold Ada’s balance: 100 dollars, in Africa and in Europe. Now a network partition cuts the link between them.
 
-<figure markdown="span">![Picture: The CAP theorem: during a partition. It shows: User in Lagos; Replica A (Africa); Replica B (Europe); balance = 100; network partition; User in Frankfurt](../../assets/fig/10-32.webp){ width=1280 height=450 loading=lazy }</figure>
+<figure markdown="span">![Two copies of an account, one in Africa and one in Europe, both with a balance of 100. A user in Lagos is near the first, and a user in Frankfurt is near the second. The network between the copies breaks, so they cannot agree on new changes.](../../assets/fig/10-32.webp){ width=1280 height=450 loading=lazy }</figure>
 
 Both replicas are running, but they cannot talk. A user in Lagos asks replica A to withdraw 30 dollars. Replica A has a choice. Option one: refuse, or wait, until it can coordinate with replica B. That keeps the data consistent, but replica A is not available: it returns an error or nothing. Option two: accept the withdrawal locally.
 
@@ -55,7 +55,7 @@ They tell you exactly which side of CAP and PACELC each operation is on, whether
 
 CAP only describes what happens during a partition, which is rare. Daniel Abadi proposed an extension called PACELC that also covers normal times. If there is a Partition, choose Availability or Consistency, as in CAP. Else, when everything is healthy, choose between Latency and Consistency.
 
-<figure markdown="span">![Picture: PACELC: the choice even without a partition. It shows: Is there a partition?; Yes (P); No — Else (E); choose Availability or Consistency; choose Latency or Consistency; PA: Cassandra, DynamoDB (defaults); EC: single-leader SQL with sync replication](../../assets/fig/10-36.webp){ width=1280 height=635 loading=lazy }</figure>
+<figure markdown="span">![A decision with two branches: is there a partition? If yes, choose availability or consistency. If no, choose low latency or consistency. Cassandra and DynamoDB choose availability by default. SQL with one leader and synchronous copies chooses consistency.](../../assets/fig/10-36.webp){ width=1280 height=635 loading=lazy }</figure>
 
 Even with a perfect network, keeping copies strongly consistent means waiting for other replicas before answering, which adds latency, especially across regions. Answering from the nearest copy is faster, but possibly stale. So systems can be described with four letters. Cassandra and DynamoDB-style stores, with their default settings, are PA, EL: favoring availability and low latency.
 
@@ -77,7 +77,7 @@ With eventual consistency, the same client writes to its local replica in a few 
 
 With autoscaling, servers appear and disappear constantly, each with a new [IP address](../../glossary.md#ip-address){.term}. How does the order service find the payment service? Hard-coding addresses would break within minutes. The answer is service discovery. Each instance registers itself with a service registry when it starts, and keeps sending heartbeats. If the heartbeats stop, the registry removes it.
 
-<figure markdown="span">![Picture: Service discovery: finding each other. It shows: Service registry; e.g. Consul, etcd, Kubernetes DNS; register + heartbeat; where is payment?; Payment instance 1; call; Order service; needs ‘payment’; Payment instance 2](../../assets/fig/10-38.webp){ width=1280 height=588 loading=lazy }</figure>
+<figure markdown="span">![A service registry, such as Consul, etcd or Kubernetes DNS. Two payment instances register their addresses and send heartbeats. The order service asks the registry where payment is, and then calls instance 1 directly.](../../assets/fig/10-38.webp){ width=1280 height=588 loading=lazy }</figure>
 
 A caller asks the registry: where is payment? It gets the list of healthy instances, and calls one, using client-side load balancing from [Chapter 8](../ch08/index.md), or the registry hands the job to a [load balancer](../../glossary.md#load-balancer){.term}. Common registries include Consul, etcd, and the built-in service discovery in Kubernetes, which exposes services through internal DNS names, as we will see in [Chapter 16](../ch16/index.md).
 

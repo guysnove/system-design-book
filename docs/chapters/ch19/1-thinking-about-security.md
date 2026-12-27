@@ -55,7 +55,7 @@ Passkeys and hardware security keys are phishing-resistant: they only work on th
 
 A key idea in threat modeling is the trust boundary: a line where data passes from something you don’t control to something you do. The phone app is untrusted, even though you wrote it. The user controls their phone, and can modify the app, or send any request they like, with tools that take two minutes to install.
 
-<figure markdown="span">![Picture: Trust boundaries: where checks must happen. It shows: API GATEWAY; anything can arrive here}; Phone app; API gateway; Chat service; UNTRUSTED: user controls it; Database; boundary 1; boundary 2: checks again; Never trust data that crossed a boundary — validate and authorize on the server](../../assets/fig/19-09.webp){ width=1280 height=329 loading=lazy }</figure>
+<figure markdown="span">![Trust boundaries. The phone app is not trusted, because the user controls it, and anything can arrive from it. The API gateway is the first boundary. The chat service checks everything again, and only then uses the database.](../../assets/fig/19-09.webp){ width=1280 height=329 loading=lazy }</figure>
 
 So the rule is: never trust data that crossed a boundary. Hiding a button in the app does not protect anything. Every request must be validated and authorized on the server. In our hook, the app only ever asked for the user’s own chats, but the server trusted the number in the request. That trust was the bug.
 

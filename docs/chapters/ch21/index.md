@@ -15,7 +15,7 @@ Images and video make up most of the bytes travelling across the internet. Deliv
 
 An education startup publishes a new video lesson, and 50,000 learners around the world press play in the first hour. All videos are served from one origin server in Frankfurt, connected to the internet with a ten gigabit per second link. Learners in Germany are happy. Learners in Brazil and India stare at a spinning wheel. Let’s do the math.
 
-<figure markdown="span">![Picture: Launch day for a video lesson. It shows: Learners in Brazil; spinning wheel…; 200 ms away; 150 ms away; Learners in India; One origin server; Frankfurt, 10 Gbit/s link; 10 ms away; Learners in Germany; fine; 50,000 viewers x 3 Mbit/s = 150 Gbit/s needed](../../assets/fig/21-01.webp){ width=1280 height=709 loading=lazy }</figure>
+<figure markdown="span">![One origin server in Frankfurt. Learners in Brazil are 200 ms away, learners in India 150 ms, and both see a spinning wheel. Learners in Germany are 10 ms away. 50,000 viewers need 150 Gbit per second, but the server has only 10.](../../assets/fig/21-01.webp){ width=1280 height=709 loading=lazy }</figure>
 
 50,000 viewers, each watching at 3 megabits per second, need 150 gigabits per second. The server’s link carries ten. No amount of faster code can fix this. And for distant viewers, every request also travels 200 milliseconds each way.
 

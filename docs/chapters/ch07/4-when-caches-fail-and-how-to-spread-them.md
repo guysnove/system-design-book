@@ -15,7 +15,7 @@ lesson: 4
 
 Now a dangerous failure mode. The flash sale’s product page is in the cache, receiving a thousand [requests per second](../../glossary.md#rps){.term}. Then its TTL expires. In that instant, every request misses at once, and all of them run the same expensive query against the database at the same time.
 
-<figure markdown="span">![Picture: Cache stampede (thundering herd). It shows: Cache; product:42 just expired; miss!; 1,000 requests; same second; everyone queries; 1,000 identical queries at once; Database](../../assets/fig/07-27.webp){ width=1280 height=508 loading=lazy }</figure>
+<figure markdown="span">![Product 42 has just expired in the cache. In the same second, 1,000 requests miss in the cache, and all of them send the same query to the database, which is overloaded.](../../assets/fig/07-27.webp){ width=1280 height=508 loading=lazy }</figure>
 
 The database is overwhelmed, queries slow down, so the cache stays empty longer, so even more requests pile on. This is called a cache [stampede](../../glossary.md#stampede){.term}, or thundering herd. A cache that normally protects the database can, at the moment of expiry, aim the whole crowd at it.
 
@@ -50,7 +50,7 @@ The fix is negative caching: cache the fact that it was not found, with a short 
 
 When one cache server’s memory, or its capacity for requests, is not enough, we spread the keys across several cache servers. This is sharding. The client computes a hash of the key, a number derived from it, and the hash decides which node holds that key.
 
-<figure markdown="span">![Picture: Distributed caching: spreading keys across nodes. It shows: One server’s memory isn’t; enough shard the keys; hash(key) decides which; Cache node 1; node holds it; keys A-H; Consistent hashing: adding a; node moves few keys (Ch 11); hash(key); copy; App servers; Cache node 2; Replica of node 2; Replicas keep hot data; keys |-Q; available if a node dies; Cache node 3; keys R-Z](../../assets/fig/07-30.webp){ width=1280 height=453 loading=lazy }</figure>
+<figure markdown="span">![App servers use a hash of the key to choose one of three cache nodes: keys A to H, I to Q, and R to Z. Node 2 also has a replica, so its data is still there if the node dies. With consistent hashing, adding a node moves only a few keys.](../../assets/fig/07-30.webp){ width=1280 height=453 loading=lazy }</figure>
 
 Every application server uses the same rule, so they all find product 42 on the same node. A naive rule, hash modulo the number of nodes, has a problem: adding a fourth node changes the result for almost every key, so the whole cache effectively empties at once, and the database gets stampeded.
 
@@ -62,7 +62,7 @@ Even so, design the application so that losing part of the cache makes it slower
 
 Sharding has its own trap: the hot key. Every key lives on exactly one node. During the sale, product 42 receives 50,000 requests per second, and they all go to node two, which overloads, while nodes one and three sit quietly. Adding more nodes does not help, because the key still lives in one place.
 
-<figure markdown="span">![Picture: The hot key problem. It shows: Node 1; quiet; everyone; App servers; Node 2; Fix: local copy in each app server, or replicate the key; product:42 › 50k req/s; Node 3](../../assets/fig/07-31.webp){ width=1280 height=460 loading=lazy }</figure>
+<figure markdown="span">![Three cache nodes. Everyone asks for product 42, which is on node 2, so node 2 gets 50,000 requests per second and fails, while nodes 1 and 3 are quiet. The fix: keep a local copy in each app server, or copy that key to several nodes.](../../assets/fig/07-31.webp){ width=1280 height=460 loading=lazy }</figure>
 
 The fixes: keep a tiny in-process copy of the hottest keys inside each application server, for just a few seconds, or store several copies of the key under different names, like product 42, copy one, copy two, and pick one at random. Detecting hot keys early is another reason to monitor per-node load, not just the cluster average.
 

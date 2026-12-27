@@ -13,7 +13,7 @@ lesson: 1
 
 Picture a chef in a busy kitchen. Every ingredient lives in a pantry in the basement, two minutes away. If the chef walked downstairs for salt every time a dish needed salt, nothing would get cooked. So the chef keeps the most used ingredients on the counter, one second away. The counter is small, so it only holds what is used often.
 
-<figure markdown="span">![Picture: What is caching? The chef’s counter. It shows: Counter; salt, oil, onions — 1 second away; most of the time; only when needed; Chef; Basement pantry; everything — 2 minutes away](../../assets/fig/07-03.webp){ width=872 height=604 loading=lazy }</figure>
+<figure markdown="span">![A chef takes salt, oil and onions from the counter, 1 second away, most of the time. The chef goes to the basement pantry, 2 minutes away, only when needed. The counter is the cache, and the pantry is the database.](../../assets/fig/07-03.webp){ width=872 height=604 loading=lazy }</figure>
 
 When it runs out of space, rarely used things go back downstairs. And the chef must notice when something on the counter has gone stale. That is caching. A cache is a small, fast storage area that keeps copies of frequently used data, so future requests can be served without going to the slower original source. Where does the analogy break? The counter holds the actual salt, while a software cache holds a copy.
 
@@ -31,7 +31,7 @@ It reduces load: every cache hit is a query the database never has to run. And i
 
 Two words describe every cache lookup. A cache hit means the data was found in the cache: a fast answer. A cache miss means the data was not there, or had expired. The application goes to the database, and then stores the result in the cache, so the next request is a hit.
 
-<figure markdown="span">![Picture: Cache hits and cache misses. It shows: Hit: found in cache › fast; answer; Cache; Miss: not there › go to the; database; 1. look here first; Store the result so next time; is a hit; 3. store a copy; App server; Hit ratio = hits + (hits +; misses); Database](../../assets/fig/07-05.webp){ width=1280 height=549 loading=lazy }</figure>
+<figure markdown="span">![An app server looks in the cache first. If the data is not there, it goes to the database, and a copy is stored in the cache, so the next time is a hit. The hit ratio is hits divided by hits plus misses.](../../assets/fig/07-05.webp){ width=1280 height=549 loading=lazy }</figure>
 
 The most important number for any cache is its hit ratio: hits divided by all lookups. A cache with a 95% hit ratio is doing wonderful work. A cache with a 20% hit ratio adds complexity, uses memory, and adds an extra network call to most requests, for little benefit. Always measure it.
 
@@ -47,7 +47,7 @@ A useless cache has a cost. At 80%: 0.8 plus 4.2, 5 milliseconds. At 95%: about 
 
 Caching is not one box. It happens at every layer between the user and the data. Closest to the user, the browser or mobile app keeps copies of images, scripts, and even API responses. Next, a content delivery network keeps copies on servers near users around the world. We study those in [Chapter 21](../ch21/index.md).
 
-<figure markdown="span">![Picture: Caches live at every layer. It shows: Browser / app cache; CDN edge; Reverse proxy cache; App: in-process + Redis; near the user; HTTP cache, local storage; Database buffer cache](../../assets/fig/07-07.webp){ width=1280 height=399 loading=lazy }</figure>
+<figure markdown="span">![Caches along the path of a request: in the browser or app, at the CDN edge near the user, in the reverse proxy, in the application with Redis, and in the memory of the database itself.](../../assets/fig/07-07.webp){ width=1280 height=399 loading=lazy }</figure>
 
 In our data center, a reverse proxy can cache whole responses. Inside the application, there may be a small in-memory cache in each server process, and a shared cache server like Redis. Even the database caches, keeping hot pages in its buffer cache, as we saw in [Chapter 6](../ch06/index.md).
 

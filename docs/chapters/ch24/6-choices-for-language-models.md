@@ -13,7 +13,7 @@ lesson: 6
 
 Not every request needs the biggest model. A router, which can be simple rules or a small classifier, estimates difficulty. Perhaps 80% of questions are simple, like what is a load balancer, and go to a small, fast model that’s roughly ten times cheaper. The hard or ambiguous 20% go to a large model.
 
-<figure markdown="span">![Picture: Model routing: the right model for each request. It shows: Small model; fast, ~10x cheaper; 80% simple; Question; Router; classify difficulty; 20% hard; Large model; hard or ambiguous](../../assets/fig/24-37.webp){ width=1280 height=544 loading=lazy }</figure>
+<figure markdown="span">![A router looks at how hard a question is. About 80% are simple and go to a small model, which is fast and about 10 times cheaper. The 20% that are hard or unclear go to a large model.](../../assets/fig/24-37.webp){ width=1280 height=544 loading=lazy }</figure>
 
 Some systems also escalate: if the small model’s answer fails an output check, retry with the large model. Routing is the same idea as tiered storage and spot instances: match the expensive resource to the work that truly needs it.
 

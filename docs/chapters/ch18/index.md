@@ -15,7 +15,7 @@ A system with 20 services, three databases, and a million users is far too large
 
 At nine in the evening, complaints arrive: sending a message takes forever. The on-call engineer looks at the system. A request passes through a gateway, the chat service, the members service, a database, and the push service. Every server is up. No errors in the obvious places. So where is the time going? Is it the network, the database, a slow deployment, one unlucky server, or one unlucky group of users? Without the right information, the engineer can only guess, restart things, and hope.
 
-<figure markdown="span">![Picture: “The app is slow”: but where?. It shows: Chat; Push; API GATEWAY; Users; Gateway; take; Members; Postgres](../../assets/fig/18-01.webp){ width=1280 height=525 loading=lazy }</figure>
+<figure markdown="span">![Users say that messages take forever. Their requests go to the gateway, then to chat, which calls push and members, and members calls Postgres. Which part is slow? There is a question mark.](../../assets/fig/18-01.webp){ width=1280 height=525 loading=lazy }</figure>
 
 By the end of this chapter, you will be able to find the cause of this problem in minutes, using [metrics](../../glossary.md#metric){.term}, [logs](../../glossary.md#log){.term}, and [traces](../../glossary.md#trace){.term}, and you will know how to design alerts that wake people only when users are really affected.
 

@@ -21,7 +21,7 @@ Every second of downtime, or slowness, loses sales, so availability and latency 
 
 Our hypothesis for placing an order, using [Chapter 12](../ch12/index.md)’s saga pattern. The order service creates the order with an idempotency key. It asks inventory to reserve the items, then payments to authorize the charge. Then fulfilment arranges shipping. If something fails later, for example the warehouse discovers the item is damaged, compensating actions release the reservation and refund the payment.
 
-<figure markdown="span">![Picture: Amazon: hypothesis: placing an order as a saga. It shows: order created (idempotency key); reserve items; reserved; authorize payment; authorized; ship; if out of stock at warehouse › compensate: release + refund](../../assets/fig/25-59.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![An Amazon order as a saga, as we imagine it. The order service creates the order with an idempotency key. It asks inventory to reserve the items, asks payments for authorization, and asks fulfilment to ship. If an item is missing in the warehouse, the steps are undone: release the stock and refund.](../../assets/fig/25-59.webp){ width=1280 height=496 loading=lazy }</figure>
 
 Each service owns its own data, and the order’s state machine coordinates them. Many companies describe order flows this way, built from the patterns of Chapters 12 to 14.
 
@@ -69,7 +69,7 @@ A statically stable system already has what it needs: enough capacity pre-provis
 
 Amazon and AWS engineers have described cell-based architecture, in Builders’ Library articles and conference talks. Instead of one giant service, you run several complete, independent copies, called cells, each serving a subset of customers. A thin routing layer sends each customer to their cell.
 
-<figure markdown="span">![Picture: Amazon/AWS: cells and shuffle sharding (documented concepts, simplified). It shows: full stack, customers A; Cell 2; A bad deploy or poison request hurts one cell, not everyone; Thin routing layer; customer cell; full stack, customers B; Cell 3; full stack, customers C](../../assets/fig/25-65.webp){ width=1280 height=612 loading=lazy }</figure>
+<figure markdown="span">![Cells. A thin routing layer sends each customer to one of three cells. Each cell is a complete copy of the system with its own customers. A bad release or a harmful request hurts only one cell, not everyone.](../../assets/fig/25-65.webp){ width=1280 height=612 loading=lazy }</figure>
 
 If a bad deployment, or a request that crashes servers, hits one cell, only that cell’s customers are affected, and deployments roll out cell by cell, the canary idea at the architecture level. Shuffle sharding goes further, giving each customer a random combination of resources, so two customers rarely share all of them.
 

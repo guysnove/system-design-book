@@ -15,7 +15,7 @@ In many modern systems, the hard part is not the number of requests, but the amo
 
 On Monday morning, the chief executive asks a simple question: how many messages did we send yesterday, by country? An analyst writes one SQL query, and runs it directly on the production database, the one serving 10 million users. The query must scan 5 billion rows. The database’s CPU jumps to 100%.
 
-<figure markdown="span">![Picture: “How many messages did we send yesterday?”. It shows: question; heavy SQL query; CEO; Analyst; Production Postgres; simple question; runs a big query…; serving 10 M users; Query scans 5 billion rows › database CPU 100% app slows for everyone](../../assets/fig/23-01.webp){ width=1280 height=423 loading=lazy }</figure>
+<figure markdown="span">![The CEO asks a simple question. An analyst answers it with a heavy query on the production database, which serves 10 million users. The query reads 5 billion rows, the CPU goes to 100%, and the app becomes slow for everyone.](../../assets/fig/23-01.webp){ width=1280 height=423 loading=lazy }</figure>
 
 Messages slow down for everyone, alerts fire, and the on-call engineer from [Chapter 18](../ch18/index.md) is paged, by a report. Meanwhile, the answer takes 40 minutes, and the analyst still can’t join it with the marketing data, which lives somewhere else entirely. Production databases are built to serve users, not to answer big questions.
 

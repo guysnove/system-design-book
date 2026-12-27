@@ -53,7 +53,7 @@ Stop accepting new connections, and tell connected clients to reconnect within 6
 
 For a global app, users connect to the nearest region: Ada to Europe, Bruno to the United States. Short connections mean fast handshakes and low latency for each of them. When Ada messages Bruno, the European chat service stores the message, and forwards it over a cross-region bus to the American side, which delivers it.
 
-<figure markdown="span">![Picture: Real-time across regions. It shows: EU gateways; EU chat service; Ada connected here; TOPIC; Cross-region bus; 80 ms across the Atlantic; US gateways; US chat service; Bruno connected here](../../assets/fig/20-41.webp){ width=1280 height=553 loading=lazy }</figure>
+<figure markdown="span">![Two regions. Ada is connected to the EU gateways and the EU chat service. Bruno is connected to the US gateways and the US chat service. A message bus between the regions carries messages across the Atlantic in about 80 ms.](../../assets/fig/20-41.webp){ width=1280 height=553 loading=lazy }</figure>
 
 Crossing the Atlantic adds about 80 milliseconds, unavoidable physics. Each chat usually has a home region that assigns its sequence numbers, so ordering stays simple, a pattern from [Chapter 13](../ch13/index.md)’s active-active discussion.
 

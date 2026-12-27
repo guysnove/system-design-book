@@ -23,7 +23,7 @@ And restarting that server disconnects everyone on it. So good designs keep conn
 
 Here is the standard architecture. Clients hold WebSocket connections to [gateway servers](../../glossary.md#gateway-server){.term}, also called connection servers or edge servers. Ada is connected to gateway one, and Bruno to gateway two. When Ada sends a message, gateway one forwards it to the stateless chat service, which checks the rules, membership and limits, and stores it in the messages database.
 
-<figure markdown="span">![Picture: The real-time architecture](../../assets/fig/20-20.webp){ width=1280 height=534 loading=lazy }</figure>
+<figure markdown="span">![Ada and Bruno are connected by WebSocket to different servers: Ada to gateway 1, Bruno to gateway 2. Ada’s message goes from gateway 1 to the chat service, which checks the rules and stores it. The chat service asks the session registry where Bruno is, and sends the message to gateway 2, which has Bruno’s connection.](../../assets/fig/20-20.webp){ width=1280 height=534 loading=lazy }</figure>
 
 Storing first means the message can never be lost, even if delivery fails. Then the chat service asks a session registry, usually Redis: which gateway is Bruno connected to? Gateway two. So it sends the message to gateway two, which pushes it down Bruno’s open connection. If Bruno has several devices, the registry lists all of them, and each receives a copy.
 
@@ -47,7 +47,7 @@ Each gateway subscribes to channels for the users, or chats, connected to it. Th
 
 Where do live updates come from? Often from data changes. Change data capture, which we study in [Chapter 23](../ch23/index.md), reads the database’s own change log, so every update to the orders table becomes an event, without changing application code. Events flow onto the bus, and gateways push them to the right customer: order 981 is out for delivery.
 
-<figure markdown="span">![Picture: Turning database changes into live updates. It shows: TOPIC; push; Gateways › customer’s phone; Orders DB; Change data capture; Events; reads the DB’s change log; order 981: ‘out for delivery’](../../assets/fig/20-23.webp){ width=1280 height=160 loading=lazy }</figure>
+<figure markdown="span">![A change in the orders database reaches a phone. A change data capture worker reads the database log, and publishes an event: order 981 is out for delivery. The gateways push it to the customer’s phone.](../../assets/fig/20-23.webp){ width=1280 height=160 loading=lazy }</figure>
 
 The event-driven architecture of [Chapter 15](../ch15/index.md), and the real-time layer of this chapter, connect naturally: events inside the backend become pushes to users.
 
@@ -57,7 +57,7 @@ The event-driven architecture of [Chapter 15](../ch15/index.md), and the real-ti
 
 How do the familiar ticks in messaging apps work? They are acknowledgements. Ada sends a message, with a client-generated ID, c881, which acts as an idempotency key, so a retry never creates a duplicate. The server stores it as message 1042, and acknowledges: Ada sees one tick, sent.
 
-<figure markdown="span">![Picture: Sent, delivered, read: acknowledgements. It shows: send msg (client id c-881); ack: stored as #1042 › sent; push #1042; ack #1042 received; vv delivered; read up to #1042; read (blue)](../../assets/fig/20-24.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Confirmations for one message. Ada sends it, and the server stores it as number 1042: one check mark. The server pushes it to Bruno, whose phone confirms: two check marks. When Bruno reads it, his phone reports: read up to 1042. Ada sees blue check marks.](../../assets/fig/20-24.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The server pushes message 1042 to Bruno’s device, which acknowledges receipt. The server tells Ada: two ticks, delivered. When Bruno opens the chat, his app reports read up to 1042, and Ada’s ticks turn blue. Each tick is a separate acknowledgement in a chain. Without acknowledgements, the sender can never know whether a message really arrived.
 
@@ -65,7 +65,7 @@ The server pushes message 1042 to Bruno’s device, which acknowledges receipt. 
 
 Users have several devices: a phone, a laptop, a tablet. Each connected device receives its own copy of each message, and each device tracks its own last sequence number. The laptop, which was asleep, catches up from message 1040. The tablet, offline, will catch up when it next connects.
 
-<figure markdown="span">![Picture: One user, several devices. It shows: Bruno’s phone; last seen #1043; push; Chat service; Bruno’s device tracks its own position; ‘read’ syncs across all; message #1043 for Bruno; last seen #1040; Bruno’s tablet; offline](../../assets/fig/20-25.webp){ width=1280 height=580 loading=lazy }</figure>
+<figure markdown="span">![Bruno has three devices. The chat service pushes message 1043 to his phone, which has seen 1043, and to his laptop, which has seen up to 1040. His tablet is offline. Each device keeps its own position, and what he has read is the same on all of them.](../../assets/fig/20-25.webp){ width=1280 height=580 loading=lazy }</figure>
 
 Some state must sync across devices: when Bruno reads a chat on his phone, the unread badge on his laptop should clear too. So read positions are stored on the server, and changes are pushed to the user’s other devices, like any other event.
 
@@ -75,7 +75,7 @@ With end-to-end encryption, each device also needs its own keys, which is one re
 
 Connections drop all the time on mobile networks: tunnels, elevators, switching from Wi-Fi to cellular. While Bruno is offline, five messages arrive. They are safely stored in the database, but not delivered. When Bruno’s phone reconnects, it tells the gateway the last message it saw: 1042.
 
-<figure markdown="span">![Picture: Reconnecting without losing messages. It shows: enters a tunnel — connection drops; messages #1043-#1047 stored, not delivered; reconnect: seen #1042'; fetch messages after #1042; 1043 … #1047, in order; ack #1047 back to live push](../../assets/fig/20-26.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Catching up after a tunnel. Bruno’s phone loses its connection. Messages 1043 to 1047 are stored, but not delivered. The phone connects again and says: last seen 1042. The gateway gets everything after 1042 from the database, and sends it in order. The phone confirms 1047, and live messages continue.](../../assets/fig/20-26.webp){ width=1280 height=444 loading=lazy }</figure>
 
 The gateway fetches everything after 1042, and sends messages 1043 to 1047, in order. Then it switches back to live pushing. This is why every message needs a sequence number per conversation: it makes catching up simple and exact, and ensures order. Real-time delivery is the fast path; the database is the reliable path.
 

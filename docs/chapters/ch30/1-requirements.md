@@ -21,7 +21,7 @@ Also presence and typing, best effort; and safety: spam detection, reporting, an
 
 Before writing requirements, the engineering lead talks with the product manager. Which markets first, and how many users in year one? Europe and Latin America, about 20 million daily users. That one answer shapes regions, data residency, and capacity. Must messages be end-to-end encrypted at launch? Planned, but not for launch: a phasing decision.
 
-<figure markdown="span">![Picture: The clarifying conversation with “the business”. It shows: Which markets first, and how many users in year one?’; Europe and Latin America; ~20 M daily users’; Must messages be end-to-end encrypted at; Planned, but not for launch’; What hurts most: a lost message, or a 1-second delay?’; A lost message — never](../../assets/fig/30-07.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Three questions before the design. The engineering lead asks: which markets first, and how many users? Europe and Latin America, about 20 million daily users. Must messages be end-to-end encrypted at launch? Planned, but not for launch. What hurts most: a lost message, or a delay of 1 second? A lost message is never acceptable.](../../assets/fig/30-07.webp){ width=1280 height=444 loading=lazy }</figure>
 
 And what hurts most, a lost message or a one-second delay? A lost message. It must never happen in everyday failures, and even a destroyed region may cost at most about a second. Now we know durability outranks latency. Three questions, and the design’s priorities are set.
 

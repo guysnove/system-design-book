@@ -62,7 +62,7 @@ Ada writes first: her update matches version 7, succeeds, and the version become
 
 Optimistic concurrency also works over HTTP, using ETags. When Ana and Ben both open document seven, the API returns its version as an ETag: v12. Ana saves first, sending if match v12. The version matches, so the save succeeds, and the document becomes v13. Then Ben saves, also with if match v12.
 
-<figure markdown="span">![Picture: Optimistic concurrency over HTTP: ETags. It shows: GET /docs/7 › ETag: “v12”; PUT /docs/7 |f-Match: “v12”; 200 OK, now ETag “v13”; PUT /docs/7 “v12”; 412 Precondition Failed › reload & merge](../../assets/fig/14-24.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Two people edit one document. Ana and Ben both load document 7, version v12. Ana saves first, and it becomes v13. Ben tries to save his change to v12, and the API refuses: 412, precondition failed. He must load it again and combine the changes.](../../assets/fig/14-24.webp){ width=1280 height=444 loading=lazy }</figure>
 
 That no longer matches, so the server returns 412, precondition failed. Ben’s app reloads the latest version and helps him merge his changes, instead of silently overwriting Ana’s work. This is how many collaborative web apps and cloud storage APIs avoid lost updates.
 

@@ -39,7 +39,7 @@ About 5.7 gigabytes of memory per gateway for connections. 333,000 heartbeats pe
 
 Step two: the architecture. 10 million phones connect through layer four load balancers, balancing by connection count, to 96 gateways spread across three zones. Gateways forward messages to the stateless chat service, and refresh the session registry and presence, in a Redis cluster with expiry times.
 
-<figure markdown="span">![Picture: Step 2: The architecture. It shows: TOPIC; Chat service; Per-chat partitions; stateless; ordering + sequence; balancers; 10 M phones; 96 gateways; Messages DB; least connections; 3 zones, WebSockets; sharded by chat; Registry + presence; EXTERNAL; Redis cluster, TTLs; APNs / FCM; offline users](../../assets/fig/20-51.webp){ width=1280 height=490 loading=lazy }</figure>
+<figure markdown="span">![The whole chat system. 10 million phones connect through load balancers to 96 gateways in 3 zones, with WebSockets. The gateways send heartbeats to a registry in Redis, and messages to the chat service. The chat service orders the messages of each chat in partitions, which are saved in a sharded database. Offline users are reached through the push services of Apple and Google.](../../assets/fig/20-51.webp){ width=1280 height=490 loading=lazy }</figure>
 
 The chat service writes each message to a partition chosen by chat ID, which assigns per-chat sequence numbers and preserves order, stores it in the messages database, sharded by chat, and sends push notifications to offline members. Gateways stay thin; everything durable lives behind them.
 
@@ -47,7 +47,7 @@ The chat service writes each message to a partition chosen by chat ID, which ass
 
 Step three: Ada sends a message to a group of six. Her gateway forwards it to the chat service, which checks that she is a member, and stores it as message 1042 in chat seven. Only after storing does Ada get her acknowledgement: one tick.
 
-<figure markdown="span">![Picture: Step 3: Ada sends to a group of 6. It shows: send (client id c-881) to chat 7; forward; check membership - store as chat 7 #1042; ack #1042 (via gateway 7) v; where are the 5 other members?; 3 online (gw 3, 12) 2 offline; deliver #1042 › push to 3 phones; 2 offline › push notifications](../../assets/fig/20-52.webp){ width=1280 height=556 loading=lazy }</figure>
+<figure markdown="span">![Ada sends a message to a group. It goes through gateway 7 to the chat service, which checks her membership, stores it as number 1042, and confirms. The registry says where the 5 other members are: 3 are online, on gateways 3 and 12, and 2 are offline. The message goes to the 3 phones. The other 2 get push notifications.](../../assets/fig/20-52.webp){ width=1280 height=556 loading=lazy }</figure>
 
 The chat service asks the registry where the other five members are: three are online, on gateways three and 12, and two are offline. It delivers to those two gateways, which push to the three phones, and sends push notifications to the two offline members.
 
@@ -73,7 +73,7 @@ If a recipient’s acknowledgement is lost, the message is sent again, and the c
 
 Step four b: the daily deployment. The pipeline tells the load balancer to stop sending new connections to gateway 12. Gateway 12 sends its clients a frame: reconnect after a random delay of up to 60 seconds. Clients spread their reconnections, about 3,300 per second, onto other gateways.
 
-<figure markdown="span">![Picture: Step 4b: A daily gateway deploy. It shows: stop sending NEW connections to gateway 12; drain: 60 s window; frame: ‘reconnect after random 0-60 s’; 3,300 reconnects/s › other gateways; after 90 s: stop, replace with new version; add new gateway 12; repeat for next (5 at a time)](../../assets/fig/20-55.webp){ width=1280 height=445 loading=lazy }</figure>
+<figure markdown="span">![Updating gateway 12 without trouble. The load balancer stops sending new connections to it. The gateway tells its 200,000 clients to reconnect after a random time between 0 and 60 seconds, so about 3,300 per second move to other gateways. After 90 seconds it is stopped and replaced. Then the next ones follow, 5 at a time.](../../assets/fig/20-55.webp){ width=1280 height=445 loading=lazy }</figure>
 
 After 90 seconds, the old gateway is stopped and replaced with the new version, which joins the load balancer. The pipeline repeats this five gateways at a time. 96 gateways are updated in about half an hour, and the pipeline pauses if a zone is down, and users see, at most, a brief reconnect they never notice, thanks to the local outbox and resume.
 

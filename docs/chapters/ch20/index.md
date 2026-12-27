@@ -15,7 +15,7 @@ Until now, most of our systems waited for the client to ask a question, and then
 
 Imagine a child in the back seat of a car, asking every two minutes: are we there yet? No. Are we there yet? No. That is how our messaging app would work if the phone simply asked the server, every two seconds: any new messages? Almost always, the answer is no. Now multiply.
 
-<figure markdown="span">![Picture: “Are we there yet?”. It shows: any news?; Ada’s phone; Chat server; asks every 2 s: any new messages?; 10 million phones x 1 question every 2 s = 5 million requests/s — mostly ‘no’](../../assets/fig/20-01.webp){ width=1280 height=434 loading=lazy }</figure>
+<figure markdown="span">![Ada’s phone asks the chat server every 2 seconds if there is news. The answers are: no, no, no, yes. With 10 million phones, that makes 5 million requests per second, and most answers are no.](../../assets/fig/20-01.webp){ width=1280 height=434 loading=lazy }</figure>
 
 10 million connected phones, each asking every two seconds, is 5 million requests per second, and nearly all of them get the answer no. That wastes enormous server capacity, drains phone batteries, and still delivers messages up to two seconds late. There must be a better way: the server should simply speak up when there is news.
 

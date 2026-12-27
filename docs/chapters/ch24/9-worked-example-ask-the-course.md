@@ -21,7 +21,7 @@ Cost: at most one cent per question. And no learner personal data sent to the mo
 
 Step one: the architecture. When course content is published, an indexer chunks it by section, embeds it, and stores it in a hybrid index. Each chunk keeps its chapter and section number for citations. The learner app connects to the assistant API with server-sent events.
 
-<figure markdown="span">![Picture: Step 1: The architecture. It shows: on publish; Course content; Indexer; chunk by section, embed; Hybrid index; scripts, transcripts; Eval + logs; golden set, feedback; API GATEWAY; SSE; Learner app; Assistant API; Retrieve + re-rank; LLM API; guardrails, cache; streaming](../../assets/fig/24-56.webp){ width=1280 height=516 loading=lazy }</figure>
+<figure markdown="span">![The assistant as a system. When course content is published, an indexer cuts it into sections and puts it in a hybrid index. The learner app talks to the assistant API, which has guardrails and a cache. A service finds and sorts the best sections in the index, and the language model writes the answer, word by word. Logs and feedback are used to measure the quality.](../../assets/fig/24-56.webp){ width=1280 height=516 loading=lazy }</figure>
 
 The API applies input guardrails, checks a cache, retrieves and re-ranks chunks, builds the prompt, and streams the LLM’s answer back. Every question, retrieved chunk, answer, and thumbs rating is logged, without personal data, for evaluation and improvement. Each piece reuses a chapter: search, streaming, caching, observability, and pipelines.
 
@@ -29,7 +29,7 @@ The API applies input guardrails, checks a cache, retrieves and re-ranks chunks,
 
 Step two: one question, end to end. The learner asks about cache-aside versus write-through. Guardrails pass, and the cache misses. The retriever runs hybrid search, re-ranks the top 50, and keeps four chunks, in 40 milliseconds. The prompt, rules, four sources, and the question, totals about 1,100 tokens. The first token arrives at 0.8 seconds and streams to the learner.
 
-<figure markdown="span">![Picture: Step 2: One question, end to end. It shows: vs write-through?'; guardrails v - cache miss; hybrid search › top 50 › re-rank › 4 chunks (40 ms); rules + 4 sources + question ( 1,100 tokens); first token at 0.8 s … streamed; output check: citations (Ch7 §20)(Ch7 §21) v; thumbs up](../../assets/fig/24-57.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![One question to the assistant: cache-aside or write-through? The API checks the question and finds no stored answer. The retriever finds the 4 best chunks in 40 ms. The rules, the 4 sources and the question go to the language model. The first words appear after 0.8 seconds. The API checks that the sources are named. The learner gives a thumbs up.](../../assets/fig/24-57.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The output check confirms the answer cites [Chapter 7](../ch07/index.md) sections 20 and 21. And the learner gives a thumbs up, which joins the evaluation data.
 

@@ -13,7 +13,7 @@ lesson: 1
 
 Let’s start with something familiar: sending a letter. You write an address on an envelope and drop it in a postbox. Your local post office does not know the exact road to your friend’s house. It only knows one thing: letters for that region go to the regional sorting hub. The hub, in turn, only knows which office handles the destination city.
 
-<figure markdown="span">![Picture: How the internet works: a postal analogy. It shows: Local post office; Regional sorting hub | Destination post office; aa; Sender; Receiver; Nobody knows the whole route - each hop only knows the next step](../../assets/fig/02-03.webp){ width=1280 height=384 loading=lazy }</figure>
+<figure markdown="span">![A letter goes from the sender to the local post office, then to a regional sorting hub, then to the destination post office, and then to the receiver. No one knows the whole route. Each stop only knows the next step.](../../assets/fig/02-03.webp){ width=1280 height=384 loading=lazy }</figure>
 
 Each step reads the address, and passes the letter one hop closer. Nobody plans the whole journey in advance. The internet works on exactly this principle. Data carries a destination address, and a chain of machines each move it one hop closer. No single computer knows the whole internet, and that is precisely why the internet can grow to billions of devices. We will now replace each part of this picture with the real thing.
 
@@ -21,7 +21,7 @@ Each step reads the address, and passes the letter one hop closer. Nobody plans 
 
 The word internet literally means between networks. Alice’s phone first joins a small network: her home Wi-Fi, run by a little box called a router. That home router is connected to the network of her internet service provider, or ISP. That is the company she pays for internet access.
 
-<figure markdown="span">![Picture: A network of networks. It shows: Home network; Provider networks; Alice’s phone; Home Wi-Fi router; Alice’s ISP; internet provider; Data center; Backbone links; Data center network; Chat server; between providers](../../assets/fig/02-04.webp){ width=1280 height=406 loading=lazy }</figure>
+<figure markdown="span">![The path of a message through three kinds of networks. In the home network: Alice’s phone, then the Wi-Fi router. In the provider networks: Alice’s internet provider, then the backbone links between providers. In the data center: its network, then the chat server.](../../assets/fig/02-04.webp){ width=1280 height=406 loading=lazy }</figure>
 
 Internet providers connect to each other, through huge high-capacity links called backbones, including cables laid across the ocean floor. And at the far end, the data center that hosts the chat server has its own network. So the internet is not one network.
 
@@ -31,7 +31,7 @@ It is tens of thousands of independent networks, owned by different organization
 
 Before we look at addresses, let’s be precise about the two roles on any network connection. A client is the side that starts the conversation. Your phone app, your web browser, a smart TV asking for the next episode. Clients come and go. They switch off, move, and change networks. A server is the side that waits.
 
-<figure markdown="span">![Picture: Clients and servers on the network. It shows: Client: starts the conversation; Server: waits, listens,; Phone app; answers many clients; Same machine can be both, at; different times; Web browser; Server; always on, listening; Smart TV](../../assets/fig/02-05.webp){ width=1280 height=526 loading=lazy }</figure>
+<figure markdown="span">![A phone app, a web browser and a smart TV are clients. All three send to one server, which is always on and listening. The client starts the conversation, and the server answers many clients. The same machine can play both roles at different times.](../../assets/fig/02-05.webp){ width=1280 height=526 loading=lazy }</figure>
 
 It runs all the time, listens for incoming connections, and answers many clients at once. Client and server are roles, not types of machine. Our chat server becomes a client the moment it asks the database for data. Keep that in mind: in big systems, almost every component is a server to someone and a client of someone else.
 
@@ -39,7 +39,7 @@ It runs all the time, listens for incoming connections, and answers many clients
 
 There is one more big idea before we zoom in. The internet does not send your data as one continuous stream down a reserved wire. Instead, it cuts data into small pieces called [packets](../../glossary.md#packet){.term}. On most networks, a packet carries at most around 1,500 bytes of data.
 
-<figure markdown="span">![Picture: Data travels in packets. It shows: Data is cut into packets (often; up to ~1,500 bytes); Each packet carries source; and destination addresses; Packets may take different; paths; The receiver puts them back; together](../../assets/fig/02-06.webp){ width=1280 height=420 loading=lazy }</figure>
+<figure markdown="span">![Packets go from the sender to the receiver by two different paths through routers, and the paths join before the end. The data is cut into packets, each packet carries the two addresses, and the receiver puts the packets back together.](../../assets/fig/02-06.webp){ width=1280 height=420 loading=lazy }</figure>
 
 Every packet is labeled with where it came from and where it is going, like an envelope. Different packets from the same message might even take different paths, and arrive out of order. The receiving computer puts them back together. Why do it this way? Because many conversations can share the same links at the same time.
 
@@ -49,7 +49,7 @@ And if one path breaks, packets can be sent around the damage. This design, call
 
 The machines that do the sorting are called routers. A router has several network links. When a packet arrives, the router reads its destination address, looks it up in a table called a routing table, and sends the packet out on the link that gets it closer to its destination.
 
-<figure markdown="span">![Picture: Routers: the sorting hubs. It shows: A router reads each packet’s; destination; packet for 203.0.113.7 arrives; Its routing table says which; link gets it closer; to Europe; Routers share route; information with each other; If a link fails, traffic is sent; Router; Link B; reads destination; to Africa; another way; best next hop; Link C; to Asia](../../assets/fig/02-07.webp){ width=1280 height=454 loading=lazy }</figure>
+<figure markdown="span">![A packet for 203.0.113.7 arrives at a router. The router has three links: A to Europe, B to Africa and C to Asia. Its table says that C is the best next hop, so it sends the packet there. If a link fails, traffic is sent another way.](../../assets/fig/02-07.webp){ width=1280 height=454 loading=lazy }</figure>
 
 Routers constantly share information with their neighbors about which destinations they can reach. So when a cable is cut, routers learn about it and start sending packets another way. A typical message crosses somewhere between a handful and a few dozen routers. Each hop adds a small delay, which will matter when we talk about [latency](../../glossary.md#latency){.term}.
 
@@ -65,7 +65,7 @@ Then her provider’s local exchange. Notice the big jump at the undersea cable:
 
 Every envelope needs an address. On the internet, that address is an [IP address](../../glossary.md#ip-address){.term}, where IP stands for Internet Protocol. The classic format, called IPv4, is four numbers between zero and 255, separated by dots. For example, 203.0.113.7. IPv4 addresses are 32 bits long, which allows about 4.3 billion addresses. That sounded like plenty in the 1980s.
 
-<figure markdown="span">![Picture: IP addresses: the address on the envelope. It shows: IPv4: 32 bits › about 4.3; billion addresses; IPv6: 128 bits › practically; unlimited; to 203.0.113.7; Chat server; Alice’s phone; IPv4: 203.0.113.7; Home routers share one; IPv4: 192.168.1.23 (home); public address (NAT); IP delivers packets ona; best-effort basis; IPv6 example: 2001:db8::7](../../assets/fig/02-09.webp){ width=1280 height=406 loading=lazy }</figure>
+<figure markdown="span">![Alice’s phone, with the home address 192.168.1.23, sends to the chat server at 203.0.113.7. IPv4 has about 4.3 billion addresses, and IPv6 has practically unlimited addresses, such as 2001:db8::7. IP does its best to deliver, but gives no guarantee.](../../assets/fig/02-09.webp){ width=1280 height=406 loading=lazy }</figure>
 
 Today there are far more devices than that. So a newer format, IPv6, uses 128-bit addresses, written in hexadecimal. That is enough for every device we could ever build, many times over. Two more facts. First, your home router usually has one public address, and shares it among all your devices using a technique called network address translation.
 
@@ -75,7 +75,7 @@ That is why a phone at home is easy to reach out from, but hard to reach into, w
 
 Let’s look closer at how a home shares one address. Inside the home, every device gets a private address, often starting with 192.168. Private addresses are reused in millions of homes, so they mean nothing on the public internet.
 
-<figure markdown="span">![Picture: Private and public addresses (NAT). It shows: Private home network; Phone; 192.168.1.23; from 198.51.100.9; Home router; Chat server; Laptop; 192.168.1.40; public: 198.51.100.9; 203.0.113.7; TV; 192.168.1.51](../../assets/fig/02-10.webp){ width=1280 height=557 loading=lazy }</figure>
+<figure markdown="span">![A phone, a laptop and a TV have private addresses in the home network. All three send through the home router, which has one public address, 198.51.100.9. The chat server sees only that public address.](../../assets/fig/02-10.webp){ width=1280 height=557 loading=lazy }</figure>
 
 When the phone sends a packet out, the home router replaces the private source address with its single public address, and remembers the swap in a table. When the reply comes back, it looks up the table and forwards the reply to the right device. This is network address translation. Here is the important consequence.
 
@@ -87,7 +87,7 @@ That is a security benefit, and it is also why chat apps keep a connection open 
 
 Humans do not remember numbers like 203.0.113.7. We remember names, like chat.example.com. The domain name system, or [DNS](../../glossary.md#dns){.term}, translates names into IP addresses. Think of it as the internet’s phone book, but spread across thousands of servers. Your app first asks a DNS resolver, usually run by your internet provider or a public service. The resolver does the searching for you.
 
-<figure markdown="span">![Picture: DNS: the internet’s phone book. It shows: Where is chat.example.com?; Who handles .com?; Ask the .com servers; Who handles example.com?; Ask example.com’s name servers; Address of chat.example.com?; 203.0.113.7 (keep for 5 min); 203.0.113.7; cache the answer](../../assets/fig/02-11.webp){ width=1280 height=567 loading=lazy }</figure>
+<figure markdown="span">![How a name becomes an address, step by step. Your app asks the DNS resolver where chat.example.com is. The resolver asks the root server, which points to the .com server. That one points to the name servers of example.com. They answer 203.0.113.7, keep for 5 minutes. The resolver gives the address to your app, which keeps a copy.](../../assets/fig/02-11.webp){ width=1280 height=567 loading=lazy }</figure>
 
 If it does not already know the answer, it starts at the top, with a root server. The root server does not know the address, but it knows who is responsible for names ending in .com. The .com server does not know the final answer either, but it knows which name servers are responsible for example.com.
 

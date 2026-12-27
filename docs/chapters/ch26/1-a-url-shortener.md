@@ -96,7 +96,7 @@ And when an owner deletes a link, purge it from the [CDN](../../glossary.md#cdn)
 
 The architecture. Clicks first reach an edge layer, which can cache redirects for very popular links, as in [Chapter 21](../ch21/index.md). Misses go through the load balancer to a stateless redirect service. The redirect service looks up the code in Redis, with the cache-aside pattern of [Chapter 7](../ch07/index.md).
 
-<figure markdown="span">![Picture: URL shortener: architecture. It shows: Redirect service; Redis; stateless xN; code › URL, ~99% hits; miss; Clicks; Edge / CDN; Load balancer; cache popular redirects; POST; Create service; Links DB; replicated; sharded by code](../../assets/fig/26-14.webp){ width=1280 height=475 loading=lazy }</figure>
+<figure markdown="span">![The URL shortener. Clicks go first to an edge cache with popular links. On a miss they go through a load balancer to the redirect service. It looks up the code in Redis, where about 99% are found, and only on a miss in the links database. Requests for new links go to the create service, which writes to the database.](../../assets/fig/26-14.webp){ width=1280 height=475 loading=lazy }</figure>
 
 Because a small share of links receive most clicks, the hit ratio can be very high. Misses read the links database, replicated for availability, and sharded by code if it grows, from Chapters 10 and 11. Creating links goes to a separate create service, which writes to the database.
 
@@ -106,7 +106,7 @@ Separating the read path from the write path lets us scale and protect redirects
 
 Clicks come from everywhere, so for low latency worldwide, serve redirects from several regions. Writes go to one primary region; each other region has a read replica and its own cache, the leader-follower replication of [Chapter 10](../ch10/index.md). Redirect data almost never changes after creation, which makes this very effective.
 
-<figure markdown="span">![Picture: URL shortener: serving clicks worldwide. It shows: Primary DB; one region: all writes; replicate; Read replica + cache; Europe; Americas; Asia; New link may take ~1s to appear far away › creator’s own region reads the primary](../../assets/fig/26-15.webp){ width=1215 height=775 loading=lazy }</figure>
+<figure markdown="span">![One primary database in one region takes all writes. It copies them to read replicas with caches in Europe, the Americas and Asia. A new link may need about 1 second to appear far away, so users in the creator’s own region read from the primary.](../../assets/fig/26-15.webp){ width=1215 height=775 loading=lazy }</figure>
 
 One subtlety: a brand new link may take a second to replicate to a distant region. If the creator shares it instantly with a friend abroad, the first click might miss. Handle it by falling back to the primary on a miss, the read-your-own-writes idea from [Chapter 10](../ch10/index.md), before declaring a link not found.
 
@@ -130,7 +130,7 @@ Counting clicks with an update per click would create hot rows on viral links, s
 
 Link owners want analytics: how many clicks, from where, and when. But redirects must stay fast. So the redirect service answers immediately, and sends a click event asynchronously, fire and forget, to a stream: the code, time, country, and referring site, never the clicker’s full address, for privacy.
 
-<figure markdown="span">![Picture: URL shortener: click analytics without slowing redirects. It shows: Stream aggregation | Owner’s dashboard; clicks per link per minute; TOPIC; fire-and-forget; Redirect service; Click events; 302 immediately; code, time, country, referrer; Lake; raw clicks (Ch 23)](../../assets/fig/26-18.webp){ width=1280 height=485 loading=lazy }</figure>
+<figure markdown="span">![Counting clicks without slowing them down. The redirect service answers at once, and sends a click event to a topic without waiting. One reader counts clicks per link and minute for the owner’s dashboard. Another stores all raw clicks in the data lake.](../../assets/fig/26-18.webp){ width=1280 height=485 loading=lazy }</figure>
 
 A stream job aggregates clicks per link per minute for the owner’s dashboard, while raw events land in the lake for deeper analysis. If the analytics pipeline is slow, redirects don’t notice. Keeping the critical path minimal is a theme of this whole chapter.
 

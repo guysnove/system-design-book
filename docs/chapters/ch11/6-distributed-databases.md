@@ -63,7 +63,7 @@ A lookup goes to exactly one index shard, then one data shard. But now each new 
 
 Even reads can be tricky across shards. A report sums account balances. It reads Ada’s balance on shard three: 100. 10 milliseconds later, a transfer of 30 dollars from Ada to Bruno commits on both shards. Then the report reads Bruno’s balance on shard nine, which now includes the 30 dollars.
 
-<figure markdown="span">![Picture: Reading across shards: consistent snapshots. It shows: 10:00:00.000 read Ada’s balance › 100; 10:00:00.010 transfer $30 Ada › Bruno commits on both; 10:00:00.020 read Bruno’s balance › 80; total = 180 — but real total is 150 + … money appeared!; fix: read all shards ‘as of’ one snapshot timestamp](../../assets/fig/11-45.webp){ width=1280 height=389 loading=lazy }</figure>
+<figure markdown="span">![A report reads two shards at different times. It reads Ada’s balance: 100. Then 30 dollars move from Ada to Bruno. Then it reads Bruno’s balance: 80. The total is 180, but really it is 150. The fix: read all shards as they were at one moment.](../../assets/fig/11-45.webp){ width=1280 height=389 loading=lazy }</figure>
 
 The report counted the same 30 dollars twice: once in Ada’s old balance, once in Bruno’s new one. The fix is a consistent snapshot: read every shard as of the same moment. Distributed databases provide this with snapshot timestamps, often relying on carefully synchronized clocks or logical timestamps, as discussed in [Chapter 10](../ch10/index.md).
 
@@ -73,7 +73,7 @@ Without such support, reports should run against a copy that was frozen at one p
 
 How do global indexes, search engines, and warehouses stay in sync with the shards, without the application writing to all of them, which would create the dual-write problem from [Chapter 9](../ch09/index.md)? A common answer is change data capture: a process reads each shard’s replication log, which records every committed row change.
 
-<figure markdown="span">![Picture: Keeping derived data in sync with change data capture. It shows: Email index; WAL / binlog; row changes; CDC reader; Search index; User shards; Change stream; source of truth; reads each shard’s log; Na; Warehouse](../../assets/fig/11-46.webp){ width=1280 height=524 loading=lazy }</figure>
+<figure markdown="span">![Change data capture. A reader follows the log of each user shard, which is the source of truth, and publishes every row change to a stream. The email index, the search index and the warehouse all update themselves from that stream.](../../assets/fig/11-46.webp){ width=1280 height=524 loading=lazy }</figure>
 
 It publishes those changes to a stream, and separate consumers update the email index, the search index, and the warehouse. The database stays the single source of truth, and everything else is derived from it, asynchronously and reliably. The derived copies are eventually consistent, typically seconds behind. Tools such as Debezium do exactly this, and [Chapter 23](../ch23/index.md) returns to it.
 

@@ -13,7 +13,7 @@ lesson: 1
 
 Let’s start in a restaurant kitchen again. The waiter takes an order, writes a ticket, clips it to the rail, and goes straight back to the dining room. The waiter does not stand in the kitchen waiting for the food. Cooks take the next ticket from the rail whenever they are free.
 
-<figure markdown="span">![Picture: An everyday queue: the restaurant ticket rail. It shows: Cook 1; take next; clip ticket; Ticket rail; orders wait in line; Waiter; Cook 2](../../assets/fig/09-03.webp){ width=1280 height=555 loading=lazy }</figure>
+<figure markdown="span">![A waiter clips order tickets on a rail, where they wait in line. Two cooks each take the next ticket when they are ready. The rail is the queue, and the cooks are the workers.](../../assets/fig/09-03.webp){ width=1280 height=555 loading=lazy }</figure>
 
 If a rush of orders arrives, tickets simply wait on the rail. Nobody drops them. If the kitchen is slow, the waiter can keep taking orders. And if the restaurant gets busier, it adds a cook, without changing anything about the waiters. That rail is a [message queue](../../glossary.md#queue){.term}. Where does the analogy break? A paper ticket can be lost or read by two cooks at once.
 
@@ -49,7 +49,7 @@ If the team cannot yet operate a broker, with retries, dead-letter queues, and m
 
 Here is the vocabulary. A producer is any program that creates messages. A consumer is any program that receives and processes them. Between them sits a message broker: a server whose job is to store messages and deliver them, often holding them in named queues.
 
-<figure markdown="span">![Picture: The vocabulary: producer, broker, queue, consumer. It shows: publish; cack r; Producer; Consumer; Message broker; creates messages; stores + delivers; processes messages; OrderPlaced”, “order\_id”: 7731, “total”](../../assets/fig/09-07.webp){ width=1280 height=300 loading=lazy }</figure>
+<figure markdown="span">![A producer publishes a message to a message broker, which stores it and delivers it to a consumer. The consumer processes the message and sends back a confirmation. An example message: OrderPlaced, order 7731, total 50.](../../assets/fig/09-07.webp){ width=1280 height=300 loading=lazy }</figure>
 
 The producer and consumer never talk directly, and do not even need to be running at the same time. A message is a small piece of data, very often JSON, describing something: here, order placed, with the order ID and total.
 
@@ -86,7 +86,7 @@ This is called the competing consumers pattern, and it is how background work sc
 
 Here is competing consumers in action. Two workers take jobs from the warehouse jobs queue. Each job goes to exactly one worker. During a sale, the backlog grows to 12,000 jobs. So we add a third worker, or the autoscaler does, using queue length as its metric, exactly as [Chapter 8](../ch08/index.md) suggested. The backlog starts shrinking. Nothing about the producer changed.
 
-<figure markdown="span">![Picture: Competing consumers: scaling the work. It shows: Worker 1; Order service; warehouse-jobs; Worker 2; backlog: 12,000; Worker 3 (added)](../../assets/fig/09-10.webp){ width=1280 height=603 loading=lazy }</figure>
+<figure markdown="span">![The order service puts jobs in one queue, which has 12,000 jobs waiting. Three workers take jobs from it, and worker 3 was added to finish faster. Each job goes to only one worker.](../../assets/fig/09-10.webp){ width=1280 height=603 loading=lazy }</figure>
 
 This makes queue length one of the most important numbers to monitor in an asynchronous system: a growing queue means consumers cannot keep up.
 

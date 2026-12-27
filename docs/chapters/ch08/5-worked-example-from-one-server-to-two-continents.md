@@ -19,7 +19,7 @@ Now our practical demonstration. We will take the online shop from [Chapter 3](.
 
 Stage zero. One server runs Nginx and the application, with a managed database beside it. Its capacity is about 80 requests per second, and the shop receives 50 at peak, so it is 63% busy. This is a perfectly good design for a young shop: simple, cheap, and easy to debug. But two facts worry us.
 
-<figure markdown="span">![Picture: Stage 0: One server (50 req/s). It shows: Capacity 80 req/s - load 50; req/s › 63% busy; Simple, cheap, easy to debug; One machine down = shop; down; Traffic growing 20% per; Shoppers; One server; month…; app + Nginx - 4 cores; Database; managed](../../assets/fig/08-34.webp){ width=1280 height=334 loading=lazy }</figure>
+<figure markdown="span">![Stage 1. Shoppers use one server, which uses one managed database. The server can handle about 80 requests per second and now gets 50, so it is 63% busy. It is simple and cheap, but if the machine fails, the shop is down, and traffic grows 20% per month.](../../assets/fig/08-34.webp){ width=1280 height=334 loading=lazy }</figure>
 
 If that one machine fails, or needs an update, the shop is down. And traffic is growing 20% per month. At that rate, the server will be full in about three months.
 
@@ -27,7 +27,7 @@ If that one machine fails, or needs an update, the shop is down. And traffic is 
 
 Stage one: the quickest fix is vertical scaling. Move to a 16 core machine. The software does not change, and capacity grows roughly four times, to about 320 requests per second, if the application can use all the cores. It buys time, but the single point of failure remains, and the next machine size is much more expensive.
 
-<figure markdown="span">![Picture: Stage 1: Scale up (150 req/s). It shows: Quickest fix: same software,; bigger machine; Capacity 80 › ~320 req/s; Still a single point of failure; Meanwhile: make the app; stateless; Shoppers; Bigger server; 16 cores - ~320 req/s; Database](../../assets/fig/08-35.webp){ width=1280 height=334 loading=lazy }</figure>
+<figure markdown="span">![Stage 2. The same design with a bigger server: 16 cores and about 320 requests per second instead of 80. It is still a single point of failure. In the meantime, make the app stateless.](../../assets/fig/08-35.webp){ width=1280 height=334 loading=lazy }</figure>
 
 So we use the time well: the team makes the application stateless, moving sessions and carts out of server memory into the database and a Redis store, exactly as [Chapter 3](../ch03/index.md) described. This is the essential preparation for scaling out.
 
@@ -35,7 +35,7 @@ So we use the time well: the team makes the application stateless, moving sessio
 
 Stage two, at 500 requests per second. We put a load balancer in front, terminating TLS and using least connections, and run three ordinary application servers behind it. Each server can handle about 180 requests per second at full capacity. How many do we need? We will check the arithmetic in a moment.
 
-<figure markdown="span">![Picture: Stage 2: Scale out behind a load balancer (500 req/s). It shows: App 1; Redis; sessions; Shoppers; Load balancer; App 2; TLS least connections; App 3; Database](../../assets/fig/08-36.webp){ width=1280 height=508 loading=lazy }</figure>
+<figure markdown="span">![Stage 3. Shoppers go to a load balancer, which shares the requests between three app servers. The app servers keep sessions in Redis and data in one database.](../../assets/fig/08-36.webp){ width=1280 height=508 loading=lazy }</figure>
 
 Sessions live in Redis and data in the database, so any server can answer any request. Notice that the database is now shared by three servers. Its connection count and query rate grow with every server we add, which is why connection pooling and caching from Chapters 6 and 7 matter more at this stage.
 
@@ -51,7 +51,7 @@ And if one of the five fails, the remaining four would be about 69% busy, which 
 
 Stage three is about operating the pool. The load balancer checks every server’s readiness every five seconds. Now a deployment of version 2 begins: drain app one, so it receives no new requests and finishes its current ones. Update it, wait for its readiness check to pass, and return it to the pool. Then app two, then app three.
 
-<figure markdown="span">![Picture: Stage 3: Health checks and zero-downtime deploys. It shows: health every 5s; deploy v2: drain App 1; update › ready; App 1 back - drain App 2; App 2 back - drain App](../../assets/fig/08-38.webp){ width=1280 height=557 loading=lazy }</figure>
+<figure markdown="span">![Stage 4. The load balancer checks the health of three app servers every 5 seconds. To install version 2, it stops sending to app 1, app 1 is updated and comes back, and then the same is done with app 2 and app 3. The shop stays open all the time.](../../assets/fig/08-38.webp){ width=1280 height=557 loading=lazy }</figure>
 
 The shop never goes down for a release. Before the load balancer, every deployment meant a few minutes of downtime, so teams deployed rarely and nervously. Now they can deploy many times a day.
 
@@ -75,7 +75,7 @@ Roughly half the server-hours, with exactly the same capacity at peak. And becau
 
 Stage five: remove the remaining single points of failure inside the region. The managed load balancer itself spans three availability zones. Application servers are spread across all three zones. And the database runs as a primary with a standby copy in another zone.
 
-<figure markdown="span">![Picture: Stage 5: No single point of failure in the region. It shows: One region; Zone A servers; Shoppers; Managed load balancer; Zone B servers; spans 3 zones; Database primary + standby; different zones; Zone C servers](../../assets/fig/08-41.webp){ width=1280 height=555 loading=lazy }</figure>
+<figure markdown="span">![Stage 5. A managed load balancer spreads requests over servers in three zones of one region. Zone A has failed, and zones B and C continue. The database has a primary and a standby in different zones.](../../assets/fig/08-41.webp){ width=1280 height=555 loading=lazy }</figure>
 
 Now, if an entire zone fails, a power or network problem in one building, the load balancer’s health checks remove zone A’s servers, the autoscaler launches replacements in the other zones, and the shop keeps running. [Chapter 13](../ch13/index.md) will measure exactly how available this makes us.
 
@@ -83,7 +83,7 @@ Now, if an entire zone fails, a power or network problem in one building, the lo
 
 Stage six. The shop now has many customers in both Africa and Europe, and 5,000 requests per second. We deploy a full copy of the stack in a second region, and use latency-based DNS to send each user to the nearest healthy region. Users get lower latency, and a whole region can fail without taking the shop down.
 
-<figure markdown="span">![Picture: Stage 6: Going global (5,000 req/s, two continents)](../../assets/fig/08-42.webp){ width=1280 height=463 loading=lazy }</figure>
+<figure markdown="span">![Stage 6. Users in Africa and in Europe ask DNS, which sends them to the region that answers fastest: Africa or Europe. Each region has everything it needs. Keeping the data the same in both regions is the subject of chapters 10 and 11.](../../assets/fig/08-42.webp){ width=1280 height=463 loading=lazy }</figure>
 
 But a hard question appears: there are now two databases on two continents. How do they stay in agreement? If a customer in Lagos buys the last lamp, can a customer in Frankfurt still buy it a moment later? Load balancing cannot answer that. It is a distributed systems problem, and it is exactly where Chapters 10 and 11 begin.
 
@@ -91,7 +91,7 @@ But a hard question appears: there are now two databases on two continents. How 
 
 Let’s run a failure drill. At 18:42, during the evening peak, app server seven runs out of memory and crashes. A few in-flight requests fail. The load balancer notices failing requests immediately, and can retry safe, idempotent requests, like gets, on another server, so most users see nothing.
 
-<figure markdown="span">![Picture: Failure drill: a server dies during the peak. It shows: 18:42:00 out of memory › crash; requests fail › passive check trips; retry idempotent GETs elsewhere; 18:42:10 2 failed health checks › removed; fleet below targ; 18:44 new server ready › registered](../../assets/fig/08-43.webp){ width=1280 height=428 loading=lazy }</figure>
+<figure markdown="span">![A server crash, minute by minute. At 18:42:00 app 7 runs out of memory. The load balancer sees failed requests, and tries the safe ones again on other servers. Ten seconds later, after two failed health checks, app 7 is removed. The autoscaler sees that a server is missing, and at 18:44 a new one is ready.](../../assets/fig/08-43.webp){ width=1280 height=428 loading=lazy }</figure>
 
 Within about ten seconds, two failed health checks remove app seven from the pool, so no new requests are sent there. The autoscaler notices the fleet is below its target, and launches a replacement, which joins the pool about two minutes later. Total user impact: a handful of failed requests, and a short period of slightly higher latency.
 

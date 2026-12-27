@@ -23,7 +23,7 @@ Because it is sorted and organized as a shallow tree, the database finds any val
 
 Here is a simplified picture of a B-tree. The top node, the root, splits the key range: user IDs below 500 go left, the rest go right. Each lower node splits its range again. And the bottom nodes, called leaves, point to where the rows actually live.
 
-<figure markdown="span">![Picture: Inside a B-tree index (simplified). It shows: Root: ‹ 500 | = 500; user\_id 1-249; user\_id 250-499; row locations](../../assets/fig/06-17.webp){ width=1280 height=564 loading=lazy }</figure>
+<figure markdown="span">![A B-tree index, shown as a tree with three levels. The root splits the numbers at 500. The next level splits again at 250 and 750. The bottom level has four blocks of user IDs in order, which point to the rows. To find an ID, the database follows one path from top to bottom.](../../assets/fig/06-17.webp){ width=1280 height=564 loading=lazy }</figure>
 
 To find user 342: root says go left, next node says 250 to 499, and the leaf lists the rows. Three steps. Real B-tree nodes hold hundreds of keys each, so even a billion rows need only about four or five levels. And because leaves are kept in sorted order, ranges, like posts created this week, are fast too.
 

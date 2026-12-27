@@ -25,7 +25,7 @@ It can also terminate [TLS](../../glossary.md#tls){.term}, retry failed requests
 
 Here is layer seven routing in practice. One load balancer receives everything. Requests for the main website go to the web pool. Requests for the API host go to the API pool, and image paths go to the image pool. Each pool can be scaled independently, sized for its own load.
 
-<figure markdown="span">![Picture: Layer 7 routing in practice. It shows: Web pool; shop.example/; Host: shop.example; Clients; L7 load balancer; API pool; reads Host + path; api.shop.example/v1/; images/; Image pool](../../assets/fig/08-09.webp){ width=1280 height=628 loading=lazy }</figure>
+<figure markdown="span">![A layer 7 load balancer reads the host name and the path of each request. Requests for shop.example go to the web servers, paths that start with /v1/ go to the API servers, and paths that start with /images/ go to the image storage.](../../assets/fig/08-09.webp){ width=1280 height=628 loading=lazy }</figure>
 
 This is also how a gradual migration works: route one path, say /v1/search, to a brand new service, while everything else still goes to the old one. We will use that trick again for microservices in [Chapter 12](../ch12/index.md).
 
@@ -33,7 +33,7 @@ This is also how a gradual migration works: route one path, say /v1/search, to a
 
 We met reverse proxies in [Chapter 3](../ch03/index.md). A reverse proxy receives requests on behalf of servers. It is called reverse because an ordinary proxy acts on behalf of clients, while this one acts on behalf of servers. It terminates TLS, so certificates live in one place.
 
-<figure markdown="span">![Picture: Reverse proxies. It shows: Terminates TLS (certificates; in one place); Compresses, caches, buffers; slow clients; Hides and protects the; servers behind it; HTTPS; HTTP; Clients; Reverse proxy; App servers; Load balancing = a reverse; e.g. Nginx, HAProxy, Envoy; private network; proxy with many backends](../../assets/fig/08-10.webp){ width=1280 height=346 loading=lazy }</figure>
+<figure markdown="span">![Clients connect over HTTPS to a reverse proxy, such as Nginx, HAProxy or Envoy. The proxy sends plain HTTP to the app servers in a private network. It keeps the certificates in one place, compresses, caches, and hides the servers behind it.](../../assets/fig/08-10.webp){ width=1280 height=346 loading=lazy }</figure>
 
 It compresses responses, can cache them, and absorbs slow clients on poor mobile connections, so application workers are not tied up waiting. It also hides the servers: clients never learn their addresses, and attacks hit the proxy first. A layer seven load balancer is simply a reverse proxy with several backends and a policy for choosing between them.
 
@@ -55,7 +55,7 @@ Public traffic almost always enters through a dedicated load balancer, while int
 
 Now, how does the load balancer choose a server? The simplest algorithm is round robin: take turns. Request one goes to server one, request two to server two, request three to server three, then back to server one. It needs no information about the servers, and spreads requests evenly by count.
 
-<figure markdown="span">![Picture: Round robin. It shows: Server 1; req, 4,7; req 2,5,8; Load balancer; Server 2; next = 1, 2, 3, 1, 2, 3…; Server 3](../../assets/fig/08-12.webp){ width=1262 height=716 loading=lazy }</figure>
+<figure markdown="span">![Round robin. The load balancer sends requests in turn: 1, 4 and 7 to server 1; 2, 5 and 8 to server 2; 3, 6 and 9 to server 3.](../../assets/fig/08-12.webp){ width=1262 height=716 loading=lazy }</figure>
 
 Round robin works well when every request costs about the same, and every server is the same size. Its weakness is that it ignores how busy each server actually is. If one request is a slow report that takes ten seconds, the server handling it keeps receiving its full share of new requests anyway, and those queue up behind the slow one.
 
@@ -63,7 +63,7 @@ Round robin works well when every request costs about the same, and every server
 
 Least connections is smarter. The load balancer tracks how many requests each server is currently handling, and sends each new request to the server with the fewest. Server one has seven open requests, server two has two, server three has five, so the next request goes to server two.
 
-<figure markdown="span">![Picture: Least connections. It shows: Server 1; 7 open requests; next request; Load balancer; Server 2; pick the least busy; 2 open requests; Server 3; 5 open requests](../../assets/fig/08-13.webp){ width=1262 height=716 loading=lazy }</figure>
+<figure markdown="span">![Least connections. Server 1 has 7 open requests, server 2 has 2, and server 3 has 5. The load balancer sends the next request to server 2, the least busy one.](../../assets/fig/08-13.webp){ width=1262 height=716 loading=lazy }</figure>
 
 A server stuck with slow requests automatically receives fewer new ones, because its count stays high. This adapts to uneven request costs without any configuration. A related algorithm, least response time, also considers how quickly each server has been answering.
 
@@ -73,7 +73,7 @@ The cost is small: the load balancer must keep counts, which is easy for one loa
 
 Least connections needs an accurate, up-to-date count for every server, which becomes awkward when many independent load balancers share hundreds of servers, each with a slightly different view. A surprisingly effective alternative is called the power of two random choices. Pick two servers at random, and send the request to whichever of the two is less busy.
 
-<figure markdown="span">![Picture: The power of two random choices. It shows: Server 1; Server 2; chosen; Load balancer; pick 2 at random, use the less busy; Server 3; compared; Server 4](../../assets/fig/08-14.webp){ width=1156 height=786 loading=lazy }</figure>
+<figure markdown="span">![Four servers with 6, 2, 4 and 5 open requests. The load balancer picks two at random, here servers 2 and 4, compares them, and sends the request to server 2, the less busy one.](../../assets/fig/08-14.webp){ width=1156 height=786 loading=lazy }</figure>
 
 Here, servers two and four were picked, and server two, with fewer requests, wins. Research has shown that this simple rule spreads load dramatically better than picking one server at random, and comes close to checking every server, while needing far less coordination. Nginx, for example, offers it as an option.
 
@@ -122,7 +122,7 @@ But with round robin, the ninety-fifth [percentile](../../glossary.md#percentile
 
 Sometimes servers are not equal. In weighted distribution, each server gets a weight, and receives traffic in proportion to it. Two big servers with weight four, and one with weight one. Out of nine requests, the big servers get four each, and the small one gets one, about 11%. Weights have another powerful use: releasing new software safely.
 
-<figure markdown="span">![Picture: Weighted distribution. It shows: Big server; 16 cores - weight 4; x AA%; Load balancer; weights; 16 cores weight 4; New version; canary weight 1](../../assets/fig/08-16.webp){ width=1271 height=723 loading=lazy }</figure>
+<figure markdown="span">![A load balancer with weights 4, 4 and 1. Two big servers get about 44% of the requests each. A third server with the new version gets only about 11%, as a careful test.](../../assets/fig/08-16.webp){ width=1271 height=723 loading=lazy }</figure>
 
 Put the new version on one server with a small weight, so it receives perhaps 1 or 5% of real traffic. Watch its error rate. If it behaves, increase the weight step by step. If not, set its weight to zero, and almost nobody was affected. This is called a canary release, and [Chapter 17](../ch17/index.md) covers it in depth.
 

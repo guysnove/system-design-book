@@ -15,7 +15,7 @@ Throughout this book, we kept asking: what happens when this fails? In this chap
 
 A customer pays 120 dollars of rent through an app. The payment server sends the charge to the bank, and at that exact moment, the server crashes. The customer’s screen shows an error. They tap pay again. Now there are two ways to fail them. If the first charge went through, they may be charged twice, 240 dollars.
 
-<figure markdown="span">![Picture: Two ways to lose a customer’s money. It shows: charge; EXTERNAL; Customer; Payment server; Bank; pays $120 rent; crashes mid-request](../../assets/fig/13-01.webp){ width=1280 height=168 loading=lazy }</figure>
+<figure markdown="span">![A customer pays 120 dollars of rent. The payment server crashes in the middle, while it asks the bank for the charge.](../../assets/fig/13-01.webp){ width=1280 height=168 loading=lazy }</figure>
 
 If our system lost track of the first charge, the landlord may never be told the rent was paid. For a payment system, being down for a minute is bad. Being wrong is far worse. By the end of this chapter, you will know how to design a payment system that survives server crashes without ever charging twice or losing a payment.
 

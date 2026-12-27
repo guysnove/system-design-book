@@ -41,7 +41,7 @@ And something must spread the traffic between them. That something is the load b
 
 A load balancer is a component that sits in front of a group of servers. Clients send requests to one address, the load balancer’s, and never need to know how many servers exist behind it. For each request, the load balancer chooses one server, and forwards the request to it. The response comes back through the load balancer to the client.
 
-<figure markdown="span">![Picture: What is a load balancer?. It shows: Clients see ONE address; Spreads requests across; Server 1; healthy servers; Stops sending to broken; servers; Servers can be added or; Clients; Load balancer; Server 2; removed invisibly; one address; shop.example › 203.0.113.20; Server 3](../../assets/fig/08-06.webp){ width=1280 height=479 loading=lazy }</figure>
+<figure markdown="span">![Clients see one address, the load balancer. It spreads the requests across three servers, and stops sending to a broken one. Servers can be added or removed, and the clients don’t notice.](../../assets/fig/08-06.webp){ width=1280 height=479 loading=lazy }</figure>
 
 It also constantly checks which servers are healthy, and stops sending traffic to any that are broken. And because clients only know the load balancer’s address, we can add servers during busy times, remove them at night, or update them one by one, and clients never notice.
 

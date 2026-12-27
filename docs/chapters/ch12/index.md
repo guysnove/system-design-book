@@ -15,7 +15,7 @@ Few words in software generate as much excitement, and as much regret, as [micro
 
 The online shop from [Chapter 3](../ch03/index.md) has been a success. Its [monolith](../../glossary.md#monolith){.term} has grown to 2 million lines of code, and 200 engineers work on it. Now every release bundles changes from 20 teams. If the search team’s change has a bug, the whole release is rolled back, including the payments team’s urgent fix. A full test run takes three hours.
 
-<figure markdown="span">![Picture: When one codebase holds 200 engineers. It shows: Search team; atalog team; The shop monolith; 2 million lines - 200 engineers; Mobile team; Payments team](../../assets/fig/12-01.webp){ width=1280 height=628 loading=lazy }</figure>
+<figure markdown="span">![Four teams, search, catalog, payments and mobile, all work on one shop monolith with 2 million lines and 200 engineers.](../../assets/fig/12-01.webp){ width=1280 height=628 loading=lazy }</figure>
 
 Deploying happens once a week, nervously, on Tuesday night. A memory leak in the image resizer crashes checkout. The teams spend more time coordinating than building. This is the situation microservices were created for. By the end of this chapter, you will know how to split such a system, and also why this shop, at ten engineers, should not have done so.
 

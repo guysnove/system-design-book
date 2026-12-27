@@ -49,7 +49,7 @@ The goal is to make rollback boring: one command, or fully automatic, as with ou
 
 After a deployment, how do you know the most important user journeys still work, even at quiet times with few real users? Synthetic tests: a robot user logs in, sends a message, and reads it back, every minute, from several regions. If send message fails twice in a row, an alert fires, often before any real user notices.
 
-<figure markdown="span">![Picture: Checking production continuously: synthetic tests. It shows: log send - read; Production; Alerts; Synthetic user; every minute, from 3 regions; send failed twice](../../assets/fig/17-34.webp){ width=1280 height=151 loading=lazy }</figure>
+<figure markdown="span">![A robot user logs in, sends a message and reads it, in production, every minute, from 3 regions. When sending fails twice, an alert starts.](../../assets/fig/17-34.webp){ width=1280 height=151 loading=lazy }</figure>
 
 Synthetic tests are like a smoke detector for production, and they also give the canary judge a steady signal even when traffic is low. We return to them in [Chapter 18](../ch18/index.md).
 

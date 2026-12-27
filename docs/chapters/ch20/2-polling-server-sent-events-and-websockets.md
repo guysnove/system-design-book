@@ -13,7 +13,7 @@ lesson: 2
 
 Technique one: short polling. The phone asks: any messages since number 41? The server answers immediately: nothing. The phone waits two seconds, and asks again. Eventually, the answer contains message 42, which may have arrived up to two seconds earlier. Short polling is very simple, works everywhere, and uses ordinary HTTP.
 
-<figure markdown="span">![Picture: Technique 1: short polling. It shows: GET /messages?since=41; nothing); wait 2s; GET /messages?since=41 (2 s later); message 42) ‹ arrived up to 2 s ago](../../assets/fig/20-08.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Polling. The phone asks for messages after number 41, and gets nothing. It waits 2 seconds and asks again: nothing. After 2 more seconds it asks again and gets message 42, which may have arrived up to 2 seconds ago.](../../assets/fig/20-08.webp){ width=1280 height=496 loading=lazy }</figure>
 
 But it wastes most requests, and adds delay equal to the polling interval. It is fine for things that change slowly, like checking a report’s status every 30 seconds, but not for chat.
 
@@ -29,7 +29,7 @@ Let’s calculate what polling really costs. 10 million users polling every two 
 
 Technique two: long polling. The phone asks the same question, but the server doesn’t answer immediately. It holds the request open, for up to 30 seconds, until there is something to say. The moment message 42 arrives, the server answers, and the phone immediately asks again. If 30 seconds pass with nothing, the server returns an empty answer, and the phone re-asks.
 
-<figure markdown="span">![Picture: Technique 2: long polling. It shows: GET /messages?since=41&wait=30s; hold the reques; message 42 arrives › answer NOW; immediately: GET /messages?since=42&wait=30s; hold… 30 s pas; timeout › client re-asks](../../assets/fig/20-10.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![Long polling. The phone asks for messages after number 41, and is willing to wait 30 seconds. The server holds the request. When message 42 arrives, it answers at once. The phone asks again immediately. If nothing comes in 30 seconds, the server answers with nothing, and the phone asks again.](../../assets/fig/20-10.webp){ width=1280 height=427 loading=lazy }</figure>
 
 Messages now arrive almost instantly, and there are far fewer wasted requests. Long polling works through almost any proxy or firewall, since it is ordinary HTTP. Its costs: a new request after every message, and servers holding many waiting requests. For years, before WebSockets, this powered web chat.
 
@@ -37,7 +37,7 @@ Messages now arrive almost instantly, and there are far fewer wasted requests. L
 
 Technique three: server-sent events, or SSE. The browser makes one ordinary HTTP request, and the server never finishes its response. Instead, it keeps the connection open, and writes a small event whenever there is news: a goal, a score change, a new headline. The browser’s built-in EventSource interface even reconnects automatically, and tells the server the last event it received.
 
-<figure markdown="span">![Picture: Technique 3: server-sent events (SSE)](../../assets/fig/20-11.webp){ width=1161 height=196 loading=lazy }</figure>
+<figure markdown="span">![Server-sent events. The browser opens one connection to the scores, and the server keeps its response open. Each time something happens, for example a goal, the server sends another piece of data through it.](../../assets/fig/20-11.webp){ width=1161 height=196 loading=lazy }</figure>
 
 SSE is one-directional: server to client only. The client still sends its own messages with normal requests. It is simple, uses plain HTTP, and is perfect for live scores, notifications, progress bars, and streaming the text of an AI chatbot’s answer word by word, which is exactly how many AI chat interfaces stream responses.
 
@@ -53,7 +53,7 @@ That is 99% fewer messages, and the user sees exactly the same thing. Send the l
 
 Technique four: WebSockets. The connection starts as an ordinary HTTP request, with a header asking to upgrade to the WebSocket protocol. The server agrees, with status 101, switching protocols. From then on, the same TCP connection carries small messages, called frames, in both directions, at any time. The phone sends hi Bruno, and receives an acknowledgement.
 
-<figure markdown="span">![Picture: Technique 4: WebSockets. It shows: GET /ws Upgrade: websocket (+ auth token); 101 Switching Protocols; frame: send ‘hi Bruno!’; frame: ack; frame: message from Bruno; frame: Bruno is typing…; frame: ping / pong (keep-alive)](../../assets/fig/20-13.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A WebSocket. The phone asks to upgrade the connection, and the server agrees: 101 Switching Protocols. After that, both sides send small frames at any time: the phone sends hi Bruno, and the server sends a confirmation, a message from Bruno, and that Bruno is typing. Ping and pong keep the connection alive.](../../assets/fig/20-13.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The server pushes a message from Bruno, then a typing indicator, all on the same connection, with just a few bytes of overhead per frame. Small ping and pong frames keep the connection alive through proxies and detect dead connections. WebSockets are the standard choice for chat, collaboration, and games, where both sides talk frequently.
 

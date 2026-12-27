@@ -15,7 +15,7 @@ Throughout this book, one example kept returning: a messaging app. In this chapt
 
 In [Chapter 1](../ch01/index.md), our messaging app was one server and one database, and we asked: what happens when a million people use it? Each chapter since then added one tool: networking, APIs, estimation, scaling, databases, caching, load balancing, queues, replication, partitioning, microservices, reliability, concurrency, architecture patterns, the cloud, DevOps, observability, security, real-time delivery, media, search, data platforms, and machine learning.
 
-<figure markdown="span">![Picture: From one server to a platform. It shows: Chapter 1; Chapters 2-29; Chapter 30; one server, one database; one tool at a time; the whole platform](../../assets/fig/30-01.webp){ width=1280 height=149 loading=lazy }</figure>
+<figure markdown="span">![The path of this book. Chapter 1: one server and one database. Chapters 2 to 29: one tool at a time. Chapter 30: the whole platform.](../../assets/fig/30-01.webp){ width=1280 height=149 loading=lazy }</figure>
 
 In this chapter, we put them all together, and, importantly, we measure a real prototype, so our design rests on numbers, not hopes. We’ll call the platform Relay, a fictional product.
 

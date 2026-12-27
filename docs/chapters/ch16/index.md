@@ -15,7 +15,7 @@ Every design we have drawn so far, servers, databases, [caches](../../glossary.m
 
 Two small startups each launch a photo app. Startup A bought four servers and put them in a rented rack. Startup B runs in the cloud, with automatic scaling. One morning, a celebrity shares both apps, and traffic jumps 50 times. Startup A’s four servers collapse. Ordering more hardware takes days.
 
-<figure markdown="span">![Picture: Two startups, one viral morning. It shows: Startup A; Traffic x50 › site down for 3 days, waiting for hardware; bought 4 servers; Startup B; Traffic x50 › 4 › 180 servers in 10 min, then back to 4; cloud, autoscaling](../../assets/fig/16-01.webp){ width=1280 height=620 loading=lazy }</figure>
+<figure markdown="span">![Two startups get 50 times more traffic. Startup A bought 4 servers, and its site is down for 3 days while it waits for hardware. Startup B uses the cloud with autoscaling. It grows from 4 to 180 servers in 10 minutes, and later goes back to 4.](../../assets/fig/16-01.webp){ width=1280 height=620 loading=lazy }</figure>
 
 By the time it arrives, the excitement has passed, and the users have gone. Startup B’s system notices the load, and within ten minutes grows from four servers to 180. When the excitement fades in the evening, it shrinks back to four, and the company pays for the extra servers only for those hours.
 

@@ -13,7 +13,7 @@ lesson: 7
 
 Retrieval-augmented generation, or RAG, connects a model to your own knowledge. Offline, documents, for example the text of a book, are split into chunks, embedded as vectors, and stored in a vector and keyword index, exactly the semantic and hybrid search of [Chapter 22](../ch22/index.md).
 
-<figure markdown="span">![Picture: RAG: retrieval-augmented generation. It shows: Chunk + embed; Course scripts, docs; offline; Vector + keyword index; prompt; stream; Learner question; Retrieve top-k; LLM; Answer + sources; hybrid search (Ch 22); answer with citations](../../assets/fig/24-44.webp){ width=1280 height=549 loading=lazy }</figure>
+<figure markdown="span">![Answers from your own documents. Before: documents are cut into chunks, turned into numbers, and put in an index for words and meaning. At question time: the learner’s question is used to find the best chunks in the index. These go with the question into the prompt of the language model, which answers and names its sources.](../../assets/fig/24-44.webp){ width=1280 height=549 loading=lazy }</figure>
 
 When a learner asks a question, the system retrieves the most relevant chunks, puts them into the prompt with the rules we just saw, and the LLM writes an answer citing them, streamed back to the learner. Why not just ask the model? Because it doesn’t know your private or recent content, and grounding it in retrieved sources, with citations, makes answers checkable, and much less likely to be invented. And updating knowledge means re-indexing documents, not retraining a model.
 
@@ -69,7 +69,7 @@ Make abstaining acceptable: I couldn’t find this in the course is a good answe
 
 Models can also use tools. The app describes available tools, such as get progress for a user, and the model can respond with a request to call one. The application, not the model, performs the call. Crucially, the app calls our own API with the user’s own permissions, so the model can never see more than the user could.
 
-<figure markdown="span">![Picture: Tool use and agents, briefly. It shows: Which lessons did I not finish?’; question + tool list: get\_progress(user); call get\_progress(user=current); GET /progress (with the USER’s permissions); 3 unfinished lessons; tool result; You have 3 unfinished…’](../../assets/fig/24-49.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A model uses a tool. The learner asks: which lessons did I not finish? The app sends the question to the language model, with a list of tools. The model asks for the tool get_progress. The app calls our API, with the permissions of this user, and gets 3 unfinished lessons. It gives the result to the model, which answers: you have 3 unfinished.](../../assets/fig/24-49.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The result goes back to the model, which writes the answer. When a model chains many such steps toward a goal, it’s often called an agent. Design rules: [least privilege](../../glossary.md#least-privilege){.term} for every tool, confirmation from the user before any action that changes things, and logs of every call.
 

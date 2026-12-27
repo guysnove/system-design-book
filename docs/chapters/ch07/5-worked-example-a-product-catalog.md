@@ -13,7 +13,7 @@ lesson: 5
 
 Now our practical demonstration: adding Redis caching to a product catalog service. Here is the system before. Shoppers reach six catalog servers through a load balancer, and every product read queries PostgreSQL. At peak, 6,000 product reads per second, and only 20 price updates per second: a strongly read-heavy workload.
 
-<figure markdown="span">![Picture: The task: the product catalog service: before. It shows: Peak: 6,000 product reads/s,; 20 price updates/s; p95 latency 180 ms (target:; 50 ms); Database CPU 85% › asale; will break it; very reques; Shoppers; Load balancer; Catalog service; 6 servers; PostgreSQL; CPU 85% at peak](../../assets/fig/07-36.webp){ width=1280 height=333 loading=lazy }</figure>
+<figure markdown="span">![The shop before caching. Shoppers go through a load balancer to 6 catalog servers, and every request goes to PostgreSQL. At peak there are 6,000 product reads and 20 price updates per second. The database is at 85% CPU, and pages take 180 ms instead of 50.](../../assets/fig/07-36.webp){ width=1280 height=333 loading=lazy }</figure>
 
 The p95 latency is 180 milliseconds against a target of 50, and the database runs at 85% CPU. The upcoming sale will break it.
 
@@ -21,7 +21,7 @@ The p95 latency is 180 milliseconds against a target of 50, and the database run
 
 Step one: the design change. We keep everything as it was, and add one Redis deployment, a primary with a replica for availability. The catalog service now uses cache-aside: check Redis first, and only on a miss query PostgreSQL and store the result. We choose cache-aside because if Redis fails, the service can still fall back to the database.
 
-<figure markdown="span">![Picture: Step 1: Add Redis with cache-aside. It shows: Redis; primary + replica; Shoppers; Load balancer; Catalog service; 2. on miss; PostgreSQL](../../assets/fig/07-37.webp){ width=1280 height=506 loading=lazy }</figure>
+<figure markdown="span">![The shop with a cache. Shoppers go through the load balancer to the catalog service. It first asks Redis, which has a primary and a replica. Only on a miss does it ask PostgreSQL.](../../assets/fig/07-37.webp){ width=1280 height=506 loading=lazy }</figure>
 
 Notice how small the architectural change is: one new box, and one new arrow.
 
@@ -29,7 +29,7 @@ Notice how small the architectural change is: one new box, and one new arrow.
 
 Step two: the request flow. For the popular lamp, the service asks Redis, gets a hit in about a third of a millisecond, and responds in about 5 milliseconds in total, including the network and the service’s own work. For a rarely viewed product, Redis misses.
 
-<figure markdown="span">![Picture: Step 2: The new request flow. It shows: GET /v1/products/42; GET product:42:v1; hit › JSON (0.3 ms); 200 OK (= 5 ms total); GET /v1/products/7 (rarely viewed); GET product:7:v1 › miss; SELECT … WHERE id = 7; SET EX 3600+10%; 200 OK (= 25 ms)](../../assets/fig/07-38.webp){ width=1280 height=568 loading=lazy }</figure>
+<figure markdown="span">![Two requests. For popular product 42, the catalog service finds the answer in Redis and replies in about 5 ms. For product 7, which people rarely view, Redis has nothing. The service reads PostgreSQL, saves a copy in Redis for about an hour, and replies in about 25 ms.](../../assets/fig/07-38.webp){ width=1280 height=568 loading=lazy }</figure>
 
 The service queries PostgreSQL, stores the result with a one hour TTL plus jitter, and responds in about 25 milliseconds. The next shopper who opens that product gets a hit. Notice the key name includes v1, a schema version. If we ever change the format of the cached JSON, we bump the version, and old entries are simply never read.
 
@@ -75,7 +75,7 @@ Separating fast-changing fields from slow-changing ones is a very useful trick. 
 
 Step four: a price change. The admin tool sends the new price. The service updates PostgreSQL, and only after the database commits, deletes the price key from Redis, then replies. The next shopper’s request misses, and loads the new price of 20 dollars.
 
-<figure markdown="span">![Picture: Step 4: When a price changes. It shows: PATCH /v1/products/42 {price: 20}; UPDATE products SET price = 20…; committed; DEL price:42; 200 OK; next read; if DEL was lost:](../../assets/fig/07-41.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![Changing a price. The admin tool sends the new price, 20, to the catalog service. The service first saves it in PostgreSQL, and after the commit it deletes the cached price in Redis. The next read misses, and loads the new price. If the delete gets lost, the old copy still ends when its time is over.](../../assets/fig/07-41.webp){ width=1280 height=477 loading=lazy }</figure>
 
 And if the delete ever fails, perhaps Redis was briefly unreachable, the 60-second TTL guarantees the old price disappears within a minute. Database first, then cache, and a TTL as the safety net. That combination is simple, and good enough for displayed prices.
 
@@ -83,7 +83,7 @@ And if the delete ever fails, perhaps Redis was briefly unreachable, the 60-seco
 
 Step five: the flash sale itself. 10,000 requests per second for the same product. The product key is refreshed in the background before it expires, so it never misses. If it ever does, single-flight ensures only one request queries PostgreSQL, while the others briefly receive the slightly stale copy.
 
-<figure markdown="span">![Picture: Step 5: Surviving the flash sale. It shows: Redis; product:42 refreshed early; hit; 10,000 req/s; Catalog service; single-flight + stale-while-revalidate; all for product 42; one refresh; PostgreSQL; 1 query per minute for 42](../../assets/fig/07-42.webp){ width=1280 height=512 loading=lazy }</figure>
+<figure markdown="span">![10,000 requests per second, all for product 42, reach the catalog service. Redis answers them, because the copy is refreshed before it expires. Only one request at a time refreshes it, so PostgreSQL gets about one query per minute.](../../assets/fig/07-42.webp){ width=1280 height=512 loading=lazy }</figure>
 
 The database sees roughly one query per minute for this product, instead of 10,000 per second. That is the difference between a sale and an outage.
 
@@ -99,7 +99,7 @@ And the cost? 200,000 products at about 4 kilobytes each is under one gigabyte o
 
 Step seven: what if Redis goes down? The catalog service uses a short timeout on every cache call, say 50 milliseconds, so a dead cache does not freeze requests. Then it falls back to the database. The system is slower, but still correct. But here is the trap. 6,000 reads per second suddenly hit a database that was sized for 240.
 
-<figure markdown="span">![Picture: Step 7: What if Redis goes down?. It shows: Short timeout on cache calls; e.g. 50 ms); Redis; Fall back to the database —; unreachable; slower, still correct; timeout 50 ms; But 6,000/s at the database; protect it!; Catalog service; Rate-limit fallback, serve; stale, add the replica; fallback; PostgreSQL](../../assets/fig/07-44.webp){ width=1280 height=549 loading=lazy }</figure>
+<figure markdown="span">![Redis cannot be reached. The catalog service waits only 50 ms, then falls back to PostgreSQL: slower, but still correct. But 6,000 reads per second would overload the database, so limit the fallback, show slightly old data, and use the Redis replica.](../../assets/fig/07-44.webp){ width=1280 height=549 loading=lazy }</figure>
 
 It may collapse, turning a cache failure into a full outage. So the fallback must be protected: limit how many requests may go to the database at once, serve stale data from a small in-process cache, and fail over quickly to the Redis replica. A cache you depend on for capacity is no longer optional.
 

@@ -43,7 +43,7 @@ And pre-signed URLs let a phone upload a photo directly to storage, with a tempo
 
 One of the biggest benefits of the cloud is managed services: rented versions of the building blocks from this book. A managed relational database, like Amazon RDS or Aurora, Google Cloud SQL, or Azure SQL, handles backups, [failover](../../glossary.md#failover){.term} to a standby, patching, and [read replicas](../../glossary.md#read-replica){.term}. Managed caches handle clustering and failover.
 
-<figure markdown="span">![Picture: Managed services: rent the building blocks](../../assets/fig/16-32.webp){ width=1280 height=414 loading=lazy }</figure>
+<div class="slide"><table><thead><tr><th scope="col">Building block (chapter)</th><th scope="col">Managed example</th><th scope="col">What the provider does for you</th></tr></thead><tbody><tr><td>Relational DB (Ch 6)</td><td>RDS / Aurora, Cloud SQL, Azure SQL</td><td>Backups, failover, patching, replicas</td></tr><tr><td>Cache (Ch 7)</td><td>ElastiCache, Memorystore</td><td>Clustering, failover</td></tr><tr><td>Queue / stream (Ch 9)</td><td>SQS, Kinesis, Pub/Sub, MSK</td><td>Durability, scaling</td></tr><tr><td>NoSQL (Ch 6, 11)</td><td>DynamoDB, Firestore, Cosmos DB</td><td>Partitioning, replication</td></tr><tr><td>Search (Ch 22)</td><td>OpenSearch Service</td><td>Cluster management</td></tr></tbody></table></div>
 
 Managed queues and streams, managed NoSQL databases that partition and replicate automatically, and managed search clusters. Each one removes work that once needed specialists, and lets a small team run a system that would have needed a large operations group ten years ago. The price: a higher cost per unit than running it yourself, and some dependence on that provider.
 
@@ -61,7 +61,7 @@ Consider running it yourself when your scale is huge and the markup becomes very
 
 Every action in the cloud, starting a server, reading a file, deleting a database, is an API call that must be authorized. Identity and access management, or IAM, decides who can do what. Applications should not use passwords stored in files. Instead, the chat servers assume a role, called chat app, and automatically receive temporary credentials that expire after a short time.
 
-<figure markdown="span">![Picture: Identity and access management (IAM). It shows: Bucket: chat-media; read + write v; allowed; temporary credentials; Chat app servers; Role: chat-app; assume role: chat-app; policy below; not in policy; Billing DB; denied x](../../assets/fig/16-34.webp){ width=1280 height=614 loading=lazy }</figure>
+<figure markdown="span">![The chat app servers take on a role called chat-app, with temporary credentials. The role may read and write the chat-media bucket. The billing database is not in its policy, so access is denied.](../../assets/fig/16-34.webp){ width=1280 height=614 loading=lazy }</figure>
 
 The role has a policy listing exactly what it may do: read and write objects in the chat media bucket, and nothing else. If an attacker breaks into a chat server, they cannot touch the billing database, because the role simply does not allow it. This is least privilege again.
 

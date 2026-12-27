@@ -50,7 +50,7 @@ Daily snapshots plus point-in-time logs, with a monthly restore test, because un
 
 Data residency: each user has a home region, chosen at sign-up. Ada’s account and data live in Frankfurt; Bruno’s live in São Paulo. Their gateways connect to their home region. But what about a chat between them? Each chat also has a home, here the region of whoever created it, where its messages are stored and ordered.
 
-<figure markdown="span">![Picture: Data residency: each user has a home region. It shows: home; Ada (EU); EU region; Frankfurt; Chat 7’s home; region of its creator; delivery; Bruno (Brazil); LatAm region; Sao Paulo](../../assets/fig/30-40.webp){ width=1280 height=551 loading=lazy }</figure>
+<figure markdown="span">![Relay in several regions. Ada’s home is the EU region in Frankfurt, and Bruno’s home is the Latin America region in São Paulo. Chat 7 lives in the region of the person who created it. Messages for people in another region are delivered across regions.](../../assets/fig/30-40.webp){ width=1280 height=551 loading=lazy }</figure>
 
 Messages to Bruno cross regions for delivery, adding some latency. Where the law requires stricter rules, the policy is written down, reviewed with legal experts, and enforced in code. Cross-region chats are one of the hardest real problems in global messaging.
 

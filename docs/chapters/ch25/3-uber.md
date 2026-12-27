@@ -37,7 +37,7 @@ So nearby can be defined simply: this cell, plus a ring of neighbors, plus anoth
 
 Here’s our hypothesis for matching a ride, built from Chapters 11, 20, and 24. Drivers send positions every few seconds. A location service keeps only the latest position for each driver, and updates an index from cell to available drivers, in memory, partitioned by area.
 
-<figure markdown="span">![Picture: Uber: hypothesis: matching a ride](../../assets/fig/25-34.webp){ width=1280 height=715 loading=lazy }</figure>
+<figure markdown="span">![Finding a driver. Drivers send their GPS position every few seconds to a location service, which updates an index: which available drivers are in each cell of the map. A rider asks for a ride. The dispatch service looks in the cells near the rider, estimates arrival times, and offers the ride to the best driver. If that driver does not accept in time, the next one gets the offer.](../../assets/fig/25-34.webp){ width=1280 height=715 loading=lazy }</figure>
 
 When a rider requests a ride, dispatch looks up drivers in the rider’s cell and the surrounding rings, ranks candidates with an estimated time of arrival model, not straight-line distance, because rivers and one-way streets matter, and offers the ride to the best driver. If they decline or don’t answer in time, it offers it to the next.
 

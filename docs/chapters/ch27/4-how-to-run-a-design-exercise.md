@@ -23,7 +23,7 @@ And six: write the key methods, and walk through edge cases: the lot is full, a 
 
 Before the parking lot, a quick look at our messaging app’s domain model. A user has an ID, a name, and devices. A chat has members and policies, and a post method enforcing its rules. A message has an ID, a [sequence number](../../glossary.md#sequence-number){.term}, a sender, and a body: once sent, it’s effectively a value.
 
-<figure markdown="span">![Picture: Example: the messaging app’s domain model. It shows: has many; User; Chat; Message; id, name, devices; members, policies; post(); id, seq, sender, body (value); Device; Membership; push token, keys; role: admin/member, joined\_at](../../assets/fig/27-36.webp){ width=1280 height=498 loading=lazy }</figure>
+<figure markdown="span">![The objects of a chat app and their relations. A chat has many messages. A user has many devices. A membership joins one user and one chat, with a role, admin or member, and the date of joining. So a user can be in many chats, and a chat can have many users.](../../assets/fig/27-36.webp){ width=1280 height=498 loading=lazy }</figure>
 
 Membership connects users and chats, and carries its own data: the role, admin or member, and when they joined. Modelling the relationship as its own class is a common, useful trick, because relationships often have rules of their own. Devices hold push tokens and encryption keys, from Chapters 19 and 20.
 

@@ -13,7 +13,7 @@ lesson: 2
 
 There are two ways to split data. The first is vertical partitioning: moving different tables, or groups of tables, to different databases. A single database holds users, orders, the catalog, and a huge, write-heavy events table. We split them by function: a users database, an orders database, a catalog database, and a separate database for events.
 
-<figure markdown="span">![Picture: Vertical partitioning: split by function. It shows: Users DB; Orders DB; Events DB; write-heavy; One database; users - orders - catalog - events; Catalog DB](../../assets/fig/11-09.webp){ width=1280 height=515 loading=lazy }</figure>
+<figure markdown="span">![One database with users, orders, catalog and events is split by function into four: a users database, an orders database, a catalog database, and an events database, which gets many writes.](../../assets/fig/11-09.webp){ width=1280 height=515 loading=lazy }</figure>
 
 Each can be sized and tuned for its own workload, and the heavy events traffic no longer slows down checkout. This often mirrors how teams are organized, and it is a natural step toward the microservices of [Chapter 12](../ch12/index.md), where each service owns its own database.
 
@@ -41,7 +41,7 @@ And deleting old data becomes instant: dropping last year’s November partition
 
 The second way is horizontal partitioning, better known as sharding. Instead of splitting different tables, we split the rows of the same table. The users table has 60 million rows. We create three shards, each a separate database with the same schema, and each holding a third of the users.
 
-<figure markdown="span">![Picture: Horizontal partitioning (sharding): split the rows. It shows: Same schema on every shard; Shard 1; users 1-20M; Each row lives on exactly one; shard; Writes, reads, and storage all; spread out; The shard key decides where; a row lives; users table; Shard 2; 60 million rows; users 20M-40M; Shard 3; users 40M-60M](../../assets/fig/11-11.webp){ width=1280 height=575 loading=lazy }</figure>
+<figure markdown="span">![A users table with 60 million rows is split into three shards: users 1 to 20 million, 20 to 40 million, and 40 to 60 million. All shards have the same columns, each row is on exactly one shard, and the shard key decides which one.](../../assets/fig/11-11.webp){ width=1280 height=575 loading=lazy }</figure>
 
 Now writes, reads, and storage are all spread across three machines, and we can keep adding shards as we grow. Every row lives on exactly one shard, and a rule based on a column called the shard key, here the user ID, decides which one. Sharding is the only move on our ladder that scales writes and data size without limit. It is also the most complex, so let’s understand it carefully.
 
@@ -91,7 +91,7 @@ And geographic partitioning, as in [Chapter 10](../ch10/index.md)’s demo, plac
 
 Let’s picture the range partitioning hot spot. User IDs are handed out in increasing order. With range partitioning, every new signup gets an ID larger than all existing ones, so every new write lands on the last range. The first three shards sit idle for writes, while the last one takes everything. The same happens with time-based keys, like timestamps.
 
-<figure markdown="span">![Picture: Why sequential keys create hot spots in range sharding. It shows: Range 0-20M; idle; Range 20M-40M; New signups; ids 80,000,001, 80,000,002 …; Range 40M-60M; Range 60M-co; ALL new writes](../../assets/fig/11-15.webp){ width=939 height=781 loading=lazy }</figure>
+<figure markdown="span">![A hot spot with ranges. Four databases hold the users by number. New signups get numbers above 80 million, so all new writes go to the last database, which is overloaded. The other three have nothing to do.](../../assets/fig/11-15.webp){ width=939 height=781 loading=lazy }</figure>
 
 The solutions: hash the key before range partitioning, losing range scans; or prefix the key with a small hash bucket, spreading sequential keys across shards; or use a time-ordered random ID with enough randomness in the leading bits. When you choose a key, always imagine where tomorrow’s writes will land.
 
@@ -99,7 +99,7 @@ The solutions: hash the key before range partitioning, losing range scans; or pr
 
 Databases built on range partitioning, like CockroachDB, and the Bigtable family, manage ranges automatically. Here, the range A to M has grown to 64 gigabytes, while N to Z holds only eight. When a range passes a size or load threshold, the database splits it at a middle key: A to F, and G to M.
 
-<figure markdown="span">![Picture: Range shards that split automatically. It shows: split; Range A-F; 32 GB; Range A-M; grew to 64 GB; Range G-M; 32 GB › moved to another node; Range N-Z; 8 GB](../../assets/fig/11-16.webp){ width=1219 height=781 loading=lazy }</figure>
+<figure markdown="span">![The range A to M has grown to 64 GB. It is split into A to F and G to M, with 32 GB each, and the second part moves to another node. The range N to Z has only 8 GB and stays as it is.](../../assets/fig/11-16.webp){ width=1219 height=781 loading=lazy }</figure>
 
 One half can then move to a less busy node. Busy ranges keep splitting, quiet ranges can merge back. This gives the benefits of range partitioning, efficient range scans, while automatically dissolving most hot spots, without any human choosing shard boundaries.
 
@@ -107,7 +107,7 @@ One half can then move to a less busy node. Busy ranges keep splitting, quiet ra
 
 Sometimes the shard key is decided by law, not performance. Privacy and data protection laws in several countries require that certain personal data stays within particular borders, a requirement called data residency. So each user’s data is placed in a shard group in their home region, and a directory records each user’s region.
 
-<figure markdown="span">![Picture: Sharding by geography: data residency. It shows: EU shard group; Frankfurt + Paris; Directory; user › home region; Africa shard group; Johannesburg + Lagos; EU users’ personal data stays in the EU](../../assets/fig/11-17.webp){ width=1137 height=679 loading=lazy }</figure>
+<figure markdown="span">![A directory knows the home region of each user. It points to a shard group for the EU, in Frankfurt and Paris, and a shard group for Africa, in Johannesburg and Lagos. So the personal data of EU users stays in the EU.](../../assets/fig/11-17.webp){ width=1137 height=679 loading=lazy }</figure>
 
 European users’ personal data lives only in European data centers, and African users’ in African ones. This is geographic partitioning, combining the directory and geographic strategies we saw earlier. It also gives users low latency, as in [Chapter 10](../ch10/index.md)’s demo.
 

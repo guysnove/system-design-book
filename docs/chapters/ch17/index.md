@@ -15,7 +15,7 @@ A system design is not finished when it is drawn, or even when it is first deplo
 
 Company A releases its software every three months. 200 changes, written by 30 developers, are deployed together, on a Saturday night at two in the morning, by a tired team following a forty-step checklist. Something breaks. Which of the 200 changes caused it? Nobody knows. The team spends nine hours searching, while customers cannot log in.
 
-<figure markdown="span">![Picture: Release night. It shows: Company A: release every 3 months; Something breaks › which of 200 changes? › 9-hour outage; 200 changes at once, Saturday 2 a.m.; Company B: 40 releases a day; Something breaks it’s the last change › undo in 2 min; 1-3 small changes each](../../assets/fig/17-01.webp){ width=1280 height=605 loading=lazy }</figure>
+<figure markdown="span">![Company A releases every 3 months, 200 changes at once. When something breaks, no one knows which change did it, and the site is down for 9 hours. Company B releases 40 times a day, 1 to 3 small changes each. When something breaks, it was the last change, and it is undone in 2 minutes.](../../assets/fig/17-01.webp){ width=1280 height=605 loading=lazy }</figure>
 
 Company B deploys 40 times a day. Each deployment contains one to three small changes, tested automatically, and released gradually. When something breaks, it is almost certainly the change that just went out, and it is undone in two minutes. Surprisingly, deploying more often made company B safer, not riskier.
 

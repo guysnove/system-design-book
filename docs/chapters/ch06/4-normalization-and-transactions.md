@@ -33,7 +33,7 @@ Was that a discount, or a mistake? These problems are called update anomalies. W
 
 Normalization fixes this by splitting the table so that each fact is stored in exactly one place. Customers get their own table: Ada’s email lives in one row, and changing it once changes it everywhere. Products get their own table, with the current price. Orders point to their customer with a foreign key.
 
-<figure markdown="span">![Picture: Normalization: one fact, one place. It shows: customers; orders; products; id - name - email; id - customer\_id - created\_at; id - name - price; order\_items; order\_id product\_id - qty price\_paid](../../assets/fig/06-24.webp){ width=1280 height=454 loading=lazy }</figure>
+<figure markdown="span">![Four tables after normalization. Each order points to one customer. Each row in order_items points to one order and one product, and keeps the quantity and the price paid. So a customer’s email and a product’s name are stored only once.](../../assets/fig/06-24.webp){ width=1280 height=454 loading=lazy }</figure>
 
 And because an order can contain many products, we add an order items table. Notice one subtle, deliberate detail: price paid. The price at the moment of purchase is a different fact from the product’s current price, so it is stored with the order item. Copying it is not duplication. It is history.
 
@@ -55,7 +55,7 @@ Denormalize a specific piece of data when a measured read problem demands it, an
 
 Now, our second hard question. Ada sends 30 dollars to Bayo. That is two changes: subtract 30 from Ada, add 30 to Bayo. What if the server crashes after the first change, but before the second? 30 dollars has vanished from the world.
 
-<figure markdown="span">![Picture: Why transactions? A bank transfer. It shows: move 30; Ada’s account; Bayo’s account; 100 › 70; 50 › 80; Crash between the two updates?](../../assets/fig/06-26.webp){ width=1280 height=361 loading=lazy }</figure>
+<figure markdown="span">![30 moves from Ada’s account, which goes from 100 to 70, to Bayo’s account, which should go from 50 to 80. The second step is crossed out. If the system crashes between the two updates, the money is lost.](../../assets/fig/06-26.webp){ width=1280 height=361 loading=lazy }</figure>
 
 Or what if two transfers from Ada’s account run at the same moment, both see 100 dollars, and both succeed, spending money she does not have? A transaction groups several operations into one unit that either completes entirely, or has no effect at all.
 
@@ -73,7 +73,7 @@ After a crash, it replays the log. That is the answer to our question about the 
 
 How does a database achieve durability without being slow? Let’s look inside. When a transaction changes data, the database first appends a description of the change to the write-ahead log, a file that is only ever added to at the end. Appending is fast, even on slow disks.
 
-<figure markdown="span">![Picture: How a database keeps data safe on disk. It shows: Buffer cache (RAM); pages being changed; 2. change page in memory; 3. flush later; Transaction; Data files; UPDATE balance…; pages, written later; 1. log the change; Write-ahead log; append-only, on disk](../../assets/fig/06-28.webp){ width=1280 height=487 loading=lazy }</figure>
+<figure markdown="span">![How a database survives a crash. First, a transaction writes its change to the write-ahead log on disk. Second, it changes the page in memory. Third, later, the changed pages are written to the data files.](../../assets/fig/06-28.webp){ width=1280 height=487 loading=lazy }</figure>
 
 When the transaction commits, the database makes sure the log record has truly reached the disk. The actual data is organized in fixed-size blocks called pages, kept in a memory area called the buffer cache. The change is applied to the page in memory, which is very fast.
 
@@ -124,7 +124,7 @@ It is the safest, but under heavy contention more transactions are aborted and m
 
 How does isolation work? Often with locks. When a transaction updates a row, it locks that row until it commits, and other transactions wanting to change the same row must wait. Transaction A transfers from Ada to Bayo, and locks Ada’s row first. At the same moment, transaction B transfers from Bayo to Ada, and locks Bayo’s row first.
 
-<figure markdown="span">![Picture: Locks and deadlocks. It shows: lock Ada’s row (transfer Ada › Bayo); lock Bayo’s row (transfer Bayo › Ada); now lock Bayo’s row… wait; now lock Ada’s row… wait; deadlock detected!; abort B — retry it; A proceeds](../../assets/fig/06-31.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A deadlock. Transaction A locks Ada’s row, and transaction B locks Bayo’s row. Then A wants Bayo’s row and must wait, and B wants Ada’s row and must wait. The database notices, stops B so that it can try again later, and A continues.](../../assets/fig/06-31.webp){ width=1280 height=496 loading=lazy }</figure>
 
 Then A needs Bayo’s row, and waits. And B needs Ada’s row, and waits. Each is waiting for the other, forever. This is called a deadlock. Databases detect it, abort one of the transactions with an error, and let the other continue. Two practical lessons. First, application code must be ready to retry a transaction that was aborted.
 

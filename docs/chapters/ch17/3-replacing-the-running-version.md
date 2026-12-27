@@ -31,7 +31,7 @@ Every change must be compatible with its neighbor version, especially database a
 
 In a blue green deployment, there are two complete environments. Blue runs the current version, 1.42, and serves all users. The new version, 1.43, is deployed to green, which is idle. The team tests green thoroughly, with real infrastructure, while users notice nothing. Then the router switches all traffic from blue to green, at once.
 
-<figure markdown="span">![Picture: Blue-green deployment. It shows: Blue: v1.42; live; 100%; Users; Router; Shared database; Green: v1.43; deployed, tested, idle](../../assets/fig/17-25.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Blue-green deployment. The router sends 100% of users to blue, version 1.42. Green, version 1.43, is installed and tested, but gets 0%. Both use the same database. To release, the router switches to green. To go back, it switches to blue.](../../assets/fig/17-25.webp){ width=1280 height=496 loading=lazy }</figure>
 
 If anything goes wrong, switch back to blue in seconds, because blue is still running, untouched. When green is proven, blue becomes the idle environment for the next release. The costs: double capacity during the switch, and the shared database must work with both versions. More on that soon.
 
@@ -39,7 +39,7 @@ If anything goes wrong, switch back to blue in seconds, because blue is still ru
 
 A canary release is named after the canaries miners once carried underground: if dangerous gas was present, the small bird showed it first, warning the miners in time. Here, the new version receives a small slice of real traffic, say 5%, while the stable version handles the rest.
 
-<figure markdown="span">![Picture: Canary release. It shows: v1.42 (stable); 95% of traffic; Users; Router; Compare metrics; errors - latency; v1.43 (canary); 5% of traffic](../../assets/fig/17-26.webp){ width=1280 height=494 loading=lazy }</figure>
+<figure markdown="span">![Canary release. The router sends 95% of users to the stable version 1.42, and 5% to the new version 1.43. The errors and the speed of both versions are compared.](../../assets/fig/17-26.webp){ width=1280 height=494 loading=lazy }</figure>
 
 The system compares the canary’s metrics with the stable version’s: error rate, latency, and business signals like messages sent. If the canary is healthy, its share grows: 5%, then 25, then 50, then 100. If it looks worse, traffic to it drops to zero, and only 5% of users were briefly affected.
 
@@ -49,7 +49,7 @@ Canary releases test with real users and real data, which no staging environment
 
 An even more cautious technique is shadow traffic, sometimes called a dark launch. The router sends every request to the stable version, which answers users as usual, and also sends a copy to the new version, whose answers are thrown away. A comparison tool checks whether the new version gives the same results, with no extra errors or latency.
 
-<figure markdown="span">![Picture: Shadow traffic: testing with real requests, invisibly. It shows: v1.42; answers users; real; Users; Router; Compare; results - errors - latency; copy; v1.43 (shadow); answers thrown away](../../assets/fig/17-27.webp){ width=1280 height=497 loading=lazy }</figure>
+<figure markdown="span">![Shadow traffic. Users get their answers from version 1.42. The router also sends a copy of each request to version 1.43, and its answers are thrown away. The results, errors and speed of both are compared.](../../assets/fig/17-27.webp){ width=1280 height=497 loading=lazy }</figure>
 
 Users are never affected. It is ideal for risky rewrites, like a new search engine. The catch: requests that change data, like sending a message, must not be executed twice, so shadowing works best for read-only requests.
 

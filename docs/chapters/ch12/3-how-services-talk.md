@@ -49,7 +49,7 @@ Design APIs to be chunky: provide batch endpoints, such as get products with a l
 
 Clients should not need to know about 20 services. As in [Chapter 5](../ch05/index.md), an [API gateway](../../glossary.md#api-gateway){.term} gives them one front door. It checks authentication once, applies rate limits, and routes each path to the right service.
 
-<figure markdown="span">![Picture: The API gateway in a microservice system. It shows: Catalog; GET /v1/product-page/42; API GATEWAY; Mobile app; API gateway; Reviews; auth - rate limits - routing - aggregation; Inventory](../../assets/fig/12-25.webp){ width=1280 height=565 loading=lazy }</figure>
+<figure markdown="span">![A mobile app sends one request for product page 42 to the API gateway. The gateway asks the catalog, reviews and inventory services, and combines the answers. It also checks who is asking, and limits the number of requests.](../../assets/fig/12-25.webp){ width=1280 height=565 loading=lazy }</figure>
 
 It can also aggregate: one request for a product page fans out to catalog, reviews, and inventory, in parallel, and returns a single combined response, saving the mobile app several round trips over a slow network. Larger organizations often use the backend for frontend pattern from [Chapter 5](../ch05/index.md): one gateway layer per kind of client.
 
@@ -59,13 +59,13 @@ The warning: keep business logic out of the gateway. A gateway full of business 
 
 Inside the system, services find each other through service discovery, exactly as described in [Chapter 10](../ch10/index.md). Each instance registers itself, and callers look up healthy instances by service name, through internal DNS or a registry, often handled automatically by the platform, such as Kubernetes. With dozens of services, each [autoscaling](../../glossary.md#autoscaling){.term}, nobody could maintain lists of addresses by hand.
 
-<figure markdown="span">![Picture: Service discovery between services. It shows: Discovery (DNS or registry); payments › 6 healthy instances; where is payments?; Payments #1; call; Orders; Payments #2](../../assets/fig/12-26.webp){ width=1280 height=458 loading=lazy }</figure>
+<figure markdown="span">![Orders asks the discovery system, DNS or a registry, where payments is. It learns that there are 6 healthy instances, and calls one of them directly.](../../assets/fig/12-26.webp){ width=1280 height=458 loading=lazy }</figure>
 
 ### Service meshes: networking as infrastructure { #s27 data-t=1405 }
 
 Timeouts, retries, circuit breakers, encryption, and tracing are needed in every service. Instead of building them into each service’s code, many organizations use a service mesh. Each service instance gets a small sidecar proxy, often Envoy, running beside it.
 
-<figure markdown="span">![Picture: Service meshes: networking as infrastructure. It shows: Mesh control plane; policies for all sidecars; Orders; Payments; config; localhost; encrypted, traced; Sidecar proxy; MTLS - retries - metrics](../../assets/fig/12-27.webp){ width=1280 height=540 loading=lazy }</figure>
+<figure markdown="span">![A service mesh. Orders does not call payments directly. It talks to its own small proxy, a sidecar, which sends the call, encrypted and traced, to the sidecar next to payments, and that one passes it on. A control plane gives all sidecars their rules.](../../assets/fig/12-27.webp){ width=1280 height=540 loading=lazy }</figure>
 
 The service sends its calls to its local sidecar, which handles discovery, mutual TLS encryption, retries, timeouts, and metrics, and forwards to the destination’s sidecar. A central control plane configures all the sidecars with policies, such as: payments calls time out after four seconds. Istio and Linkerd are well-known meshes. The benefit is consistency across every service and language.
 
@@ -75,7 +75,7 @@ The cost is another complex layer to run, extra latency for each hop, and more t
 
 With a database per service, placing an order is no longer one transaction. It is a saga, from [Chapter 11](../ch11/index.md). The orders service creates a pending order and an outbox event in one local transaction. Inventory reserves stock and replies.
 
-<figure markdown="span">![Picture: Business transactions across services: sagas. It shows: create order: PENDING (local tx + outbox); OrderCreated › reserve; StockReserved; charge; PaymentFailed; compensate: release stock; order: CANCELLED](../../assets/fig/12-28.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A saga between services. Orders creates a pending order, and asks inventory to reserve stock, which works. It asks payments to charge, which fails. So orders asks inventory to release the stock, and marks the order as cancelled.](../../assets/fig/12-28.webp){ width=1280 height=496 loading=lazy }</figure>
 
 Orders asks payments to charge, and here payment fails, so orders runs the compensation: inventory releases the stock, and the order is cancelled. Every saga step must be safe to repeat, or idempotent. But not every step can be undone, so plan three kinds of steps:
 

@@ -15,7 +15,7 @@ Spam filters, recommendations, fraud detection, translation, and chat assistants
 
 A data scientist trains a spam detection model for our messaging app. In her notebook, on last year’s data, it is 98% accurate. Everyone celebrates. Three months after launch, users complain: spam is everywhere, and some normal messages are being hidden. What happened? Three things. Spammers changed their wording, so the world no longer looked like the training data.
 
-<figure markdown="span">![Picture: The model that was perfect in the notebook. It shows: deploy; Notebook; Production; Users; spam model: 98% accurate; 3 months later; spam everywhere!’; Spammers changed their wording - features differed in production - nobody was watching](../../assets/fig/24-01.webp){ width=1280 height=482 loading=lazy }</figure>
+<figure markdown="span">![A spam model was 98% accurate in the notebook. It was put into production. 3 months later users complain about spam everywhere. The spammers changed their words, the features were different in production, and nobody was watching.](../../assets/fig/24-01.webp){ width=1280 height=482 loading=lazy }</figure>
 
 In production, one feature was computed slightly differently than in the notebook. And nobody was measuring the model’s quality after launch, so the decline went unnoticed for weeks. The model itself was fine. The system around it was missing.
 

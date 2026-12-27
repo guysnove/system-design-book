@@ -13,7 +13,7 @@ lesson: 1
 
 A quick recap from the last two chapters. A client starts a conversation by sending a request. A server waits, listens, and sends back a response. One server answers many clients. And remember, these are roles, not kinds of machine. When our server asks the database for data, it is acting as the database’s client.
 
-<figure markdown="span">![Picture: Clients and servers: a quick recap. It shows: Client starts the conversation; Server waits and answers; many clients; Roles, not machines: the; Browser; server is the database’s client; request; query; Server; Database; listens - answers; Mobile app](../../assets/fig/03-03.webp){ width=1280 height=419 loading=lazy }</figure>
+<figure markdown="span">![A browser and a mobile app send requests to a server, and the server sends a query to the database. So client and server are roles, not machines: here the server is itself the client of the database.](../../assets/fig/03-03.webp){ width=1280 height=419 loading=lazy }</figure>
 
 This pattern, where one side requests and the other responds, is called the client-server model, and nearly every application you use is built on it. This chapter’s question is not whether to use it, but how to arrange the pieces on the server side.
 
@@ -41,7 +41,7 @@ Here is the useful insight for system design: if the backend exposes a clean JSO
 
 An everyday picture helps. Think of a bank. The customer talks to a teller at a window. That window is the frontend: friendly, visible, and limited. Behind the teller is the back office, which applies the rules: is there enough money, is this person who they claim to be? And behind that is the vault and the ledgers, where the money and the records actually live.
 
-<figure markdown="span">![Picture: An analogy: the bank. It shows: Teller window; Back office; Vault & ledgers; frontend; rules - approvals; records; Customer](../../assets/fig/03-06.webp){ width=1280 height=409 loading=lazy }</figure>
+<figure markdown="span">![A bank as three parts. The customer talks to the teller window, which is the frontend. The teller passes work to the back office, which has the rules and approvals. Only the back office reaches the vault and ledgers. Customers never walk into the vault.](../../assets/fig/03-06.webp){ width=1280 height=409 loading=lazy }</figure>
 
 The key rule: customers never walk into the vault. Every request goes through the window and the back office. This is exactly the idea behind three-tier architecture, which we will meet in a moment. Where does the analogy break? A bank has a few windows. A web application may handle thousands of requests per second, and can add more windows in seconds.
 
@@ -49,7 +49,7 @@ The key rule: customers never walk into the vault. Every request goes through th
 
 Inside the backend, there are often two different kinds of server program. A web server, such as Nginx or Apache, is specialized software that is extremely good at handling HTTP connections: accepting thousands of them, handling [TLS](../../glossary.md#tls){.term} encryption, and sending files quickly.
 
-<figure markdown="span">![Picture: Web servers vs application servers. It shows: HTTPS; Browser; Web server; Application server; your Python / Java code; e.g. Nginx; static/; SQL; Static files; Database; images - JS](../../assets/fig/03-07.webp){ width=1280 height=415 loading=lazy }</figure>
+<figure markdown="span">![A browser sends HTTPS requests to a web server such as Nginx. Paths that start with /static/ go to stored files: images, CSS and JavaScript. Paths that start with /api/ go to the application server with your code, which uses SQL to read the database.](../../assets/fig/03-07.webp){ width=1280 height=415 loading=lazy }</figure>
 
 Many requests are for static files, things that are the same for every user, like images, style sheets, and JavaScript files. The web server sends those directly from disk, without running any of your code. Requests that need real work, like show my cart, are passed on to an application server.
 

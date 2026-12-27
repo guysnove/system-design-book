@@ -23,7 +23,7 @@ UUID version 7, standardized in 2024, puts a timestamp first, so it’s sortable
 
 Range allocation in detail. Order server one atomically advances a counter in a range table by a thousand, receiving IDs 1 million and one to 1,001,000. Server two does the same, and gets the next thousand. Each server then hands out IDs from memory, with no network calls, until its range runs out.
 
-<figure markdown="span">![Picture: Range allocation, step by step. It shows: UPDATE next = next + 1000 RETURNING ~ 1,000,001-1,001,000; same › 1,001,001-1,002,000; hand out IDs from memory, no network calls; crash › unused IDs in its range are skipped (gaps); on restart: grab a new range](../../assets/fig/26-34.webp){ width=1280 height=389 loading=lazy }</figure>
+<figure markdown="span">![Handing out ranges of IDs. Order server 1 takes 1,000 numbers from a range table: 1,000,001 to 1,001,000. Order server 2 takes the next 1,000. Then each server gives out its IDs from memory, without network calls. If a server crashes, its unused numbers are skipped, and it takes a new range when it starts again.](../../assets/fig/26-34.webp){ width=1280 height=389 loading=lazy }</figure>
 
 If a server crashes, the unused IDs in its range are simply skipped, leaving gaps, which is fine unless you need gap-free numbers, like some invoice laws require. On restart, it grabs a fresh range. One database call per thousand IDs removes the bottleneck.
 
@@ -39,7 +39,7 @@ It’s 128 bits instead of 64, but many databases have a native UUID type, and l
 
 Here’s the Snowflake-style layout. The first bit is zero, keeping the number positive. The next 41 bits hold milliseconds since a custom starting date, called the epoch. Ten bits hold a machine number, up to 1,024 machines. And 12 bits hold a [sequence number](../../glossary.md#sequence-number){.term}, counting up to 4,096 IDs within the same millisecond on the same machine.
 
-<figure markdown="span">![Picture: Snowflake-style layout (64 bits). It shows: 1 bit; 41 bits: milliseconds; 10 bits: machine; 12 bits: sequence; sign = 0; since a custom epoch; 0-1,023; 0-4,095 per ms; 69.7 years of time - 1,024 machines - 4,096 IDs/ms each](../../assets/fig/26-36.webp){ width=1280 height=325 loading=lazy }</figure>
+<figure markdown="span">![The parts of a 64-bit Snowflake ID, from left to right: 1 bit that is always 0; 41 bits for the time in milliseconds; 10 bits for the machine, 0 to 1,023; and 12 bits for a counter, 0 to 4,095 in each millisecond. That is enough for about 69.7 years.](../../assets/fig/26-36.webp){ width=1280 height=325 loading=lazy }</figure>
 
 41 bits of milliseconds last about 69.7 years from the epoch. Because the time comes first, sorting IDs sorts them by creation time.
 

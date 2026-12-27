@@ -87,7 +87,7 @@ The database can jump straight to that position using an index, so it is fast at
 
 Here is the fix for retrying posts, used by many payment APIs. The client generates a unique random value, called an idempotency key, and sends it in a header with the post. The server creates the order, and remembers the key alongside it. Suppose the reply is lost on the way back. The app times out.
 
-<figure markdown="span">![Picture: Making POST safe to retry: idempotency keys. It shows: POST /orders Idempotency-Key:; create order 7731, remember key 5fic; 201 Created (reply lost!); timeout › retry with SAME key; key 5fic seen › order 7731; 201 Created — same order 7731, not a new one](../../assets/fig/05-21.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A safe retry. The mobile app sends an order with a key, 5f1c. The order API creates order 7731 and remembers the key, but its reply gets lost. The app waits too long and sends the order again with the same key. The API finds the key and answers with the same order 7731, not a new one.](../../assets/fig/05-21.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The app retries, with the same key. The server sees it already processed that key, and instead of creating a second order, returns the original result. Now the post behaves idempotently: sending it twice has the same effect as sending it once. This one technique prevents double orders and double charges, and it is a requirement in any API that moves money. [Chapter 9](../ch09/index.md) generalizes it.
 

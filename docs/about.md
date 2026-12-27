@@ -5,7 +5,7 @@ hide: [navigation]
 
 # About this book
 
-This book goes with the 30-chapter video course "System Design: From Zero to Advanced" by Guysnove. The text comes from the spoken lessons, and the pictures are the slides from the videos. Slides with words or code are shown as real text, so you can search them and copy them. Diagrams are still pictures. The simulations, questions, learning graph and glossary were made for the book.
+This book goes with the 30-chapter video course "System Design: From Zero to Advanced" by Guysnove. The text comes from the spoken lessons, and the pictures are the slides from the videos. Slides with words or code are shown as real text, so you can search them and copy them. Each diagram has a description in words for people who use a screen reader. AI (Claude) wrote these descriptions. The simulations, questions, learning graph and glossary were made for the book.
 
 The course and this book were made with the help of AI (Claude). If you find a mistake, please report it on the book's GitHub page.
 

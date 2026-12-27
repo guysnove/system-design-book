@@ -13,7 +13,7 @@ lesson: 4
 
 Search architecture starts with a key principle: the database is the source of truth, and the search index is a derived copy, optimized for searching. How do we keep them in sync? Change data capture reads the database’s change log, so every new, edited, or deleted lesson becomes an event on a stream.
 
-<figure markdown="span">![Picture: Keeping the index in sync with the database. It shows: Indexer; analyze, enrich; change log; TOPIC; upsert; Lessons DB; Change data capture; Change events; source of truth; Search cluster; derived copy](../../assets/fig/22-22.webp){ width=1280 height=548 loading=lazy }</figure>
+<figure markdown="span">![Keeping the search index up to date. The lessons database is the source of truth. Its log of changes is read and published as events. An indexer takes the events, prepares the text, and updates the search cluster, which is only a copy.](../../assets/fig/22-22.webp){ width=1280 height=548 loading=lazy }</figure>
 
 An indexer consumes the events, analyzes the text, enriches documents with extra fields, like completion counts or the instructor’s name, and upserts them into the search cluster. Because the index is derived, it can always be rebuilt from scratch, by replaying the source, just like the read models of [CQRS](../../glossary.md#cqrs){.term} in [Chapter 15](../ch15/index.md).
 
@@ -23,7 +23,7 @@ Avoid having the application write to both the database and the index directly; 
 
 When the index grows too big, or the query rate too high, for one machine, we partition it, as in [Chapter 11](../ch11/index.md). Each shard holds a slice of the documents, with its own inverted index, and has replicas, as in [Chapter 10](../ch10/index.md), for availability and extra read capacity. A query arrives at a coordinator node, which sends it to every shard.
 
-<figure markdown="span">![Picture: Scaling search: shards, replicas, scatter-gather. It shows: Shard 1 (+replica); docs 1/3; Coordinator node; Each shard returns its top 10 › coordinator merges › global top 10; Shard 2 (+replica); receives the query; docs 2/3; Shard 3 (+replica); docs 3/3](../../assets/fig/22-23.webp){ width=1280 height=603 loading=lazy }</figure>
+<figure markdown="span">![A search over three shards. The coordinator sends the query to all three. Each shard has one third of the documents and a replica, and returns its own top 10. The coordinator combines them into the final top 10.](../../assets/fig/22-23.webp){ width=1280 height=603 loading=lazy }</figure>
 
 This is called scatter. Each shard finds its own top ten, and the coordinator merges them into the global top ten. This is gather. The slowest shard decides the query’s latency, the tail latency problem from [Chapter 4](../ch04/index.md), so shards should be balanced, and replicas let the coordinator pick a fast copy. More shards spread data; more replicas spread queries.
 
@@ -49,7 +49,7 @@ In the background, small segments are merged into bigger ones, much like the com
 
 Changing text analysis, like adding stemming, requires rebuilding the index, because existing terms were stored the old way. The safe technique is an alias: the API always queries the name lessons, which points to the real index, lessons version 1. In the background, we build lessons version 2 with the new analyzer, replaying the source data, and catching up with recent changes.
 
-<figure markdown="span">![Picture: Changing the index safely: reindex behind an alias. It shows: lessons\_v1; old analyzer; Search API; Alias: lessons; queries; atomic switch; lessons\_v2; new analyzer, built in background](../../assets/fig/22-26.webp){ width=1280 height=630 loading=lazy }</figure>
+<figure markdown="span">![Changing an index without stopping. The search API always asks for the name lessons. This name is an alias. Before, it points to lessons_v1. A new index, lessons_v2, is built in the background. Then the alias is switched to it in one step.](../../assets/fig/22-26.webp){ width=1280 height=630 loading=lazy }</figure>
 
 We test it, then switch the alias atomically. Queries move instantly, with no downtime, and if quality drops, we switch back. It’s the blue green deployment of [Chapter 17](../ch17/index.md), applied to an index.
 

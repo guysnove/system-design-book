@@ -45,7 +45,7 @@ So session stores usually run with replicas, and teams decide consciously whethe
 
 The other classic cache server is Memcached, which predates Redis. It does one thing: store strings by key, in memory, very efficiently, across many threads. It has no persistence and no built-in replication. When all you need is a simple, fast cache, it is excellent, and some of the largest websites have used it at enormous scale.
 
-<figure markdown="span">![Picture: Redis vs Memcached. It shows: Memcached; Redis; Simple, very fast key-value cache; In-memory data-structure server; Strings only; Strings, hashes, lists, sets, sorted sets.; Multi-threaded; very efficient; Optional persistence and replication; No persistence, no replication built in; e Atomic operations, scripts, pub/sub; Great when you only need a cache; Cache + sessions + counters + queues](../../assets/fig/07-14.webp){ width=1280 height=547 loading=lazy }</figure>
+<div class="slide sides"><div><b>Memcached</b><small>Simple, very fast key-value cache</small><ul><li>Strings only</li><li>Multi-threaded; very efficient</li><li>No persistence, no replication built in</li><li>Great when you only need a cache</li></ul></div><div><b>Redis</b><small>In-memory data-structure server</small><ul><li>Strings, hashes, lists, sets, sorted sets…</li><li>Optional persistence and replication</li><li>Atomic operations, scripts, pub/sub</li><li>Cache + sessions + counters + queues</li></ul></div></div>
 
 Redis offers rich data structures, optional persistence, replication, and atomic operations, so one tool can serve as cache, session store, counter, and lightweight queue. The [trade-off](../../glossary.md#tradeoff){.term} is a little more complexity. For most new projects, teams choose Redis or a compatible alternative, because of its flexibility. Both teach the same caching principles.
 
@@ -73,7 +73,7 @@ A bare number collides with other data. Forgetting the sort or page parameter re
 
 How do the application, the cache, and the database work together? There are four standard patterns. The most common is cache-aside, also called lazy loading. The application itself is in charge. First, it asks the cache. On a miss, it queries the database. Then the application writes the result into the cache with an expiry time, and returns it.
 
-<figure markdown="span">![Picture: Pattern 1: cache-aside (lazy loading). It shows: GET product:42; nil) — miss; SELECT … WHERE id = 42; row; SET product:42 … EX 60; return the product; next request: GET product:42 › hit](../../assets/fig/07-16.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Cache-aside. The application asks Redis for product 42, and it is a miss. It reads the row from the database, saves a copy in Redis for 60 seconds, and returns the product. The next request for product 42 is a hit.](../../assets/fig/07-16.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The next request finds it in the cache. Cache-aside is popular because it is simple, and the cache only ever holds data that someone actually asked for. If the cache server fails, the application can still go to the database, just more slowly. The costs: the first request for each item is slow, and the application code must manage the cache explicitly. And as we will see, keeping it fresh needs care.
 
@@ -114,7 +114,7 @@ In a real system, the cache would be Redis on another machine, so a hit would ta
 
 Pattern two, read-through, moves the responsibility. The application only ever talks to the cache. On a miss, the cache itself loads the data from the database, stores it, and returns it. The application code becomes simpler, because it never sees a miss.
 
-<figure markdown="span">![Picture: Pattern 2: read-through. It shows: get product 42; on miss: load; Application; Cache layer; loads on a miss; Database; only talks to the cache](../../assets/fig/07-18.webp){ width=1280 height=170 loading=lazy }</figure>
+<figure markdown="span">![Read-through. The application talks only to the cache layer. When something is missing, the cache layer itself loads it from the database.](../../assets/fig/07-18.webp){ width=1280 height=170 loading=lazy }</figure>
 
 This requires a cache that knows how to reach the database, through a loader function or a caching library, or a managed service that supports it. Read-through and cache-aside behave the same from the outside. The difference is who writes the loading code. Read-through keeps caching logic in one place, while cache-aside keeps the cache simple and the application in control.
 
@@ -132,7 +132,7 @@ So never use write-behind for data you cannot afford to lose, like payments or m
 
 Here is write-behind used well. A popular video gets 50,000 views per minute. Writing each view to the database would be 50,000 writes. Instead, each view does a single atomic increment in Redis, which takes microseconds. Every 60 seconds, a worker atomically reads and resets the counter, and adds the total to the database in one update. 50,000 writes become one.
 
-<figure markdown="span">![Picture: Write-behind in practice: counting views. It shows: view video 77 (x50,000/min); INCR views:77; every 60 s: GETSET views:77 0 › 50,000; UPDATE videos SET views = views + 50000 WHERE id = 77; 1 write instead of 50,000; if Redis crashes: up to 60 s of views lost — acceptable here](../../assets/fig/07-20.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Counting views with fewer writes. Viewers watch video 77, 50,000 times a minute, and each time the app adds one to a counter in Redis. Every 60 seconds a worker takes the number, 50,000, and adds it to the database in a single write. If Redis crashes, up to 60 seconds of views are lost, which is acceptable here.](../../assets/fig/07-20.webp){ width=1280 height=444 loading=lazy }</figure>
 
 The accepted risk: if Redis crashes, up to a minute of view counts is lost. For view counts, that is perfectly acceptable. For orders or payments, it never is. Write-behind is a tool for high-volume data where approximate is good enough.
 

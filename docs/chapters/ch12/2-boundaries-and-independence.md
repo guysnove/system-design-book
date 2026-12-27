@@ -23,7 +23,7 @@ Two words describe the goal. High cohesion: things that change together live tog
 
 A powerful idea for finding boundaries comes from domain-driven design, which [Chapter 15](../ch15/index.md) explores: the bounded context. Notice how the word product means something different to each part of the business. To the catalog, a product is a name, photos, and a description. To inventory, it is stock levels in each warehouse. To shipping, it is weight, size, and hazard class.
 
-<figure markdown="span">![Picture: Bounded contexts: one word, different meanings. It shows: Catalog context; Inventory context; Product = name, photos, description; Product = stock per warehouse; Shipping context; Billing context; Product = weight, size, hazard class; Product = price, tax category](../../assets/fig/12-12.webp){ width=1280 height=566 loading=lazy }</figure>
+<figure markdown="span">![The word product means different things in four contexts. In the catalog: name, photos and description. In inventory: stock per warehouse. In shipping: weight, size and hazard class. In billing: price and tax category.](../../assets/fig/12-12.webp){ width=1280 height=566 loading=lazy }</figure>
 
 To billing, it is price and tax category. A monolith often has one giant product table trying to serve everyone, which every team must change. Bounded contexts say: let each context have its own model of product, containing only what it needs, linked by a shared product ID. Each context is a natural candidate for a service.
 
@@ -43,7 +43,7 @@ And the reverse test: if two services always change together and deploy together
 
 The first promise of microservices is independent deployment. The catalog team has its own repository and pipeline. It can test and release its service many times a day, here 14 times, without waiting for anyone. The payments team releases carefully, once a week, with extra review, as befits code that moves money.
 
-<figure markdown="span">![Picture: Independent deployment. It shows: deploy; Catalog pipeline; Catalog v58; build - test - deploy; deployed 14 times today; Payments pipeline; Payments v23; deployed once this week](../../assets/fig/12-14.webp){ width=1261 height=716 loading=lazy }</figure>
+<figure markdown="span">![Two services with their own pipelines to build, test and deploy. The catalog is at version 58 and was deployed 14 times today. Payments is at version 23 and was deployed once this week. Neither waits for the other.](../../assets/fig/12-14.webp){ width=1261 height=716 loading=lazy }</figure>
 
 Neither team waits for the other, and a bad catalog release cannot roll back a payments fix. But this promise only holds if contracts are respected. If a catalog release changes its API in a breaking way, the services that call it break.
 
@@ -97,7 +97,7 @@ Business logic creeping into the gateway: keep it thin, focused on routing, secu
 
 The orders service needs product names and prices, which belong to the catalog. Option one: call the catalog’s API whenever needed. Always fresh, but every order now depends on the catalog being up and fast. Option two: the catalog publishes product updated events, and orders keeps its own local, read-only copy of just the fields it needs.
 
-<figure markdown="span">![Picture: How services get data they don’t own. It shows: option 1: call API when needed; Orders; Catalog; owns product data; needs product name + price; option 2: changes; keep a local copy; Events: ProductUpdated; Orders’ local copy; id - name - price (read-only)](../../assets/fig/12-19.webp){ width=1280 height=545 loading=lazy }</figure>
+<figure markdown="span">![Orders needs the product name and price, which the catalog service owns. Option 1: call the catalog API when needed. Option 2: the catalog publishes changes as events, and orders keeps its own read-only copy.](../../assets/fig/12-19.webp){ width=1280 height=545 loading=lazy }</figure>
 
 Orders keeps working even if the catalog is down, at the cost of the copy being slightly behind, [eventual consistency](../../glossary.md#eventual-consistency){.term} from [Chapter 10](../ch10/index.md). And remember the lesson from [Chapter 6](../ch06/index.md): the price actually charged is copied into the order at the moment of purchase, because that is history, not duplication.
 

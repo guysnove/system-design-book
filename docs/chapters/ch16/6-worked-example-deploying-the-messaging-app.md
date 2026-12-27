@@ -21,7 +21,7 @@ Personal data of European users must stay in the European Union. And a budget un
 
 Step one: the architecture, in the Frankfurt region to satisfy the data protection requirement. Users’ API requests go to a load balancer, spread across public subnets in three zones. Behind it, the chat API runs as containers on a managed container service, in private subnets across three zones, with autoscaling. Sessions and online presence live in a managed Redis cache.
 
-<figure markdown="span">![Picture: Step 1: The architecture in one region. It shows: ploaded; Resize functions; Object storage; serverless; CDN; media, EU region; photos, videos; Users (EU); Redis; sessions, presence; Load balancer; Chat API containers; Queue; public subnets, 3 zones; private, 3 zones, autoscaled; push notifications; Postgres (managed); multi-AZ](../../assets/fig/16-49.webp){ width=1280 height=581 loading=lazy }</figure>
+<figure markdown="span">![The chat app in the cloud. Users in the EU get photos and videos from a CDN, which gets missing files from object storage. When a file is uploaded there, resize functions run. All other requests go to a load balancer over three zones, then to the chat containers. They use Redis, a managed Postgres in several zones, and a queue for push notifications.](../../assets/fig/16-49.webp){ width=1280 height=581 loading=lazy }</figure>
 
 Messages live in a managed Postgres database, with multi AZ enabled, so a synchronous standby waits in another zone. Photos and videos go to object storage in the same region, served to users through a content delivery network. Uploads trigger serverless resize functions. And push notifications are sent through a managed queue. Each choice is managed, so a small team can run it.
 
@@ -45,7 +45,7 @@ At night, 1,000 requests per second need one, but we keep a minimum of three, on
 
 Step three: uploading a photo, the cloud way. The phone tells the chat API it wants to upload a three megabyte photo. The API returns a pre-signed URL, valid for five minutes, for one specific key. The phone uploads the photo directly to object storage. The photo never passes through our containers, saving their bandwidth and CPU.
 
-<figure markdown="span">![Picture: Step 3: Uploading a photo the cloud way. It shows: want to upload a 3 MB photo; pre-signed URL (valid 5 min, this key only); PUT photo directly; event: object created; save 3 sizes + strip location data; send message with photo key](../../assets/fig/16-52.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Uploading a photo directly. The phone tells the chat API that it wants to upload 3 MB. The API gives it a special address that works for 5 minutes. The phone sends the photo straight to object storage. That starts a resize function, which saves 3 sizes and removes the location data. Then the phone sends the message with the key of the photo.](../../assets/fig/16-52.webp){ width=1280 height=444 loading=lazy }</figure>
 
 Storage emits an object created event, which triggers the resize function. It saves three sizes, and strips location data for privacy, as in [Chapter 15](../ch15/index.md)’s pipeline. Then the phone sends the chat message, containing just the photo’s key. Downloads later come from the content delivery network, not from our servers.
 

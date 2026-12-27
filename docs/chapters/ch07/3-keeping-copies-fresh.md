@@ -85,7 +85,7 @@ Most systems combine these: delete on write for speed of freshness, plus a TTL a
 
 Even delete on write has a subtle trap. Watch two requests interleave. A reader misses the cache, and reads the price from the database: 25 dollars. But before it writes that to the cache, it pauses, maybe for a garbage collection. Meanwhile, a writer updates the price to 20 dollars, and deletes the cache key. So far, so good.
 
-<figure markdown="span">![Picture: A consistency trap: the stale-write race. It shows: GET product:42 › miss; read price = $25 (old); UPDATE price = $20; DEL product:42; SET product:42 = $25 stale!; wrong price served until TTL expires](../../assets/fig/07-25.webp){ width=1280 height=445 loading=lazy }</figure>
+<figure markdown="span">![A race that leaves an old price in the cache. A reader misses in the cache and reads the old price, 25 dollars, from the database. Then a writer changes the price to 20 and deletes the cached copy. After that, the reader saves its old 25 in the cache. The wrong price is shown until the copy expires.](../../assets/fig/07-25.webp){ width=1280 height=445 loading=lazy }</figure>
 
 Now the reader wakes up, and writes its old value, 25 dollars, into the cache. The cache now holds a stale price, and will serve it until the TTL expires. This is why a TTL is essential even when you invalidate: it limits how long any mistake can last.
 

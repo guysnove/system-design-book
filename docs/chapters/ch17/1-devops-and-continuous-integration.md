@@ -15,7 +15,7 @@ lesson: 1
 
 Traditionally, two separate groups looked after software. Developers wrote it, and were rewarded for shipping features fast. Operations ran it, and were rewarded for keeping things stable. Their goals pulled in opposite directions. Developers would throw finished code over the wall to operations, who had to run something they didn’t understand, often at night. When it broke, each side blamed the other.
 
-<figure markdown="span">![Picture: The wall of confusion. It shows: it over the; code to deploy; Developers; Operations; goal: ship features fast; goal: keep things stable; Different goals › blame, slow releases, fragile systems](../../assets/fig/17-04.webp){ width=1280 height=522 loading=lazy }</figure>
+<figure markdown="span">![Developers want to ship features fast. Operations wants to keep things stable. The developers throw their code over the wall to be deployed. Different goals lead to blame, slow releases and fragile systems.](../../assets/fig/17-04.webp){ width=1280 height=522 loading=lazy }</figure>
 
 Releases became slow, rare, and scary. This is sometimes called the wall of confusion.
 
@@ -51,7 +51,7 @@ This is the same idea as the [error budget](../../glossary.md#error-budget){.ter
 
 The first practice is continuous integration, or CI. Developers merge their work into a shared main branch frequently, at least daily, in small pieces. The opposite, where each developer works alone for weeks, ends in a painful merge where everyone’s changes conflict, sometimes called merge hell. Every change triggers a CI server, which automatically builds the code and runs the tests.
 
-<figure markdown="span">![Picture: Continuous integration (CI). It shows: Developer 1; small change; trigger; Shared main branch; CI server; Git; build + test every change; Developer 2; min / x red › fix now](../../assets/fig/17-08.webp){ width=1280 height=501 loading=lazy }</figure>
+<figure markdown="span">![Continuous integration. Two developers often send small changes to one shared main branch in Git. Each change starts the CI server, which builds and tests it. Green after 8 minutes means good. Red means fix it now.](../../assets/fig/17-08.webp){ width=1280 height=501 loading=lazy }</figure>
 
 In a few minutes, the change is marked green, meaning it passed, or red, meaning it failed. The golden rule: if the main branch is red, fixing it is everyone’s top priority. A broken main branch blocks the whole team. Popular CI tools include GitHub Actions, GitLab CI, and Jenkins.
 
@@ -59,7 +59,7 @@ In a few minutes, the change is marked green, meaning it passed, or red, meaning
 
 If you are new to Git, here is the idea in one picture. Every saved change is a commit, with a unique ID, a message, and a link to the commit before it. Commits on the main line form the shared history: first send messages, then read receipts.
 
-<figure markdown="span">![Picture: Git in one picture. It shows: main; commit a1; commit b2; commit d4; send messages; read receipts; merge; branch; commit; typing indicator; main = the shared line - branch = a short side line](../../assets/fig/17-09.webp){ width=1280 height=580 loading=lazy }</figure>
+<figure markdown="span">![Git history as a graph. The main line goes from commit a1, send messages, to commit b2, read receipts, to commit d4. From b2 a branch goes to commit c3, typing indicator. The branch is merged back into main at d4.](../../assets/fig/17-09.webp){ width=1280 height=580 loading=lazy }</figure>
 
 To work on something new, a developer creates a branch: a short side line, here adding a typing indicator. When it is ready and tested, it is merged back into main. Git records who changed what, when, and why, and lets you return to any earlier version. Everything in this chapter is built on top of this history.
 
@@ -67,7 +67,7 @@ To work on something new, a developer creates a branch: a short side line, here 
 
 Here is a typical change. A developer pushes a short-lived branch, called typing indicator, with 40 lines of change. The CI system runs the checks: code style, 1,800 tests, and a build. Seven minutes later: all green. The developer opens a pull request, and a colleague reviews it. Reviews catch design problems and share knowledge across the team.
 
-<figure markdown="span">![Picture: A change, from branch to main. It shows: push branch ‘typing-indicator’ (40 lines); run checks; v lint - v 1,800 tests - v build (7 min); pull request: please review; approved, one suggestion; merge into main; build the release artifact](../../assets/fig/17-10.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A pull request. The developer pushes a branch with 40 lines. CI checks it: style, 1,800 tests and the build, in 7 minutes. A reviewer reads it and approves, with one suggestion. The developer merges it into main, and CI builds the version to release.](../../assets/fig/17-10.webp){ width=1280 height=496 loading=lazy }</figure>
 
 After approval, the branch is merged into main, and CI builds the release artifact. Branches live hours or a day or two, not weeks. Small, reviewed, tested changes flow into main all day.
 

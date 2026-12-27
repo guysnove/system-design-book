@@ -57,7 +57,7 @@ Android, the new version, and zone B appear in the same proportions as everywher
 
 Where do logs go? In modern systems, services simply write JSON lines to standard output. A log agent on each machine collects them, and adds labels like the service name, version, and zone. Logs flow through a buffer, often a queue, so a spike of logs during an incident doesn’t overload the system that stores them.
 
-<figure markdown="span">![Picture: Where logs go. It shows: Log store; search: Elasticsearch,; 14-30 days; oa; Services; Buffer; Log agent; write JSON to stdout; collects, adds labels; absorbs spikes; 4 year+; Archive; cheap, long retention](../../assets/fig/18-20.webp){ width=1280 height=553 loading=lazy }</figure>
+<figure markdown="span">![The way of the logs. Services write JSON lines. A log agent collects them and adds labels. A buffer helps with sudden peaks. From there the logs go to a store for searching, for 14 to 30 days, and to a cheap archive, for a year or more.](../../assets/fig/18-20.webp){ width=1280 height=553 loading=lazy }</figure>
 
 They are kept in a searchable log store, such as Elasticsearch or Grafana Loki, for perhaps 14 to 30 days, and copied to cheap archive storage for longer, for audits. Logs are often the most expensive part of observability, so sample noisy logs, and choose retention deliberately, as we saw in [Chapter 16](../ch16/index.md)’s cost improvements.
 
@@ -75,7 +75,7 @@ The fixes: write one wide line per request instead of five narrow ones, keep all
 
 Distributed tracing follows one request across services. When a request arrives, the gateway creates a trace ID, here 4bf9, and records a span: a named, timed piece of work. Each service it calls records its own span, pointing to its parent span. Chat and members are children of the gateway’s span, and the database query is a child of members.
 
-<figure markdown="span">![Picture: Distributed tracing: following one request. It shows: Chat; span B (parent A); The trace id travels in a header: traceparent: 00-4bf9…; API GATEWAY; Gateway; trace\_id = 4bf9,; Members; Postgres; span C (parent A); span D (parent C)](../../assets/fig/18-22.webp){ width=1280 height=593 loading=lazy }</figure>
+<figure markdown="span">![One trace through several services. The gateway starts trace 4bf9 with span A. It calls chat, span B, and members, span C. Members calls Postgres, span D, whose parent is C. The trace ID travels along in a header.](../../assets/fig/18-22.webp){ width=1280 height=593 loading=lazy }</figure>
 
 How does the trace ID get from one service to the next? It travels in a header with each request, standardized as the W3C trace context header, called traceparent. Every service reads it, and passes it on. Collected together, the spans form a tree that shows exactly where the time went.
 
@@ -85,7 +85,7 @@ OpenTelemetry is the open standard and toolkit for producing traces, metrics, an
 
 Traces must also cross queues, from [Chapter 9](../ch09/index.md). When the chat service enqueues a push notification, it puts the trace context into the message’s headers, just as it would in an HTTP header. Seconds later, the push worker reads the message, and starts its span linked to the original trace.
 
-<figure markdown="span">![Picture: Traces across queues and async work. It shows: seconds later; enqueue + trace context; Chat; Push queue; Push worker; span: chat.send; message header: traceparent; span: push.deliver (linked)](../../assets/fig/18-23.webp){ width=1280 height=169 loading=lazy }</figure>
+<figure markdown="span">![A trace through a queue. The chat service puts a message in the push queue, together with the trace information. Seconds later the push worker takes it, and its own span is linked to the first one.](../../assets/fig/18-23.webp){ width=1280 height=169 loading=lazy }</figure>
 
 Now one trace shows the whole journey: the user sent a message, it was saved, and the push notification was delivered four seconds later. Without propagation through queues, asynchronous systems become invisible exactly where delays usually hide.
 
@@ -118,7 +118,7 @@ Tail sampling decides after the request finishes: keep every trace with an error
 
 The real power comes from connecting the pillars. On a latency graph, you see a p99 spike. Modern tools attach example trace IDs, called exemplars, to metric data points. Click a slow point, and you jump straight to a trace of one of those slow requests. In the trace, you see the slow span.
 
-<figure markdown="span">![Picture: Connecting metrics, traces, and logs. It shows: jump to an example; jump by trace id; Metric: p99 spike; Trace 4bf9; Logs where trace\_id = 4bf9; click a slow point (exemplar); slow span: SELECT members; seq scan on chat\_members'](../../assets/fig/18-26.webp){ width=1280 height=160 loading=lazy }</figure>
+<figure markdown="span">![Three jumps to find a cause. Start at a peak in a metric and click on a slow example. That opens trace 4bf9, where the slow part is a SELECT on members. Then open the logs with the same trace ID. They say: sequential scan on chat_members.](../../assets/fig/18-26.webp){ width=1280 height=160 loading=lazy }</figure>
 
 Click it, and you jump to the logs with the same trace ID, which explain exactly what happened: here, the database performed a sequential scan on the chat members table. Metric to trace to log, in three clicks. This only works if every log line carries the trace ID, and every service propagates it. Design for it from the start.
 

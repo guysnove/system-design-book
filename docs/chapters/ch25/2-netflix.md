@@ -21,7 +21,7 @@ Video must start instantly, without buffering, on thousands of device types, fro
 
 Our hypothesis for pressing play, using Chapters 5 and 21. The TV app calls the API gateway: play title 8123, including device and network information. The playback service checks the member’s entitlement, and which formats and codecs this TV supports. It returns a manifest, a decryption licence, and a ranked list of nearby caches.
 
-<figure markdown="span">![Picture: Netflix: hypothesis: pressing play. It shows: play title 8123 (device, network info); entitled? which formats does this TV support?; manifest + licence + ranked list of caches; segments from the best cache; adapt bitrate; switch cache if one is slow](../../assets/fig/25-19.webp){ width=1280 height=388 loading=lazy }</figure>
+<figure markdown="span">![Pressing play on Netflix, as we imagine it. The TV app asks the API gateway for title 8123, with information about the device and network. The playback service checks if the user may watch, and which formats the TV supports. It returns the playlist, a licence and a list of nearby caches, the best first. The TV gets the segments from the best cache, and changes if it becomes slow.](../../assets/fig/25-19.webp){ width=1280 height=388 loading=lazy }</figure>
 
 The player streams segments from the best cache, adapting bitrate as the network changes, and switching caches if one becomes slow. Netflix has open-sourced pieces of this world over the years, including Zuul, an API gateway, and Eureka, a service registry. The control plane makes a decision in milliseconds; the data plane then carries gigabytes.
 
@@ -37,7 +37,7 @@ Netflix built Open Connect, its own content delivery network, placing cache serv
 
 So Netflix’s design has two planes. The control plane, in the cloud, handles everything except video: logging in, browsing, recommendations, and the playback request. The data plane, Open Connect caches near viewers, delivers the video segments themselves, over HTTP, as in [Chapter 21](../ch21/index.md).
 
-<figure markdown="span">![Picture: Netflix: two planes (documented split, hypothesis details). It shows: Control plane (cloud); login, plane picks the best nearby caches › player streams from them; API calls —; TV / phone; HTTP segments; nightly fill; Open Connect cache in ISP; Encoded catalogue; video segments; pre-positioned off-peak](../../assets/fig/25-21.webp){ width=1280 height=505 loading=lazy }</figure>
+<figure markdown="span">![Two halves of Netflix. A TV or phone talks to the control plane in the cloud for login, browsing, recommendations and licences. When you press play, the control plane picks the best caches nearby. The device then gets the segments over HTTP from an Open Connect cache inside the internet provider’s network. These caches are filled at night from the encoded catalogue.](../../assets/fig/25-21.webp){ width=1280 height=505 loading=lazy }</figure>
 
 Netflix has described filling its caches during off-peak hours, predicting what each location will need tomorrow, so popular titles are already nearby before anyone presses play. When you press play, the control plane chooses suitable caches for your device and network, and the player streams from them, adapting bitrate as it goes. Our diagram simplifies; the split itself is what Netflix has described.
 
@@ -85,7 +85,7 @@ Iceberg tracks exactly which files make up each table version, with schemas and 
 
 With hundreds of services, how do apps get data without calling dozens of APIs? Around 2020, Netflix’s tech blog described adopting federated GraphQL for its studio applications: clients send one query to a gateway that presents a single, unified graph. The gateway splits the query across the services that own each part, movies, talent, and productions, and combines the results.
 
-<figure markdown="span">![Picture: Netflix: one API over many services (documented: federated GraphQL, ~2020). It shows: Movies service; API GATEWAY; one query; Studio apps; Federated GraphQL gateway; Talent service; one graph; Production service](../../assets/fig/25-27.webp){ width=1280 height=661 loading=lazy }</figure>
+<figure markdown="span">![Studio apps send one query to one GraphQL gateway. Behind it are the movies, talent and production services. To the apps they look like one graph.](../../assets/fig/25-27.webp){ width=1280 height=661 loading=lazy }</figure>
 
 Each team still owns its own service and schema, the database-per-service rule of [Chapter 12](../ch12/index.md), while clients see one coherent API, the GraphQL option from [Chapter 5](../ch05/index.md), at scale.
 
@@ -93,7 +93,7 @@ Each team still owns its own service and schema, the database-per-service rule o
 
 Netflix has written, since around 2013, about running active-active across multiple AWS regions: each region serves members, and data is replicated between them, the active-active pattern of [Chapter 13](../ch13/index.md). When one region becomes unhealthy, Netflix described evacuating it: steering its members to the healthy regions, which therefore need spare capacity to absorb them.
 
-<figure markdown="span">![Picture: Netflix: active-active regions (documented: tech blog, 2013 on)](../../assets/fig/25-28.webp){ width=1241 height=716 loading=lazy }</figure>
+<figure markdown="span">![Three regions, US-East, US-West and EU, all serve members and copy their data to each other. If one region has a problem, its members are sent to the other two.](../../assets/fig/25-28.webp){ width=1241 height=716 loading=lazy }</figure>
 
 It’s static stability and N plus one headroom at the scale of entire regions, and they’ve described practicing it regularly, so it works when needed.
 

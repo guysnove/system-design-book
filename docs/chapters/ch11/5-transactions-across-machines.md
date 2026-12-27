@@ -13,7 +13,7 @@ lesson: 5
 
 Splitting data creates a new problem. Ada and Bruno’s accounts happen to live on different shards. Transferring 30 dollars means subtracting on shard three and adding on shard nine. In [Chapter 6](../ch06/index.md), one transaction made this atomic: both changes or neither. But each shard is a separate database, with its own transactions.
 
-<figure markdown="span">![Picture: When one operation spans machines. It shows: Shard 3; Ada’s account; 30; Transfer $30; No single database transaction covers bot!; Ada › Bruno; Shard 9; Bruno’s account](../../assets/fig/11-31.webp){ width=1280 height=483 loading=lazy }</figure>
+<figure markdown="span">![A transfer of 30 dollars from Ada to Bruno. Ada’s account is on shard 3 and must go down by 30. Bruno’s account is on shard 9 and must go up by 30. No single database transaction covers both.](../../assets/fig/11-31.webp){ width=1280 height=483 loading=lazy }</figure>
 
 If shard three commits and shard nine crashes before committing, money disappears. This is the distributed transaction problem, and the same issue appears whenever separate services or databases must change together. There are two classic approaches: two-phase commit, and sagas.
 
@@ -21,7 +21,7 @@ If shard three commits and shard nine crashes before committing, money disappear
 
 Two-phase commit uses a coordinator. In phase one, the prepare phase, the coordinator asks every participant: can you commit your part? Each participant does the work, locks the affected rows, writes everything durably, and answers yes, which is a promise: I can commit, no matter what, if you tell me to.
 
-<figure markdown="span">![Picture: Two-phase commit (2PC). It shows: PREPARE: -30 from Ada; PREPARE: +30 to Bruno; YES — locked, durable, ready; all YES › decision: COMMIT (logged); COMMIT; any NO or timeout › ABORT everywhere](../../assets/fig/11-32.webp){ width=1280 height=557 loading=lazy }</figure>
+<figure markdown="span">![Two-phase commit. The coordinator asks shard 3 and shard 9 to prepare: minus 30 for Ada, plus 30 for Bruno. Both answer yes, locked and ready. The coordinator writes down its decision and tells both to commit. If one says no or does not answer, it tells both to abort.](../../assets/fig/11-32.webp){ width=1280 height=557 loading=lazy }</figure>
 
 If every participant says yes, the coordinator writes its decision, commit, to its own durable log. In phase two, it tells every participant to commit, and they make their changes final and release their locks. If any participant says no, or does not answer in time, the coordinator tells everyone to abort. The result is atomic across machines: all commit, or all abort.
 
@@ -47,7 +47,7 @@ An older standard called XA lets one coordinator run two-phase commit across dif
 
 A saga, a term from a 1987 research paper by Hector Garcia-Molina and Kenneth Salem, replaces one big atomic transaction with a sequence of local transactions, each committed immediately in its own service. Here an orchestrator, from [Chapter 9](../ch09/index.md), runs the steps: reserve stock, committed in the inventory database. Charge the card, committed in payment.
 
-<figure markdown="span">![Picture: The saga pattern. It shows: 1. reserve stock; done (local commit); 2. charge card; 3. create shipment; FAILED: no courier for this address; compensate 2: refund card; compensate 1: release stock](../../assets/fig/11-35.webp){ width=1280 height=557 loading=lazy }</figure>
+<figure markdown="span">![A saga that goes back. The orchestrator reserves stock, and it works. It charges the card, and it works. It asks for a shipment, and that fails: no courier for this address. So it undoes the steps in reverse order: refund the card, then release the stock.](../../assets/fig/11-35.webp){ width=1280 height=557 loading=lazy }</figure>
 
 Then step three fails: there is no courier for this address. The earlier steps are already committed, so they cannot be rolled back. Instead, the saga runs compensating actions, in reverse order: refund the card, then release the stock. Each compensation is itself a normal local transaction, designed to semantically undo its step.
 

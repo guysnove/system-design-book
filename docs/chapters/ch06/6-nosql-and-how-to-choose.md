@@ -115,7 +115,7 @@ The cost: there are no joins, and if you also need posts by tag, you build and m
 
 Cassandra is built from equal nodes arranged in a logical ring. Each partition key is hashed to a position on the ring, which decides which nodes own that partition. With a replication factor of three, every partition is stored on three different nodes. There is no single leader.
 
-<figure markdown="span">![Picture: Cassandra: a ring of equal nodes. It shows: Each partition key is hashed; to a spot on the ring; Stored on 3 nodes (replication; factor 3); No single leader: any node; can take a request; Node D; Node B; Consistency is tunable per; query (ONE, QUORUM, ALL); Node C](../../assets/fig/06-43.webp){ width=1280 height=479 loading=lazy }</figure>
+<figure markdown="span">![Four database nodes, A, B, C and D, form a ring. The app writes user 1 to node A. Each key belongs to a place on the ring, and its data is stored on 3 nodes. There is no single leader, so any node can take a request. For each query you choose how many nodes must answer.](../../assets/fig/06-43.webp){ width=1280 height=479 loading=lazy }</figure>
 
 Any node can accept a request and forward it to the right replicas, so losing one machine does not stop the cluster. And consistency is tunable for each query: wait for one replica, for a majority, called a quorum, or for all of them. Waiting for fewer is faster, but may return slightly older data.
 

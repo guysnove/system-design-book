@@ -21,7 +21,7 @@ In general, changing N from four to five moves about four fifths of all keys. Fo
 
 Consistent hashing, introduced in a 1997 research paper and made famous by systems like Amazon’s Dynamo and Cassandra, solves this. Imagine the range of hash values bent into a circle, a ring. Each node is placed at a position on the ring, by hashing its name.
 
-<figure markdown="span">![Picture: Consistent hashing: the ring. It shows: Node E (new); takes keys between A; Node D; key › its position › next node clockwise; Node B; Node C](../../assets/fig/11-24.webp){ width=1187 height=781 loading=lazy }</figure>
+<figure markdown="span">![Consistent hashing. Nodes A, B, C and D are on a ring. Each key has a place on the ring and belongs to the next node clockwise. A new node E joins between A and B, and takes only the keys between A and E. All other keys stay where they are.](../../assets/fig/11-24.webp){ width=1187 height=781 loading=lazy }</figure>
 
 Each key is also hashed to a position on the ring, and belongs to the first node found moving clockwise from it. Every node owns the arc of the ring just before it. Now add node E.
 
@@ -43,7 +43,7 @@ And a bigger machine can simply be given more virtual nodes. Cassandra and many 
 
 The ring also tells us where to keep replicas. With a replication factor of three, a key is stored on its owner, and also on the next two distinct nodes clockwise. Key K belongs to node A, with copies on B and C.
 
-<figure markdown="span">![Picture: Replication on the ring. It shows: Node A; copy; key K › owner A, copies on the next 2 nodes clockwise; Node D; Node B; replica 2; Node C; replica 3](../../assets/fig/11-26.webp){ width=1187 height=801 loading=lazy }</figure>
+<figure markdown="span">![Copies on the ring. Key K belongs to node A, and copies are on the next two nodes clockwise, B and C. When node A fails, B and C still have the data. Node D is also on the ring.](../../assets/fig/11-26.webp){ width=1187 height=801 loading=lazy }</figure>
 
 If node A fails, B and C still hold K, and reads and writes continue with the [quorum](../../glossary.md#quorum){.term} rules from [Chapter 10](../ch10/index.md). When A returns, it catches up from its neighbors. Real systems also make sure the three copies land in different racks or zones, so that one failure cannot take out all of them, avoiding the correlated failures we discussed.
 
@@ -92,7 +92,7 @@ Either way, the lesson is the same: choosing a sharding scheme that can grow gra
 
 How does one logical shard move between servers while the system is live? First, the rebalancer copies a snapshot of the shard to the new server. Second, it streams every change made since the snapshot, using the same replication log as before. Third, it waits until the new copy is nearly caught up.
 
-<figure markdown="span">![Picture: How a logical shard actually moves. It shows: 1. copy a snapshot of logical shard 301; 2. stream changes made since the snapshot; 3. wait until the new copy is nearly caught up; 4. pause writes to shard 301 (~1s); 5. map: shard 301 › new server; 6. resume; later delete the old copy](../../assets/fig/11-29.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Moving a shard to a new server without stopping. 1. Copy a snapshot of shard 301 to the new server. 2. Send the changes made since then. 3. Wait until the new copy has almost caught up. 4. Pause writes for about 1 second. 5. Change the router map to the new server. 6. Continue, and delete the old copy later.](../../assets/fig/11-29.webp){ width=1280 height=444 loading=lazy }</figure>
 
 Fourth, it briefly pauses writes to that one shard, perhaps for a second, while the last changes are applied. Fifth, it updates the router’s map. Sixth, writes resume, now going to the new server, and the old copy is deleted later. Only the users on that one logical shard notice anything at all, a one-second pause.
 
@@ -102,7 +102,7 @@ Repeat a thousand times, and you have moved half the data with no downtime.
 
 Even with perfect hashing, a single key can be too popular. A celebrity posts, and 50,000 reads per second hit the one shard holding their data. The hot key problem from [Chapter 7](../ch07/index.md) appears at the database layer. The fixes are similar. Cache the hot data so most reads never reach the shard. Keep extra replicas of the hot shard.
 
-<figure markdown="span">![Picture: Hot partitions: when one key is too popular. It shows: Followers of a celebrity; Shard 7; 50,000 reads/s; holds celebrity’s posts; Fixes: cache it - replicate the hot key - split it (key + suffix](../../assets/fig/11-30.webp){ width=1280 height=466 loading=lazy }</figure>
+<figure markdown="span">![The followers of a celebrity send 50,000 reads per second to shard 7, which holds the celebrity’s posts and is overloaded. The fixes: cache the posts, copy the hot key, or split it into ten parts.](../../assets/fig/11-30.webp){ width=1280 height=466 loading=lazy }</figure>
 
 Or, for writes, split the hot key artificially: instead of one counter for a viral post’s likes, keep ten counters, keyed post:42:0 to post:42:9, pick one at random for each like, and add them up when reading. This trick is called key salting. It spreads the load across shards, at the cost of slightly more work when reading.
 

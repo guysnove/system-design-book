@@ -31,7 +31,7 @@ And a short lifetime, with a brand new session ID issued at login, limits how lo
 
 A useful test of any session design: can a user log out of all devices, for example after losing their phone? The auth service revokes all of the user’s refresh tokens, so no new access tokens can be obtained. It also records that tokens issued before two minutes past two are invalid.
 
-<figure markdown="span">![Picture: “Log out of all devices”. It shows: lost my phone › log out everywhere; revoke all refresh tokens of user 1001; user 1001: tokens before 14:02 invalid; cached) check per user; old phone’s access token › 401 within = 1 min](../../assets/fig/19-20.webp){ width=1280 height=388 loading=lazy }</figure>
+<figure markdown="span">![A lost phone. The user asks to log out everywhere. The auth service cancels all refresh tokens of user 1001, and notes that tokens from before 14:02 are not valid. The gateway checks this note. Within a minute the old phone gets: 401, not allowed.](../../assets/fig/19-20.webp){ width=1280 height=388 loading=lazy }</figure>
 
 The gateway keeps a small, frequently refreshed cache of these valid-after times, so even an unexpired access token from the lost phone is rejected within about a minute. Short-lived tokens plus a small revocation check give both speed and control.
 
@@ -70,7 +70,7 @@ In web browsers, many experts recommend HTTP only, secure cookies, often managed
 
 Many apps let you log in with an account you already have. This uses two standards together. OAuth 2 is about delegated authorization: letting an app access something on your behalf. OpenID Connect adds authentication on top: proving who you are. Here is the recommended flow, called authorization code with PKCE.
 
-<figure markdown="span">![Picture: OAuth 2.0 and OpenID Connect: “Log in with...”. It shows: click ‘Log in with Example ID’; redirect to provider (+ state, PKCE challenge); log in + consent: ‘share name and email’; redirect back with a one-time code; code; exchange code (+ PKCE verifier) for tokens; ID token (who) + access token (what)](../../assets/fig/19-23.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Logging in with another service. The user clicks: log in with Example ID. The chat app sends the browser to the identity provider. There the user logs in and agrees to share the name and email. The browser comes back with a code that works once. The chat app exchanges the code for two tokens: who the user is, and what the app may do.](../../assets/fig/19-23.webp){ width=1280 height=496 loading=lazy }</figure>
 
 You click log in, and the app redirects your browser to the identity provider. You log in there, at the provider, not in the chat app, which never sees your password. You consent to share your name and email. The provider redirects back to the app with a short-lived, one-time code.
 
@@ -82,7 +82,7 @@ For your own users, an identity service such as Auth0, Okta, Keycloak, or a clou
 
 Inside companies, single sign-on applies the same idea to employees. Each employee logs in once to the company’s identity provider, with multi-factor authentication. Every internal tool, email, the chat admin console, and the cloud console, trusts that provider, using OpenID Connect or an older standard called SAML. When an employee leaves, one switch removes access everywhere.
 
-<figure markdown="span">![Picture: Single sign-on for companies. It shows: OIDC/SAML; log in once; Employee; Company identity provider; Chat admin; one login + MFA, one off-switch; Cloud console](../../assets/fig/19-24.webp){ width=1280 height=629 loading=lazy }</figure>
+<figure markdown="span">![Single sign-on. An employee logs in once at the company’s identity provider, with a second factor. That login opens email, the chat admin page and the cloud console. When the employee leaves, there is only one place to switch off.](../../assets/fig/19-24.webp){ width=1280 height=629 loading=lazy }</figure>
 
 Without single sign-on, forgotten accounts in dozens of tools are a classic way in for attackers.
 

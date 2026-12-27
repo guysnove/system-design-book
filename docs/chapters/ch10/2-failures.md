@@ -13,7 +13,7 @@ lesson: 2
 
 Let’s list precisely what the network can do to a message. It can be lost, never arriving. It can be delayed, arriving seconds later, long after the sender gave up waiting. It can be duplicated, usually because someone retried.
 
-<figure markdown="span">![Picture: What can go wrong on the network?. It shows: Lost: the message never; arrives; Delayed: arrives seconds; later; Duplicated: arrives twice; after retries); Reordered: second arrives; before first; Partition: A and B can’t talk at; all, but both are running](../../assets/fig/10-09.webp){ width=1280 height=419 loading=lazy }</figure>
+<figure markdown="span">![Node A sends a message to node B. Five things can go wrong: the message is lost, it is late, it arrives twice, it arrives in the wrong order, or A and B can’t talk at all although both are running, which is called a partition.](../../assets/fig/10-09.webp){ width=1280 height=419 loading=lazy }</figure>
 
 And messages can be reordered: message two arrives before message one, because they took different paths, as we saw with [packets](../../glossary.md#packet){.term} in [Chapter 2](../ch02/index.md). And the most dramatic: a network partition. A link, a switch, or a configuration breaks, and the nodes split into groups that cannot talk to each other, while every node is still running perfectly.
 
@@ -31,7 +31,7 @@ And crucially, from the outside, a node that is very slow and a node that is dea
 
 A classic thought experiment captures why this is so hard. Two generals on opposite hills must attack at the same time, or they lose. They can only communicate by messengers crossing a valley, where messengers may be captured. General A sends: attack at dawn? B agrees, but B cannot be sure the reply arrived, so A must confirm.
 
-<figure markdown="span">![Picture: The Two Generals problem. It shows: Attack at dawn?; Agreed — but did A get my reply?; Got it — but did B get MY confirmation?; Got your confirmation — but did A get this?; forever: certainty is impossible over a lossy channel](../../assets/fig/10-11.webp){ width=1280 height=389 loading=lazy }</figure>
+<figure markdown="span">![Two generals send messengers. A asks: attack at dawn? B agrees, but does not know if A got the reply. A confirms, but does not know if B got the confirmation. And so on, forever. Over a connection that can lose messages, no one can ever be completely sure.](../../assets/fig/10-11.webp){ width=1280 height=389 loading=lazy }</figure>
 
 But then A cannot be sure the confirmation arrived, so B must confirm the confirmation, and so on, forever. It has been proven that no protocol can guarantee both generals are certain, if any message can be lost. This is the Two Generals problem, and it is the theoretical reason behind our lost acknowledgments. Real systems do not seek certainty. They use retries, [idempotency](../../glossary.md#idempotency){.term}, and timeouts to be correct despite uncertainty.
 
@@ -67,7 +67,7 @@ A common compromise is a few times the normal p99 for individual requests, and s
 
 How do nodes notice that a peer has died? With heartbeats: small, regular messages saying, I am alive, sent every second or so. Missing several in a row makes a node suspect. In large clusters, every node cannot heartbeat every other node: with a thousand nodes, that is a million messages per second. So many systems use gossip protocols.
 
-<figure markdown="span">![Picture: Heartbeats and gossip](../../assets/fig/10-15.webp){ width=1280 height=715 loading=lazy }</figure>
+<figure markdown="span">![Nodes A, B and C send each other a heartbeat every second. Node D has been silent for 15 seconds, so B tells C: D is suspect. The news spreads from node to node. This is called gossip.](../../assets/fig/10-15.webp){ width=1280 height=715 loading=lazy }</figure>
 
 Each node periodically exchanges what it knows with a few random peers, like rumors spreading through a school. News that node D has gone silent spreads to the whole cluster within a few rounds. Cassandra uses gossip for membership. Gossip is robust and scales well, at the cost of information arriving with a small delay.
 
@@ -75,7 +75,7 @@ Each node periodically exchanges what it knows with a few random peers, like rum
 
 Here is another surprise. Each computer has its own clock, a cheap crystal that drifts slightly. Machines synchronize their clocks over the network using a protocol called NTP, but only to within some milliseconds, and sometimes much worse.
 
-<figure markdown="span">![Picture: You can’t trust the clocks either. It shows: message; NodeA; clock: 12:00:00.000; clock: 11:59:59.880; Event on A at 12:00:00.000 - later event on B stamped 11:59:59.950](../../assets/fig/10-16.webp){ width=1280 height=375 loading=lazy }</figure>
+<figure markdown="span">![Node A’s clock says 12:00:00.000, and node B’s clock is a little behind, 11:59:59.880. An event on A gets the time 12:00:00.000. A later event on B gets an earlier time, 11:59:59.950. So clock times can show the wrong order.](../../assets/fig/10-16.webp){ width=1280 height=375 loading=lazy }</figure>
 
 So node A records an event at 12 o’clock exactly, sends a message, and node B, whose clock is 120 milliseconds behind, records a later event with an earlier timestamp. If we sorted events by timestamp, we would put them in the wrong order. Rule: never rely on timestamps from different machines to decide which event happened first.
 
@@ -85,7 +85,7 @@ Distributed systems use other tools for ordering, such as a single leader assign
 
 If wall clocks cannot order events, what can? In 1978, Leslie Lamport introduced logical clocks. Each node keeps a simple counter. It adds one for every event. When it sends a message, it attaches its counter. Node A’s event gets one, and it sends a message stamped one.
 
-<figure markdown="span">![Picture: Logical clocks: ordering without wall clocks. It shows: event: counter 1; message stamped 1; receive: max(0, 1) + 1= 2; event: counter 3; message stamped 3; receive: max(0,; if X caused Y, t](../../assets/fig/10-17.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![Lamport clocks use counters, not time. Node A counts 1 and sends a message with the number 1. Node B takes the larger number and adds 1, so it is at 2. Its next event is 3, and it sends 3 to node C, which goes to 4. If one event caused another, its number is always smaller.](../../assets/fig/10-17.webp){ width=1280 height=477 loading=lazy }</figure>
 
 Node B, on receiving, sets its counter to the larger of its own value and the received one, plus one, so two. B’s next event is three, and it sends a message stamped three. C sets its counter to four. The guarantee: if one event could have caused another, through a chain of messages, the cause always has a smaller stamp.
 

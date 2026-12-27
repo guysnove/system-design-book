@@ -29,7 +29,7 @@ In production, an engineer re-implemented the same features in another language:
 
 A feature store addresses skew. Features are defined once, in code: sender messages in five minutes, account age, and so on. Those definitions fill two stores. The offline store keeps the history of every feature value, so training can ask: what were this sender’s features at the exact moment of this old message? That’s called point-in-time correctness; using any later value would leak the future into training, making the model look better than it really is.
 
-<figure markdown="span">![Picture: A feature store: one definition, two paths. It shows: Feature definitions (code); sender\_msgs\_5m, account\_age…; batch; stream; Online store; Offline store; history, point-in-time correct; latest values, ‹ 10 ms; Training; Serving](../../assets/fig/24-15.webp){ width=1063 height=786 loading=lazy }</figure>
+<figure markdown="span">![A feature store. One definition in code, for example the messages of a sender in 5 minutes, fills two stores. The offline store has the history and is used for training. The online store has the latest values, in less than 10 ms, and is used when the model answers.](../../assets/fig/24-15.webp){ width=1063 height=786 loading=lazy }</figure>
 
 The online store keeps just the latest values, in a fast key-value store like Redis, for serving in milliseconds. Training reads the offline store; serving reads the online store; both come from the same definitions. Open source Feast, and features in cloud ML platforms, provide this. For a small team, a shared feature library, used in both places, is a fine start.
 

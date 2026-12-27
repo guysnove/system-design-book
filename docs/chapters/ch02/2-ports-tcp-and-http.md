@@ -13,7 +13,7 @@ lesson: 2
 
 An IP address gets a packet to the right machine. But one server may run many programs at once: a web application, a database, an administration tool. Which program should receive the packet? That is the job of a port number. A port is a number from 0 to 65,535 that identifies a program on the machine.
 
-<figure markdown="span">![Picture: Ports and sockets. It shows: Port = which program on the; machine (0-65,535); Web app; Well-known: 80 HTTP - 443; port 443; HTTPS 22 SSH; Socket = one endpoint: IP; to port 443; address + port; Alice’s app; Server 203.0.113.7; port 51734; Aconnection = both; Database; port 5432; endpoints + protocol; Admin login; port 22](../../assets/fig/02-13.webp){ width=1280 height=484 loading=lazy }</figure>
+<figure markdown="span">![Alice’s app, on port 51734, sends to port 443 on one server. That server has three programs: the web app on port 443, the database on port 5432 and the admin login on port 22. The port number says which program gets the data.](../../assets/fig/02-13.webp){ width=1280 height=484 loading=lazy }</figure>
 
 If the IP address is the street address of an apartment building, the port is the apartment number. Some ports are well known by convention: 80 for plain web traffic, 443 for secure web traffic, 22 for remote administration. A socket is one end of a conversation: an IP address plus a port.
 
@@ -56,7 +56,7 @@ The client sends the bytes, hi Bob, and reads the reply. When we run it, the cli
 
 Since IP only promises best effort, most applications use a protocol on top of it called TCP, the Transmission Control Protocol. TCP turns unreliable packets into a reliable, ordered stream of bytes. Here is how. First, the two sides set up a connection with a short exchange called the three-way handshake. The client says, let’s talk.
 
-<figure markdown="span">![Picture: TCP: reliable, ordered delivery. It shows: SYN — can we talk?; SYN-ACK — yes, can you hear me?; ACK — yes. Connected.; data, part 1; data, part 2; ACK — got 2; data, part 3 (lost!); no ACK › resend part 3; data, part 3 again; ACK — got 3](../../assets/fig/02-15.webp){ width=1280 height=568 loading=lazy }</figure>
+<figure markdown="span">![A TCP conversation between client and server. First three messages to connect: SYN, SYN-ACK, ACK. The client sends parts 1 and 2, and the server confirms both. Part 3 gets lost and no confirmation comes, so the client sends part 3 again, and the server confirms it.](../../assets/fig/02-15.webp){ width=1280 height=568 loading=lazy }</figure>
 
 The server answers, yes, can you hear me? The client confirms. This costs one full round trip before any real data flows. Then data flows. Every piece is numbered, and the receiver acknowledges what it has received. Because of the numbers, the receiver can put pieces back in order, and throw away duplicates.
 
@@ -110,7 +110,7 @@ Same server, same network, ten times faster, purely by reducing round trips. Thi
 
 Plain HTTP has a serious problem: every router on the way can read and even change the messages. On public Wi-Fi, that is dangerous. HTTPS solves this. It is the same HTTP, carried inside an encrypted channel created by a protocol called TLS, Transport Layer Security. After the TCP handshake, the client and server do a TLS handshake.
 
-<figure markdown="span">![Picture: HTTPS = HTTP + TLS encryption. It shows: Hello: | support these ciphers + my key share; Hello + certificate (signed by a CA) + key share; check certificate: right name? trusted signer?; both sides derive the same secret session key; encrypted HTTP request; encrypted HTTP response](../../assets/fig/02-19.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![How a secure connection starts. Alice’s app says hello, with the ciphers it supports and its key share. The server answers with its certificate and its own key share. The app checks the name and the signer of the certificate. Both sides work out the same secret key. After that, the HTTP request and response are encrypted.](../../assets/fig/02-19.webp){ width=1280 height=444 loading=lazy }</figure>
 
 The client says hello, and lists the encryption methods it supports. The server answers with its choice, and with its certificate. A certificate is a digital document saying: this key belongs to chat.example.com, signed by a trusted organization called a certificate authority. The app checks the signature, and checks the name matches.
 

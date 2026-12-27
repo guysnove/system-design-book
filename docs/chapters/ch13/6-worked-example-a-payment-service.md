@@ -21,7 +21,7 @@ Then measurable targets: 99.95% availability over 30 days, p99 latency under two
 
 Step one: the architecture, built from this chapter’s patterns. A multi-zone load balancer in front of stateless payment API servers, three in each of two zones. Any server can handle any request, so a crash only removes capacity. The database is PostgreSQL with a synchronous standby in the other zone.
 
-<figure markdown="span">![Picture: Step 1: The architecture. It shows: Payment API x3; zone A, stateless; PostgreSQL primary; payments + idempotency keys; idempotency key; EXTERNAL; sync replication; Apps; Load balancer; Bank / card network; multi-zone; REPLICA; Sync standby; zone B, stateless; zone B](../../assets/fig/13-45.webp){ width=1280 height=484 loading=lazy }</figure>
+<figure markdown="span">![The payment system. Apps reach a load balancer over several zones, which shares requests between payment API servers in zone A and zone B. They store payments and keys in a PostgreSQL primary, which copies every change at once to a standby in zone B. They call the bank with an idempotency key.](../../assets/fig/13-45.webp){ width=1280 height=484 loading=lazy }</figure>
 
 Synchronous, because the requirement says RPO zero: a committed payment must exist on two machines before we confirm it. We accept the small latency cost, about a millisecond between zones. And every call to the bank carries an idempotency key, so the bank itself refuses to process the same payment twice. The design has no single point of failure within the region. Now the important part: what happens in each failure.
 
@@ -37,7 +37,7 @@ The crucial state is submitted: it means we asked the bank, but we do not know t
 
 Other services need to know when a payment succeeds: the landlord’s notification, the receipt email, the accounting system. But if we update the database and then publish an event, a crash in between loses the event. So we use the [outbox pattern](../../glossary.md#outbox){.term} from [Chapter 9](../ch09/index.md): the payment update and an outbox row are written in the same transaction.
 
-<figure markdown="span">![Picture: Telling others reliably: the outbox. It shows: one commit; read new rows; publish; Payment API; Outbox relay; Events; Payments DB; payment row + outbox row, one transaction; payment.succeeded](../../assets/fig/13-47.webp){ width=1280 height=156 loading=lazy }</figure>
+<figure markdown="span">![The payment API saves the payment row and an outbox row in one transaction. A relay reads new outbox rows from the database, and publishes them to the events queue.](../../assets/fig/13-47.webp){ width=1280 height=156 loading=lazy }</figure>
 
 A separate relay reads new outbox rows and publishes them to the event queue, retrying until it succeeds. Consumers may see an event twice, so they are idempotent too. Now succeeded payments always produce exactly one effective notification, even across crashes.
 
@@ -45,7 +45,7 @@ A separate relay reads new outbox rows and publishes them to the event queue, re
 
 Step three: the happy path. The app sends the payment with its idempotency key. The service records it as received, then as submitted, committing each time to the primary and its synchronous standby, and calls the bank, passing the payment’s own ID as the bank’s idempotency key. The bank approves. The service records succeeded, and returns 201.
 
-<figure markdown="span">![Picture: Step 3: The happy path. It shows: POST /payments Idempotency-Key: k-77; insert k-77 › RECEIVED (commit); SUBMITTED (commit); charge $120, key = payment id; approved; SUCCEEDED (commit); 201 paid](../../assets/fig/13-48.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A payment without problems. The app sends a payment with the key k-77. The payment API saves it as received, then as submitted. It charges 120 dollars at the bank, with the payment ID as key. The bank approves. The API saves succeeded, and tells the app: paid.](../../assets/fig/13-48.webp){ width=1280 height=496 loading=lazy }</figure>
 
 Three database commits and one bank call, all within the two second latency target. Now let’s break things.
 
@@ -76,7 +76,7 @@ And here is the real output. Attempt one crashes after the bank charged the card
 
 Step four: crashes. Case A: server one crashes after recording received, but before calling the bank. The app times out, and retries, with the same idempotency key. The load balancer sends the retry to server two. Server two finds key k77 already exists, in the received state, never submitted.
 
-<figure markdown="span">![Picture: Step 4a: Server crashes before calling the bank. It shows: POST /payments k-77; k-77 RECEIVED; CRASH; retry (timeout) — same key k-77; k-77 exists, RECEIVED, never submitted; safe to continu; 201 paid (charged once)](../../assets/fig/13-50.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![A crash before the charge. Server 1 saves payment k-77 as received, and crashes. The app tries again with the same key, and reaches server 2. It sees that the payment was received but never submitted, so it is safe to continue. The customer is charged once.](../../assets/fig/13-50.webp){ width=1280 height=477 loading=lazy }</figure>
 
 So the bank was definitely never called, and it is safe to continue: it submits the payment, the bank approves, and the customer is charged exactly once. The idempotency key turned a dangerous retry into a safe continuation.
 
@@ -84,7 +84,7 @@ So the bank was definitely never called, and it is safe to continue: it submits 
 
 Case B, the dangerous one from our opening story. Server one marks the payment submitted, calls the bank, which charges the card, and then crashes before saving the answer. The retry reaches server two, which finds the payment in the submitted state: outcome unknown. It must not simply charge again.
 
-<figure markdown="span">![Picture: Step 4b: Server crashes after calling the bank. It shows: k-77 SUBMITTED; charge (payment id p-9); CRASH before saving the answer; retry arrives: k-77 is SUBMITTED › outcome unknown; ask the bank: status of p-9? (or resend with same key); p-9 approved (already charged); SUCCEEDED - reply 201— no second charge](../../assets/fig/13-51.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A crash after the charge. Server 1 saves k-77 as submitted, asks the bank to charge, and crashes before it saves the answer. The retry reaches server 2, which sees that the result is unknown. It asks the bank, and hears that the payment is already approved. It saves succeeded, and there is no second charge.](../../assets/fig/13-51.webp){ width=1280 height=496 loading=lazy }</figure>
 
 Instead, it asks the bank for the status of payment p nine, or resends the charge with the same bank idempotency key, which the bank deduplicates. The bank says: already approved. Server two records succeeded, and replies paid. One charge. The customer from the opening story is safe.
 
@@ -92,7 +92,7 @@ Instead, it asks the bank for the status of payment p nine, or resends the charg
 
 Step five. What if the customer never retries, perhaps they closed the app? Then a payment could stay in submitted forever. So a reconciliation job runs every minute, finding payments stuck in submitted for more than 30 seconds. For each one, it asks the bank for the outcome, and moves the payment to succeeded or failed, notifying the customer and the landlord.
 
-<figure markdown="span">![Picture: Step 5: The reconciler: nothing stays unknown. It shows: Payments DB; SUBMITTED for › 30 s?; find stuck; SUCCEEDED or FAILED - notify customer; Reconciliation job; every minute; ask; EXTERNAL; Bank status API](../../assets/fig/13-52.webp){ width=1280 height=489 loading=lazy }</figure>
+<figure markdown="span">![Every minute, a reconciliation job looks in the payments database for payments that have been submitted for more than 30 seconds. It asks the bank for their status, marks them as succeeded or failed, and tells the customer.](../../assets/fig/13-52.webp){ width=1280 height=489 loading=lazy }</figure>
 
 Every night, a bigger reconciliation compares the full day’s records with the bank’s settlement report, and flags any mismatch for humans. This is how real payment systems work: they assume failures will create uncertainty, and they systematically eliminate it. Reconciliation is the safety net under every other safety net.
 
@@ -110,7 +110,7 @@ The total cost: about one minute of failed attempts, consuming a small part of t
 
 Step seven: the bank becomes slow. Each call has a three second timeout, and a circuit breaker per bank connection, from [Chapter 12](../ch12/index.md). A timeout after submitting leaves the payment in the submitted state, which the reconciler will resolve. It is never counted as failed, and never retried blindly.
 
-<figure markdown="span">![Picture: Step 7: The bank becomes slow. It shows: EXTERNAL; Timeout 3 s + circuit breaker; Payment API; Bank (slow; per bank connection; Payments delayed — we’ll confirm shortly’ + reconcile later](../../assets/fig/13-54.webp){ width=1280 height=375 loading=lazy }</figure>
+<figure markdown="span">![The bank is slow. Between the payment API and the bank there is a timeout of 3 seconds and a circuit breaker. The customer reads: payments are delayed, we will confirm shortly. The open payments are checked later.](../../assets/fig/13-54.webp){ width=1280 height=375 loading=lazy }</figure>
 
 If the breaker opens, new payments are accepted and recorded as received, and the customer sees an honest message: payments are delayed, we will confirm shortly. When the bank recovers, they are submitted. This is graceful degradation for payments: we do not pretend to succeed, and we do not throw errors at everyone. We record intent durably, and complete it when we can.
 

@@ -73,7 +73,7 @@ You are responsible for security in the cloud: who can access what, network rule
 
 The cloud’s physical layout has two levels. A region is a geographic area, such as Frankfurt in Europe, or Virginia in the United States. Regions are far apart, and independent of each other. Big providers have dozens of regions around the world. Each region contains several availability zones, usually three or more.
 
-<figure markdown="span">![Picture: Regions and availability zones. It shows: Region: Europe (Frankfurt); Region: US East (Virginia); a geographic area; far away, independent; Zone A; Zone B; Zone C; own power + cooling; km apart; Zones: ‹ 2 ms apart, fast private links](../../assets/fig/16-10.webp){ width=1280 height=712 loading=lazy }</figure>
+<figure markdown="span">![Two regions: Europe in Frankfurt, and US East in Virginia, which is far away and independent. The Europe region has three zones, each with its own power and cooling. The zones are some kilometers apart and joined by fast private links, less than 2 ms.](../../assets/fig/16-10.webp){ width=1280 height=712 loading=lazy }</figure>
 
 A zone is one or more data centres with its own power, cooling, and network, located kilometres away from the other zones, so a fire or flood in one should not affect the others. But zones are close enough, a millisecond or two apart, to be connected by fast private links. This is the physical foundation of the multi-zone designs from [Chapter 13](../ch13/index.md).
 

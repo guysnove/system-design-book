@@ -29,7 +29,7 @@ And spam reports per million messages, alerting at three times the weekly baseli
 
 Here’s what an on-call night might look like. At 2:14, the engineer is paged: the delivery latency budget is burning 16 times too fast. The dashboard shows one gateway pool saturated, right after a deployment. So the first move is the boring, safe one: roll back through the pipeline, as [Chapter 17](../ch17/index.md) taught. Users are told on the status page.
 
-<figure markdown="span">![Picture: An on-call night, step by step. It shows: 02:14 page: delivery p99 burn 16x; dashboard: one gateway pool saturated after deploy; rollback via pipeline (Ch 17); Delays for some users in EU —; 02:31 burn rate normal; next day: blameless postmortem (Ch 13)](../../assets/fig/30-46.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![A night alert. At 02:14 the engineer on call gets a page: messages are delivered too slowly. The dashboard shows that one group of gateways is full since the last release. The engineer rolls the release back, and the status page tells: delays for some users in the EU, solved. At 02:31 everything is normal. The next day the team writes a review without blame.](../../assets/fig/30-46.webp){ width=1280 height=444 loading=lazy }</figure>
 
 By 2:31, the burn rate is normal. The next day, the team writes a blameless postmortem: what happened, why the canary didn’t catch it, and which fixes will prevent it. Mitigate first, understand second, and always learn.
 
@@ -45,7 +45,7 @@ Database changes follow expand and contract. And all infrastructure is code, wit
 
 Analytics, from [Chapter 23](../ch23/index.md), without touching production. Message and app events land in bronze tables. A nightly DAG builds silver and gold tables: daily users, retention, and messages by country, published to the warehouse for dashboards, with quality checks and privacy rules: counts, never message content. The same events feed Flink for real-time windows: spam detection and live metrics. One event stream, two speeds of insight.
 
-<figure markdown="span">![Picture: Analytics without touching production. It shows: Nightly DAG; Bronze (Iceberg); Warehouse / BI; silver › gold; DAU, retention, by country; TOPIC; Kafka events; Flink; spam windows, live metrics](../../assets/fig/30-48.webp){ width=1280 height=503 loading=lazy }</figure>
+<figure markdown="span">![Message events in Kafka feed two paths. One goes to storage, is cleaned and summed up every night, and reaches the warehouse, with daily users, retention and countries. The other goes to Flink, which watches for spam and gives live numbers.](../../assets/fig/30-48.webp){ width=1280 height=503 loading=lazy }</figure>
 
 ### The spam model’s lifecycle { #s49 data-t=2240 }
 

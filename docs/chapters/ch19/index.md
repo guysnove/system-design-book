@@ -15,7 +15,7 @@ Every system we have designed handles something valuable: messages, money, perso
 
 A messaging app has a simple API. When Ada, user 1001, opens her chats, her phone requests /chats/1001/messages. The server checks that she is logged in, and returns the messages. Everything works, and all the tests pass. One day, a curious user changes the number in the request to 1,002. The server checks: logged in? Yes.
 
-<figure markdown="span">![Picture: One missing check. It shows: GET /chats/1001/messages; Curious user; Messages A; Messages; logged in as user 1001; checks: logged in? v; every user’s chats](../../assets/fig/19-01.webp){ width=1280 height=172 loading=lazy }</figure>
+<figure markdown="span">![A curious user, logged in as user 1001, asks for the messages of a chat. The messages API checks only that the user is logged in. Then it reads the database, which holds every user’s chats. The check that this chat belongs to this user is missing.](../../assets/fig/19-01.webp){ width=1280 height=172 loading=lazy }</figure>
 
 And it returns another person’s private messages. Then 1,003. A simple script could download every conversation on the platform. No encryption was broken. No password was guessed. The system checked who you are, but never checked whether you are allowed to see this chat.
 

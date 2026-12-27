@@ -37,7 +37,7 @@ Likes produce the most writes: about 460 per second on average, 2,300 at peak. F
 
 Step one: entities and relationships. Users write posts: one-to-many, with a user ID foreign key on posts. Comments belong to a post, and are written by a user, so a comment has two foreign keys. Following is many-to-many between users and users. A follows table holds pairs: follower ID and followee ID, both pointing to users. And likes are many-to-many between users and posts. Five tables cover every requirement.
 
-<figure markdown="span">![Picture: Step 1: Entities and relationships. It shows: posts; comments; id - user\_id - body; id - post\_id - user\_id - body; author; users; id - name - email; two FKs; follows; likes; follower\_id - followee\_id; user\_id - post\_id](../../assets/fig/06-50.webp){ width=1280 height=525 loading=lazy }</figure>
+<figure markdown="span">![Five tables. Posts point to users, their authors. Comments point to a post and to a user. Likes point to a user and to a post. Follows point to users twice: the follower, and the person followed.](../../assets/fig/06-50.webp){ width=1280 height=525 loading=lazy }</figure>
 
 ### Step 2: The schema (PostgreSQL) { #s51 data-t=2865 }
 
@@ -114,7 +114,7 @@ For the reverse question, who follows me, we add a second index in the other ord
 
 Step five: let’s write the like operation carefully, because it touches the denormalized counter. Begin a transaction. Insert the like. If the primary key says this user already liked the post, we stop: nothing changes. Otherwise, increase the counter with `like_count = like_count + 1`.
 
-<figure markdown="span">![Picture: Step 5: Liking a post, safely. It shows: BEGIN; INSERT INTO likes (user\_id, post\_id) VALUES (981, 10); ok — or key' › already liked, stop; UPDATE posts SET like\_count = like\_count + 1 WHERE id = 10; COMMIT; both changes, or neither](../../assets/fig/06-55.webp){ width=1280 height=445 loading=lazy }</figure>
+<figure markdown="span">![Liking a post in one transaction. The app server begins, and inserts a like for user 981 and post 10. If the database says duplicate key, the user already liked it, so stop. If it is new, the app adds one to the like count and commits. Both changes happen, or neither.](../../assets/fig/06-55.webp){ width=1280 height=445 loading=lazy }</figure>
 
 Notice we do not read the count into the application, add one, and write it back. If two people liked the post at the same moment, both would read 100, and both would write 101, losing a like. The database does the addition itself, safely. Then commit: both changes happen, or neither. The counter can never drift from the likes table.
 
@@ -122,7 +122,7 @@ Notice we do not read the count into the application, add one, and write it back
 
 Adding a comment follows the same pattern as a like. In one transaction, insert the comment and increase the post’s comment count, then commit. After the commit, and only then, publish a comment added event to a queue, so a separate worker can notify the post’s author. If the transaction failed, no notification is sent about a comment that does not exist.
 
-<figure markdown="span">![Picture: Step 5a: Adding a comment. It shows: BEGIN; INSERT INTO comments (post\_id, user\_id, body) …; UPDATE posts SET comment\_count = comment\_count + 1…; COMMIT; CommentAdded notify the post’s author; reply 201 to the commenter](../../assets/fig/06-56.webp){ width=1280 height=445 loading=lazy }</figure>
+<figure markdown="span">![Adding a comment. In one transaction, the app server inserts the comment, adds one to the comment count, and commits. After that, it puts a CommentAdded message in a queue to notify the author, and answers the commenter.](../../assets/fig/06-56.webp){ width=1280 height=445 loading=lazy }</figure>
 
 Then reply 201. The database guarantees the data, and the queue handles the slower side effects, exactly the synchronous versus asynchronous split from [Chapter 5](../ch05/index.md).
 
@@ -148,7 +148,7 @@ Large social networks have described using hybrids: precompute for most users, a
 
 Step seven: the storage plan. PostgreSQL is the source of truth for users, posts, comments, follows, and likes. Strong constraints and transactions protect the important data. Redis holds sessions and hot data, which we will design in [Chapter 7](../ch07/index.md). Photos and videos go to object storage, with only their addresses in PostgreSQL.
 
-<figure markdown="span">![Picture: Step 7: The storage plan. It shows: PostgreSQL; users posts - comments - follows - likes; source of truth; App servers; Object storage; Redis; photos & videos; sessions - hot counters; when needed; Feed store; later: Cassandra](../../assets/fig/06-59.webp){ width=1280 height=577 loading=lazy }</figure>
+<figure markdown="span">![App servers use several stores. PostgreSQL is the source of truth for users, posts, comments, follows and likes. Redis holds sessions and busy counters. Object storage holds photos and videos. A separate feed store, such as Cassandra, is added later, only when needed.](../../assets/fig/06-59.webp){ width=1280 height=577 loading=lazy }</figure>
 
 And only when measurements show the feed query is a bottleneck, a dedicated feed store, perhaps Cassandra, is added for precomputed feeds. Start simple and correct, measure, and add specialized storage when a real requirement demands it.
 

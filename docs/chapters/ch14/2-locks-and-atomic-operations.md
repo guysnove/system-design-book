@@ -15,7 +15,7 @@ lesson: 2
 
 A lock, also called a mutex, short for mutual exclusion, works like the key to a single bathroom in a café. Whoever holds the key goes in. Thread A acquires the lock, and enters the critical section: it checks the stock and subtracts. Thread B tries to acquire the same lock, and must wait, because A holds it.
 
-<figure markdown="span">![Picture: A lock: one at a time. It shows: Thread A; holds the lock; acquire v; Lock; stock = 1; critical section; acquire › wait; Thread B; waiting…](../../assets/fig/14-11.webp){ width=1280 height=544 loading=lazy }</figure>
+<figure markdown="span">![Thread A gets the lock and may change the stock. Thread B also wants the lock, and must wait until A gives it back. So only one thread at a time changes the stock.](../../assets/fig/14-11.webp){ width=1280 height=544 loading=lazy }</figure>
 
 When A finishes and releases the lock, B gets it, checks the stock, finds zero, and politely reports sold out. The check and the act now happen together, with no one in between. The cost: B had to wait. Locks trade some speed for correctness.
 
@@ -43,7 +43,7 @@ Databases use both kinds, row by row. For read-heavy data, which is most data, r
 
 Locks bring a new danger: deadlock. Two money transfers run at once. Transfer one moves money from Alice to Bob, so it locks Alice’s account first. Transfer two moves money from Bob to Alice, so it locks Bob’s account first. Now transfer one needs Bob’s lock, which transfer two holds. And transfer two needs Alice’s lock, which transfer one holds.
 
-<figure markdown="span">![Picture: Deadlock: waiting for each other forever. It shows: holds; Transfer 1; Lock: Alice; Alice › Bob; waits for; Transfer 2; Lock: Bob; Bob › Alice](../../assets/fig/14-14.webp){ width=1261 height=678 loading=lazy }</figure>
+<figure markdown="span">![A deadlock. Transfer 1, from Alice to Bob, holds Alice’s lock and waits for Bob’s. Transfer 2, from Bob to Alice, holds Bob’s lock and waits for Alice’s. Neither can continue.](../../assets/fig/14-14.webp){ width=1261 height=678 loading=lazy }</figure>
 
 Each waits for the other, forever. Neither can move. Picture two cars meeting on a narrow one-lane bridge, each refusing to reverse.
 

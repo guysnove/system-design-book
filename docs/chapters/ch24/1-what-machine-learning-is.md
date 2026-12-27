@@ -47,7 +47,7 @@ If mistakes must be impossible, or every decision must be explained exactly, by 
 
 Here is the machine learning lifecycle. Collect and label data. Turn raw data into features, the inputs a model uses. Train candidate models, running many experiments. Evaluate them offline, on data they never saw during training. Deploy the approved model and serve predictions. Then monitor it in production: its inputs, its outputs, and its real quality.
 
-<figure markdown="span">![Picture: The ML lifecycle. It shows: Train; Evaluate; experiments; offline metrics; approve; Features; Data; collect, label; retrain; Monitor; Deploy & serve; drift, quality; online; A loop, not a line: monitoring triggers new data and retraining](../../assets/fig/24-08.webp){ width=1280 height=657 loading=lazy }</figure>
+<figure markdown="span">![The life of a model, as a circle: collect and label data, make features, train, evaluate, deploy, and monitor. When monitoring sees that the quality falls, it starts new data and new training.](../../assets/fig/24-08.webp){ width=1280 height=657 loading=lazy }</figure>
 
 Monitoring triggers collecting new data and retraining. It’s a loop, not a line. The discipline of running this loop reliably is called MLOps, machine learning operations: DevOps from [Chapter 17](../ch17/index.md), applied to models and data.
 

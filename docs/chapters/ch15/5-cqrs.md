@@ -13,7 +13,7 @@ lesson: 5
 
 CQRS stands for command query responsibility segregation. A long name for a simple idea: use a different model for writing than for reading. On the command side, the app sends commands, like withdraw 30 dollars. This side validates them, enforces business rules, and stores the result in the write model, which might be an event store, or normalized tables.
 
-<figure markdown="span">![Picture: CQRS: separate the write side from the read side. It shows: Command side; Write model; validates, enforces rules; events or normalized tables; commands; TOPIC; App; Change events; Projector; updates read models; queries; Query side; Read models; fast, simple reads; shaped for each screen](../../assets/fig/15-33.webp){ width=1280 height=598 loading=lazy }</figure>
+<figure markdown="span">![CQRS. The app sends commands to the command side, which checks the rules and saves to the write model. Each change becomes an event, and a projector uses it to update the read models, which are shaped for each screen. The app sends queries to the query side, which only reads the read models.](../../assets/fig/15-33.webp){ width=1280 height=598 loading=lazy }</figure>
 
 Every change produces an event. A projector listens to these events, and updates one or more read models. Each read model is shaped for one screen or query: an account summary table, a searchable transaction list in Elasticsearch, or a monthly spending report.
 
@@ -31,7 +31,7 @@ And a monthly spending table feeds charts without scanning raw events. Adding a 
 
 CQRS has a catch, and it surprises users if ignored. The app sends withdraw 30 dollars, and the command side accepts it. 5 milliseconds later, the app shows the balance, from the read model. But the projector has not processed the event yet, so the screen shows the old value, 150. The user thinks the withdrawal failed.
 
-<figure markdown="span">![Picture: The catch: read models lag behind. It shows: withdraw $30; accepted v; show my balance (5 ms later); 150 ‹ old value!; event processed (80 ms); show my balance; 120 v](../../assets/fig/15-35.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Why a read can be a little old. The app withdraws 30 dollars, and it is accepted. 5 ms later the app asks for the balance and gets 150, the old value. After about 80 ms the projector has processed the event. The next question gets 120, which is correct.](../../assets/fig/15-35.webp){ width=1280 height=496 loading=lazy }</figure>
 
 80 milliseconds later, the read model catches up, and shows 120. Read models are eventually consistent. Common fixes from [Chapter 10](../ch10/index.md): return the new state directly in the command’s response, so the app can display it immediately; or have the query wait until the read model has reached the command’s event number, a technique called read your own writes. Design for the lag; don’t pretend it isn’t there.
 

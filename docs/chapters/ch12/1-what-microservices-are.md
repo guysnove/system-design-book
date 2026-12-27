@@ -13,7 +13,7 @@ lesson: 1
 
 Let’s start with what we know. From [Chapter 3](../ch03/index.md), a monolith is one application, built from one codebase, and deployed as one unit. Inside, modules for catalog, cart, orders, and payments call each other as ordinary function calls: fast, and they can never be lost on a network. One database makes joins and transactions easy.
 
-<figure markdown="span">![Picture: The monolith, revisited. It shows: One codebase, one build, one; deployment; Modules call each other in; memory: fast, reliable; One database: joins and; transactions are easy; Shop application; One database; Scales by copying the whole; Cart - orders - payments; app](../../assets/fig/12-03.webp){ width=1280 height=346 loading=lazy }</figure>
+<figure markdown="span">![Clients use one shop application, and it uses one database. One codebase and one deployment. The modules call each other in memory, which is fast. Joins and transactions are easy. To grow, you copy the whole app.](../../assets/fig/12-03.webp){ width=1280 height=346 loading=lazy }</figure>
 
 To scale, we run many identical copies behind a [load balancer](../../glossary.md#load-balancer){.term}, as in [Chapter 8](../ch08/index.md). This is a perfectly good architecture, and many very large businesses run on well-structured monoliths. Its problems are not mainly technical.
 
@@ -23,7 +23,7 @@ They are about people and change: many teams sharing one codebase, one test suit
 
 A microservices architecture builds the application as a set of small services. Each service implements one business capability, such as the catalog, the cart, orders, or payments. Each is owned by a single team, and can be built, tested, and deployed on its own schedule, without coordinating with other teams.
 
-<figure markdown="span">![Picture: Microservices. It shows: Each service: one business; capability; Catalog; own DB; Owned by one team,; deployed independently; Owns its data; others use its; Cart; API or events; API GATEWAY; API gateway; Communicates over the; Events; network; Orders; Payments](../../assets/fig/12-04.webp){ width=1280 height=521 loading=lazy }</figure>
+<figure markdown="span">![An API gateway sends requests to separate services: catalog, cart and orders. Orders calls payments. Each service has its own database, belongs to one team and is deployed alone. Orders and payments also publish events to a broker.](../../assets/fig/12-04.webp){ width=1280 height=521 loading=lazy }</figure>
 
 Each service owns its data, in its own database, and other services can only access that data through its API or its events. And services communicate over the network, synchronously through APIs, and asynchronously through events, using everything from Chapters 5 and 9. The word micro is misleading: the point is not small code size. The point is independence: of deployment, of data, and of teams.
 
@@ -75,7 +75,7 @@ But variety has costs: fewer engineers can help other teams, shared libraries fo
 
 In a paper published in 1968, Melvin Conway observed that organizations design systems that copy their own communication structure. This is known as Conway’s law, and it explains a lot about microservices. If two teams own two services, the API between those services becomes the agreement between the teams. Teams that must talk constantly to make changes will produce services that are tightly coupled.
 
-<figure markdown="span">![Picture: Conway’s law: systems mirror organizations. It shows: owns; Service A; Team A; API = team agreement; Organizations design systems that their communication structure; Service B; Team B](../../assets/fig/12-10.webp){ width=1280 height=659 loading=lazy }</figure>
+<figure markdown="span">![Team A owns service A, and team B owns service B. Service A calls service B through an API, which is also an agreement between the two teams. The systems of a company copy the way its teams communicate.](../../assets/fig/12-10.webp){ width=1280 height=659 loading=lazy }</figure>
 
 Many organizations now use this deliberately, in what is sometimes called the inverse Conway maneuver: design team boundaries to match the system boundaries you want. The lesson for system design: service boundaries are also team boundaries. Draw them where teams can work independently.
 

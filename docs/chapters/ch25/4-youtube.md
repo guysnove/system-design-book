@@ -31,7 +31,7 @@ And in 2021, Google described Argos, custom chips called video coding units, bui
 
 Our hypothesis for the upload path, built from [Chapter 21](../ch21/index.md)’s pipeline. A creator uploads with resumable, multipart uploads into raw storage. Two kinds of work start in parallel: checks, for content policy, copyright, and safety, and the transcode farm, which splits the video into chunks and produces many renditions in parallel.
 
-<figure markdown="span">![Picture: YouTube: hypothesis: from upload to watchable. It shows: Checks; Metadata (sharded MySQL); policy, copyright, safety; title, owner, status; Creator; Index for search + recs; Raw store; resumable upload; segments; Transcode farm; Edge caches; chunks in parallel, many renditions](../../assets/fig/25-47.webp){ width=1280 height=479 loading=lazy }</figure>
+<figure markdown="span">![A YouTube upload, as we imagine it. The creator’s video goes to a raw store. Two things start at the same time. Checks for policy, copyright and safety write to the video’s metadata, which feeds search and recommendations. A transcode farm makes many versions in parallel and sends the segments to edge caches.](../../assets/fig/25-47.webp){ width=1280 height=479 loading=lazy }</figure>
 
 A popular approach is to make a low resolution version available first, and add higher qualities as they finish. Metadata, the title, owner, and processing status, lives in sharded MySQL, consistent with Vitess. Segments flow to edge caches. And the video enters the search and recommendation indexes, through the change pipelines of Chapters 22 and 23.
 
@@ -55,7 +55,7 @@ Our hypothesis: log a view event, aggregate in a streaming job, and update the d
 
 Content ID is YouTube’s documented system for copyright: rights holders provide reference files, and uploads are compared against them. How the matching works internally is our hypothesis: reference files are turned into compact audio and video fingerprints, signatures robust to re-encoding and small edits, and indexed.
 
-<figure markdown="span">![Picture: YouTube: Content ID (documented product; matching details hypothesis). It shows: Reference files; Fingerprinting; audio + video signatures; from rights holders; index; fingerprint; match; Matcher; New upload; Owner’s policy; nearest-neighbor search; block - track - monetize](../../assets/fig/25-50.webp){ width=1280 height=593 loading=lazy }</figure>
+<figure markdown="span">![Finding copies of protected videos. Rights holders give reference files, and fingerprints of their sound and picture go into an index. Each new upload also gets a fingerprint, and a matcher looks for a similar one. If there is a match, the owner’s rule applies: block, track or earn money from it.](../../assets/fig/25-50.webp){ width=1280 height=593 loading=lazy }</figure>
 
 Each new upload is fingerprinted and searched against the index, similar to the vector nearest-neighbor search of [Chapter 22](../ch22/index.md). When there’s a match, the rights holder’s chosen policy applies, which YouTube documents as blocking, tracking, or monetizing the video. A good example of search, machine learning, and policy combined into one pipeline, running on every upload.
 

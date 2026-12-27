@@ -15,7 +15,7 @@ So far, we have designed systems by shape: clients, servers, databases, and arro
 
 Here are two true-to-life stories. Startup A launches a ticket-selling app on one small server. A famous band announces a tour, 50 times more people arrive than anyone expected, and the site goes down for the whole sale. The tickets, and the customers, go to a competitor. Startup B is afraid of that, so it rents 200 servers before launch.
 
-<figure markdown="span">![Picture: Two ways to get it wrong. It shows: Startup A; Startup B; 1 small server; 200 servers; Launch day: 50x more users than expected › site down; Year one: 3% of capacity used › money gone](../../assets/fig/04-01.webp){ width=1280 height=290 loading=lazy }</figure>
+<figure markdown="span">![Two startups that did not estimate. Startup A had one small server. On launch day 50 times more users came than expected, and the site went down. Startup B bought 200 servers. In the first year it used 3% of them, and the money was gone.](../../assets/fig/04-01.webp){ width=1280 height=290 loading=lazy }</figure>
 
 A year later, it is using 3% of them, and it has spent its money on idle machines. Both teams made the same mistake: they never estimated. [Capacity estimation](../../glossary.md#capacity-estimate){.term} is how engineers avoid both disasters. Not with perfect predictions, but with reasonable numbers, stated assumptions, and a safety margin.
 

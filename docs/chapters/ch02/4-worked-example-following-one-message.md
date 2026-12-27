@@ -23,7 +23,7 @@ So this is a simplified educational model of how such an app works, built from t
 
 Step one happens before Alice even types. When she opens the app, it needs to reach the chat server. It asks DNS for the server’s address, and usually gets an answer from a cache within milliseconds. Then it opens a connection: a TCP handshake, or QUIC, followed by a TLS handshake.
 
-<figure markdown="span">![Picture: Step 1: Opening the app: connecting once. It shows: Where is chat.example.com?; 203.0.113.7; TCP handshake (or QUIC); TLS handshake: verify certificate, agree keys; Alice (login token); Welcome — connection stays open; keep connection alive, ready for messages](../../assets/fig/02-29.webp){ width=1280 height=495 loading=lazy }</figure>
+<figure markdown="span">![How Alice’s phone connects. It asks the DNS resolver for the address of chat.example.com and gets 203.0.113.7. It makes a TCP or QUIC connection to the chat server, then a TLS handshake. It sends its login token: I am Alice. The server says welcome, and the connection stays open for messages.](../../assets/fig/02-29.webp){ width=1280 height=495 loading=lazy }</figure>
 
 Her phone checks the server’s certificate, so she knows she is talking to the real service. Next, the app proves who Alice is, using a login token stored on her phone. And then, the key design decision: the connection stays open. Remember network address translation? The server cannot easily open a connection into Alice’s phone.
 
@@ -33,7 +33,7 @@ So the phone keeps one long-lived connection, like a WebSocket, and the server c
 
 Step two. Alice types, are you free tonight, and taps send. Before anything leaves her phone, the app encrypts the message so that only Bob’s phone can decrypt it. WhatsApp states that it uses end-to-end encryption based on the Signal protocol. This is different from TLS. TLS protects each hop: phone to server, and server to phone.
 
-<figure markdown="span">![Picture: Step 2: Encrypting on the phone. It shows: TLS tunnel; Chat server; Alice’s phone; Bob’s phone; encrypts for Bob; sees only scrambled bytes; only Bob can decrypt; Two locks: end-to-end encryption inside, TLS around each hop](../../assets/fig/02-30.webp){ width=1280 height=403 loading=lazy }</figure>
+<figure markdown="span">![Alice’s phone encrypts a message for Bob. It goes through a TLS tunnel to the chat server, which sees only scrambled bytes, and through a second TLS tunnel to Bob’s phone. Only Bob can decrypt it. So there are two locks: end-to-end encryption inside, and TLS around each hop.](../../assets/fig/02-30.webp){ width=1280 height=403 loading=lazy }</figure>
 
 But the server itself could read what passes through it. With end-to-end encryption, the server only relays scrambled bytes. It knows who is sending to whom, but not what was said. So the message travels with two locks: the end-to-end lock, which only Bob can open, inside the TLS lock that protects each connection.
 
@@ -43,7 +43,7 @@ This is a good example of layering again, with different layers protecting again
 
 Step three. The encrypted message is small, a few hundred bytes, so it fits in one or two packets. They go over Wi-Fi to the home router, which rewrites the source address with the home’s public IP address. Then into the internet provider’s network, across backbone links, possibly under an ocean, and into the data center.
 
-<figure markdown="span">![Picture: Step 3: Crossing the internet. It shows: Data center; Wi-Fi router; ISP network; Backbone; port 443; Alice’s phone; NAT; Chat server](../../assets/fig/02-31.webp){ width=1280 height=412 loading=lazy }</figure>
+<figure markdown="span">![The hops of one message, in order: Alice’s phone, Wi-Fi router, internet provider, backbone, data center router, and then the chat server on port 443.](../../assets/fig/02-31.webp){ width=1280 height=412 loading=lazy }</figure>
 
 At every hop, a router reads only the destination IP address and picks the next link. Inside the data center, the packets reach the chat server’s machine, and the port number, 443, delivers them to the chat program. TCP or QUIC puts the bytes in order, TLS decrypts the outer layer, and the server sees a message addressed to Bob.
 
@@ -51,7 +51,7 @@ At every hop, a router reads only the destination IP address and picks the next 
 
 Step four. The server first stores the message safely, then acknowledges it to Alice. According to WhatsApp’s help pages, one gray check mark means the message was sent. Notice the save-then-confirm rule from [Chapter 1](../ch01/index.md). Next, the server asks: is Bob connected right now? If his phone holds an open connection, the server simply pushes the message down it. No polling needed.
 
-<figure markdown="span">![Picture: Step 4: The server’s job. It shows: Acknowledge to Alice › one; check mark v; CUENT; Is Bob connected right now?; Alice’s phone; Bob’s phone; push; Yes › push over his open; connection; Chat server; No › store it and wake his; phone with a push notification; store; Message store; offline queue](../../assets/fig/02-32.webp){ width=1280 height=472 loading=lazy }</figure>
+<figure markdown="span">![Alice’s phone sends to the chat server, and the server confirms with one check mark. The server stores the message in the message store. If Bob is connected, it pushes the message to his phone. If not, the message waits, and a push notification wakes his phone.](../../assets/fig/02-32.webp){ width=1280 height=472 loading=lazy }</figure>
 
 This is the advantage of keeping connections open. If Bob’s phone is offline, or asleep, the server keeps the message in a queue for him, and asks the phone operating system’s push notification service, run by Apple or Google, to wake Bob’s phone. When the app wakes up, it reconnects and downloads what it missed.
 
@@ -61,7 +61,7 @@ Real systems have many chat servers, so first they must find which one holds Bob
 
 Step five. Bob’s phone receives the message and decrypts it with a key that never left his device. The message appears on his screen. His app then sends a small message back: delivered. The server forwards it to Alice, and her single check mark becomes two.
 
-<figure markdown="span">![Picture: Step 5: Delivery and read receipts. It shows: message (encrypted); stored › v; message (pushed); decrypt with Bok; delivered receipt; delivered; read receipt (Bob opens chat); in blue: read](../../assets/fig/02-33.webp){ width=1280 height=535 loading=lazy }</figure>
+<figure markdown="span">![How the check marks appear. Alice’s phone sends an encrypted message to the chat server, which answers that it is stored: one check mark. The server pushes the message to Bob’s phone, which decrypts it and sends a delivered receipt: two check marks. When Bob opens the chat, a read receipt comes back: two blue check marks.](../../assets/fig/02-33.webp){ width=1280 height=535 loading=lazy }</figure>
 
 When Bob actually opens the conversation, his app sends a read receipt, and Alice’s check marks turn blue. Notice that receipts are just more tiny messages, flowing over the same long-lived connections, in the opposite direction.
 
@@ -79,7 +79,7 @@ So the message appears on Bob’s screen after about 75 milliseconds. Faster tha
 
 As always, let’s ask what can fail. If a single packet is lost, the transport layer resends it. The app never notices. If Alice walks into a tunnel and the connection drops, the message stays marked as not sent on her phone. When she reconnects, the app retries.
 
-<figure markdown="span">![Picture: What can go wrong on the network?. It shows: Packet lost › TCP/QUIC; resends it; Connection drops › app; reconnects, retries unsent; messages; Retry after a lost ACK ›; possible duplicate ›; Alice’s phone; Chat server; message IDs; enters a tunnel; Wi-Fi mobile switch ›; QUIC can keep the; connection](../../assets/fig/02-35.webp){ width=1280 height=444 loading=lazy }</figure>
+<figure markdown="span">![Alice’s phone enters a tunnel and loses its connection to the chat server. A lost packet is sent again by TCP or QUIC. If the connection drops, the app reconnects and sends the unsent messages again. Message IDs catch duplicates. QUIC can keep a connection when the phone changes from Wi-Fi to mobile data.](../../assets/fig/02-35.webp){ width=1280 height=444 loading=lazy }</figure>
 
 But what if the server did receive the message, and only the acknowledgment was lost? The retry would send it twice. So each message carries a unique ID created on the phone, and the server ignores a second copy with the same ID. This idea, making a repeated action harmless, is called idempotency, and you will meet it formally in [Chapter 9](../ch09/index.md).
 

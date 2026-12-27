@@ -72,7 +72,7 @@ The device creates a key pair for each website: the private key never leaves the
 
 A common design blind spot is account recovery. The front door may be excellent, with passkeys and multi-factor authentication. But if forgot password resets everything with just an emailed link, an attacker who controls the user’s email walks in through the back door. An account is only as strong as its weakest way in.
 
-<figure markdown="span">![Picture: Account recovery: the back door. It shows: Front door: passkey + MFA; very strong; The account; Forgot by email only; weak!; An account is only as strong as its weakest way in](../../assets/fig/19-17.webp){ width=1280 height=626 loading=lazy }</figure>
+<figure markdown="span">![Two ways into one account. The front door is very strong: a passkey and a second factor. But the way through forgot password uses only email, and is weak. An account is only as strong as its weakest way in.](../../assets/fig/19-17.webp){ width=1280 height=626 loading=lazy }</figure>
 
 Design recovery as carefully as login: use single-use, short-lived reset links, require a second factor or recovery codes where possible, notify the user on every recovery, and add delays for high-risk changes, like a new email address on a payments account.
 

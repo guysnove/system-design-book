@@ -19,7 +19,7 @@ Now, our practical demonstration. We will design the REST API for the online sho
 
 Step one: find the resources. Read the requirements and underline the nouns. Users browse products. Each user has a cart, which contains cart items, and each item refers to a product with a quantity. Users place orders, and each order is paid by a payment. These six nouns become our resources. Notice we are not thinking about database tables yet.
 
-<figure markdown="span">![Picture: Step 1: Find the resources (nouns). It shows: has; refers to; contains; carts; one per user](../../assets/fig/05-38.webp){ width=1280 height=403 loading=lazy }</figure>
+<figure markdown="span">![The resources of the shop API. A user has one cart, and a cart contains cart items. Each cart item refers to a product. A user also has orders, and an order is paid by a payment.](../../assets/fig/05-38.webp){ width=1280 height=403 loading=lazy }</figure>
 
 Resources describe what clients see, which may differ from how we store things inside.
 
@@ -118,7 +118,7 @@ Here are the actual results: a valid order is created with 201. Quantity zero is
 
 Step six: put the API into the architecture. Apps call with bearer tokens, partners with API keys. Everything enters through the API gateway, which handles TLS, checks credentials, and applies a rate limit of 20 [requests per second](../../glossary.md#rps){.term} per user. Behind it, the shop application implements the version 1 endpoints, using the database.
 
-<figure markdown="span">![Picture: Step 6: Where the API lives. It shows: EXTERNAL; Payment provider; Web + mobile apps; webhook; Bearer token; API GATEWAY; API gateway; Shop application; TLS auth - 20 req/s; v1 endpoints; OrderPaid; Partner shops; API key; Queue; receipt emails; Database](../../assets/fig/05-43.webp){ width=1280 height=540 loading=lazy }</figure>
+<figure markdown="span">![The shop API from front to back. Web and mobile apps come with a user token, and partner shops with an API key. Both go through the API gateway, which handles TLS, checks and limits. Behind it is the shop application. It uses a database, exchanges calls with the payment provider, and puts OrderPaid events in a queue for receipt emails.](../../assets/fig/05-43.webp){ width=1280 height=540 loading=lazy }</figure>
 
 The shop calls the payment provider synchronously during checkout, because it must know the result. It receives webhooks for slower payment types. And it publishes an order paid event to a queue, so receipt emails are sent asynchronously. Every arrow now has a clear contract, a style, and a reason.
 
@@ -126,7 +126,7 @@ The shop calls the payment provider synchronously during checkout, because it mu
 
 Let’s follow checkout travel through the whole design. The app sends the post with its token and idempotency key. The gateway terminates TLS, verifies the token, checks the rate limit, and forwards the request, telling the shop application which user is calling. The shop checks that it has not already seen this idempotency key, reads the cart, and reserves stock.
 
-<figure markdown="span">![Picture: Step 6b: Checkout, end to end. It shows: POST /v1/orders + token + key; TLS - verify token - rate limit ok; forward + user 981; key new? read cart, reserve stock; charge $50 (idempotency key); approved; OrderPaid 7731; 201 order 7731; 201 Created](../../assets/fig/05-44.webp){ width=1280 height=568 loading=lazy }</figure>
+<figure markdown="span">![One order through the whole API. The mobile app sends the order with a token and a key. The gateway checks the token and the limit, and forwards it for user 981. The shop app checks that the key is new, reads the cart and reserves stock. It charges 50 dollars at the payment provider, which approves. It puts OrderPaid in the queue, and 201 Created goes back to the app.](../../assets/fig/05-44.webp){ width=1280 height=568 loading=lazy }</figure>
 
 It charges the payment provider, passing its own idempotency key, so a retry can never charge twice. It publishes an order paid event to the queue, without waiting for any email to be sent, and returns 201, which flows back through the gateway to the app.
 

@@ -38,7 +38,7 @@ The benefits are huge: environments can be recreated identically, changes are re
 
 Infrastructure as code makes environments consistent. The same Terraform code, with different settings, builds a development environment, small and switched off at night, a staging environment that looks like production but smaller, and production itself. Best practice is to put each environment in a separate cloud account.
 
-<figure markdown="span">![Picture: Separate environments, separate accounts. It shows: Dev account; small, off at night; Same Terraform code; Staging account; different settings; like production, smaller; Production account; few people can change it](../../assets/fig/16-38.webp){ width=1118 height=785 loading=lazy }</figure>
+<figure markdown="span">![The same Terraform code, with different settings, creates three accounts: development, small and off at night; staging, like production but smaller; and production, which few people can change.](../../assets/fig/16-38.webp){ width=1118 height=785 loading=lazy }</figure>
 
 A mistake in development, or a leaked development key, cannot touch production, and only a few people, or only the deployment pipeline, can change production at all. It is the bulkhead idea from [Chapter 13](../ch13/index.md), applied to permissions.
 

@@ -21,7 +21,7 @@ Jobs should run within about a second of their due time. A job must never be los
 
 The architecture. The scheduler API stores jobs in a jobs table, with the due time, status, and payload, partitioned by due time, so finding what’s due now never scans a hundred million rows. Dispatchers repeatedly ask: which jobs are due now? They claim each job with a lease, an atomic conditional update, so two dispatchers never claim the same job, and put it on a ready queue.
 
-<figure markdown="span">![Picture: Job scheduler: architecture. It shows: Leader election or partition ownership avoids duplicate dispatch (Ch 14); Dispatchers; find due jobs, claim with lease; due now?; Scheduler API; create / cancel; Jobs table; partitioned by due time; done; Executors; Ready queue; run, then mark done](../../assets/fig/26-57.webp){ width=1280 height=599 loading=lazy }</figure>
+<figure markdown="span">![The job scheduler. The scheduler API saves jobs in a table, divided by due time. Dispatchers look for jobs that are due now, claim them with a lease, and put them in a ready queue. Executors take them, run them, and mark them as done. Only one dispatcher is responsible for each part, so no job is sent twice.](../../assets/fig/26-57.webp){ width=1280 height=599 loading=lazy }</figure>
 
 To spread load, each dispatcher can own a set of partitions, assigned through the coordination tools of [Chapter 14](../ch14/index.md). Executors take jobs from the queue, run them, and mark them done. Separating finding due jobs from running them lets each scale independently: dispatchers are light; executors do the real work.
 
@@ -29,7 +29,7 @@ To spread load, each dispatcher can own a set of partitions, assigned through th
 
 With a hundred million jobs, how do dispatchers find the due ones quickly? Group jobs into time buckets: every job due during the minute 9:00 goes in bucket 09:00, the next minute in bucket 09:01, and so on. In a database, that’s partitioning by due time; in Redis, a sorted set per bucket, scored by due time.
 
-<figure markdown="span">![Picture: Job scheduler: finding due jobs quickly. It shows: Bucket 09:00; Bucket 09:01; Bucket 09:02; jobs due 09:00:00-09:00:59; now; Dispatcher; reads only the current bucket; Like a calendar: look at today’s page, not the whole book](../../assets/fig/26-58.webp){ width=1280 height=724 loading=lazy }</figure>
+<figure markdown="span">![Jobs are stored in buckets, one for each minute: 09:00, 09:01, 09:02. The dispatcher reads only the bucket for now. It is like a calendar: look at today’s page, not at the whole book.](../../assets/fig/26-58.webp){ width=1280 height=724 loading=lazy }</figure>
 
 A dispatcher reads only the current bucket, like looking at today’s page of a calendar instead of the whole book. Buckets can be split across dispatchers for parallelism, and old, completed buckets can be dropped cheaply.
 

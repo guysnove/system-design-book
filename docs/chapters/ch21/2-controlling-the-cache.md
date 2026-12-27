@@ -31,7 +31,7 @@ Use it for versioned files, video segments, and images. Even a TTL of just one s
 
 When a cached copy becomes stale, the cache doesn’t have to download the whole file again. The first response carried an ETag, a version label, v57. We met ETags in [Chapter 14](../ch14/index.md) for [optimistic concurrency](../../glossary.md#optimistic){.term}; here they save bandwidth. The cache asks the origin: give me this file, if it is not still v57.
 
-<figure markdown="span">![Picture: Revalidation with ETags. It shows: GET /course/index.json; 200 OK, ETag: “v57”, 40 KB; later: copy is stale; GET … “v57”; 304 Not Modified (no body, ~200 bytes); reuse the stored 40 KB](../../assets/fig/21-12.webp){ width=1280 height=445 loading=lazy }</figure>
+<figure markdown="span">![Checking an old copy. The browser or edge gets a file of 40 KB with the tag v57. Later the copy is too old, so it asks the origin: is v57 still right? The origin answers: 304, not modified, only about 200 bytes. The stored 40 KB are used again.](../../assets/fig/21-12.webp){ width=1280 height=445 loading=lazy }</figure>
 
 If nothing changed, the origin replies 304, not modified, with no body: about 200 bytes instead of 40 kilobytes. The cache reuses its stored copy. Revalidation turns most stale-cache checks into tiny, fast requests.
 
@@ -73,7 +73,7 @@ CDNs can compress automatically, and store a copy per compression method, using 
 
 CDNs do more than cache static files. For dynamic API requests that can’t be cached, the edge still helps: the viewer’s slow handshakes happen with the nearby edge, while the edge keeps warm, optimized connections to the origin across the CDN’s own network. This is called dynamic content acceleration.
 
-<figure markdown="span">![Picture: Beyond static files: edge compute and dynamic acceleration. It shows: warm, optimized connection; Viewer; Edge; Origin API; runs small functions; Auth checks, redirects, A/B splits, image resizing — at the edge](../../assets/fig/21-17.webp){ width=1280 height=351 loading=lazy }</figure>
+<figure markdown="span">![A viewer talks to a nearby edge, and the edge keeps a fast, open connection to the origin API. The edge can also run small functions: login checks, redirects, A/B tests and image resizing.](../../assets/fig/21-17.webp){ width=1280 height=351 loading=lazy }</figure>
 
 And edges can run small functions, like Cloudflare Workers, CloudFront Functions, or Fastly Compute: checking tokens, redirecting, splitting A/B tests, or resizing images, close to users. Keep edge code small and fast, and keep the source of truth in the origin.
 

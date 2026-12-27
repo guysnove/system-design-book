@@ -15,7 +15,7 @@ Caching, in the last chapter, reduced the work each request causes. But sooner o
 
 Picture a supermarket on a Saturday morning with only one checkout open. The cashier works as fast as possible, but the queue keeps growing. Shoppers wait 20 minutes, and some simply leave their trolleys and walk out. The shop opens two more checkouts. Now someone must direct shoppers: you go to checkout two, you go to three.
 
-<figure markdown="span">![Picture: A supermarket with one checkout. It shows: Checkout 2; closed; Shoppers queue; Checkout 1; growing…; the only one; Checkout 3](../../assets/fig/08-01.webp){ width=1280 height=505 loading=lazy }</figure>
+<figure markdown="span">![A growing queue of shoppers waits at checkout 1, the only one open. Checkouts 2 and 3 are closed.](../../assets/fig/08-01.webp){ width=1280 height=505 loading=lazy }</figure>
 
 And if a till breaks, nobody should be sent there. That person directing the queue is exactly what a [load balancer](../../glossary.md#load-balancer){.term} does for servers. By the end of this chapter, you will know how they decide where each request goes, and how they detect broken servers.
 

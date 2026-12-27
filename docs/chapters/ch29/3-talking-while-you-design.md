@@ -45,7 +45,7 @@ That shows real understanding, and invites the interviewer to help. Interviewers
 
 Here’s what good collaboration sounds like. The candidate states a choice with a reason, and checks in: reads are about a hundred times writes, so I’ll cache feeds; sound reasonable? The interviewer probes: what about users who follow 5,000 accounts? The candidate thinks aloud, recognizes the problem, and adjusts: that makes reading expensive for them, so I’d precompute their feeds on write, capped at 800 IDs, at the cost of more write work.
 
-<figure markdown="span">![Picture: What good collaboration sounds like. It shows: Reads are writes, so I’ll cache feeds in Redis. Sound; What about users who follow 5,000 accounts?’; think aloud) ‘That makes fan-out on read expensive for them…’; So I’d precompute their feeds on write, capped at 800 IDs. Trade-off: more write; Good. Let’s go deeper on celebrities.’](../../assets/fig/29-18.webp){ width=1280 height=388 loading=lazy }</figure>
+<figure markdown="span">![A good conversation in an interview. The candidate says: reads are about 100 times more than writes, so I would cache feeds in Redis. The interviewer asks: what about users who follow 5,000 accounts? The candidate thinks aloud, and then says: I would prepare their feeds when posts are written, with at most 800 IDs; the price is more work for each write. The interviewer: good, let’s go deeper.](../../assets/fig/29-18.webp){ width=1280 height=388 loading=lazy }</figure>
 
 The interviewer is satisfied, and steers to the next topic. Notice the rhythm: choice, reason, check, adapt.
 

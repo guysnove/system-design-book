@@ -21,7 +21,7 @@ Notifications, fraud detection, and monthly spending reports, which suggests eve
 
 Step one: the architecture. The wallet app talks to an API. Commands, like deposit or withdraw, go to the wallet core, built hexagonally: pure business rules, with the event store plugged in through a port. The core appends events to the event store, the append-only ledger.
 
-<figure markdown="span">![Picture: Step 1: The architecture. It shows: append; Wallet core; hexagonal: rules only; Event store; append-only ledger; commands; API GATEWAY; Wallet app; API; TOPIC; Wallet events; Projectors; queries; Read models; Notifications; balance history - monthly](../../assets/fig/15-46.webp){ width=1280 height=542 loading=lazy }</figure>
+<figure markdown="span">![The wallet system. The wallet app talks to the API. Commands go to the wallet core, which has only rules, and adds events to an event store that can only grow. Those events go to a topic with three readers: fraud detection, notifications, and projectors that update the read models. Queries from the API go to the read models.](../../assets/fig/15-46.webp){ width=1280 height=542 loading=lazy }</figure>
 
 New events are published on a wallet events topic, using the [outbox pattern](../../glossary.md#outbox){.term} from [Chapter 9](../ch09/index.md), so none are lost. Projectors build read models: the current balance, the transaction history, and monthly spending. Queries from the app read only these: CQRS. And other services subscribe to the same events: fraud detection, and notifications.
 
@@ -31,7 +31,7 @@ Adding a new feature, like a savings goal tracker, means adding one more subscri
 
 Step two: a withdrawal, end to end. The app sends withdraw 30 dollars, with an idempotency key. The core loads Ada’s events, starting from the latest snapshot, and computes the balance: 150. It checks the rule: 150 minus 30 is not below zero. Allowed. It appends a withdrawn event, but only if the account’s version is still 41, the version it loaded.
 
-<figure markdown="span">![Picture: Step 2: A withdrawal, end to end. It shows: Withdraw $30 (key w-55); load ada’s events (from snapshot) › balance 150; rule: 150 -; append Withdrawn{30} if version = 41; accepted - new balance 120; Withdrawn{30} › update balance & history; Withdrawn{30} › ‘You sent $30’](../../assets/fig/15-47.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![Withdrawing 30 dollars. The wallet core loads Ada’s events and finds a balance of 150. The rule allows it, because 150 minus 30 is not below zero. It adds a Withdrawn event, only if no one else changed the account in between, and answers: new balance 120. Then the projector updates the balance and history, and Ada gets the message: you sent 30 dollars.](../../assets/fig/15-47.webp){ width=1280 height=496 loading=lazy }</figure>
 
 That is optimistic concurrency from [Chapter 14](../ch14/index.md): if two withdrawals race, only one append succeeds, and the other is retried with fresh data, so the no-overdraft rule can never be bypassed. The app gets the new balance right in the response, avoiding the lag problem.
 
@@ -78,7 +78,7 @@ When it is ready, queries switch to the new read model, and the old one is delet
 
 And adding features becomes easy. The product team wants savings goals: save 500 dollars for a holiday. A new savings goals service subscribes to the wallet events, deposits and withdrawals, and maintains its own goal progress read model.
 
-<figure markdown="span">![Picture: Step 4b: Adding a feature without touching the core. It shows: Savings goals (new); Goal progress; subscribes; Deposited, Withdrawn; TOPIC; Wallet events; Replays 2 years of deposits › every user sees real progress on day one](../../assets/fig/15-51.webp){ width=1280 height=492 loading=lazy }</figure>
+<figure markdown="span">![A new savings goals service subscribes to the wallet events, deposits and withdrawals, and keeps the progress toward each goal. It also reads 2 years of old events, so every user sees real progress on the first day.](../../assets/fig/15-51.webp){ width=1280 height=492 loading=lazy }</figure>
 
 Because the events go back two years, the new service replays them on its first day, so every user immediately sees real progress, not a goal starting from zero. The wallet core was not changed at all. That is the payoff of events as the source of truth.
 

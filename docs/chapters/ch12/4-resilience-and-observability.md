@@ -15,7 +15,7 @@ lesson: 4
 
 Now the most dangerous failure mode in microservices: the cascading failure. The external card provider becomes slow, taking 30 seconds per request, without failing outright. Payments has, say, 50 workers, and each is now stuck waiting 30 seconds. Within moments, all 50 are busy, and new payment requests queue up.
 
-<figure markdown="span">![Picture: Cascading failure. It shows: API GATEWAY; EXTERNAL; slow; Orders; Gateway; Payments; Card provider; workers all waiting; waiting on provider; responding in 30 s](../../assets/fig/12-30.webp){ width=1280 height=155 loading=lazy }</figure>
+<figure markdown="span">![A slow card provider needs 30 seconds to answer. Payments waits for it, so all workers of orders wait for payments. One slow service at the end stops the whole chain behind the gateway.](../../assets/fig/12-30.webp){ width=1280 height=155 loading=lazy }</figure>
 
 Orders calls payments and waits too, so its workers fill up, and soon orders cannot even show order history, which has nothing to do with payments. The gateway’s connections fill up next, and the whole shop goes down, because one external dependency became slow. Slowness is more contagious than failure. A dependency that fails quickly is easy to handle.
 
@@ -41,7 +41,7 @@ One user request becomes three times three times three: 27 calls to a provider t
 
 The most famous resilience pattern is the circuit breaker, popularized by Michael Nygard’s book Release It. It wraps calls to a dependency and, like an electrical circuit breaker, it has states. Normally it is closed, and calls flow through, while it counts failures. If failures pass a threshold, say three in a row or 50% in ten seconds, it trips open.
 
-<figure markdown="span">![Picture: The circuit breaker. It shows: OPEN; fail fast, use fallback; too many failures; afte trial fails »wn; CLOSED; calls flow normally; trial succeeds; HALF-OPEN; allow one trial call](../../assets/fig/12-33.webp){ width=1060 height=714 loading=lazy }</figure>
+<figure markdown="span">![The three states of a circuit breaker. Closed: calls go through normally. After too many failures it becomes open: calls fail at once, and a fallback is used. After a cool-down it becomes half-open: one trial call is allowed. If the trial works, it closes again. If it fails, it opens again.](../../assets/fig/12-33.webp){ width=1060 height=714 loading=lazy }</figure>
 
 Now it stops calling the dependency entirely, and immediately returns an error or a fallback. This protects both sides: our workers are not tied up waiting, and the struggling dependency gets breathing room to recover, instead of being flooded with requests. After a cool-down period, it moves to half-open, and lets a single trial call through.
 
@@ -111,7 +111,7 @@ But some things have no safe fallback: if payments fail, we must not pretend the
 
 In a monolith, a slow request can be investigated in one program’s logs. In microservices, one checkout touches the gateway, orders, inventory, and payments, each with separate logs. Which one was slow? Distributed tracing answers this. When a request enters the system, it gets a unique trace ID, which every service passes along in a header with each call it makes.
 
-<figure markdown="span">![Picture: Distributed tracing: following one request. It shows: trace 7f3a span A (total 1,240 ms); span B: reserve (40 ms); span C: charge (1,150 ms) ‹ slow!; span D: provide; 201 Created; all spans share trace ID 7f3a › one timeline](../../assets/fig/12-36.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![One request as a trace with the ID 7f3a. The gateway calls orders, 1,240 ms in total. Orders calls inventory, 40 ms, and then payments, 1,150 ms, which waits for the card provider. All parts share the same ID, so they form one timeline that shows where the time went.](../../assets/fig/12-36.webp){ width=1280 height=427 loading=lazy }</figure>
 
 Each service records spans: named pieces of work with start and end times, tagged with the trace ID. A tracing system collects the spans and assembles them into one timeline. Here, the checkout took 1,240 milliseconds, and the timeline shows immediately that 1,120 of them were spent waiting for the external payment provider.
 

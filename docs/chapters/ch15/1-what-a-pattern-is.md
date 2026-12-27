@@ -45,7 +45,7 @@ Modern companies use the inverse Conway maneuver: they decide the architecture t
 
 A pattern many teams now recommend as a starting point is the modular monolith. It is one deployable application, so it is simple to run and debug, as in [Chapter 12](../ch12/index.md). But inside, it has strict walls: a chat module, a users module, and a billing module, each owning its own tables.
 
-<figure markdown="span">![Picture: A modular monolith: one deployment, clear inner walls. It shows: One deployable application; deployed together; interface; Chat module; Users module; Billing module; own tables; Modules talk only through public interfaces — ready to split later](../../assets/fig/15-08.webp){ width=1280 height=756 loading=lazy }</figure>
+<figure markdown="span">![A modular monolith. One application, deployed together, with three modules inside: chat, users and billing. Each module has its own tables. They talk only through public interfaces, so they are ready to be split later.](../../assets/fig/15-08.webp){ width=1280 height=756 loading=lazy }</figure>
 
 Modules talk only through public interfaces, never by reading each other’s tables. If one day billing needs to scale separately, it can be extracted into a microservice with little pain, because the walls already exist. Companies like Shopify run very large modular monoliths successfully.
 

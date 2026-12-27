@@ -15,7 +15,7 @@ In [Chapter 8](../ch08/index.md), we scaled application servers easily, because 
 
 Here is where many growing systems end up. 40 application servers behind a [load balancer](../../glossary.md#load-balancer){.term}, which can grow to 400 with a few clicks. And behind them, one database, at 90% CPU, with its disk 85% full, growing every day. We already bought the biggest machine available. Caching helped, but writes cannot be cached. Every new user makes the problem worse.
 
-<figure markdown="span">![Picture: The last box that won’t scale. It shows: everything; Load balancer; 40 app servers; ONE database; easy to add; CPU 90% - disk 85% full](../../assets/fig/11-01.webp){ width=1280 height=207 loading=lazy }</figure>
+<figure markdown="span">![A load balancer sends to 40 app servers, and it is easy to add more. But all of them use one database, which is at 90% CPU with a disk 85% full. The database is now the limit.](../../assets/fig/11-01.webp){ width=1280 height=207 loading=lazy }</figure>
 
 What now? This is one of the most important, and most feared, moments in a system’s life. By the end of this chapter, you will know the standard moves, in the order engineers usually make them, and the price of each.
 
