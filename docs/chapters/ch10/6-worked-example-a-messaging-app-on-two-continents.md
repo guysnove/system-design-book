@@ -75,7 +75,7 @@ For a moment, he might see her old name. That is eventual consistency, and for a
 
 Step six: a network partition cuts the link between the regions. Both regions are running. What happens? Conversations homed in Africa, between African users, keep working normally in Africa, and the same in Europe. Most traffic is unaffected.
 
-<figure markdown="span">![The connection between Africa and Europe is broken. Chats that have their home in one region still work there. Messages between the regions wait and are shown as sending. New usernames are refused if the registry has no majority.](../../assets/fig/10-49.webp){ width=1280 height=590 loading=lazy }</figure>
+<figure markdown="span">![The connection between Africa and Europe is broken. Chats that have their home in one region still work there. Messages between the regions wait and are shown as sending. New usernames are refused if the registry has no majority.](../../assets/fig/10-49.webp){ width=1057 height=590 loading=lazy }</figure>
 
 For cross-region conversations, a user can still read everything their region has, which may be slightly old, and send messages, which are queued and marked as sending until the link returns. We chose availability for chatting, with a delay, rather than errors. But the username registry chooses consistency.
 

@@ -75,7 +75,7 @@ But variety has costs: fewer engineers can help other teams, shared libraries fo
 
 In a paper published in 1968, Melvin Conway observed that organizations design systems that copy their own communication structure. This is known as Conway’s law, and it explains a lot about microservices. If two teams own two services, the API between those services becomes the agreement between the teams. Teams that must talk constantly to make changes will produce services that are tightly coupled.
 
-<figure markdown="span">![Team A owns service A, and team B owns service B. Service A calls service B through an API, which is also an agreement between the two teams. The systems of a company copy the way its teams communicate.](../../assets/fig/12-10.webp){ width=1280 height=792 loading=lazy }</figure>
+<figure markdown="span">![Team A owns service A, and team B owns service B. Service A calls service B through an API, which is also an agreement between the two teams. The systems of a company copy the way its teams communicate.](../../assets/fig/12-10.webp){ width=1150 height=792 loading=lazy }</figure>
 
 Many organizations now use this deliberately, in what is sometimes called the inverse Conway maneuver: design team boundaries to match the system boundaries you want. The lesson for system design: service boundaries are also team boundaries. Draw them where teams can work independently.
 

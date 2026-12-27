@@ -41,7 +41,7 @@ One user request becomes three times three times three: 27 calls to a provider t
 
 The most famous resilience pattern is the circuit breaker, popularized by Michael Nygard’s book Release It. It wraps calls to a dependency and, like an electrical circuit breaker, it has states. Normally it is closed, and calls flow through, while it counts failures. If failures pass a threshold, say three in a row or 50% in ten seconds, it trips open.
 
-<figure markdown="span">![The three states of a circuit breaker. Closed: calls go through normally. After too many failures it becomes open: calls fail at once, and a fallback is used. After a cool-down it becomes half-open: one trial call is allowed. If the trial works, it closes again. If it fails, it opens again.](../../assets/fig/12-33.webp){ width=1280 height=725 loading=lazy }</figure>
+<figure markdown="span">![The three states of a circuit breaker. Closed: calls go through normally. After too many failures it becomes open: calls fail at once, and a fallback is used. After a cool-down it becomes half-open: one trial call is allowed. If the trial works, it closes again. If it fails, it opens again.](../../assets/fig/12-33.webp){ width=1063 height=725 loading=lazy }</figure>
 
 Now it stops calling the dependency entirely, and immediately returns an error or a fallback. This protects both sides: our workers are not tied up waiting, and the struggling dependency gets breathing room to recover, instead of being flooded with requests. After a cool-down period, it moves to half-open, and lets a single trial call through.
 

@@ -27,9 +27,17 @@
     if (top.dataset.video) times(top.dataset.video);
     $$(".lessons li").forEach((li, i) => { const all = pages(n); if (finished().includes(all[i])) li.append(el("span", "done-mark", " ✓ finished")); });
   }
+  /* A diagram opens in full size. The reader can drag it, or see the whole picture at once. */
   function zoom() {
-    const d = el("dialog", "zoom"), x = el("button", "s-btn", "Close"), w = el("div"); x.type = "button"; x.onclick = () => d.close(); d.append(x, w); d.addEventListener("click", e => { if (e.target === d) d.close(); }); D.body.append(d);
-    $$("figure img").forEach(i => { const b = el("button", "zoom-in"); b.type = "button"; b.setAttribute("aria-label", "Enlarge: " + i.alt); i.replaceWith(b); b.append(i); b.onclick = () => { const c = i.cloneNode(); c.loading = "eager"; w.replaceChildren(c); d.showModal(); }; });
+    if (!$("figure img")) return;
+    const d = el("dialog", "zoom"), x = el("button", "s-btn", "Close"), t = el("button", "s-btn alt"), h = el("p", "", "Drag the picture to see the rest."), bar = el("div", "zoom-bar"), w = el("div", "zoom-view"); let whole = false;
+    x.type = t.type = "button"; w.tabIndex = 0; w.setAttribute("role", "group"); w.setAttribute("aria-label", "Diagram"); d.setAttribute("aria-label", "Diagram in full size"); bar.append(x, t, h); d.append(bar, w); D.body.append(d);
+    const fit = () => { if (!d.open) return; w.classList.remove("whole"); const over = w.scrollWidth > w.clientWidth + 1 || w.scrollHeight > w.clientHeight + 1; w.classList.toggle("whole", whole && over); t.hidden = !over; h.hidden = !over || whole; w.classList.toggle("drag", over && !whole); t.textContent = whole ? "Full size" : "Whole picture"; };
+    x.onclick = () => d.close(); t.onclick = () => { whole = !whole; fit(); }; d.addEventListener("click", e => { if (e.target === d) d.close(); }); d.addEventListener("close", () => D.documentElement.classList.remove("zoomed")); addEventListener("resize", fit);
+    $$("figure img").forEach(i => { const b = el("button", "zoom-in"), s = el("span", "", "Enlarge"); b.type = "button"; b.setAttribute("aria-label", "Enlarge: " + i.alt); i.replaceWith(b); b.append(i, s); b.onclick = () => { const c = i.cloneNode(); c.loading = "eager"; w.replaceChildren(c); whole = false; D.documentElement.classList.add("zoomed"); d.showModal(); w.scrollTo(0, 0); fit();
+      if (!t.hidden) { whole = true; fit(); if (c.clientWidth < .75 * c.getAttribute("width")) { whole = false; fit(); } }   /* small screens start in full size, so the words are easy to read */ }; });
+    let from = null; w.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0 && !whole) { from = [e.clientX + w.scrollLeft, e.clientY + w.scrollTop]; w.setPointerCapture(e.pointerId); e.preventDefault(); w.focus(); } });
+    w.addEventListener("pointermove", e => { if (from) w.scrollTo(from[0] - e.clientX, from[1] - e.clientY); }); ["pointerup", "pointercancel"].forEach(k => w.addEventListener(k, () => { from = null; }));
   }
   function quiz() {
     $$(".quiz fieldset").forEach(f => { const why = $(".why", f), id = f.dataset.idea, i = I[id]; $$("input", f).forEach(x => x.addEventListener("change", () => {

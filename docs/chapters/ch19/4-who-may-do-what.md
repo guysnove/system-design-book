@@ -57,7 +57,7 @@ Stronger isolation gives each tenant its own schema, or even its own database. M
 
 What about services calling each other inside our network? The old model trusted anything inside the network perimeter, like a castle: once past the gate, you’re trusted. But attackers who get one foothold then move freely. The modern model is zero trust: no request is trusted because of where it comes from.
 
-<figure markdown="span">![The chat service calls the billing service. Both prove who they are, with mutual TLS. Billing then asks a policy if this call is allowed. The policy says that chat may only read invoices.](../../assets/fig/19-29.webp){ width=1280 height=756 loading=lazy }</figure>
+<figure markdown="span">![The chat service calls the billing service. Both prove who they are, with mutual TLS. Billing then asks a policy if this call is allowed. The policy says that chat may only read invoices.](../../assets/fig/19-29.webp){ width=1103 height=756 loading=lazy }</figure>
 
 Each service has a cryptographic identity, and calls use mutual TLS, where both sides present certificates, proving who they are. Then each call is authorized: the chat service may read invoices, and nothing else. Service meshes like Istio and Linkerd can handle mutual TLS automatically. If the chat service is compromised, it still cannot call payment refunds.
 

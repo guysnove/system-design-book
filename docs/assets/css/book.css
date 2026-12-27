@@ -122,8 +122,14 @@
 @media(max-width:44em){.md-typeset h1{font-size:1.75rem}.sim,.sysmap{margin-inline:-.8rem;padding:.9rem .8rem}.grow{margin-inline:-.8rem;grid-template-columns:1fr auto}.grow #grow{grid-column:1/-1;grid-row:2}.s-bar{grid-template-columns:1fr auto}.s-bar>div{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.sim,.chapter-map,.finish,.quiz input{display:none}}
-.zoom-in{display:block;padding:0;border:0;background:none;width:100%;cursor:zoom-in;text-align:left}
-.zoom{border:3px solid var(--ink);background:var(--page);padding:.8rem;max-width:96vw;max-height:94vh}.zoom::backdrop{background:rgb(10 18 34/.7)}.zoom>div{overflow:auto;margin-top:.7rem;max-height:80vh;background:#f5f7fb}.zoom img{display:block;max-width:none}@media(min-width:80em){.zoom img{max-width:92vw;height:auto}}
+.zoom-in{display:block;padding:0;border:0;background:none;width:100%;cursor:zoom-in;text-align:right;color:inherit}
+.zoom-in span{display:inline-block;padding:.3rem 0 .1rem .8rem;font:600 .74rem var(--head);color:var(--md-typeset-a-color);text-decoration:underline;text-underline-offset:.15em}
+.zoomed{overflow:hidden}
+.zoom{box-sizing:border-box;border:3px solid var(--ink);background:var(--page);color:var(--ink);padding:.8rem;max-width:96vw;max-height:94vh}.zoom[open]{display:flex;flex-direction:column;gap:.7rem}.zoom::backdrop{background:rgb(10 18 34/.7)}
+.zoom-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem}.zoom-bar p{margin:0;font-size:.76rem;color:var(--soft)}.zoom [hidden]{display:none}
+.zoom-view{overflow:auto;min-height:0;background:#f5f7fb;overscroll-behavior:contain}.zoom-view img{display:block;max-width:none}.zoom-view.drag{cursor:grab}.zoom-view.drag:active{cursor:grabbing}.zoom-view.whole{overflow:hidden}.zoom-view.whole img{max-width:100%;width:auto;height:auto;max-height:calc(94vh - 7rem);margin:auto}
+@media(max-width:60em),(max-height:32em){.zoom{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:.6rem}.zoom-view{flex:1}}
+@media print{.zoom-in span{display:none}}
 
 /* lessons */
 .md-typeset .where{font:600 .78rem var(--head);margin:-.4rem 0 1.4rem;color:var(--soft)}

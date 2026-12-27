@@ -93,7 +93,7 @@ Each team still owns its own service and schema, the database-per-service rule o
 
 Netflix has written, since around 2013, about running active-active across multiple AWS regions: each region serves members, and data is replicated between them, the active-active pattern of [Chapter 13](../ch13/index.md). When one region becomes unhealthy, Netflix described evacuating it: steering its members to the healthy regions, which therefore need spare capacity to absorb them.
 
-<figure markdown="span">![Three regions, US-East, US-West and EU, all serve members and copy their data to each other. If one region has a problem, its members are sent to the other two.](../../assets/fig/25-28.webp){ width=1280 height=725 loading=lazy }</figure>
+<figure markdown="span">![Three regions, US-East, US-West and EU, all serve members and copy their data to each other. If one region has a problem, its members are sent to the other two.](../../assets/fig/25-28.webp){ width=1243 height=725 loading=lazy }</figure>
 
 It’s static stability and N plus one headroom at the scale of entire regions, and they’ve described practicing it regularly, so it works when needed.
 
