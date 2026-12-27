@@ -13,7 +13,7 @@ lesson: 5
 
 Now our practical demonstration: adding Redis caching to a product catalog service. Here is the system before. Shoppers reach six catalog servers through a load balancer, and every product read queries PostgreSQL. At peak, 6,000 product reads per second, and only 20 price updates per second: a strongly read-heavy workload.
 
-<figure markdown="span">![The shop before caching. Shoppers go through a load balancer to 6 catalog servers, and every request goes to PostgreSQL. At peak there are 6,000 product reads and 20 price updates per second. The database is at 85% CPU, and pages take 180 ms instead of 50.](../../assets/fig/07-36.webp){ width=1280 height=333 loading=lazy }</figure>
+<figure markdown="span">![The shop before caching. Shoppers go through a load balancer to 6 catalog servers, and every request goes to PostgreSQL. At peak there are 6,000 product reads and 20 price updates per second. The database is at 85% CPU, and pages take 180 ms instead of 50.](../../assets/fig/07-36.webp){ width=1280 height=338 loading=lazy }</figure>
 
 The p95 latency is 180 milliseconds against a target of 50, and the database runs at 85% CPU. The upcoming sale will break it.
 
@@ -75,7 +75,7 @@ Separating fast-changing fields from slow-changing ones is a very useful trick. 
 
 Step four: a price change. The admin tool sends the new price. The service updates PostgreSQL, and only after the database commits, deletes the price key from Redis, then replies. The next shopper’s request misses, and loads the new price of 20 dollars.
 
-<figure markdown="span">![Changing a price. The admin tool sends the new price, 20, to the catalog service. The service first saves it in PostgreSQL, and after the commit it deletes the cached price in Redis. The next read misses, and loads the new price. If the delete gets lost, the old copy still ends when its time is over.](../../assets/fig/07-41.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![Changing a price. The admin tool sends the new price, 20, to the catalog service. The service first saves it in PostgreSQL, and after the commit it deletes the cached price in Redis. The next read misses, and loads the new price. If the delete gets lost, the old copy still ends when its time is over.](../../assets/fig/07-41.webp){ width=1280 height=504 loading=lazy }</figure>
 
 And if the delete ever fails, perhaps Redis was briefly unreachable, the 60-second TTL guarantees the old price disappears within a minute. Database first, then cache, and a TTL as the safety net. That combination is simple, and good enough for displayed prices.
 

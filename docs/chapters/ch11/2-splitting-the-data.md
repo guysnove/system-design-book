@@ -13,7 +13,7 @@ lesson: 2
 
 There are two ways to split data. The first is vertical partitioning: moving different tables, or groups of tables, to different databases. A single database holds users, orders, the catalog, and a huge, write-heavy events table. We split them by function: a users database, an orders database, a catalog database, and a separate database for events.
 
-<figure markdown="span">![One database with users, orders, catalog and events is split by function into four: a users database, an orders database, a catalog database, and an events database, which gets many writes.](../../assets/fig/11-09.webp){ width=1280 height=515 loading=lazy }</figure>
+<figure markdown="span">![One database with users, orders, catalog and events is split by function into four: a users database, an orders database, a catalog database, and an events database, which gets many writes.](../../assets/fig/11-09.webp){ width=1280 height=550 loading=lazy }</figure>
 
 Each can be sized and tuned for its own workload, and the heavy events traffic no longer slows down checkout. This often mirrors how teams are organized, and it is a natural step toward the microservices of [Chapter 12](../ch12/index.md), where each service owns its own database.
 

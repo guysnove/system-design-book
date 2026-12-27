@@ -81,7 +81,7 @@ The Wi-Fi drops at part 251. No problem: the laptop resumes with the missing par
 
 Here is the video pipeline. A creator uploads a large master file, perhaps 4 gigabytes, directly to object storage, using resumable uploads, so a dropped connection resumes instead of starting over, with pre-signed URLs from [Chapter 16](../ch16/index.md). The upload triggers an event, and a job goes onto a queue.
 
-<figure markdown="span">![From upload to CDN. A creator uploads a master file of 4 GB to raw storage. An event puts jobs into a queue. Many transcoders work on pieces at the same time. A packager cuts the results into short segments. These go to media storage, and from there to the CDN.](../../assets/fig/21-26.webp){ width=1280 height=493 loading=lazy }</figure>
+<figure markdown="span">![From upload to CDN. A creator uploads a master file of 4 GB to raw storage. An event puts jobs into a queue. Many transcoders work on pieces at the same time. A packager cuts the results into short segments. These go to media storage, and from there to the CDN.](../../assets/fig/21-26.webp){ width=1280 height=501 loading=lazy }</figure>
 
 Transcoders convert the master into several versions, called renditions, at different resolutions and bitrates. To go faster, the video is split into chunks of a few seconds, transcoded in parallel on many workers, and joined again: a ten-minute video can be ready in about a minute.
 

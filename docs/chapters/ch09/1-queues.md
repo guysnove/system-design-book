@@ -49,7 +49,7 @@ If the team cannot yet operate a broker, with retries, dead-letter queues, and m
 
 Here is the vocabulary. A producer is any program that creates messages. A consumer is any program that receives and processes them. Between them sits a message broker: a server whose job is to store messages and deliver them, often holding them in named queues.
 
-<figure markdown="span">![A producer publishes a message to a message broker, which stores it and delivers it to a consumer. The consumer processes the message and sends back a confirmation. An example message: OrderPlaced, order 7731, total 50.](../../assets/fig/09-07.webp){ width=1280 height=300 loading=lazy }</figure>
+<figure markdown="span">![A producer publishes a message to a message broker, which stores it and delivers it to a consumer. The consumer processes the message and sends back a confirmation. An example message: OrderPlaced, order 7731, total 50.](../../assets/fig/09-07.webp){ width=1280 height=307 loading=lazy }</figure>
 
 The producer and consumer never talk directly, and do not even need to be running at the same time. A message is a small piece of data, very often JSON, describing something: here, order placed, with the order ID and total.
 

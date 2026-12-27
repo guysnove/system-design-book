@@ -45,7 +45,7 @@ It’s automated end to end, with a human approval before the canary, because a 
 
 Humans and models work best together. Uncertain cases, scores between 0.6 and 0.9, plus user appeals, plus a 1% random sample, go into a review queue, prioritized by impact, for example accounts messaging many people. Reviewers decide each case, and every decision becomes a high-quality label in the label store, feeding the next training run. The random sample keeps quality measurement honest.
 
-<figure markdown="span">![People help the model. When the spam model is not sure, with a score from 0.6 to 0.9, the message goes to a review queue, together with appeals and 1% random ones. Reviewers decide. Their decisions are stored as labels for the next training.](../../assets/fig/24-29.webp){ width=1280 height=582 loading=lazy }</figure>
+<figure markdown="span">![People help the model. When the spam model is not sure, with a score from 0.6 to 0.9, the message goes to a review queue, together with appeals and 1% random ones. Reviewers decide. Their decisions are stored as labels for the next training.](../../assets/fig/24-29.webp){ width=1280 height=592 loading=lazy }</figure>
 
 This loop, called active learning when the model chooses what humans review, gets the most value from limited human time.
 

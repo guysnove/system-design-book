@@ -65,7 +65,7 @@ The server pushes message 1042 to Bruno’s device, which acknowledges receipt. 
 
 Users have several devices: a phone, a laptop, a tablet. Each connected device receives its own copy of each message, and each device tracks its own last sequence number. The laptop, which was asleep, catches up from message 1040. The tablet, offline, will catch up when it next connects.
 
-<figure markdown="span">![Bruno has three devices. The chat service pushes message 1043 to his phone, which has seen 1043, and to his laptop, which has seen up to 1040. His tablet is offline. Each device keeps its own position, and what he has read is the same on all of them.](../../assets/fig/20-25.webp){ width=1280 height=580 loading=lazy }</figure>
+<figure markdown="span">![Bruno has three devices. The chat service pushes message 1043 to his phone, which has seen 1043, and to his laptop, which has seen up to 1040. His tablet is offline. Each device keeps its own position, and what he has read is the same on all of them.](../../assets/fig/20-25.webp){ width=1280 height=671 loading=lazy }</figure>
 
 Some state must sync across devices: when Bruno reads a chat on his phone, the unread badge on his laptop should clear too. So read positions are stored on the server, and changes are pushed to the user’s other devices, like any other event.
 

@@ -21,7 +21,7 @@ Paid lessons must not be shareable by copying a link. And a newly uploaded lesso
 
 Step one: the architecture. Instructors upload master files to an upload bucket with resumable uploads. An event starts the transcode and package pipeline, which runs chunked, in parallel, and writes HLS renditions and subtitle files to the media origin. The media origin sits behind an origin shield, and the CDN’s edges serve everything, checking signed URLs on every request.
 
-<figure markdown="span">![The lesson platform. An instructor uploads to a bucket, an event starts transcoding and packaging, and the result goes to the media origin. From there it goes through an origin shield to the CDN edges. The learner app gets the segments from the CDN edges, which check signed addresses. The lesson API decides who may watch, and gives out the tokens.](../../assets/fig/21-39.webp){ width=1280 height=554 loading=lazy }</figure>
+<figure markdown="span">![The lesson platform. An instructor uploads to a bucket, an event starts transcoding and packaging, and the result goes to the media origin. From there it goes through an origin shield to the CDN edges. The learner app gets the segments from the CDN edges, which check signed addresses. The lesson API decides who may watch, and gives out the tokens.](../../assets/fig/21-39.webp){ width=1280 height=599 loading=lazy }</figure>
 
 The learner’s app asks the lesson API for permission to play. The API checks the learner’s entitlement, whether they bought the course, and returns a short-lived playback token. Then the adaptive player streams segments directly from the nearest edge. The API handles small requests; the CDN handles almost all the bytes.
 

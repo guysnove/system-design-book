@@ -37,7 +37,7 @@ Netflix built Open Connect, its own content delivery network, placing cache serv
 
 So Netflix’s design has two planes. The control plane, in the cloud, handles everything except video: logging in, browsing, recommendations, and the playback request. The data plane, Open Connect caches near viewers, delivers the video segments themselves, over HTTP, as in [Chapter 21](../ch21/index.md).
 
-<figure markdown="span">![Two halves of Netflix. A TV or phone talks to the control plane in the cloud for login, browsing, recommendations and licences. When you press play, the control plane picks the best caches nearby. The device then gets the segments over HTTP from an Open Connect cache inside the internet provider’s network. These caches are filled at night from the encoded catalogue.](../../assets/fig/25-21.webp){ width=1280 height=505 loading=lazy }</figure>
+<figure markdown="span">![Two halves of Netflix. A TV or phone talks to the control plane in the cloud for login, browsing, recommendations and licences. When you press play, the control plane picks the best caches nearby. The device then gets the segments over HTTP from an Open Connect cache inside the internet provider’s network. These caches are filled at night from the encoded catalogue.](../../assets/fig/25-21.webp){ width=1280 height=573 loading=lazy }</figure>
 
 Netflix has described filling its caches during off-peak hours, predicting what each location will need tomorrow, so popular titles are already nearby before anyone presses play. When you press play, the control plane chooses suitable caches for your device and network, and the player streams from them, adapting bitrate as it goes. Our diagram simplifies; the split itself is what Netflix has described.
 
@@ -93,7 +93,7 @@ Each team still owns its own service and schema, the database-per-service rule o
 
 Netflix has written, since around 2013, about running active-active across multiple AWS regions: each region serves members, and data is replicated between them, the active-active pattern of [Chapter 13](../ch13/index.md). When one region becomes unhealthy, Netflix described evacuating it: steering its members to the healthy regions, which therefore need spare capacity to absorb them.
 
-<figure markdown="span">![Three regions, US-East, US-West and EU, all serve members and copy their data to each other. If one region has a problem, its members are sent to the other two.](../../assets/fig/25-28.webp){ width=1241 height=716 loading=lazy }</figure>
+<figure markdown="span">![Three regions, US-East, US-West and EU, all serve members and copy their data to each other. If one region has a problem, its members are sent to the other two.](../../assets/fig/25-28.webp){ width=1280 height=725 loading=lazy }</figure>
 
 It’s static stability and N plus one headroom at the scale of entire regions, and they’ve described practicing it regularly, so it works when needed.
 

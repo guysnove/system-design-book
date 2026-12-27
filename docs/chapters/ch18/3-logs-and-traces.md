@@ -57,7 +57,7 @@ Android, the new version, and zone B appear in the same proportions as everywher
 
 Where do logs go? In modern systems, services simply write JSON lines to standard output. A log agent on each machine collects them, and adds labels like the service name, version, and zone. Logs flow through a buffer, often a queue, so a spike of logs during an incident doesn’t overload the system that stores them.
 
-<figure markdown="span">![The way of the logs. Services write JSON lines. A log agent collects them and adds labels. A buffer helps with sudden peaks. From there the logs go to a store for searching, for 14 to 30 days, and to a cheap archive, for a year or more.](../../assets/fig/18-20.webp){ width=1280 height=553 loading=lazy }</figure>
+<figure markdown="span">![The way of the logs. Services write JSON lines. A log agent collects them and adds labels. A buffer helps with sudden peaks. From there the logs go to a store for searching, for 14 to 30 days, and to a cheap archive, for a year or more.](../../assets/fig/18-20.webp){ width=1280 height=561 loading=lazy }</figure>
 
 They are kept in a searchable log store, such as Elasticsearch or Grafana Loki, for perhaps 14 to 30 days, and copied to cheap archive storage for longer, for audits. Logs are often the most expensive part of observability, so sample noisy logs, and choose retention deliberately, as we saw in [Chapter 16](../ch16/index.md)’s cost improvements.
 

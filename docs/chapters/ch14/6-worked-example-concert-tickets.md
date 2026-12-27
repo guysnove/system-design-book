@@ -82,7 +82,7 @@ That is a compensating action, from the saga pattern in [Chapter 12](../ch12/ind
 
 Step five. Expired holds are already treated as free by the hold query, but we also want a background job to release them visibly, update the seat map, and admit more fans from the waiting room. We run two sweeper workers for [redundancy](../../glossary.md#redundancy){.term}, but only one should be active. So they use leader election through etcd, with a lease.
 
-<figure markdown="span">![Freeing the seats that were held too long. Sweeper 1 is the leader. It keeps its lease in etcd, and sets expired holds in the seats database back to free, with the fencing token 51. Then the waiting room lets more fans in. Sweeper 2 stands by, and watches etcd to take over.](../../assets/fig/14-50.webp){ width=1280 height=576 loading=lazy }</figure>
+<figure markdown="span">![Freeing the seats that were held too long. Sweeper 1 is the leader. It keeps its lease in etcd, and sets expired holds in the seats database back to free, with the fencing token 51. Then the waiting room lets more fans in. Sweeper 2 stands by, and watches etcd to take over.](../../assets/fig/14-50.webp){ width=1280 height=588 loading=lazy }</figure>
 
 The leader renews its lease, releases expired holds, and tells the waiting room that seats were freed. Its writes carry its fencing token. If the leader pauses and the standby takes over, the old leader’s token is rejected. And even if two sweepers ran at once, releasing an expired hold is idempotent, so nothing breaks. Defense in depth.
 

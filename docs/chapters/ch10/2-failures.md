@@ -85,7 +85,7 @@ Distributed systems use other tools for ordering, such as a single leader assign
 
 If wall clocks cannot order events, what can? In 1978, Leslie Lamport introduced logical clocks. Each node keeps a simple counter. It adds one for every event. When it sends a message, it attaches its counter. Node A’s event gets one, and it sends a message stamped one.
 
-<figure markdown="span">![Lamport clocks use counters, not time. Node A counts 1 and sends a message with the number 1. Node B takes the larger number and adds 1, so it is at 2. Its next event is 3, and it sends 3 to node C, which goes to 4. If one event caused another, its number is always smaller.](../../assets/fig/10-17.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![Lamport clocks use counters, not time. Node A counts 1 and sends a message with the number 1. Node B takes the larger number and adds 1, so it is at 2. Its next event is 3, and it sends 3 to node C, which goes to 4. If one event caused another, its number is always smaller.](../../assets/fig/10-17.webp){ width=1280 height=503 loading=lazy }</figure>
 
 Node B, on receiving, sets its counter to the larger of its own value and the received one, plus one, so two. B’s next event is three, and it sends a message stamped three. C sets its counter to four. The guarantee: if one event could have caused another, through a chain of messages, the cause always has a smaller stamp.
 

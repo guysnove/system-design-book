@@ -13,7 +13,7 @@ lesson: 3
 
 The most important technique in distributed data is replication: keeping copies of the same data on several machines. Why? Three reasons. Availability: if one copy’s machine dies, others can serve the data. Read capacity: reads can be spread across copies. And latency: a copy can live near users in another region. But copies create the central question of this chapter.
 
-<figure markdown="span">![An application writes to copy 1 of a database. The change is copied to copy 2, and from there to copy 3. More copies give better availability, more reading capacity and shorter distances to users.](../../assets/fig/10-18.webp){ width=1280 height=525 loading=lazy }</figure>
+<figure markdown="span">![An application writes to copy 1 of a database. The change is copied to copy 2, and from there to copy 3. More copies give better availability, more reading capacity and shorter distances to users.](../../assets/fig/10-18.webp){ width=1280 height=531 loading=lazy }</figure>
 
 When data changes, how and when do the other copies learn about it? And while they are catching up, what should a user who reads from a lagging copy see? If data never changed, replication would be easy. All the difficulty comes from changes.
 
@@ -53,7 +53,7 @@ That logical change stream is exactly what change data capture tools read, to fe
 
 Inside single leader replication, there is a key choice. The client sends an update to the leader. The leader writes it to its log, the same write-ahead log from [Chapter 6](../ch06/index.md), and sends the change to its followers. With synchronous replication, the leader waits until a follower confirms before telling the client okay.
 
-<figure markdown="span">![One write with a leader and two followers. The client sets the balance to 70. The leader writes it to its log, sends it to follower 1, waits for the confirmation, and tells the client OK: two copies have it. Follower 2 gets it 300 ms later, and shows the old value until then.](../../assets/fig/10-22.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![One write with a leader and two followers. The client sets the balance to 70. The leader writes it to its log, sends it to follower 1, waits for the confirmation, and tells the client OK: two copies have it. Follower 2 gets it 300 ms later, and shows the old value until then.](../../assets/fig/10-22.webp){ width=1280 height=505 loading=lazy }</figure>
 
 The data is now safe on two machines: if the leader dies a second later, nothing is lost. But every write waits for a network round trip, and if that follower is down, writes stall. With asynchronous replication, the leader replies immediately, and followers catch up later, here 300 milliseconds later. Writes are fast and never blocked by a slow follower.
 
@@ -87,7 +87,7 @@ When A wakes up and tries to write with term seven, it is rejected as stale. The
 
 Asynchronous replication causes a very visible problem. Ada changes her profile name. The write goes to the leader, which says okay. She reloads her profile, and to spread the load, reads go to followers. This follower has not caught up yet, so it shows her old name. To Ada, her change disappeared.
 
-<figure markdown="span">![Ada changes her name to Ada L. on the leader and gets OK. Then she reloads her profile, and the read goes to a follower that is behind, so she sees the old name. She thinks her change disappeared. The fix: let users read their own writes, for example from the leader.](../../assets/fig/10-25.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![Ada changes her name to Ada L. on the leader and gets OK. Then she reloads her profile, and the read goes to a follower that is behind, so she sees the old name. She thinks her change disappeared. The fix: let users read their own writes, for example from the leader.](../../assets/fig/10-25.webp){ width=1280 height=453 loading=lazy }</figure>
 
 The guarantee Ada expects has a name: read your own writes. Systems provide it with simple techniques: for a short time after a user writes, send that user’s reads to the leader, or remember the position of their last write and wait for a follower that has caught up. Users tolerate seeing other people’s updates a second late. They do not tolerate their own changes vanishing.
 

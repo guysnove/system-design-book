@@ -21,7 +21,7 @@ But the forecast, built with [Chapter 4](../ch04/index.md)’s methods, shows 40
 
 Stage one, year two: 10 million users, 20,000 reads per second. Reads are the problem, so we use the read-side moves first. A Redis cache serves profiles and sessions, absorbing about 90% of reads. The remaining 2,000 reads per second go to two read replicas, with read-your-writes routing for users who just edited their profile.
 
-<figure markdown="span">![Stage 1. App servers get 90% of their reads from Redis. Writes, 1,500 per second, go to the primary database. Other reads go to replicas 1 and 2. A standby in another zone is ready to take over.](../../assets/fig/11-48.webp){ width=1280 height=736 loading=lazy }</figure>
+<figure markdown="span">![Stage 1. App servers get 90% of their reads from Redis. Writes, 1,500 per second, go to the primary database. Other reads go to replicas 1 and 2. A standby in another zone is ready to take over.](../../assets/fig/11-48.webp){ width=1280 height=745 loading=lazy }</figure>
 
 And a synchronous standby in another zone protects against losing the primary. Writes, at 1,500 per second, still fit comfortably on one primary. This stage is cheap, and buys a year.
 
@@ -64,7 +64,7 @@ Each partition now holds one user’s activity for one day, so partitions stay b
 
 Stage three, year four: 80 million users, and the profile and credential writes alone are again approaching the limits of one primary. Now we shard. Following our earlier advice, we create 1,024 logical shards, keyed by a hash of the user ID, and place 256 of them on each of four physical servers, each with its own replicas.
 
-<figure markdown="span">![Stage 3. The app has a shard router. Four servers, A to D, each hold 256 of the 1,024 logical shards. User 981 belongs to logical shard 301, which is on server B. To log in by email, the app first asks a separate index that turns an email into a user ID.](../../assets/fig/11-52.webp){ width=1280 height=671 loading=lazy }</figure>
+<figure markdown="span">![Stage 3. The app has a shard router. Four servers, A to D, each hold 256 of the 1,024 logical shards. User 981 belongs to logical shard 301, which is on server B. To log in by email, the app first asks a separate index that turns an email into a user ID.](../../assets/fig/11-52.webp){ width=1280 height=677 loading=lazy }</figure>
 
 The application’s shard router maps user 981 to logical shard 301, which lives on server B. Almost every query, my profile, my settings, includes the user ID, so it touches exactly one server. Login is the exception: it starts with an email. So we add a global index, mapping email to user ID, itself sharded by email.
 
@@ -74,7 +74,7 @@ Login reads one index shard, then one user shard. The index is written in the sa
 
 Moving 80 million users to shards cannot mean a weekend of downtime. The common approach has six steps. One: the old database remains the source of truth. Two: the application starts writing every change to both the old database and the new shards. Three: a background job copies historical data into the shards, in small batches.
 
-<figure markdown="span">![Moving to shards without closing. 1. The app writes to the old database, as before. 2. It also writes to the new shards. 3. Old data is copied in batches. 4. The old and new data are compared. 5. Reads move to the shards, from 1% to 100%. 6. The app stops writing to the old database, and keeps it as a backup.](../../assets/fig/11-53.webp){ width=1280 height=428 loading=lazy }</figure>
+<figure markdown="span">![Moving to shards without closing. 1. The app writes to the old database, as before. 2. It also writes to the new shards. 3. Old data is copied in batches. 4. The old and new data are compared. 5. Reads move to the shards, from 1% to 100%. 6. The app stops writing to the old database, and keeps it as a backup.](../../assets/fig/11-53.webp){ width=1280 height=451 loading=lazy }</figure>
 
 Four: a verifier compares old and new, and fixes any differences. Five: reads move to the shards gradually, 1% of users, then ten, then all, watching errors at each step, the same canary idea from [Chapter 8](../ch08/index.md). Six: writes to the old database stop, and it is kept for a while as a safety net.
 
@@ -108,7 +108,7 @@ With headroom, we plan 12 servers, each holding about 85 logical shards. And eac
 
 A failure drill. Server B dies. Its replica, in another zone, is promoted, as in [Chapter 10](../ch10/index.md), in about 30 seconds. Who was affected? Only users whose data lives on server B: a quarter of users, for about 30 seconds, and only for writes and uncached reads. The other three quarters noticed nothing. Sharding is not only about capacity.
 
-<figure markdown="span">![Server B, with shards 256 to 511, is down. After about 30 seconds its replica takes over, and the app uses it. Only the users on server B, one quarter of all users, notice it.](../../assets/fig/11-57.webp){ width=1280 height=489 loading=lazy }</figure>
+<figure markdown="span">![Server B, with shards 256 to 511, is down. After about 30 seconds its replica takes over, and the app uses it. Only the users on server B, one quarter of all users, notice it.](../../assets/fig/11-57.webp){ width=1280 height=564 loading=lazy }</figure>
 
 It also limits the blast radius of a failure: one broken shard affects a fraction of users, not all of them. Some companies deliberately make this unit of failure small, an idea called cell-based architecture.
 

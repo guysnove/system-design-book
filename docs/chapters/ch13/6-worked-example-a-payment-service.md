@@ -76,7 +76,7 @@ And here is the real output. Attempt one crashes after the bank charged the card
 
 Step four: crashes. Case A: server one crashes after recording received, but before calling the bank. The app times out, and retries, with the same idempotency key. The load balancer sends the retry to server two. Server two finds key k77 already exists, in the received state, never submitted.
 
-<figure markdown="span">![A crash before the charge. Server 1 saves payment k-77 as received, and crashes. The app tries again with the same key, and reaches server 2. It sees that the payment was received but never submitted, so it is safe to continue. The customer is charged once.](../../assets/fig/13-50.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![A crash before the charge. Server 1 saves payment k-77 as received, and crashes. The app tries again with the same key, and reaches server 2. It sees that the payment was received but never submitted, so it is safe to continue. The customer is charged once.](../../assets/fig/13-50.webp){ width=1280 height=503 loading=lazy }</figure>
 
 So the bank was definitely never called, and it is safe to continue: it submits the payment, the bank approves, and the customer is charged exactly once. The idempotency key turned a dangerous retry into a safe continuation.
 

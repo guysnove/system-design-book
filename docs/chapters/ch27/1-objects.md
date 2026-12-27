@@ -13,7 +13,7 @@ lesson: 1
 
 An object bundles data and the behavior that works on that data. A class is the blueprint. The class Chat says: every chat has members and messages, and can post a message, add a member, or be muted. Those actions are called methods.
 
-<figure markdown="span">![A class is a blueprint, and objects are made from it. The class Chat has two objects: family, with 4 members and 1,203 messages, and work, with 12 members and 88 messages. Both can do the same things: post, add a member, and mute.](../../assets/fig/27-04.webp){ width=1157 height=620 loading=lazy }</figure>
+<figure markdown="span">![A class is a blueprint, and objects are made from it. The class Chat has two objects: family, with 4 members and 1,203 messages, and work, with 12 members and 88 messages. Both can do the same things: post, add a member, and mute.](../../assets/fig/27-04.webp){ width=1280 height=673 loading=lazy }</figure>
 
 Objects are the actual things built from the blueprint, called instances: the family chat, with four members, and the work chat, with 12. Each keeps its own data, but they share the same behavior. Object-oriented design is the art of choosing which classes exist, what each is responsible for, and how they work together.
 

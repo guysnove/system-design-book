@@ -57,7 +57,7 @@ And Docker’s layer cache rebuilds only the layers that changed, cutting image 
 
 Step three: a bad release. Version 1.44 contains a bug that breaks message sending for users with very long names. The pipeline sends 5% of traffic to it. By minute four, the canary judge sees errors at 3.2%, against a baseline of 0.2. It immediately routes 0% to the canary. It marks the release failed, and notifies the team with the evidence.
 
-<figure markdown="span">![A bad release is stopped. The pipeline sends 5% of real traffic to version 1.44. After 4 minutes the canary judge sees too many errors. It sends 0% to the new version, marks the release as failed, and tells the team. The bug is fixed in the next change.](../../assets/fig/17-47.webp){ width=1280 height=429 loading=lazy }</figure>
+<figure markdown="span">![A bad release is stopped. The pipeline sends 5% of real traffic to version 1.44. After 4 minutes the canary judge sees too many errors. It sends 0% to the new version, marks the release as failed, and tells the team. The bug is fixed in the next change.](../../assets/fig/17-47.webp){ width=1280 height=451 loading=lazy }</figure>
 
 Total impact: about 5% of users, for about four minutes, within our requirement, and no one was woken up. The developer writes a fix and a test for long names, and the next small change goes through the pipeline normally.
 

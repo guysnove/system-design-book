@@ -29,7 +29,7 @@ Let’s calculate what polling really costs. 10 million users polling every two 
 
 Technique two: long polling. The phone asks the same question, but the server doesn’t answer immediately. It holds the request open, for up to 30 seconds, until there is something to say. The moment message 42 arrives, the server answers, and the phone immediately asks again. If 30 seconds pass with nothing, the server returns an empty answer, and the phone re-asks.
 
-<figure markdown="span">![Long polling. The phone asks for messages after number 41, and is willing to wait 30 seconds. The server holds the request. When message 42 arrives, it answers at once. The phone asks again immediately. If nothing comes in 30 seconds, the server answers with nothing, and the phone asks again.](../../assets/fig/20-10.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![Long polling. The phone asks for messages after number 41, and is willing to wait 30 seconds. The server holds the request. When message 42 arrives, it answers at once. The phone asks again immediately. If nothing comes in 30 seconds, the server answers with nothing, and the phone asks again.](../../assets/fig/20-10.webp){ width=1280 height=451 loading=lazy }</figure>
 
 Messages now arrive almost instantly, and there are far fewer wasted requests. Long polling works through almost any proxy or firewall, since it is ordinary HTTP. Its costs: a new request after every message, and servers holding many waiting requests. For years, before WebSockets, this powered web chat.
 

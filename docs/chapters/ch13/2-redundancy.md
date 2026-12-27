@@ -23,7 +23,7 @@ So redundancy is spread across failure domains: racks, zones, and sometimes regi
 
 A single point of failure is any component whose failure alone takes the whole system down. Here is a simple exercise: look at this design and ask, for each box, if this one dies, does everything stop? The two servers are fine: if one dies, the other continues. But there is only one load balancer, and only one database.
 
-<figure markdown="span">![Finding single points of failure. Users and DNS lead to one load balancer, then to two servers, then to one database. If a server fails, the other one continues. The one load balancer and the one database are marked: if either fails, everything stops.](../../assets/fig/13-16.webp){ width=1280 height=470 loading=lazy }</figure>
+<figure markdown="span">![Finding single points of failure. Users and DNS lead to one load balancer, then to two servers, then to one database. If a server fails, the other one continues. The one load balancer and the one database are marked: if either fails, everything stops.](../../assets/fig/13-16.webp){ width=1280 height=460 loading=lazy }</figure>
 
 Either one failing stops everything. These are the single points of failure. The fix is redundancy: a pair of load balancers sharing a floating address, and a database with a standby.
 
@@ -67,7 +67,7 @@ The cures, from earlier chapters, are a majority vote, so only the side with mos
 
 Recall the geography from [Chapter 10](../ch10/index.md). Zones in one region are a millisecond or two apart, so synchronous replication between them costs little, and a multi-zone design protects against a building’s power or network failure with no data loss. For most applications, multi-zone is the sweet spot of cost and availability.
 
-<figure markdown="span">![Zones A and B in one region are about 1 ms apart, so every change can be copied at once, before the answer. Region 2 is 50 to 150 ms away, so changes are copied to it a little later.](../../assets/fig/13-21.webp){ width=1280 height=604 loading=lazy }</figure>
+<figure markdown="span">![Zones A and B in one region are about 1 ms apart, so every change can be copied at once, before the answer. Region 2 is 50 to 150 ms away, so changes are copied to it a little later.](../../assets/fig/13-21.webp){ width=1280 height=587 loading=lazy }</figure>
 
 Regions are tens to hundreds of milliseconds apart, so replication between them is usually asynchronous, as we saw. Multi-region protects against the rare failure of an entire region, and serves distant users faster, but costs much more, and asynchronous replication means a regional failover may lose recent writes. Choosing between them is a business decision, made with the next two numbers.
 

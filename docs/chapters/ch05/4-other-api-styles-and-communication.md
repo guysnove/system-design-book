@@ -102,7 +102,7 @@ And on every single call, set a timeout. A caller without a timeout can hang for
 
 Sometimes the other side needs to tell us something later, maybe hours later. Polling every minute, asking, is it done yet, would be wasteful. Instead, many external APIs use webhooks. We register a URL of ours with the provider. We start a slow operation, like a bank transfer, and the provider answers 202, accepted: it will take a while.
 
-<figure markdown="span">![A webhook. Our shop gives the payment provider an address to notify, and starts a bank transfer for order 7731. The provider answers: accepted, this takes hours. When the transfer is complete, the provider calls our address: order 7731 is paid, with a signature. We check the signature, mark the order as paid, and answer 200 OK.](../../assets/fig/05-28.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![A webhook. Our shop gives the payment provider an address to notify, and starts a bank transfer for order 7731. The provider answers: accepted, this takes hours. When the transfer is complete, the provider calls our address: order 7731 is paid, with a signature. We check the signature, mark the order as paid, and answer 200 OK.](../../assets/fig/05-28.webp){ width=1280 height=503 loading=lazy }</figure>
 
 When the transfer completes, the provider calls us: it sends a post request to our webhook address, with the result. Two important rules. First, verify the signature on the webhook, because anyone on the internet could send a fake, payment succeeded, message to that address.
 

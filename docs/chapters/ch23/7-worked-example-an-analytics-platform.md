@@ -45,7 +45,7 @@ One analyst repeatedly scanning 5 terabytes a day can cost hundreds of dollars a
 
 Step three: catching a spam wave. Flink consumes message sent events, keyed by sender, and counts, per sender, messages sent to new contacts, in a five-minute sliding window. Normal users send fewer than 20. User 7731 sent 480. Flink emits a suspect event with a high score.
 
-<figure markdown="span">![Finding abuse in minutes. Kafka sends message events to Flink, sorted by sender. Flink counts messages to new contacts in the last 5 minutes. User 7731 has 480, where less than 20 is normal. Flink reports the user. The alerting system limits the user to 1 message per minute, and tells the trust and safety team, who check it.](../../assets/fig/23-56.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![Finding abuse in minutes. Kafka sends message events to Flink, sorted by sender. Flink counts messages to new contacts in the last 5 minutes. User 7731 has 480, where less than 20 is normal. Flink reports the user. The alerting system limits the user to 1 message per minute, and tells the trust and safety team, who check it.](../../assets/fig/23-56.webp){ width=1280 height=451 loading=lazy }</figure>
 
 The alerting system pages trust and safety, and automatically limits that account’s sending to one message per minute, a reversible action, while a human reviews it and confirms the ban. From the start of the spam wave to the automatic limit: under a minute.
 

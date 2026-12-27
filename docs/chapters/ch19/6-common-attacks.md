@@ -67,7 +67,7 @@ Defenses: mark cookies Same Site lax or strict, so browsers don’t send them on
 
 Server-side request forgery, or SSRF, is especially dangerous in the cloud. Our messaging app generates link previews: when you paste a URL, a server fetches it. An attacker pastes a URL pointing not to a website, but to an internal address.
 
-<figure markdown="span">![An attacker asks a link-preview service to open an internal address. The service opens any address it is given. So the attacker can reach the cloud metadata, with temporary credentials, and the internal admin API.](../../assets/fig/19-40.webp){ width=1280 height=558 loading=lazy }</figure>
+<figure markdown="span">![An attacker asks a link-preview service to open an internal address. The service opens any address it is given. So the attacker can reach the cloud metadata, with temporary credentials, and the internal admin API.](../../assets/fig/19-40.webp){ width=1280 height=566 loading=lazy }</figure>
 
 The server, inside our network, happily fetches the cloud metadata service, which can return temporary credentials, or an internal admin API that was never meant to be reachable from outside. A breach at Capital One in 2019 involved this kind of attack.
 

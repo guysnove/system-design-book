@@ -39,7 +39,7 @@ The catalog team now deploys ten times a day, on its own. This step took weeks, 
 
 Step four: orders and payments, extracted together because they change together. The orders service runs the checkout saga as an orchestrator, reserving stock from an inventory service. It calls the payments service synchronously, because the shopper waits for the result, with a four second timeout, a circuit breaker, and an idempotency key.
 
-<figure markdown="span">![The checkout after the split. The gateway calls orders, which leads the saga. Orders reserves stock in inventory, and asks payments to charge, with a timeout of 4 seconds and a circuit breaker. Only payments talks to the card provider. At the end, orders publishes OrderConfirmed to Kafka.](../../assets/fig/12-51.webp){ width=1280 height=542 loading=lazy }</figure>
+<figure markdown="span">![The checkout after the split. The gateway calls orders, which leads the saga. Orders reserves stock in inventory, and asks payments to charge, with a timeout of 4 seconds and a circuit breaker. Only payments talks to the card provider. At the end, orders publishes OrderConfirmed to Kafka.](../../assets/fig/12-51.webp){ width=1280 height=551 loading=lazy }</figure>
 
 Isolating payments has a valuable side effect: strict payment industry rules now apply only to this one small service, instead of the entire monolith. When the saga completes, orders publishes order confirmed, and the notification service, already built, reacts. Every pattern from this chapter appears here: a clear boundary, a database per service, a saga, events, timeouts, and a breaker.
 

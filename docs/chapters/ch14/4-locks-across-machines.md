@@ -37,7 +37,7 @@ It is like a hotel key card that stops working at checkout time: if you leave wi
 
 Worker A acquires a 30-second lease. Then it freezes for 40 seconds. Perhaps the language runtime paused for garbage collection, or the virtual machine was briefly suspended. From A’s point of view, no time passed at all. Meanwhile, the lease expires. Worker B acquires the lock, correctly, and starts writing to storage. Then A wakes up.
 
-<figure markdown="span">![An old lock holder does damage. Worker A gets a lock for 30 seconds, and then its program pauses for 40 seconds. The lock expires, worker B gets it and writes the file. Then worker A wakes up, still thinks it holds the lock, and writes the file too. The file is corrupted.](../../assets/fig/14-29.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![An old lock holder does damage. Worker A gets a lock for 30 seconds, and then its program pauses for 40 seconds. The lock expires, worker B gets it and writes the file. Then worker A wakes up, still thinks it holds the lock, and writes the file too. The file is corrupted.](../../assets/fig/14-29.webp){ width=1280 height=505 loading=lazy }</figure>
 
 It still believes it holds the lock, because it never noticed the pause, and it writes too. Now two workers have written, and the data is corrupted. Checking the time before writing does not fully help, because the pause can happen right after the check. We need the storage itself to reject the old holder.
 

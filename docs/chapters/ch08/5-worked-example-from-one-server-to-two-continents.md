@@ -91,7 +91,7 @@ But a hard question appears: there are now two databases on two continents. How 
 
 Let’s run a failure drill. At 18:42, during the evening peak, app server seven runs out of memory and crashes. A few in-flight requests fail. The load balancer notices failing requests immediately, and can retry safe, idempotent requests, like gets, on another server, so most users see nothing.
 
-<figure markdown="span">![A server crash, minute by minute. At 18:42:00 app 7 runs out of memory. The load balancer sees failed requests, and tries the safe ones again on other servers. Ten seconds later, after two failed health checks, app 7 is removed. The autoscaler sees that a server is missing, and at 18:44 a new one is ready.](../../assets/fig/08-43.webp){ width=1280 height=428 loading=lazy }</figure>
+<figure markdown="span">![A server crash, minute by minute. At 18:42:00 app 7 runs out of memory. The load balancer sees failed requests, and tries the safe ones again on other servers. Ten seconds later, after two failed health checks, app 7 is removed. The autoscaler sees that a server is missing, and at 18:44 a new one is ready.](../../assets/fig/08-43.webp){ width=1280 height=451 loading=lazy }</figure>
 
 Within about ten seconds, two failed health checks remove app seven from the pool, so no new requests are sent there. The autoscaler notices the fleet is below its target, and launches a replacement, which joins the pool about two minutes later. Total user impact: a handful of failed requests, and a short period of slightly higher latency.
 

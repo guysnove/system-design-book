@@ -23,7 +23,7 @@ Its traditional model deletes messages once consumed, so it is not designed for 
 
 Apache Kafka, created at LinkedIn and now open source, takes a different approach. A Kafka topic is a log: an append-only list of messages stored durably on disk. To scale, each topic is split into partitions, spread across many broker machines. Each message gets a position number in its partition, called an offset.
 
-<figure markdown="span">![Kafka. Producers write to a topic with three partitions. Each partition is a numbered list of events. Two groups read partition 0 at their own speed: the warehouse group is at position 5, and the analytics group is at position 2. Reading does not remove the events.](../../assets/fig/09-19.webp){ width=1280 height=583 loading=lazy }</figure>
+<figure markdown="span">![Kafka. Producers write to a topic with three partitions. Each partition is a numbered list of events. Two groups read partition 0 at their own speed: the warehouse group is at position 5, and the analytics group is at position 2. Reading does not remove the events.](../../assets/fig/09-19.webp){ width=1280 height=618 loading=lazy }</figure>
 
 Consumers read the log in order, and simply remember the offset they have reached. Messages are not deleted when read. They are kept for a configured time, say seven days. So two consumer groups, warehouse and analytics, read the same partition independently, each at its own offset. This design has powerful consequences.
 

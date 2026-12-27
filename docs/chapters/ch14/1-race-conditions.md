@@ -33,7 +33,7 @@ It is how every real system works, and that is why we must learn to make it safe
 
 Where does concurrency appear in a system? Inside one program, there can be many threads, which are like workers inside one process. Threads share the same memory, so two of them can read and change the same variable at the same time. Across a system, there are many processes on many servers, as we saw with [horizontal scaling](../../glossary.md#scaling){.term}.
 
-<figure markdown="span">![Two ways to share data. Threads in one process share a variable in memory: stock is 1. Many processes or servers share a row in a database: stock is 1. When two workers share data that changes, they need coordination.](../../assets/fig/14-06.webp){ width=1280 height=481 loading=lazy }</figure>
+<figure markdown="span">![Two ways to share data. Threads in one process share a variable in memory: stock is 1. Many processes or servers share a row in a database: stock is 1. When two workers share data that changes, they need coordination.](../../assets/fig/14-06.webp){ width=1280 height=566 loading=lazy }</figure>
 
 They do not share memory, but they share the database, the [cache](../../glossary.md#cache){.term}, and files. The rule is simple: whenever two workers share data that changes, we need coordination. If data never changes, or nothing is shared, there is no problem. That is why stateless servers and immutable data are so popular.
 
@@ -43,7 +43,7 @@ They do not share memory, but they share the database, the [cache](../../glossar
 
 Let’s slow the race down. Request A reads the stock: one. Before A writes anything, request B also reads the stock: one. Each one decides independently: one is more than zero, so sell. Each computes one minus one, zero. A writes zero. B writes zero. The database says zero, as if one lamp were sold, but two customers were charged.
 
-<figure markdown="span">![A race condition. Request A reads stock 1, and request B also reads stock 1. Both decide to sell, and both write stock 0. Two lamps are sold, but the stock went down by only one.](../../assets/fig/14-07.webp){ width=1280 height=477 loading=lazy }</figure>
+<figure markdown="span">![A race condition. Request A reads stock 1, and request B also reads stock 1. Both decide to sell, and both write stock 0. Two lamps are sold, but the stock went down by only one.](../../assets/fig/14-07.webp){ width=1280 height=503 loading=lazy }</figure>
 
 One sale simply vanished. This is called a lost update. The pattern behind it is called check then act: we check a condition, then act on it, but the world changed between the check and the act.
 

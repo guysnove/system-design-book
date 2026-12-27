@@ -21,7 +21,7 @@ Personal data of European users must stay in the European Union. And a budget un
 
 Step one: the architecture, in the Frankfurt region to satisfy the data protection requirement. Users’ API requests go to a load balancer, spread across public subnets in three zones. Behind it, the chat API runs as containers on a managed container service, in private subnets across three zones, with autoscaling. Sessions and online presence live in a managed Redis cache.
 
-<figure markdown="span">![The chat app in the cloud. Users in the EU get photos and videos from a CDN, which gets missing files from object storage. When a file is uploaded there, resize functions run. All other requests go to a load balancer over three zones, then to the chat containers. They use Redis, a managed Postgres in several zones, and a queue for push notifications.](../../assets/fig/16-49.webp){ width=1280 height=581 loading=lazy }</figure>
+<figure markdown="span">![The chat app in the cloud. Users in the EU get photos and videos from a CDN, which gets missing files from object storage. When a file is uploaded there, resize functions run. All other requests go to a load balancer over three zones, then to the chat containers. They use Redis, a managed Postgres in several zones, and a queue for push notifications.](../../assets/fig/16-49.webp){ width=1280 height=598 loading=lazy }</figure>
 
 Messages live in a managed Postgres database, with multi AZ enabled, so a synchronous standby waits in another zone. Photos and videos go to object storage in the same region, served to users through a content delivery network. Uploads trigger serverless resize functions. And push notifications are sent through a managed queue. Each choice is managed, so a small team can run it.
 

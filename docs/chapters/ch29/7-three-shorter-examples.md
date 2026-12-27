@@ -43,7 +43,7 @@ Write two and read two: two plus two is four, more than three, so every read ove
 
 Worked example four, rapid: design a video platform like YouTube. Here’s how to cover it in about eight minutes, by leaning on [Chapter 21](../ch21/index.md). Two paths. The write path: the creator uploads with resumable multipart uploads; an event enqueues jobs; transcoders split the video into chunks, encode the ladder in parallel, and package HLS segments into the media origin.
 
-<figure markdown="span">![A video platform in two paths. Upload: the creator sends a file to raw storage, jobs go into a queue, transcoders make the versions, and these go to the media origin. Watching: the viewer first asks the watch API for information and a signed address, and then gets the segments from the CDN. On a miss, the CDN gets them from the media origin.](../../assets/fig/29-53.webp){ width=1280 height=519 loading=lazy }</figure>
+<figure markdown="span">![A video platform in two paths. Upload: the creator sends a file to raw storage, jobs go into a queue, transcoders make the versions, and these go to the media origin. Watching: the viewer first asks the watch API for information and a signed address, and then gets the segments from the CDN. On a miss, the CDN gets them from the media origin.](../../assets/fig/29-53.webp){ width=1280 height=569 loading=lazy }</figure>
 
 The read path: the viewer asks the watch API for metadata, recommendations, and a signed playback URL, then streams segments from the CDN, adapting bitrate, with misses going back to the origin. Key numbers to mention: upload hours per minute, which size the transcode fleet, and views times bitrate, which size the CDN bill.
 

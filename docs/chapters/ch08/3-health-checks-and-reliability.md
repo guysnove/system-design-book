@@ -33,7 +33,7 @@ If readiness fails, stop sending traffic, but do not restart it. One classic mis
 
 Removing a server for an update needs care, or users whose requests are in progress get errors. [Connection draining](../../glossary.md#draining){.term} solves this. The deployment tool tells the load balancer to deregister server two. The load balancer stops sending it new requests, but lets the requests already in progress finish, up to a time limit, perhaps 30 seconds.
 
-<figure markdown="span">![Updating a server without errors. The deploy tool takes server 2 out of the load balancer, so it gets no new requests, and it finishes the ones it already has. Then it is stopped, updated and started again. When its health checks pass, the tool adds it back.](../../assets/fig/08-20.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![Updating a server without errors. The deploy tool takes server 2 out of the load balancer, so it gets no new requests, and it finishes the ones it already has. Then it is stopped, updated and started again. When its health checks pass, the tool adds it back.](../../assets/fig/08-20.webp){ width=1280 height=451 loading=lazy }</figure>
 
 Then the server is stopped, updated, and restarted. Once it passes its health checks, it is registered again. Repeat for each server, one at a time, and the whole fleet is updated with zero downtime. This is called a rolling deployment, and it is only possible because of the load balancer, health checks, and stateless servers working together.
 

@@ -13,7 +13,7 @@ lesson: 5
 
 Splitting data creates a new problem. Ada and Bruno’s accounts happen to live on different shards. Transferring 30 dollars means subtracting on shard three and adding on shard nine. In [Chapter 6](../ch06/index.md), one transaction made this atomic: both changes or neither. But each shard is a separate database, with its own transactions.
 
-<figure markdown="span">![A transfer of 30 dollars from Ada to Bruno. Ada’s account is on shard 3 and must go down by 30. Bruno’s account is on shard 9 and must go up by 30. No single database transaction covers both.](../../assets/fig/11-31.webp){ width=1280 height=483 loading=lazy }</figure>
+<figure markdown="span">![A transfer of 30 dollars from Ada to Bruno. Ada’s account is on shard 3 and must go down by 30. Bruno’s account is on shard 9 and must go up by 30. No single database transaction covers both.](../../assets/fig/11-31.webp){ width=1280 height=551 loading=lazy }</figure>
 
 If shard three commits and shard nine crashes before committing, money disappears. This is the distributed transaction problem, and the same issue appears whenever separate services or databases must change together. There are two classic approaches: two-phase commit, and sagas.
 

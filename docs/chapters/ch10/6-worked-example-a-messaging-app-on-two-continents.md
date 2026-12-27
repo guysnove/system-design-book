@@ -31,7 +31,7 @@ Most conversations are local, so most writes are fast, and since each conversati
 
 Step two: the architecture. Each region runs a full stack, and users connect to their nearest region, using the latency-based DNS from [Chapter 8](../ch08/index.md). Each region’s database is the leader for conversations whose home is that region.
 
-<figure markdown="span">![Two regions. Ada in Lagos uses the Africa region, which leads the chats whose home is Africa. Bruno in Berlin uses the Europe region, which leads the chats whose home is Europe. Each region also keeps a copy of the other’s data. Both use one global username registry, where the regions must agree.](../../assets/fig/10-44.webp){ width=1280 height=541 loading=lazy }</figure>
+<figure markdown="span">![Two regions. Ada in Lagos uses the Africa region, which leads the chats whose home is Africa. Bruno in Berlin uses the Europe region, which leads the chats whose home is Europe. Each region also keeps a copy of the other’s data. Both use one global username registry, where the regions must agree.](../../assets/fig/10-44.webp){ width=1280 height=563 loading=lazy }</figure>
 
 Each region also holds an asynchronous follower copy of the other region’s conversations, so it can show them quickly, and take over if the other region fails. And one small, special component: a global username registry, replicated across regions with a consensus protocol, because usernames must be strongly consistent.
 
@@ -41,7 +41,7 @@ It handles only sign-ups and renames, a tiny fraction of traffic, so its slower,
 
 Step three: Ada in Lagos sends a message to Bruno in Berlin, in a conversation whose home is Africa. Her phone writes to the nearby African leader in about 20 milliseconds. The leader assigns the next sequence number in this conversation, 418, commits, and confirms: Ada sees her check mark.
 
-<figure markdown="span">![A message from Ada to Bruno. Her phone sends it to the Africa region, about 20 ms. The leader gives it number 418, saves it, and confirms. The copy goes to the Europe region, about 90 ms, which pushes it to Bruno’s phone, about 20 ms. He sees number 418 in the right order.](../../assets/fig/10-45.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![A message from Ada to Bruno. Her phone sends it to the Africa region, about 20 ms. The leader gives it number 418, saves it, and confirms. The copy goes to the Europe region, about 90 ms, which pushes it to Bruno’s phone, about 20 ms. He sees number 418 in the right order.](../../assets/fig/10-45.webp){ width=1280 height=451 loading=lazy }</figure>
 
 The message replicates to Europe asynchronously, taking roughly 90 milliseconds, and the European region pushes it to Bruno’s open connection. Bruno sees it about 130 milliseconds after Ada pressed send. Because one leader assigns sequence numbers for the whole conversation, both see messages in exactly the same order, never relying on the phones’ clocks. That satisfies our ordering requirement.
 
@@ -75,7 +75,7 @@ For a moment, he might see her old name. That is eventual consistency, and for a
 
 Step six: a network partition cuts the link between the regions. Both regions are running. What happens? Conversations homed in Africa, between African users, keep working normally in Africa, and the same in Europe. Most traffic is unaffected.
 
-<figure markdown="span">![The connection between Africa and Europe is broken. Chats that have their home in one region still work there. Messages between the regions wait and are shown as sending. New usernames are refused if the registry has no majority.](../../assets/fig/10-49.webp){ width=1053 height=578 loading=lazy }</figure>
+<figure markdown="span">![The connection between Africa and Europe is broken. Chats that have their home in one region still work there. Messages between the regions wait and are shown as sending. New usernames are refused if the registry has no majority.](../../assets/fig/10-49.webp){ width=1280 height=590 loading=lazy }</figure>
 
 For cross-region conversations, a user can still read everything their region has, which may be slightly old, and send messages, which are queued and marked as sending until the link returns. We chose availability for chatting, with a delay, rather than errors. But the username registry chooses consistency.
 

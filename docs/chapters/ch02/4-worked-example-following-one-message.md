@@ -61,7 +61,7 @@ Real systems have many chat servers, so first they must find which one holds Bob
 
 Step five. Bob’s phone receives the message and decrypts it with a key that never left his device. The message appears on his screen. His app then sends a small message back: delivered. The server forwards it to Alice, and her single check mark becomes two.
 
-<figure markdown="span">![How the check marks appear. Alice’s phone sends an encrypted message to the chat server, which answers that it is stored: one check mark. The server pushes the message to Bob’s phone, which decrypts it and sends a delivered receipt: two check marks. When Bob opens the chat, a read receipt comes back: two blue check marks.](../../assets/fig/02-33.webp){ width=1280 height=535 loading=lazy }</figure>
+<figure markdown="span">![How the check marks appear. Alice’s phone sends an encrypted message to the chat server, which answers that it is stored: one check mark. The server pushes the message to Bob’s phone, which decrypts it and sends a delivered receipt: two check marks. When Bob opens the chat, a read receipt comes back: two blue check marks.](../../assets/fig/02-33.webp){ width=1280 height=562 loading=lazy }</figure>
 
 When Bob actually opens the conversation, his app sends a read receipt, and Alice’s check marks turn blue. Notice that receipts are just more tiny messages, flowing over the same long-lived connections, in the opposite direction.
 

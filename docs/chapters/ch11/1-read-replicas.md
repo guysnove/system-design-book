@@ -25,7 +25,7 @@ And step five, the big one: sharding, splitting the rows of the same table acros
 
 Let’s start with replication, applied to databases. In primary-replica architecture, also called leader-follower from [Chapter 10](../ch10/index.md), one primary database accepts all writes. Replicas continuously apply the primary’s write-ahead log, so they hold nearly identical copies, and the application sends read queries to them.
 
-<figure markdown="span">![App servers send all writes to the primary database, and read from replica 1 and replica 2. The primary sends its log of changes to the replicas. Replica 3 is in another zone and stands by in case the primary fails.](../../assets/fig/11-04.webp){ width=1280 height=593 loading=lazy }</figure>
+<figure markdown="span">![App servers send all writes to the primary database, and read from replica 1 and replica 2. The primary sends its log of changes to the replicas. Replica 3 is in another zone and stands by in case the primary fails.](../../assets/fig/11-04.webp){ width=1280 height=601 loading=lazy }</figure>
 
 Many applications read ten or a hundred times more than they write, so three replicas can roughly multiply read capacity by four. One replica, usually in another zone, can also act as a standby: if the primary fails, it is promoted, the failover process from [Chapter 10](../ch10/index.md).
 

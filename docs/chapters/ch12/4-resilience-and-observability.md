@@ -41,7 +41,7 @@ One user request becomes three times three times three: 27 calls to a provider t
 
 The most famous resilience pattern is the circuit breaker, popularized by Michael Nygard’s book Release It. It wraps calls to a dependency and, like an electrical circuit breaker, it has states. Normally it is closed, and calls flow through, while it counts failures. If failures pass a threshold, say three in a row or 50% in ten seconds, it trips open.
 
-<figure markdown="span">![The three states of a circuit breaker. Closed: calls go through normally. After too many failures it becomes open: calls fail at once, and a fallback is used. After a cool-down it becomes half-open: one trial call is allowed. If the trial works, it closes again. If it fails, it opens again.](../../assets/fig/12-33.webp){ width=1060 height=714 loading=lazy }</figure>
+<figure markdown="span">![The three states of a circuit breaker. Closed: calls go through normally. After too many failures it becomes open: calls fail at once, and a fallback is used. After a cool-down it becomes half-open: one trial call is allowed. If the trial works, it closes again. If it fails, it opens again.](../../assets/fig/12-33.webp){ width=1280 height=725 loading=lazy }</figure>
 
 Now it stops calling the dependency entirely, and immediately returns an error or a fallback. This protects both sides: our workers are not tied up waiting, and the struggling dependency gets breathing room to recover, instead of being flooded with requests. After a cool-down period, it moves to half-open, and lets a single trial call through.
 
@@ -111,7 +111,7 @@ But some things have no safe fallback: if payments fail, we must not pretend the
 
 In a monolith, a slow request can be investigated in one program’s logs. In microservices, one checkout touches the gateway, orders, inventory, and payments, each with separate logs. Which one was slow? Distributed tracing answers this. When a request enters the system, it gets a unique trace ID, which every service passes along in a header with each call it makes.
 
-<figure markdown="span">![One request as a trace with the ID 7f3a. The gateway calls orders, 1,240 ms in total. Orders calls inventory, 40 ms, and then payments, 1,150 ms, which waits for the card provider. All parts share the same ID, so they form one timeline that shows where the time went.](../../assets/fig/12-36.webp){ width=1280 height=427 loading=lazy }</figure>
+<figure markdown="span">![One request as a trace with the ID 7f3a. The gateway calls orders, 1,240 ms in total. Orders calls inventory, 40 ms, and then payments, 1,150 ms, which waits for the card provider. All parts share the same ID, so they form one timeline that shows where the time went.](../../assets/fig/12-36.webp){ width=1280 height=453 loading=lazy }</figure>
 
 Each service records spans: named pieces of work with start and end times, tagged with the trace ID. A tracing system collects the spans and assembles them into one timeline. Here, the checkout took 1,240 milliseconds, and the timeline shows immediately that 1,120 of them were spent waiting for the external payment provider.
 

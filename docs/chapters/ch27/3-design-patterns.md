@@ -116,7 +116,7 @@ Adding a new state, like returned, means adding a class, and the rules for every
 
 Another classic interview question uses the same pattern: a vending machine. In the idle state, inserting a coin moves it to has money. Selecting an item with enough money moves it to dispensing, which gives change and returns to idle. If the selected item is empty, it moves to out of stock, which refunds every coin, and returns to idle.
 
-<figure markdown="span">![The states of a vending machine. Idle waits for a coin. A coin leads to HasMoney. If the buyer selects an item and has enough money, it goes to Dispensing, gives the item and the change, and returns to Idle. If the item is empty, it goes from HasMoney to OutOfStock, gives all coins back, and returns to Idle.](../../assets/fig/27-31.webp){ width=1280 height=652 loading=lazy }</figure>
+<figure markdown="span">![The states of a vending machine. Idle waits for a coin. A coin leads to HasMoney. If the buyer selects an item and has enough money, it goes to Dispensing, gives the item and the change, and returns to Idle. If the item is empty, it goes from HasMoney to OutOfStock, gives all coins back, and returns to Idle.](../../assets/fig/27-31.webp){ width=1280 height=659 loading=lazy }</figure>
 
 Pressing select in the idle state simply does nothing, because that state doesn’t allow it. Drawing the states and transitions first, then making each state a class, turns a tangled machine into a clear one.
 
