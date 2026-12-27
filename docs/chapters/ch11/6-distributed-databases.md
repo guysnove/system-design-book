@@ -37,7 +37,7 @@ For key-value and wide-column data at enormous scale: DynamoDB, Cosmos DB, and B
 
 ### The hidden cost: operations { #s42 data-t=2414 }
 
-One last consideration before the demo: operations. With one database, a schema change is one migration, and a backup is one job. With 64 shards, each with three copies, a schema change touches 192 databases, and must be coordinated and resumable if it fails halfway. Backups must be consistent across shards. Monitoring means finding one sick node among nearly 200.
+One last consideration before the worked example: operations. With one database, a schema change is one migration, and a backup is one job. With 64 shards, each with three copies, a schema change touches 192 databases, and must be coordinated and resumable if it fails halfway. Backups must be consistent across shards. Monitoring means finding one sick node among nearly 200.
 
 <div class="slide"><table><thead><tr><th scope="col">Task</th><th scope="col">One database</th><th scope="col">64 shards × 3 replicas</th></tr></thead><tbody><tr><td>Schema change</td><td>One migration</td><td>192 databases, coordinated, resumable</td></tr><tr><td>Backup + restore test</td><td>One job</td><td>Consistent backups across shards</td></tr><tr><td>Monitoring</td><td>One dashboard</td><td>Find the 1 sick node among 192</td></tr><tr><td>Version upgrade</td><td>One maintenance window</td><td>Rolling, shard by shard, over days</td></tr><tr><td>Debugging a query</td><td>EXPLAIN</td><td>Which shard? Which replica? How stale?</td></tr></tbody></table></div>
 

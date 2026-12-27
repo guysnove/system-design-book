@@ -29,7 +29,7 @@ Even more important than format is size. A phone camera photo might be 4,000 by 
 
 Resized to 900 pixels wide, and saved as WebP, it is about 90 kilobytes: 50 times smaller. With a million views a day, that is the difference between four and a half terabytes and 90 gigabytes of transfer daily. Faster for users, much cheaper for us, and kinder to people’s mobile data plans.
 
-Browsers help too: the srcset attribute lets a page offer several sizes, and the browser picks the right one.
+Browsers help too: the `srcset` attribute lets a page offer several sizes, and the browser picks the right one.
 
 ### On-the-fly image resizing { #s21 data-t=1082 }
 
@@ -53,7 +53,7 @@ Reserve the image’s space in the layout, so text doesn’t jump when the pictu
 
 Now video. Five words explain most of it. Resolution is the number of pixels per frame, like 1,920 by 1,080, called 1080p. Frame rate is pictures per second; 30 is common. A codec, short for coder-decoder, is the method used to compress and decompress the frames. H.264 plays almost everywhere.
 
-<div class="slide"><table><thead><tr><th scope="col">Term</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Resolution</td><td>Pixels per frame</td><td>1920×1080 (1080p), 1280×720</td></tr><tr><td>Frame rate</td><td>Pictures per second</td><td>30 fps (this book)</td></tr><tr><td>Codec</td><td>How frames are compressed and decompressed</td><td>H.264 (this book), H.265/HEVC, VP9, AV1</td></tr><tr><td>Bitrate</td><td>Data per second after compression</td><td>1080p lesson ≈ 2-5 Mbit/s</td></tr><tr><td>Container</td><td>The file wrapping video + audio + subtitles</td><td>+mp4, .ts segments, .webm</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Term</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Resolution</td><td>Pixels per frame</td><td>1920×1080 (1080p), 1280×720</td></tr><tr><td>Frame rate</td><td>Pictures per second</td><td>30 fps (common)</td></tr><tr><td>Codec</td><td>How frames are compressed and decompressed</td><td>H.264 (common), H.265/HEVC, VP9, AV1</td></tr><tr><td>Bitrate</td><td>Data per second after compression</td><td>1080p lesson ≈ 2-5 Mbit/s</td></tr><tr><td>Container</td><td>The file wrapping video + audio + subtitles</td><td>.mp4, .ts segments, .webm</td></tr></tbody></table></div>
 
 Newer codecs, like H.265, VP9, and AV1, compress better, at the cost of more computing to encode, and less universal support. Bitrate is the amount of data per second after compression, for example 2 to 5 megabits per second for a 1080p lesson.
 

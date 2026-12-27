@@ -19,9 +19,9 @@ A histogram counts how many measurements fall into buckets, for example how many
 
 ### How metrics are collected: pull vs push { #s8 data-t=363 }
 
-How do metrics get from a service to the metrics system? In the pull model, used by Prometheus, each service exposes a simple web page, /metrics, listing its current numbers. The collector fetches it every 15 seconds or so. Because the collector knows which targets should exist, it notices immediately when one stops answering.
+How do metrics get from a service to the metrics system? In the pull model, used by Prometheus, each service exposes a simple web page, `/metrics`, listing its current numbers. The collector fetches it every 15 seconds or so. Because the collector knows which targets should exist, it notices immediately when one stops answering.
 
-<div class="slide sides"><div><b>Pull (Prometheus style)</b><small>The collector asks every 15s</small><ul><li>Each service exposes GET /metrics</li><li>Collector knows what should exist → notices if a target is down</li><li>Needs service discovery</li></ul></div><div><b>Push (agents, StatsD, OTLP)</b><small>Services send data out</small><ul><li>Works for short-lived jobs and functions</li><li>Through firewalls more easily</li><li>Silence is ambiguous: dead or just idle?</li></ul></div></div>
+<div class="slide sides"><div><b>Pull (Prometheus style)</b><small>The collector asks every 15 s</small><ul><li>Each service exposes GET /metrics</li><li>Collector knows what should exist → notices if a target is down</li><li>Needs service discovery</li></ul></div><div><b>Push (agents, StatsD, OTLP)</b><small>Services send data out</small><ul><li>Works for short-lived jobs and functions</li><li>Through firewalls more easily</li><li>Silence is ambiguous: dead or just idle?</li></ul></div></div>
 
 In the push model, services send their data out, to an agent or collector. This works better for short-lived jobs and [serverless functions](../../glossary.md#serverless){.term}, which may not live long enough to be scraped. But silence is ambiguous: is the service dead, or just idle? Both models are common, and OpenTelemetry supports both.
 
@@ -50,21 +50,21 @@ One request in a hundred waits more than a second and a half. And a user who sen
 
 How does a metrics system compute p99 without storing every request? With histogram buckets. It only counts how many requests fell into each range: 6,100 under 50 milliseconds, 3,300 under 100, and so on. With 10,000 requests, p99 is the 9,900th fastest. Adding up the buckets, we pass 9,900 in the bucket between one and two and a half seconds.
 
-<div class="slide sums"><p class="soft">Buckets: ≤50 ms: 6,100 · ≤100: 3,300 · ≤250: 120 · ≤500: 180 · ≤1,000: 160 · ≤2,500:140</p><p>Total 10,000 → p99 is the 9,900th fastest request</p><p>Cumulative: 6,100 → 9,400 → 9,520 → 9,700 → 9,860 → 10,000</p><p class="key">9, 900th falls in the 1,.000-2,500 ms bucket → p99 ≈ 1.4 s (interpolated)</p><p class="soft">Choose buckets around your SLO threshold (e.g. 300 ms) for precision</p></div>
+<div class="slide sums"><p class="soft">Buckets: ≤50 ms: 6,100 · ≤100: 3,300 · ≤250: 120 · ≤500: 180 · ≤1,000: 160 · ≤2,500: 140</p><p>Total 10,000 → p99 is the 9,900th fastest request</p><p>Cumulative: 6,100 → 9,400 → 9,520 → 9,700 → 9,860 → 10,000</p><p class="key">The 9,900th falls in the 1,000-2,500 ms bucket → p99 ≈ 1.4 s (interpolated)</p><p class="soft">Choose buckets around your SLO threshold (e.g. 300 ms) for precision</p></div>
 
 So p99 is somewhere in that range, estimated by interpolation at about 1.4 seconds. Histograms are cheap, and can be combined across servers, but precision depends on the buckets, so place bucket boundaries near your objective’s threshold, such as 300 milliseconds.
 
 ### Labels (dimensions): and the cardinality trap { #s11 data-t=525 }
 
-Metrics carry labels, also called dimensions. This counter counts HTTP requests, labelled by service, route, status code, and region. Labels let you slice the data: show errors by route, by region, or by software version. That is how you discover that errors come only from version 1.44. But beware.
+Metrics carry labels, also called dimensions. This counter counts HTTP requests, labeled by service, route, status code, and region. Labels let you slice the data: show errors by route, by region, or by software version. That is how you discover that errors come only from version 1.44. But beware.
 
 <div class="slide"><p class="intro">http_requests_total{service=“chat”, route=“/messages”, status=“500”, region=“eu”}</p><ol><li>Labels let you slice: errors by route, by region, by version</li><li>Every unique label combination is a separate time series</li><li>✗ Never use user_id or message_id as a label → millions of series, huge cost</li><li>High-detail data belongs in logs and traces</li></ol></div>
 
-Every unique combination of label values is a separate time series that must be stored. Labelling by user ID, with 10 million users, creates 10 million series, which can overwhelm the metrics system and the budget. This is called the cardinality problem. So keep metric labels to a small number of values, like route, status, region, and version. High-detail information, like which user, belongs in logs and traces.
+Every unique combination of label values is a separate time series that must be stored. Labeling by user ID, with 10 million users, creates 10 million series, which can overwhelm the metrics system and the budget. This is called the cardinality problem. So keep metric labels to a small number of values, like route, status, region, and version. High-detail information, like which user, belongs in logs and traces.
 
 ### Instrumenting code with OpenTelemetry { #s12 data-t=585 }
 
-What does instrumentation look like in code? Here is a sketch with OpenTelemetry in Python. We get a tracer for spans, a counter for messages sent, and a histogram for send duration. In the send function, we start a span called chat send, and attach an attribute: the chat’s size. That attribute would have solved our opening mystery quickly.
+What does instrumentation look like in code? Here is a sketch with OpenTelemetry in Python. We get a tracer for spans, a counter for messages sent, and a histogram for send duration. In the send function, we start a span called `chat.send`, and attach an attribute: the chat’s size. That attribute would have solved our opening mystery quickly.
 
 ```{ .python }
 from opentelemetry import trace, metrics
@@ -93,7 +93,7 @@ Saturation predicts trouble: a connection pool at 95% is a problem about to happ
 
 ### Saturation in action: a connection pool { #s14 data-t=689 }
 
-Here is saturation in action. A chat server handles 200 concurrent requests, but its database connection pool has only 20 connections. All 20 are in use, and 45 requests are waiting in line for one. Meanwhile, the database’s CPU is only 35%. If you looked only at CPU, everything looks fine. But users wait, because the bottleneck is the pool.
+Here is saturation in action. A chat server handles 200 concurrent requests, but its database connection pool has only 20 connections. All 20 are in use, and 45 requests are waiting in line for one. Meanwhile, the database’s CPU is only 35%. If you looked only at CPU, everything would look fine. But users wait, because the bottleneck is the pool.
 
 <figure markdown="span">![A full connection pool. The chat server has 200 requests at the same time. The pool has only 20 connections, all in use, and 45 requests wait. The database behind it is only at 35% CPU. So the slow part is the pool, not the database.](../../assets/fig/18-14.webp){ width=1280 height=183 loading=lazy }</figure>
 

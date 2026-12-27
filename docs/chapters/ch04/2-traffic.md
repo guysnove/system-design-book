@@ -27,7 +27,7 @@ Daily users tell us about a whole day, but servers feel the load of users who ar
 
 A day has 24 times 60, 1,440 minutes. 30 million divided by 1,440 is about 21,000 users online at any moment, on average. With an evening peak of three times, about 63,000. This is the same idea as Little’s Law, which we will meet shortly: the number of things in progress equals how fast they arrive, times how long each one stays.
 
-Messaging apps are a special case, because phones keep a connection open in the background even when the user is not looking at the screen. That is why our demo uses a different assumption.
+Messaging apps are a special case, because phones keep a connection open in the background even when the user is not looking at the screen. That is why this chapter’s worked example uses a different assumption.
 
 ### Numbers to know by heart { #s14 data-t=824 }
 
@@ -43,7 +43,7 @@ Servers do not care about users per day. They care about requests per second, of
 
 <div class="slide sums"><p class="soft">Average RPS = requests per day ÷ 86,400</p><p>1,000,000 DAU × 30 requests per user per day</p><p>= 30,000,000 requests per day</p><p class="key">30,000,000 ÷ 86,400 ≈ 347 requests per second</p><p class="soft">Quick check with 100,000: 30,000,000 ÷ 100,000 = 300 — same order of magnitude ✓</p></div>
 
-30 million divided by 86,400 is about 347 requests per second. On average. A quick sanity check using the rounded day: 30 million divided by 100,000 is 300. Same order of magnitude. Good. But notice that word, average. Users do not spread their activity evenly over the day, and that is the next problem.
+30 million divided by 86,400 is about 347 requests per second. On average. A quick sanity check using the rounded day: 30 million divided by 100,000 is 300. Same order of magnitude. Good. But notice the word “average”. Users do not spread their activity evenly over the day, and that is the next problem.
 
 ### Reads vs writes { #s16 data-t=930 }
 
@@ -57,7 +57,7 @@ A messaging app is more balanced: every message is written once, and read only a
 
 Real traffic follows the users’ daily routine. At three in the morning, almost nobody is awake. In the morning, it rises. There are spikes at lunch, and usually a peak in the evening. For many consumer apps, the busiest hour is two to three times the daily average.
 
-<div class="slide"><table><thead><tr><th scope="col">Time of day</th><th scope="col">Share of traffic</th><th scope="col">Requests per second</th></tr></thead><tbody><tr><td>3 a.m.</td><td>very low</td><td>≈ 50</td></tr><tr><td>9 a.m.</td><td>rising</td><td>≈ 400</td></tr><tr><td>1p.m.</td><td>lunch spike</td><td>≈ 700</td></tr><tr><td>9 p.m.</td><td>evening peak</td><td>≈ 900 (≈ 2.6× average)</td></tr><tr><td>New Year’s midnight</td><td>extreme spike</td><td>5-10× average, for minutes</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Time of day</th><th scope="col">Share of traffic</th><th scope="col">Requests per second</th></tr></thead><tbody><tr><td>3 a.m.</td><td>very low</td><td>≈ 50</td></tr><tr><td>9 a.m.</td><td>rising</td><td>≈ 400</td></tr><tr><td>1 p.m.</td><td>lunch spike</td><td>≈ 700</td></tr><tr><td>9 p.m.</td><td>evening peak</td><td>≈ 900 (≈ 2.6× average)</td></tr><tr><td>New Year’s midnight</td><td>extreme spike</td><td>5-10× average, for minutes</td></tr></tbody></table></div>
 
 And then there are special moments: New Year’s midnight, a major sports final, a product launch, a flash sale. For a few minutes, traffic can jump five or ten times above average. A system sized for the average would fail every single evening. So we design for the peak, using a peak factor: peak RPS equals average RPS times the peak factor.
 

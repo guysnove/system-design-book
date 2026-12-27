@@ -25,7 +25,7 @@ lesson: quiz
 
 Try to answer in your own words before you open each answer.
 
-??? question "You deploy a new app.js, but users still get the old one for hours. What is the professional fix?"
+??? question "You deploy a new `app.js`, but users still get the old one for hours. What is the professional fix?"
 
     Versioned file names with a content fingerprint, cached for a year, while the HTML page, cached only briefly, points to the new name.
 

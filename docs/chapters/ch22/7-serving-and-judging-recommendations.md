@@ -35,7 +35,7 @@ Responsible systems optimize long-term goals, like lesson completion and user sa
 
 ### Privacy and control in personalization { #s42 data-t=2051 }
 
-Personalization uses behavior data, so privacy matters. Explain recommendations: because you completed database indexes. Let users correct the system: not interested, remove an item from history, or pause history altogether. Avoid making sensitive inferences from behavior, about health or religion, for example. And make deletion requests, from [Chapter 19](../ch19/index.md), reach everywhere: raw logs, derived features, and, eventually, retrained models. Trust is part of recommendation quality.
+Personalization uses behavior data, so privacy matters. Explain recommendations: “Because you completed Database indexes.” Let users correct the system: mark something as “not interested”, remove an item from history, or pause history altogether. Avoid making sensitive inferences from behavior, about health or religion, for example. And make deletion requests, from [Chapter 19](../ch19/index.md), reach everywhere: raw logs, derived features, and, eventually, retrained models. Trust is part of recommendation quality.
 
 <div class="slide"><ol><li>Tell users why: ‘Because you completed Database indexes’</li><li>Let them correct it: ‘not interested’, remove from history, pause history</li><li>Minimize sensitive inferences (health, religion) from behavior</li><li>Respect deletion requests in logs, features, and models (Ch 19)</li></ol></div>
 
@@ -49,7 +49,7 @@ Real-time ranking generates candidates and runs the model at request time, so it
 
 ### Evaluating recommendations { #s44 data-t=2136 }
 
-How do we evaluate recommendations? Offline, we replay history: hide the last chapter each learner took, and check whether our model would have put it in the top ten. That’s hit rate or recall at ten. It’s fast and cheap, so teams compare many ideas this way.
+How do we evaluate recommendations? Offline, we replay history: hide the last lesson each learner took, and check whether our model would have put it in the top ten. That’s hit rate or recall at ten. It’s fast and cheap, so teams compare many ideas this way.
 
 <div class="slide sides"><div><b>Offline</b><small>Replay history: hide the last lesson each learner took</small><ul><li>Did it appear in our top 10? (hit rate, recall@10)</li><li>Fast and cheap; compare many ideas</li><li>Biased: only sees what the old system showed</li></ul></div><div><b>Online</b><small>A/B test with real learners</small><ul><li>Completions, return visits, satisfaction surveys</li><li>The real truth</li><li>Slow and limited: test only the best candidates</li></ul></div></div>
 

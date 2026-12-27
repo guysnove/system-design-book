@@ -8,7 +8,7 @@ chapter: 6
 
 {{chapter_header}}
 
-Every system we have designed so far has a cylinder at the end of its arrows, labeled database. In this chapter, we open that cylinder. This is a long and important chapter, because in almost every real system, the database is where the hardest problems live.
+Every system we have designed so far has a cylinder at the end of its arrows, labeled “database”. In this chapter, we open that cylinder. This is a long and important chapter, because in almost every real system, the database is where the hardest problems live.
 { .lead }
 
 ### Two hard questions { #s1 data-t=26 }
@@ -27,6 +27,6 @@ What is on the disk when it comes back? Half a transfer? Databases are the techn
 - Explain [normalization](../../glossary.md#normalization){.term}, denormalization, [transactions](../../glossary.md#transaction){.term}, and the four ACID properties.
 - Compare relational and [NoSQL](../../glossary.md#nosql){.term} databases, such as PostgreSQL, MySQL, MongoDB, and Cassandra, and choose the right one for a use case.
 
-Our demonstration designs the database for a social media app.
+The worked example designs the database for a social media app.
 
 {{lessons}}

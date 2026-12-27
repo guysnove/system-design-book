@@ -13,11 +13,11 @@ When a platform holds millions of products, songs, videos, or lessons, the harde
 
 ### 20,000 lessons, and nobody can find anything { #s1 data-t=26 }
 
-Our video lesson platform from the last chapter now has 20,000 lessons. A learner types sql join into the search box. The API runs a database query: find titles containing the exact text sql join. The database must scan every row, taking 900 milliseconds.
+Our video lesson platform from the last chapter now has 20,000 lessons. A learner types “sql join” into the search box. The API runs a database query: find titles containing the exact text “sql join”. The database must scan every row, taking 900 milliseconds.
 
 <figure markdown="span">![A learner types sql join. The lesson API searches for exactly these letters in the titles, reads all 20,000 rows, and needs 900 ms. The result: nothing, although a lesson called SQL Joins Explained exists.](../../assets/fig/22-01.webp){ width=1280 height=384 loading=lazy }</figure>
 
-And it returns zero results, even though a lesson called SQL Joins Explained exists, because the exact text sql join, with a space, then join, doesn’t appear: the title says joins. Search is not just looking up text. It needs to understand words, rank results by usefulness, and answer in milliseconds.
+And it returns zero results, even though a lesson called “SQL Joins Explained” exists. This search compares letters exactly, and to it, the small letters of “sql join” are not the same as the capital letters of “SQL Join”. Search is not just looking up text. It needs to understand words, rank results by usefulness, and answer in milliseconds.
 
 By the end of this chapter, you will be able to design search and recommendations for this platform, the same way large services do.
 
@@ -29,7 +29,7 @@ By the end of this chapter, you will be able to design search and recommendation
 - Explain semantic search with vectors, and hybrid search.
 - Design recommendation systems: content-based, [collaborative filtering](../../glossary.md#collaborative){.term}, two-stage ranking, and the [cold start](../../glossary.md#cold-start){.term} problem.
 
-Our demonstration builds search and recommendations for the lesson platform, with runnable code.
+The worked example builds search and recommendations for the lesson platform, with runnable code.
 
 ### Words you will meet in this chapter { #s3 data-t=133 }
 

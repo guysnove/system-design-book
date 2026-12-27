@@ -11,7 +11,7 @@ lesson: 5
 
 ### CQRS: separate the write side from the read side { #s33 data-t=1735 }
 
-CQRS stands for command query responsibility segregation. A long name for a simple idea: use a different model for writing than for reading. On the command side, the app sends commands, like withdraw 30 dollars. This side validates them, enforces business rules, and stores the result in the write model, which might be an event store, or normalized tables.
+CQRS stands for command query responsibility segregation. A long name for a simple idea: use a different model for writing than for reading. On the command side, the app sends commands, like “withdraw 30 dollars”. This side validates them, enforces business rules, and stores the result in the write model, which might be an event store, or normalized tables.
 
 <figure markdown="span">![CQRS. The app sends commands to the command side, which checks the rules and saves to the write model. Each change becomes an event, and a projector uses it to update the read models, which are shaped for each screen. The app sends queries to the query side, which only reads the read models.](../../assets/fig/15-33.webp){ width=1280 height=598 loading=lazy }</figure>
 
@@ -21,7 +21,7 @@ On the query side, the app reads directly from these ready-made read models, wit
 
 ### One stream of events, many read models { #s34 data-t=1809 }
 
-A key strength of CQRS: one stream of events can feed many read models, each in the best database for its job. An account summary in a key-value store answers show my balance in a millisecond. A searchable history in a search index lets users find cinema, or Sam, or anything over 40 dollars.
+A key strength of CQRS: one stream of events can feed many read models, each in the best database for its job. An account summary in a key-value store answers “show my balance” in a millisecond. A searchable history in a search index lets users find “cinema”, or “Sam”, or anything over 40 dollars.
 
 <div class="slide sides"><div><b>Account summary (key-value)</b><ul><li>ada → balance 120, last activity Tue</li><li>Answers ‘show my balance’ in 1 ms</li></ul></div><div><b>Searchable history (search index)</b><ul><li>‘cinema’, ‘Sam’, amount &gt; 40</li><li>Full-text search over transactions</li></ul></div><div><b>Monthly spending (analytics table)</b><ul><li>ada · March · food $210 · travel $90</li><li>Charts without scanning raw events</li></ul></div></div>
 
@@ -29,7 +29,7 @@ And a monthly spending table feeds charts without scanning raw events. Adding a 
 
 ### The catch: read models lag behind { #s35 data-t=1850 }
 
-CQRS has a catch, and it surprises users if ignored. The app sends withdraw 30 dollars, and the command side accepts it. 5 milliseconds later, the app shows the balance, from the read model. But the projector has not processed the event yet, so the screen shows the old value, 150. The user thinks the withdrawal failed.
+CQRS has a catch, and it surprises users if ignored. The app sends “withdraw 30 dollars”, and the command side accepts it. 5 milliseconds later, the app shows the balance, from the read model. But the projector has not processed the event yet, so the screen shows the old value, 150. The user thinks the withdrawal failed.
 
 <figure markdown="span">![Why a read can be a little old. The app withdraws 30 dollars, and it is accepted. 5 ms later the app asks for the balance and gets 150, the old value. After about 80 ms the projector has processed the event. The next question gets 120, which is correct.](../../assets/fig/15-35.webp){ width=1280 height=496 loading=lazy }</figure>
 

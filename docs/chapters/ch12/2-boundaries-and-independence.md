@@ -21,11 +21,11 @@ Two words describe the goal. High cohesion: things that change together live tog
 
 ### Bounded contexts: one word, different meanings { #s12 data-t=631 }
 
-A powerful idea for finding boundaries comes from domain-driven design, which [Chapter 15](../ch15/index.md) explores: the bounded context. Notice how the word product means something different to each part of the business. To the catalog, a product is a name, photos, and a description. To inventory, it is stock levels in each warehouse. To shipping, it is weight, size, and hazard class.
+A powerful idea for finding boundaries comes from domain-driven design, which [Chapter 15](../ch15/index.md) explores: the bounded context. Notice how the word “product” means something different to each part of the business. To the catalog, a product is a name, photos, and a description. To inventory, it is stock levels in each warehouse. To shipping, it is weight, size, and hazard class.
 
 <figure markdown="span">![The word product means different things in four contexts. In the catalog: name, photos and description. In inventory: stock per warehouse. In shipping: weight, size and hazard class. In billing: price and tax category.](../../assets/fig/12-12.webp){ width=1280 height=566 loading=lazy }</figure>
 
-To billing, it is price and tax category. A monolith often has one giant product table trying to serve everyone, which every team must change. Bounded contexts say: let each context have its own model of product, containing only what it needs, linked by a shared product ID. Each context is a natural candidate for a service.
+To billing, it is price and tax category. A monolith often has one giant product table trying to serve everyone, which every team must change. Bounded contexts say: let each context have its own model of “product”, containing only what it needs, linked by a shared product ID. Each context is a natural candidate for a service.
 
 When you hear the same word used with different meanings by different groups of people, you have probably found a boundary.
 
@@ -33,7 +33,7 @@ When you hear the same word used with different meanings by different groups of 
 
 How big should a service be? Not a number of lines. Use these tests instead. One team can own it end to end: build it, deploy it, and be on call for it. It can be deployed without asking anyone else. Most changes touch only this service, and it owns its data, sharing no tables with others.
 
-<div class="slide"><p class="intro">Useful tests rather than line counts:</p><ol><li>One team can own it fully, end to end</li><li>It can be deployed without coordinating with other teams</li><li>Most changes touch only this service</li><li>It owns its data and doesn’t share tables</li><li>If two services always Change together → merge them</li></ol></div>
+<div class="slide"><p class="intro">Useful tests rather than line counts:</p><ol><li>One team can own it fully, end to end</li><li>It can be deployed without coordinating with other teams</li><li>Most changes touch only this service</li><li>It owns its data and doesn’t share tables</li><li>If two services always change together → merge them</li></ol></div>
 
 And the reverse test: if two services always change together and deploy together, they should probably be one service. Splitting too finely, into dozens of tiny services that call each other constantly, is a very common and painful mistake, sometimes called nanoservices.
 
@@ -51,7 +51,7 @@ So every service must follow the versioning rules from [Chapter 5](../ch05/index
 
 ### The tolerant reader { #s15 data-t=789 }
 
-Independent deployment depends on consumers that survive change. Suppose the catalog adds new fields to its response, currency and badges, a non-breaking change according to [Chapter 5](../ch05/index.md). A fragile consumer validates the response strictly, sees an unknown field, and fails. The catalog’s harmless change has broken orders.
+Independent deployment depends on consumers that survive change. Suppose the catalog adds new fields to its response, `currency` and `badges`, a non-breaking change according to [Chapter 5](../ch05/index.md). A fragile consumer validates the response strictly, sees an unknown field, and fails. The catalog’s harmless change has broken orders.
 
 ```{ .json title="Catalog response (new version adds fields)" }
 { "id": 42, "name": "Desk lamp", "price": 25.0, "currency": "USD", "badges": ["eco"] }
@@ -65,7 +65,7 @@ strict schema: unknown field 'badges' → error → orders breaks
 read only id, name, price · ignore everything else · default if optional field missing
 ```
 
-A tolerant reader reads only the fields it needs, ignores everything else, and uses sensible defaults when optional fields are missing. This principle, be conservative in what you send and liberal in what you accept, is old internet wisdom, and it is essential between independently deployed services.
+A tolerant reader reads only the fields it needs, ignores everything else, and uses sensible defaults when optional fields are missing. This principle, “be conservative in what you send and liberal in what you accept”, is old internet wisdom, and it is essential between independently deployed services.
 
 ### Database per service { #s16 data-t=838 }
 
@@ -95,7 +95,7 @@ Business logic creeping into the gateway: keep it thin, focused on routing, secu
 
 ### How services get data they don’t own { #s19 data-t=1001 }
 
-The orders service needs product names and prices, which belong to the catalog. Option one: call the catalog’s API whenever needed. Always fresh, but every order now depends on the catalog being up and fast. Option two: the catalog publishes product updated events, and orders keeps its own local, read-only copy of just the fields it needs.
+The orders service needs product names and prices, which belong to the catalog. Option one: call the catalog’s API whenever needed. Always fresh, but every order now depends on the catalog being up and fast. Option two: the catalog publishes “product updated” events, and orders keeps its own local, read-only copy of just the fields it needs.
 
 <figure markdown="span">![Orders needs the product name and price, which the catalog service owns. Option 1: call the catalog API when needed. Option 2: the catalog publishes changes as events, and orders keeps its own read-only copy.](../../assets/fig/12-19.webp){ width=1280 height=545 loading=lazy }</figure>
 

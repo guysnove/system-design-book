@@ -11,7 +11,7 @@ lesson: quiz
 
 ## What to remember
 
-1. Race conditions come from check then act on shared data. The cure is to make the check and the act one atomic step.
+1. Race conditions come from “check then act” on shared data. The cure is to make the check and the act one atomic step.
 2. Prefer atomic, conditional updates in the database. Choose optimistic concurrency when conflicts are rare, and pessimistic locking when they are frequent. Prevent deadlocks with a consistent lock order.
 3. Across machines, use leases with fencing tokens, leader election, and consensus algorithms like Raft, through proven services such as etcd or ZooKeeper, rather than building your own.
 
@@ -19,7 +19,7 @@ lesson: quiz
 
     **“Wrapping the code in a transaction makes it safe from races.”**
 
-    Not necessarily. Under the common default, read committed, two transactions can both read the same stock and both sell it. Safety depends on the isolation level. Use conditional updates, row locks with select for update, or serializable isolation.
+    Not necessarily. Under the common default, read committed, two transactions can both read the same stock and both sell it. Safety depends on the isolation level. Use conditional updates, row locks with `SELECT … FOR UPDATE`, or serializable isolation.
 
 ## Think it through
 
@@ -27,7 +27,7 @@ Try to answer in your own words before you open each answer.
 
 ??? question "Two requests both read stock = 1, both subtract, and both write zero. What is this bug called, and what is the simplest fix?"
 
-    A race condition, specifically a lost update caused by check then act. The simplest fix is one atomic conditional update: `stock = stock - 1`, where `stock > 0`, then check how many rows were affected.
+    A race condition, specifically a lost update caused by “check then act”. The simplest fix is one atomic conditional update: `stock = stock - 1`, where `stock > 0`, then check how many rows were affected.
 
 ??? question "A worker’s lease expired during a long pause, but when it wakes, it still tries to write. What prevents corruption?"
 

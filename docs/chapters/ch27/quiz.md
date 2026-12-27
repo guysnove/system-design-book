@@ -11,7 +11,7 @@ lesson: quiz
 
 ## What to remember
 
-1. Give each class one responsibility, and use polymorphism instead of ever-growing if else chains.
+1. Give each class one responsibility, and use polymorphism instead of ever-growing `if`/`else` chains.
 2. Prefer composition, follow the SOLID principles, and reach for patterns like strategy, observer, factory, adapter, decorator, and state when the problem they solve actually appears.
 3. Use a method: clarify, list use cases, find classes, assign responsibilities, define relationships, then write code and test the edge cases.
 
@@ -25,9 +25,9 @@ lesson: quiz
 
 Try to answer in your own words before you open each answer.
 
-??? question "A function grows a new else if branch for every new payment provider. Which principle is violated, and what is the fix?"
+??? question "A function grows a new `else if` branch for every new payment provider. Which principle is violated, and what is the fix?"
 
-    The open closed principle, and single responsibility. Define a payment provider interface, with one class per provider, often an adapter, chosen by a factory, so new providers add classes instead of editing the function.
+    The open/closed principle, and single responsibility. Define a payment provider interface, with one class per provider, often an adapter, chosen by a factory, so new providers add classes instead of editing the function.
 
 ??? question "Why might making Square a subclass of Rectangle be a bad idea?"
 

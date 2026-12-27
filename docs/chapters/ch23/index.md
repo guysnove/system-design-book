@@ -13,7 +13,7 @@ In many modern systems, the hard part is not the number of requests, but the amo
 
 ### “How many messages did we send yesterday?” { #s1 data-t=32 }
 
-On Monday morning, the chief executive asks a simple question: how many messages did we send yesterday, by country? An analyst writes one SQL query, and runs it directly on the production database, the one serving 10 million users. The query must scan 5 billion rows. The database’s CPU jumps to 100%.
+On Monday morning, the chief executive asks a simple question: “How many messages did we send yesterday, by country?” An analyst writes one SQL query, and runs it directly on the production database, the one serving 10 million users. The query must scan 5 billion rows. The database’s CPU jumps to 100%.
 
 <figure markdown="span">![The CEO asks a simple question. An analyst answers it with a heavy query on the production database, which serves 10 million users. The query reads 5 billion rows, the CPU goes to 100%, and the app becomes slow for everyone.](../../assets/fig/23-01.webp){ width=1280 height=423 loading=lazy }</figure>
 
@@ -29,7 +29,7 @@ By the end of this chapter, you will be able to design the data platform that an
 - Use change data capture, and design pipelines that are idempotent and observable.
 - Model analytics data, and govern it: quality, lineage, and privacy.
 
-Our demonstration builds the analytics platform for the messaging app, with runnable code.
+The worked example builds the analytics platform for the messaging app, with runnable code.
 
 ### Words you will meet in this chapter { #s3 data-t=150 }
 
@@ -41,7 +41,7 @@ A partition is a slice of a table, usually one day, stored separately. A schema 
 
 ### Where a company’s data comes from { #s4 data-t=192 }
 
-Where does a company’s data come from? Product databases, captured through change data capture: users, chats, and payments. And app events, like message sent and app opened, often billions per day. Server logs and metrics, from [Chapter 18](../ch18/index.md), often terabytes per day. Third parties, like the payment provider, advertising platforms, and app stores, usually delivered as daily files or through APIs.
+Where does a company’s data come from? Product databases, captured through change data capture: users, chats, and payments. And app events, like `message_sent` and `app_opened`, often billions per day. Server logs and metrics, from [Chapter 18](../ch18/index.md), often terabytes per day. Third parties, like the payment provider, advertising platforms, and app stores, usually delivered as daily files or through APIs.
 
 <div class="slide"><table><thead><tr><th scope="col">Source</th><th scope="col">Example</th><th scope="col">Typical volume</th></tr></thead><tbody><tr><td>Product databases</td><td>Users, chats, payments (via CDC)</td><td>Millions of changes/day</td></tr><tr><td>App events</td><td>message_sent, app_opened, screen_viewed</td><td>Billions/day</td></tr><tr><td>Server logs and metrics</td><td>Requests, errors, latency (Ch 18)</td><td>Terabytes/day</td></tr><tr><td>Third parties</td><td>Payments provider, ads, app stores, CRM</td><td>Daily files / APIs</td></tr><tr><td>Humans</td><td>Support tickets, surveys, spreadsheets</td><td>Small but important</td></tr></tbody></table></div>
 

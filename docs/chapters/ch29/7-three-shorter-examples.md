@@ -13,9 +13,9 @@ lesson: 7
 
 ### Key-value store: requirements and core API { #s49 data-t=2218 }
 
-Worked example three, at interview speed: design a distributed key-value store. This question tests fundamentals from Chapters 10 and 11, rather than product features. Requirements. A simple API: put, get, and delete. Petabytes of data, millions of operations per second, and values up to a megabyte. Ask the key question early: availability or consistency? Here the interviewer says: highly available, with tunable consistency.
+Worked example three, at interview speed: design a distributed key-value store. This question tests fundamentals from Chapters 10 and 11, rather than product features. Requirements. A simple API: `put`, `get`, and `delete`. Petabytes of data, millions of operations per second, and values up to a megabyte. Ask the key question early: availability or consistency? Here the interviewer says: highly available, with tunable consistency.
 
-<div class="slide"><table><thead><tr><th scope="col">item</th><th scope="col">Choice</th></tr></thead><tbody><tr><td>API</td><td>put(key, value), get(key), delete(key)</td></tr><tr><td>Scale</td><td>Petabytes; millions of ops/s; values ≤ 1MB</td></tr><tr><td>Availability vs consistency</td><td>Asked: highly available; tunable consistency</td></tr><tr><td>Latency</td><td>p99 &lt; 10 ms within a region</td></tr><tr><td>Failures</td><td>Nodes fail daily; survive a zone loss</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Item</th><th scope="col">Choice</th></tr></thead><tbody><tr><td>API</td><td>put(key, value), get(key), delete(key)</td></tr><tr><td>Scale</td><td>Petabytes; millions of ops/s; values ≤ 1 MB</td></tr><tr><td>Availability vs consistency</td><td>Asked: highly available; tunable consistency</td></tr><tr><td>Latency</td><td>p99 &lt; 10 ms within a region</td></tr><tr><td>Failures</td><td>Nodes fail daily; survive a zone loss</td></tr></tbody></table></div>
 
 Latency under 10 milliseconds at p99 within a region. And nodes fail daily, so the store must survive losing a zone. That answer to the CAP question shapes everything that follows.
 

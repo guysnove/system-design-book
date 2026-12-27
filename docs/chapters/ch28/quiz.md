@@ -25,7 +25,7 @@ lesson: quiz
 
 Try to answer in your own words before you open each answer.
 
-??? question "Why does the chat service raise a not a member error, instead of returning an HTTP 404?"
+??? question "Why does the chat service raise a `NotAMember` error, instead of returning an HTTP 404?"
 
     Because the domain shouldn’t know about HTTP. The API layer maps domain errors to protocol responses, so other entry points, like queue consumers or scripts, reuse the same rules.
 

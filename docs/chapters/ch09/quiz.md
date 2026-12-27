@@ -33,7 +33,7 @@ Try to answer in your own words before you open each answer.
 
     Use a partitioned topic keyed by order ID. All of one order’s events land in the same partition, read in order by one consumer, while other orders are spread across other partitions in parallel.
 
-??? question "A service saves an order, then crashes before publishing order placed. What is the problem, and what is the fix?"
+??? question "A service saves an order, then crashes before publishing “order placed”. What is the problem, and what is the fix?"
 
     This is the dual-write problem: the order exists, but nobody is told. The fix is the outbox pattern: write the event into an outbox table in the same transaction as the order, and let a relay publish it afterwards.
 
@@ -43,4 +43,4 @@ Try to answer in your own words before you open each answer.
 
 ## Practice
 
-Design asynchronous video processing for an upload site, with events like video uploaded, transcoded, thumbnail ready, and published. Decide whether each is a queue or a topic, and choose partition keys. Plan what happens when transcoding fails three times. And estimate how many transcoding consumers you need for 1,000 uploads per hour, if each video takes four minutes to process.
+Design asynchronous video processing for an upload site, with events like “video uploaded”, “transcoded”, “thumbnail ready”, and “published”. Decide whether each is a queue or a topic, and choose partition keys. Plan what happens when transcoding fails three times. And estimate how many transcoding consumers you need for 1,000 uploads per hour, if each video takes four minutes to process.

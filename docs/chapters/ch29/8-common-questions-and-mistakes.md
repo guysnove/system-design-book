@@ -25,13 +25,13 @@ Big designs are made of small designs. Every design with writes from many server
 
 <div class="slide"><p class="intro">Recognize the sub-problems inside larger questions:</p><ol><li>Every design with writes from many servers → unique IDs (Ch 26)</li><li>Any public API → rate limiting (Ch 26)</li><li>Anything time-based → a scheduler (Ch 26)</li><li>Anything that notifies people → the notification service (Ch 26)</li><li>Anything with money → idempotency + reconciliation (Ch 13)</li></ol></div>
 
-When you recognize a sub-problem, say so in one sentence, I’d use a Snowflake-style ID generator here, and move on. That’s how experienced engineers keep big designs manageable.
+When you recognize a sub-problem, say so in one sentence (“I’d use a Snowflake-style ID generator here”), and move on. That’s how experienced engineers keep big designs manageable.
 
 ### Numbers worth remembering (approximate) { #s59 data-t=2659 }
 
 A few approximate numbers are worth remembering, from [Chapter 4](../ch04/index.md). About a hundred thousand seconds per day. A memory read takes about a hundred nanoseconds, an SSD read about a hundred microseconds, and a round trip within a region about half a millisecond to a millisecond. A round trip across continents, a hundred to 200 milliseconds.
 
-<div class="slide"><table><thead><tr><th scope="col">Thing</th><th scope="col">Rough number</th><th scope="col">Use</th></tr></thead><tbody><tr><td>Seconds per day</td><td>~86,400 ≈ 10°</td><td>Daily → per second</td></tr><tr><td>Memory read / SSD read / same-region RTT</td><td>~100 ns / ~100 us / ~0.5-1 ms</td><td>Latency budgets (Ch 4)</td></tr><tr><td>Cross-continent round trip</td><td>~100-200 ms</td><td>Region choice (Ch 16)</td></tr><tr><td>One app server (simple API)</td><td>~1,000s req/s</td><td>Server count</td></tr><tr><td>One Redis node</td><td>~86,400 ≈ 10⁵</td><td>Cache sizing</td></tr><tr><td>One relational DB primary</td><td>~1,000s-10,000s writes/s</td><td>When to shard</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Thing</th><th scope="col">Rough number</th><th scope="col">Use</th></tr></thead><tbody><tr><td>Seconds per day</td><td>~86,400 ≈ 10⁵</td><td>Daily → per second</td></tr><tr><td>Memory read / SSD read / same-region RTT</td><td>~100 ns / ~100 µs / ~0.5-1 ms</td><td>Latency budgets (Ch 4)</td></tr><tr><td>Cross-continent round trip</td><td>~100-200 ms</td><td>Region choice (Ch 16)</td></tr><tr><td>One app server (simple API)</td><td>~1,000s req/s</td><td>Server count</td></tr><tr><td>One Redis node</td><td>~100,000 ops/s</td><td>Cache sizing</td></tr><tr><td>One relational DB primary</td><td>~1,000s-10,000s writes/s</td><td>When to shard</td></tr></tbody></table></div>
 
 A simple API server handles thousands of requests per second; a Redis node, around a hundred thousand operations per second; and a relational primary, thousands to tens of thousands of writes per second, depending heavily on the workload. Say these as approximations, and interviewers will be happy; nobody expects exact benchmarks.
 
@@ -43,7 +43,7 @@ The most common mistakes. Jumping into boxes before requirements: take five minu
 
 <div class="slide"><table><thead><tr><th scope="col">Mistake</th><th scope="col">Instead</th></tr></thead><tbody><tr><td>Jumping into boxes before requirements</td><td>5 minutes of questions; write them down</td></tr><tr><td>Buzzword architecture (Kafka everywhere)</td><td>Simplest design that meets requirements; justify each box</td></tr><tr><td>Silent thinking</td><td>Narrate; check in</td></tr><tr><td>Spending 20 minutes on the API</td><td>Time-box; keep moving to the hard parts</td></tr><tr><td>Ignoring failures and operations</td><td>Raise them yourself in the deep dives</td></tr><tr><td>Defending a choice after a good hint</td><td>‘You’re right — that changes X; let me adjust’</td></tr></tbody></table></div>
 
-Ignoring failures and operations: raise them yourself. And defensively sticking to a choice after the interviewer gives a good hint: say, you’re right, that changes this, let me adjust. Adapting well is a positive signal, not a failure.
+Ignoring failures and operations: raise them yourself. And defensively sticking to a choice after the interviewer gives a good hint: say “You’re right, that changes this; let me adjust.” Adapting well is a positive signal, not a failure.
 
 ### How to prepare { #s61 data-t=2764 }
 

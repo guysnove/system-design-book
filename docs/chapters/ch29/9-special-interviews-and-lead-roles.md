@@ -19,7 +19,7 @@ And raise concurrency and edge cases yourself, like two cars racing for the last
 
 ### For lead roles: the conversations around the design { #s63 data-t=2854 }
 
-For lead roles, interviewers also listen for the conversations around the design. Phasing: version 1 in six weeks, a monolith with Postgres; version 2 splits out the gateways when connections exceed a million. Risk: the biggest unknown is this, so I’d investigate it in the first week.
+For lead roles, interviewers also listen for the conversations around the design. Phasing: “Version 1 in six weeks, a monolith with Postgres; version 2 splits out the gateways when connections exceed a million.” Risk: “The biggest unknown is this, so I’d investigate it in the first week.”
 
 <div class="slide"><table><thead><tr><th scope="col">Topic</th><th scope="col">What they want to hear</th></tr></thead><tbody><tr><td>Phasing</td><td>“v1 in 6 weeks: monolith + Postgres; v2: split gateways when &gt; 1M connections”</td></tr><tr><td>Risk</td><td>‘Biggest unknown is X; I’d spike it in week 1’</td></tr><tr><td>Team</td><td>‘Two teams: realtime and messaging; contract between them is the event schema’</td></tr><tr><td>Cost</td><td>‘~$30k/month at launch; cost per user is the metric’</td></tr><tr><td>Decision-making</td><td>‘I’d write an ADR, review with staff engineers, revisit at 10× scale’</td></tr></tbody></table></div>
 
@@ -43,7 +43,7 @@ Three sentences show the interviewer you won’t build an insecure system, from 
 
 ### Telling a real design story (STAR) { #s66 data-t=2995 }
 
-You’ll often be asked: tell me about a system you designed. Use the STAR structure. Situation: the system and its constraints, like scale, team size, and deadline. Task: your responsibility, being specific about your own part, not just the team’s. Action: the options you considered, the trade-off you chose, and why.
+You’ll often be asked: “Tell me about a system you designed.” Use the STAR structure. Situation: the system and its constraints, like scale, team size, and deadline. Task: your responsibility, being specific about your own part, not just the team’s. Action: the options you considered, the trade-off you chose, and why.
 
 <div class="slide"><p class="intro">‘Tell me about a system you designed’:</p><ol><li>Situation: the system and its constraints (scale, team, deadline)</li><li>Task: your responsibility — be specific about YOUR part</li><li>Action: options considered, the trade-off you chose, and why</li><li>Result: measured outcome (latency −60%, incidents ↓) + what you’d change now</li></ol></div>
 
@@ -59,11 +59,11 @@ And keep it short: four to six clear pages beat 20. It’s also excellent practi
 
 ### Questions worth asking your interviewer { #s68 data-t=3080 }
 
-At the end, you’ll be asked if you have questions. Good ones also tell you a lot about the job. What does your architecture look like, and what’s the hardest part to change? How do teams make and record design decisions? What’s on-call like, and how many pages per week? That answer reveals a lot about reliability culture, from [Chapter 18](../ch18/index.md).
+At the end, you’ll be asked if you have questions. Good ones also tell you a lot about the job. “What does your architecture look like, and what’s the hardest part to change?” “How do teams make and record design decisions?” “What’s on-call like, and how many pages per week?” That answer reveals a lot about reliability culture, from [Chapter 18](../ch18/index.md).
 
 <div class="slide"><ol><li>‘What does your architecture look like, and what’s the hardest part to change?’</li><li>‘How do teams make and record design decisions?’</li><li>‘What’s on-call like? How many pages per week?’</li><li>‘What would success look like in this role after 6 months?’</li></ol></div>
 
-And what would success look like in this role after six months? Interviews go both ways.
+And “What would success look like in this role after six months?” Interviews go both ways.
 
 ### Quick check
 

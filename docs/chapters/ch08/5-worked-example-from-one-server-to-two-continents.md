@@ -9,9 +9,9 @@ lesson: 5
 
 {{where}}
 
-### Practical demonstration { #s33 data-t=1896 }
+### The task { #s33 data-t=1896 }
 
-Now our practical demonstration. We will take the online shop from [Chapter 3](../ch03/index.md), running on a single server, and scale it step by step, explaining the reason for each step and the number that triggers it. Traffic grows from 50 requests per second to 5,000.
+This is the worked example of this chapter. We will take the online shop from [Chapter 3](../ch03/index.md), running on a single server, and scale it step by step, explaining the reason for each step and the number that triggers it. Traffic grows from 50 requests per second to 5,000.
 
 <div class="slide sums"><p>Scaling a web application from one server to many</p><p class="soft">1 server → bigger server → stateless → LB + pool → autoscaling → HA → regions</p></div>
 
@@ -25,7 +25,7 @@ If that one machine fails, or needs an update, the shop is down. And traffic is 
 
 ### Stage 1: Scale up (150 req/s) { #s35 data-t=1958 }
 
-Stage one: the quickest fix is vertical scaling. Move to a 16 core machine. The software does not change, and capacity grows roughly four times, to about 320 requests per second, if the application can use all the cores. It buys time, but the single point of failure remains, and the next machine size is much more expensive.
+Stage one: the quickest fix is vertical scaling. Move to a 16-core machine. The software does not change, and capacity grows roughly four times, to about 320 requests per second, if the application can use all the cores. It buys time, but the single point of failure remains, and the next machine size is much more expensive.
 
 <figure markdown="span">![Stage 2. The same design with a bigger server: 16 cores and about 320 requests per second instead of 80. It is still a single point of failure. In the meantime, make the app stateless.](../../assets/fig/08-35.webp){ width=1280 height=334 loading=lazy }</figure>
 
@@ -65,7 +65,7 @@ For a planned flash sale at noon, a scheduled action scales up to 30 servers at 
 
 ### Stage 4: What autoscaling saves { #s40 data-t=2212 }
 
-How much does autoscaling save in this demo? Without it, we would run the peak fleet of 19 servers all day: 456 server-hours per day. With autoscaling, suppose about three servers for eight night hours, about ten for ten daytime hours, and about 19 for the six evening hours. That is 24, plus 100, plus 114: 238 server-hours.
+How much does autoscaling save in this example? Without it, we would run the peak fleet of 19 servers all day: 456 server-hours per day. With autoscaling, suppose about three servers for eight night hours, about ten for ten daytime hours, and about 19 for the six evening hours. That is 24, plus 100, plus 114: 238 server-hours.
 
 <div class="slide sums"><p>Fixed fleet sized for the peak: 19 servers × 24 h = 456 server-hours/day</p><p>Autoscaled: ~3 for 8 night hours + ~10 for 10 day hours + ~19 for 6 evening hours</p><p class="key">= 24 + 100 + 114 = 238 server-hours/day</p><p class="key">≈ 48% fewer server-hours — same peak capacity</p><p class="soft">Plus: more servers available on demand for sales and surprises</p></div>
 
@@ -89,7 +89,7 @@ But a hard question appears: there are now two databases on two continents. How 
 
 ### Failure drill: a server dies during the peak { #s43 data-t=2365 }
 
-Let’s run a failure drill. At 18:42, during the evening peak, app server seven runs out of memory and crashes. A few in-flight requests fail. The load balancer notices failing requests immediately, and can retry safe, idempotent requests, like gets, on another server, so most users see nothing.
+Let’s run a failure drill. At 18:42, during the evening peak, app server seven runs out of memory and crashes. A few in-flight requests fail. The load balancer notices failing requests immediately, and can retry safe, idempotent requests, like `GET`, on another server, so most users see nothing.
 
 <figure markdown="span">![A server crash, minute by minute. At 18:42:00 app 7 runs out of memory. The load balancer sees failed requests, and tries the safe ones again on other servers. Ten seconds later, after two failed health checks, app 7 is removed. The autoscaler sees that a server is missing, and at 18:44 a new one is ready.](../../assets/fig/08-43.webp){ width=1280 height=451 loading=lazy }</figure>
 

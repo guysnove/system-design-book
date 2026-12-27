@@ -25,7 +25,7 @@ An important warning: replication is not a backup. If someone runs a bad delete 
 
 <div class="slide"><p class="intro">Replication is not a backup:</p><ol><li>A bad DELETE replicates to every replica in milliseconds</li><li>3-2-1 rule: 3 copies, 2 kinds of storage, 1 off-site</li><li>Point-in-time recovery: snapshot + logs → restore to 10:41:59</li><li>A backup you never restored is only a hope — test restores regularly</li></ol></div>
 
-Modern databases also offer point in time recovery: a nightly snapshot plus the continuous change log lets you restore to any second, for example one second before the bad command. And the most important rule: a backup you have never restored is only a hope. Teams have discovered, during a disaster, that their backups were empty or unreadable.
+Modern databases also offer point-in-time recovery: a nightly snapshot plus the continuous change log lets you restore to any second, for example one second before the bad command. And the most important rule: a backup you have never restored is only a hope. Teams have discovered, during a disaster, that their backups were empty or unreadable.
 
 So good teams restore backups automatically and regularly, and measure how long it takes.
 
@@ -33,7 +33,7 @@ So good teams restore backups automatically and regularly, and measure how long 
 
 The AWS Well-Architected Framework describes four common disaster recovery strategies, and they apply on any cloud. Backup and restore: keep backups in another region, and rebuild everything from them after a disaster. Cheapest, but recovery takes hours, and you lose whatever happened since the last backup.
 
-<div class="slide wide"><table><thead><tr><th scope="col">Strategy</th><th scope="col">How</th><th scope="col">RPO</th><th scope="col">RTO</th><th scope="col">Cost</th></tr></thead><tbody><tr><td>Backup &amp; restore</td><td>Restore backups in another region</td><td>hours</td><td>hours—day</td><td>$</td></tr><tr><td>Pilot light</td><td>Data replicated; minimal servers ready to scale</td><td>minutes</td><td>tens of min</td><td>$$</td></tr><tr><td>Warm standby</td><td>Smaller full copy running, scale up on failover</td><td>seconds-min</td><td>minutes</td><td>$$$</td></tr><tr><td>Multi-site active-active</td><td>Full copies serving traffic everywhere</td><td>≈ 0-seconds</td><td>≈ seconds</td><td>$$$$</td></tr></tbody></table></div>
+<div class="slide wide"><table><thead><tr><th scope="col">Strategy</th><th scope="col">How</th><th scope="col">RPO</th><th scope="col">RTO</th><th scope="col">Cost</th></tr></thead><tbody><tr><td>Backup &amp; restore</td><td>Restore backups in another region</td><td>hours</td><td>hours to a day</td><td>$</td></tr><tr><td>Pilot light</td><td>Data replicated; minimal servers ready to scale</td><td>minutes</td><td>tens of min</td><td>$$</td></tr><tr><td>Warm standby</td><td>Smaller full copy running, scale up on failover</td><td>seconds-min</td><td>minutes</td><td>$$$</td></tr><tr><td>Multi-site active-active</td><td>Full copies serving traffic everywhere</td><td>≈ 0-seconds</td><td>≈ seconds</td><td>$$$$</td></tr></tbody></table></div>
 
 Pilot light: data is continuously replicated to the other region, and the core infrastructure exists in a minimal form, like a pilot light in a gas heater, ready to be scaled up. Minutes of data loss, tens of minutes to recover. Warm standby: a smaller but fully working copy runs all the time, and scales up on failover.
 
@@ -43,9 +43,9 @@ And multi-site active-active: full copies serving traffic in several regions, wi
 
 How does a team actually choose a strategy? With rough numbers. Suppose the main region costs 40,000 dollars a month, and downtime costs about 5,000 dollars an hour. Backup and restore adds only a thousand dollars a month, but one disaster with a 24-hour recovery loses about 120,000 dollars.
 
-<div class="slide sums"><p class="soft">Main region costs $40,000 / month; downtime costs ~$5,000 / hour</p><p>Backup &amp; restore: +$1,000/mo · RTO ~24h → one disaster ≈ $120,000 lost</p><p>Warm standby (25%): +$10,000/mo · RTO ~15 min → ≈ $1,250 lost</p><p>Active-active: +$40,000/mo · RTO ~0</p><p class="key">If a region disaster is rare (say once in 5 years), compare expected loss with yearly cost</p></div>
+<div class="slide sums"><p class="soft">Main region costs $40,000 / month; downtime costs ~$5,000 / hour</p><p>Backup &amp; restore: +$1,000/mo · RTO ~24 h → one disaster ≈ $120,000 lost</p><p>Warm standby (25%): +$10,000/mo · RTO ~15 min → ≈ $1,250 lost</p><p>Active-active: +$40,000/mo · RTO ~0</p><p class="key">If a region disaster is rare (say once in 5 years), compare expected loss with yearly cost</p></div>
 
-A warm standby at a quarter capacity adds 10,000 a month, but a 15-minute recovery loses only about 1,250. Active active doubles the cost, for near zero downtime. Then you weigh these against how often a regional disaster happens, perhaps once in five years, and against harder costs like reputation and legal obligations.
+A warm standby at a quarter capacity adds 10,000 a month, but a 15-minute recovery loses only about 1,250. Active-active doubles the cost, for near-zero downtime. Then you weigh these against how often a regional disaster happens, perhaps once in five years, and against harder costs like reputation and legal obligations.
 
 Banks and hospitals usually pay for warm standby or more. A small startup often chooses backups. There is no single right answer, only an informed trade-off.
 
@@ -61,11 +61,11 @@ RTO: perhaps 10 to 15 minutes, mostly scaling up. For most businesses, including
 
 ### Active-passive vs active-active regions { #s28 data-t=1553 }
 
-With two regions, there are two main styles. In active passive, one region serves all traffic, and the other waits, receiving replicated data. It is simpler, because all writes happen in one place, but failover takes minutes, and the standby capacity mostly sits idle.
+With two regions, there are two main styles. In active-passive, one region serves all traffic, and the other waits, receiving replicated data. It is simpler, because all writes happen in one place, but failover takes minutes, and the standby capacity mostly sits idle.
 
 <div class="slide sides"><div><b>Active-passive</b><small>One region serves; the other waits</small><ul><li>Simple: one place for writes</li><li>Failover takes minutes</li><li>Standby capacity sits mostly idle</li></ul></div><div><b>Active-active</b><small>Both regions serve users</small><ul><li>Users served nearby → lower latency</li><li>Losing a region only shifts traffic</li><li>Hard: conflicting writes in two places</li></ul></div></div>
 
-In active active, both regions serve users at the same time, usually each serving the users closest to it. Latency is lower, and losing a region simply shifts traffic. But it is much harder, because the same data might be changed in two places at once.
+In active-active, both regions serve users at the same time, usually each serving the users closest to it. Latency is lower, and losing a region simply shifts traffic. But it is much harder, because the same data might be changed in two places at once.
 
 A common compromise: partition users by home region, so each user’s writes go to one region, while reads are served everywhere.
 

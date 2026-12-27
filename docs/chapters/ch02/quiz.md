@@ -39,4 +39,4 @@ Try to answer in your own words before you open each answer.
 
 ## Practice
 
-Trace what happens when you type a website’s name into a browser and press enter. Write each step, label the protocol used, count the round trips, and estimate the total time for a server 80 milliseconds away. As a bonus, try the commands nslookup and ping on your own computer, and see real DNS answers and real round trip times.
+Trace what happens when you type a website’s name into a browser and press enter. Write each step, label the protocol used, count the round trips, and estimate the total time for a server 80 milliseconds away. As a bonus, try the commands `nslookup` and `ping` on your own computer, and see real DNS answers and real round trip times.

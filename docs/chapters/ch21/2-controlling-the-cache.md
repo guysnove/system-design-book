@@ -11,11 +11,11 @@ lesson: 2
 
 ### Cache-Control: telling every cache what to do { #s10 data-t=489 }
 
-Caching is controlled with the Cache Control header, which every cache along the way respects: the browser, the CDN, and any proxy. Public, max age one year, immutable means anyone may cache this for a year, and it will never change. Perfect for versioned files and video segments. S max age sets a separate lifetime for shared caches like the CDN.
+Caching is controlled with the `Cache-Control` header, which every cache along the way respects: the browser, the CDN, and any proxy. `public, max-age=31536000, immutable` means anyone may cache this for a year, and it will never change. Perfect for versioned files and video segments. `s-maxage` sets a separate lifetime for shared caches like the CDN.
 
-<div class="slide"><table><thead><tr><th scope="col">Header value</th><th scope="col">Meaning</th><th scope="col">Use for</th></tr></thead><tbody><tr><td>public, max-age=31536000, immutable</td><td>Anyone may cache it for a year; it will never change</td><td>Versioned files, video segments</td></tr><tr><td>public, s-max-age=60, max-age=0</td><td>CDN keeps 60 s; browser always re-checks</td><td>News homepage, scores</td></tr><tr><td>no-cache (+ ETag)</td><td>May store, but must re-validate before use</td><td>Frequently updated HTML</td></tr><tr><td>private, no-store</td><td>Never store in shared caches (or at all)</td><td>Account pages, personal data</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Header value</th><th scope="col">Meaning</th><th scope="col">Use for</th></tr></thead><tbody><tr><td>public, max-age=31536000, immutable</td><td>Anyone may cache it for a year; it will never change</td><td>Versioned files, video segments</td></tr><tr><td>public, s-maxage=60, max-age=0</td><td>CDN keeps 60 s; browser always re-checks</td><td>News homepage, scores</td></tr><tr><td>no-cache (+ ETag)</td><td>May store, but must re-validate before use</td><td>Frequently updated HTML</td></tr><tr><td>private, no-store</td><td>Never store in shared caches (or at all)</td><td>Account pages, personal data</td></tr></tbody></table></div>
 
-Here, the CDN keeps a news homepage for 60 seconds, while browsers re-check every time. One origin request per minute per edge, no matter how many readers. No cache confusingly means: you may store it, but must check with the server before using it. And private, no store means never keep it in a shared cache. This is essential for personal pages.
+Here, the CDN keeps a news homepage for 60 seconds, while browsers re-check every time. One origin request per minute per edge, no matter how many readers. `no-cache` confusingly means: you may store it, but must check with the server before using it. And `private, no-store` means never keep it in a shared cache. This is essential for personal pages.
 
 Caching a page with one user’s account details at the CDN, and serving it to other users, is a classic and serious security bug.
 
@@ -29,27 +29,27 @@ Use it for versioned files, video segments, and images. Even a TTL of just one s
 
 ### Revalidation with ETags { #s12 data-t=604 }
 
-When a cached copy becomes stale, the cache doesn’t have to download the whole file again. The first response carried an ETag, a version label, v57. We met ETags in [Chapter 14](../ch14/index.md) for [optimistic concurrency](../../glossary.md#optimistic){.term}; here they save bandwidth. The cache asks the origin: give me this file, if it is not still v57.
+When a cached copy becomes stale, the cache doesn’t have to download the whole file again. The first response carried an `ETag`, a version label, `v57`. We met ETags in [Chapter 14](../ch14/index.md) for [optimistic concurrency](../../glossary.md#optimistic){.term}; here they save bandwidth. The cache asks the origin: “Give me this file, if it is not still v57.”
 
 <figure markdown="span">![Checking an old copy. The browser or edge gets a file of 40 KB with the tag v57. Later the copy is too old, so it asks the origin: is v57 still right? The origin answers: 304, not modified, only about 200 bytes. The stored 40 KB are used again.](../../assets/fig/21-12.webp){ width=1280 height=445 loading=lazy }</figure>
 
-If nothing changed, the origin replies 304, not modified, with no body: about 200 bytes instead of 40 kilobytes. The cache reuses its stored copy. Revalidation turns most stale-cache checks into tiny, fast requests.
+If nothing changed, the origin replies 304, “not modified”, with no body: about 200 bytes instead of 40 kilobytes. The cache reuses its stored copy. Revalidation turns most stale-cache checks into tiny, fast requests.
 
 ### Serving stale content on purpose { #s13 data-t=650 }
 
-Two powerful header options let caches serve stale content on purpose. Stale while revalidate: after the 60-second lifetime, the cache keeps serving the old copy instantly, for up to five more minutes, while it fetches a fresh copy in the background. Nobody waits for the refresh.
+Two powerful header options let caches serve stale content on purpose. `stale-while-revalidate`: after the 60-second lifetime, the cache keeps serving the old copy instantly, for up to five more minutes, while it fetches a fresh copy in the background. Nobody waits for the refresh.
 
-<div class="slide"><p class="intro">Cache-Control: max-age=60, stale-while-revalidate=300, stale-if-error=86400</p><ol><li>stale-while-revalidate: after 60 s, serve the old copy instantly and refresh in the background</li><li>Stale-if-error: if the origin is down, keep serving the old copy for up to a day</li><li>Users get fast responses, and the site survives origin outages</li></ol></div>
+<div class="slide"><p class="intro">Cache-Control: max-age=60, stale-while-revalidate=300, stale-if-error=86400</p><ol><li>stale-while-revalidate: after 60 s, serve the old copy instantly and refresh in the background</li><li>stale-if-error: if the origin is down, keep serving the old copy for up to a day</li><li>Users get fast responses, and the site survives origin outages</li></ol></div>
 
-Stale if error: if the origin is down, or returns errors, the cache keeps serving its old copy, for up to a day. Users get fast responses, and the site keeps working during an origin outage. This is [graceful degradation](../../glossary.md#graceful-degradation){.term} from [Chapter 13](../ch13/index.md), implemented by a single header.
+`stale-if-error`: if the origin is down, or returns errors, the cache keeps serving its old copy, for up to a day. Users get fast responses, and the site keeps working during an origin outage. This is [graceful degradation](../../glossary.md#graceful-degradation){.term} from [Chapter 13](../ch13/index.md), implemented by a single header.
 
 ### Changing cached files: invalidate or version? { #s14 data-t=696 }
 
 How do you change a file that is cached everywhere for a year? Option one: invalidation, also called purging. You tell the CDN to forget a file at every edge. It takes seconds to minutes to spread, and browsers may still hold old copies. It’s useful for emergencies, like removing an image published by mistake.
 
-<div class="slide sides"><div><b>invalidation (purge)</b><small>‘CDN, forget /app.js everywhere’</small><ul><li>Takes seconds to minutes to reach all edges</li><li>Browsers may still hold old copies</li><li>Good for emergencies (wrong image published)</li></ul></div><div><b>Versioned URLs (cache busting)</b><small>/app.3f9c2a.js — new content, new name</small><ul><li>Old and new never conflict</li><li>Cache everything for a year, safely</li><li>HTML points to the new name; the old one simply fades</li></ul></div></div>
+<div class="slide sides"><div><b>Invalidation (purge)</b><small>‘CDN, forget /app.js everywhere’</small><ul><li>Takes seconds to minutes to reach all edges</li><li>Browsers may still hold old copies</li><li>Good for emergencies (wrong image published)</li></ul></div><div><b>Versioned URLs (cache busting)</b><small>/app.3f9c2a.js — new content, new name</small><ul><li>Old and new never conflict</li><li>Cache everything for a year, safely</li><li>HTML points to the new name; the old one simply fades</li></ul></div></div>
 
-Option two, the professional default: versioned URLs, also called cache busting. Put a fingerprint of the content in the file name, like app.3f9c2a.js. New content gets a new name, so old and new copies never conflict, and everything can be cached for a year safely. Only the small HTML page, cached briefly, needs to point to the new names. Build tools do this automatically.
+Option two, the professional default: versioned URLs, also called cache busting. Put a fingerprint of the content in the file name, like `app.3f9c2a.js`. New content gets a new name, so old and new copies never conflict, and everything can be cached for a year safely. Only the small HTML page, cached briefly, needs to point to the new names. Build tools do this automatically.
 
 ### The cache key: what makes two requests “the same”? { #s15 data-t=755 }
 
@@ -57,7 +57,7 @@ An edge decides whether two requests are the same using a cache key, by default 
 
 <div class="slide"><p class="intro">By default: host + path + query string</p><ol><li>?utm_source=newsletter makes a ‘different’ file → hit ratio drops: strip tracking parameters</li><li>Vary: Accept-Encoding / Accept → separate copies per compression or format</li><li>Never key on cookies for public content</li><li>Normalize: lowercase, sorted parameters, fixed widths (400, 800, 1200)</li></ol></div>
 
-The vary header tells caches to keep separate copies per request header, for example per compression method, or per image format the browser accepts. Use it carefully, since every variation splits the cache. Never include cookies in the key for public content, or every user gets their own copy.
+The `Vary` header tells caches to keep separate copies per request header, for example per compression method, or per image format the browser accepts. Use it carefully, since every variation splits the cache. Never include cookies in the key for public content, or every user gets their own copy.
 
 And normalize requests, for example allowing only a few fixed image widths, so the cache isn’t split into thousands of nearly identical versions.
 
@@ -67,7 +67,7 @@ Text content, like JavaScript, HTML, CSS, and JSON, compresses extremely well. A
 
 <div class="slide wide"><table><thead><tr><th scope="col">Content</th><th scope="col">Uncompressed</th><th scope="col">gzip</th><th scope="col">Brotli</th></tr></thead><tbody><tr><td>JavaScript bundle</td><td>1,000 KB</td><td>≈ 300 KB</td><td>≈ 250 KB</td></tr><tr><td>JSON API response</td><td>200 KB</td><td>≈ 30 KB</td><td>≈ 25 KB</td></tr><tr><td>Images and video</td><td>already compressed</td><td>no gain</td><td>no gain</td></tr></tbody></table></div>
 
-CDNs can compress automatically, and store a copy per compression method, using the vary header we just saw. But images and video are already compressed, so compressing them again wastes CPU for no gain.
+CDNs can compress automatically, and store a copy per compression method, using the `Vary` header we just saw. But images and video are already compressed, so compressing them again wastes CPU for no gain.
 
 ### Beyond static files: edge compute and dynamic acceleration { #s17 data-t=863 }
 

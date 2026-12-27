@@ -13,9 +13,9 @@ lesson: 1
 
 ### What is “the cloud”? { #s4 data-t=186 }
 
-What is the cloud? Physically, it is someone else’s data centres: enormous buildings full of servers, networks, and storage, run by a provider. The largest are Amazon Web Services, Microsoft Azure, and Google Cloud. What makes it a cloud is how you get them. You rent resources on demand, through an API or a web console.
+What is the cloud? Physically, it is someone else’s data centers: enormous buildings full of servers, networks, and storage, run by a provider. The largest are Amazon Web Services, Microsoft Azure, and Google Cloud. What makes it a cloud is how you get them. You rent resources on demand, through an API or a web console.
 
-<div class="slide sides"><div><b>Someone else’s data centres</b><ul><li>Huge buildings full of servers, run by a provider</li><li>AWS, Microsoft Azure, Google Cloud, and others</li></ul></div><div><b>Rented on demand, through an API</b><ul><li>Ask for a server → running in about a minute</li><li>Give it back → stop paying</li></ul></div><div><b>Pay for what you use</b><ul><li>Per second, per request, per gigabyte</li><li>Like electricity from the grid instead of your own generator</li></ul></div></div>
+<div class="slide sides"><div><b>Someone else’s data centers</b><ul><li>Huge buildings full of servers, run by a provider</li><li>AWS, Microsoft Azure, Google Cloud, and others</li></ul></div><div><b>Rented on demand, through an API</b><ul><li>Ask for a server → running in about a minute</li><li>Give it back → stop paying</li></ul></div><div><b>Pay for what you use</b><ul><li>Per second, per request, per gigabyte</li><li>Like electricity from the grid instead of your own generator</li></ul></div></div>
 
 Ask for a server, and it is running in about a minute. Give it back, and you stop paying. And you pay for what you use: per second of server time, per request, per gigabyte stored or transferred. It is like buying electricity from the grid, instead of running your own generator.
 
@@ -75,15 +75,15 @@ The cloud’s physical layout has two levels. A region is a geographic area, suc
 
 <figure markdown="span">![Two regions: Europe in Frankfurt, and US East in Virginia, which is far away and independent. The Europe region has three zones, each with its own power and cooling. The zones are some kilometers apart and joined by fast private links, less than 2 ms.](../../assets/fig/16-10.webp){ width=1280 height=712 loading=lazy }</figure>
 
-A zone is one or more data centres with its own power, cooling, and network, located kilometres away from the other zones, so a fire or flood in one should not affect the others. But zones are close enough, a millisecond or two apart, to be connected by fast private links. This is the physical foundation of the multi-zone designs from [Chapter 13](../ch13/index.md).
+A zone is one or more data centers with its own power, cooling, and network, located kilometers away from the other zones, so a fire or flood in one should not affect the others. But zones are close enough, a millisecond or two apart, to be connected by fast private links. This is the physical foundation of the multi-zone designs from [Chapter 13](../ch13/index.md).
 
 ### Edge locations: the cloud’s outposts { #s11 data-t=573 }
 
 Besides regions, providers run hundreds of smaller edge locations, in cities all over the world, far more than there are regions. They run the content delivery network we study in [Chapter 21](../ch21/index.md), keeping cached images and video close to users. They also run DNS, protection against denial of service attacks, and small edge functions.
 
-<div class="slide"><ol><li>Hundreds of small sites in cities worldwide, far more than regions</li><li>Run the CDN (Ch 8, 21): cached images and video close to users</li><li>Also DNS, DDOS protection, small edge functions</li><li>Region = where your system lives · Edge = where your users are</li></ol></div>
+<div class="slide"><ol><li>Hundreds of small sites in cities worldwide, far more than regions</li><li>Run the CDN (Ch 8, 21): cached images and video close to users</li><li>Also DNS, DDoS protection, small edge functions</li><li>Region = where your system lives · Edge = where your users are</li></ol></div>
 
-A simple way to remember: the region is where your system lives; the edge is where your users are. Our demo uses both.
+A simple way to remember: the region is where your system lives; the edge is where your users are. This chapter’s worked example uses both.
 
 ### How to choose a region { #s12 data-t=609 }
 
@@ -97,9 +97,9 @@ And fifth, for disaster recovery, choose a second region far enough away not to 
 
 ### Distance costs time { #s13 data-t=669 }
 
-Why does region choice matter so much for speed? Light in optical fibre travels at about 200,000 kilometres per second, roughly 1 millisecond per hundred kilometres, one way. A user in Lisbon reaching Frankfurt, about 1,900 kilometres along fibre routes, waits roughly 20 to 30 milliseconds per round trip. A user in São Paulo, about 10,000 kilometres away, waits about 200 milliseconds.
+Why does region choice matter so much for speed? Light in optical fiber travels at about 200,000 kilometers per second, roughly 1 millisecond per hundred kilometers, one way. A user in Lisbon reaching Frankfurt, about 1,900 kilometers along fiber routes, waits roughly 20 to 30 milliseconds per round trip. A user in São Paulo, about 10,000 kilometers away, waits about 200 milliseconds.
 
-<div class="slide sums"><p class="soft">Light in fibre ≈ 200,000 km/s → ~1 ms per 100 km, one way</p><p>Lisbon → Frankfurt ≈ 1,900 km by fibre route → ~20-30 ms round trip</p><p>Sao Paulo → Frankfurt ≈ 10,000 km → ~200 ms round trip</p><p class="key">An app making 5 sequential calls: 5 × 200 ms = 1 second of pure waiting</p></div>
+<div class="slide sums"><p class="soft">Light in fiber ≈ 200,000 km/s → ~1 ms per 100 km, one way</p><p>Lisbon → Frankfurt ≈ 1,900 km by fiber route → ~20-30 ms round trip</p><p>Sao Paulo → Frankfurt ≈ 10,000 km → ~200 ms round trip</p><p class="key">An app making 5 sequential calls: 5 × 200 ms = 1 second of pure waiting</p></div>
 
 If the app makes five sequential calls, that São Paulo user waits a full second, just for physics. No faster server can fix it. Only moving data or computation closer, with a nearer region, or the edge, helps.
 

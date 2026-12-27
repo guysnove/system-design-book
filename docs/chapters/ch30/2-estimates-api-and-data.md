@@ -41,7 +41,7 @@ And heartbeats: 8 million connections, each pinging every 30 seconds, is about 2
 
 ### Relay: API surface { #s15 data-t=661 }
 
-Step three: the API surface. Real-time traffic uses WebSocket frames, from [Chapter 20](../ch20/index.md): send, with a client ID, the chat, and text or a media key; an acknowledgement with the sequence; pushed messages; delivery and read receipts; typing; and resume after reconnecting. REST endpoints, from Chapters 5 and 28, create chats, manage members, and page through history with cursors.
+Step three: the API surface. Real-time traffic uses WebSocket frames, from [Chapter 20](../ch20/index.md): `send`, with a client ID, the chat, and text or a media key; an acknowledgment with the sequence; pushed messages; delivery and read receipts; typing; and resume after reconnecting. REST endpoints, from Chapters 5 and 28, create chats, manage members, and page through history with cursors.
 
 ```{ .text }
 Realtime (WebSocket, Ch 20):
@@ -54,11 +54,11 @@ REST (Ch 5, 28):
 Errors: problem+json with trace_id (Ch 28) · Idempotency-Key on all POSTs
 ```
 
-Media uploads receive pre-signed URLs. Safety endpoints handle reports and blocks, and a delete account endpoint supports data protection rights. All errors use the problem details format with a trace ID, and every post carries an idempotency key.
+Media uploads receive pre-signed URLs. Safety endpoints handle reports and blocks, and a delete account endpoint supports data protection rights. All errors use the problem details format with a trace ID, and every `POST` carries an idempotency key.
 
 ### API errors, designed on purpose { #s16 data-t=712 }
 
-Errors are part of the API, designed on purpose. Not a member of the chat: 404, exactly the same answer as for a chat that does not exist, so outsiders learn nothing, the rule from [Chapter 19](../ch19/index.md). The app shows: this chat is not available. The same idempotency key again: success, with the original message, so a retry never creates a duplicate. Rate limited: 429, with a retry-after header telling the client how long to wait.
+Errors are part of the API, designed on purpose. Not a member of the chat: 404, exactly the same answer as for a chat that does not exist, so outsiders learn nothing, the rule from [Chapter 19](../ch19/index.md). The app shows “This chat is not available”. The same idempotency key again: success, with the original message, so a retry never creates a duplicate. Rate limited: 429, with a `Retry-After` header telling the client how long to wait.
 
 <div class="slide"><table><thead><tr><th scope="col">Situation</th><th scope="col">Response</th><th scope="col">Client does</th></tr></thead><tbody><tr><td>Not a member of the chat</td><td>404 Not Found (Ch 19)</td><td>Show ‘This chat is not available’</td></tr><tr><td>Same idempotency key again</td><td>200 + original message</td><td>Treat as success</td></tr><tr><td>Rate limited</td><td>429 + Retry-After</td><td>Wait, then retry</td></tr><tr><td>Message too long / bad media</td><td>400 + reason</td><td>Show the reason; don’t retry</td></tr><tr><td>Server overloaded</td><td>503</td><td>Retry with backoff + jitter (Ch 13)</td></tr></tbody></table></div>
 
@@ -76,7 +76,7 @@ Choosing one database for everything would be simpler, and would fail at least o
 
 ### The messages table, precisely { #s18 data-t=814 }
 
-The messages table, precisely. Partitioned by chat ID, a Snowflake-style identifier from [Chapter 26](../ch26/index.md). A sequence number per chat, assigned by the chat’s owner. The sender. The client ID for idempotency. A kind: text, media, or a system message like Ada joined. The body, or a media key. And the creation time.
+The messages table, precisely. Partitioned by chat ID, a Snowflake-style identifier from [Chapter 26](../ch26/index.md). A sequence number per chat, assigned by the chat’s owner. The sender. The client ID for idempotency. A kind: text, media, or a system message like “Ada joined”. The body, or a media key. And the creation time.
 
 ```{ .sql }
 messages (                                   -- partition key: chat_id

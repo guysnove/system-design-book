@@ -11,7 +11,7 @@ lesson: 5
 
 ### TLS: encryption in transit { #s31 data-t=1634 }
 
-Data travelling across networks is protected by TLS, transport layer security, the S in HTTPS. The phone says hello, listing the versions and algorithms it supports. The server replies with its certificate, signed by a trusted certificate authority, plus its part of a key exchange. The phone checks the certificate: is it valid, not expired, and issued for exactly this domain name? That stops an attacker pretending to be our server.
+Data traveling across networks is protected by TLS, transport layer security, the S in HTTPS. The phone says hello, listing the versions and algorithms it supports. The server replies with its certificate, signed by a trusted certificate authority, plus its part of a key exchange. The phone checks the certificate: is it valid, not expired, and issued for exactly this domain name? That stops an attacker pretending to be our server.
 
 <figure markdown="span">![A TLS handshake. The phone says hello, with the TLS version and ciphers it supports. The server answers with its certificate and a key share. The phone checks that the certificate is valid, not expired, and has the right name. Both sides work out the same keys. From then on, the traffic is encrypted and protected against changes.](../../assets/fig/19-31.webp){ width=1280 height=388 loading=lazy }</figure>
 

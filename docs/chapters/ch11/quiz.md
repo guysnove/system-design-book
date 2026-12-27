@@ -25,15 +25,15 @@ lesson: quiz
 
 Try to answer in your own words before you open each answer.
 
-??? question "Orders are sharded by order ID, and the my orders page is slow. Why? What would you change?"
+??? question "Orders are sharded by order ID, and the “my orders” page is slow. Why? What would you change?"
 
-    My orders does not include the shard key, so it must ask every shard. Shard orders by customer ID instead, or add a global index from customer ID to order IDs.
+    “My orders” does not include the shard key, so it must ask every shard. Shard orders by customer ID instead, or add a global index from customer ID to order IDs.
 
 ??? question "Going from 10 to 11 servers, roughly what fraction of keys move with hash modulo N? And with consistent hashing?"
 
     With modulo, about ten elevenths, roughly 91%. With consistent hashing, about one eleventh, roughly 9%: just the share the new server should own.
 
-??? question "In a saga, why should send confirmation email be the last step?"
+??? question "In a saga, why should “send confirmation email” be the last step?"
 
     Because an email cannot be unsent. Irreversible steps should come after every step that might still fail, so you never need to compensate them.
 
@@ -43,4 +43,4 @@ Try to answer in your own words before you open each answer.
 
 ## Practice
 
-Shard the messages table of our messaging app. Evaluate three candidate keys: message ID, sender ID, and conversation ID, against the most important query, show the latest 50 messages in a conversation. Decide how to handle a huge, very active group chat, a hot partition. And plan how many logical shards you would create for five years of growth.
+Shard the messages table of our messaging app. Evaluate three candidate keys: message ID, sender ID, and conversation ID, against the most important query: “show the latest 50 messages in a conversation”. Decide how to handle a huge, very active group chat, a hot partition. And plan how many logical shards you would create for five years of growth.

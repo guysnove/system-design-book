@@ -25,15 +25,15 @@ lesson: quiz
 
 Try to answer in your own words before you open each answer.
 
-??? question "Is messages should be delivered within one second a functional or a non-functional requirement?"
+??? question "Is “messages should be delivered within one second” a functional or a non-functional requirement?"
 
-    It is non-functional. Sending a message is the feature. Within one second describes how well that feature performs.
+    It is non-functional. Sending a message is the feature. “Within one second” describes how well that feature performs.
 
 ??? question "A service has an availability of 99.9%. Roughly how much downtime does that allow per year?"
 
     One minus 0.999 is 0.001. Multiply by 8,760 hours, and you get 8.76 hours. About eight hours and 46 minutes per year.
 
-??? question "In our messaging design, why does the server reply stored only after the database has saved the message?"
+??? question "In our messaging design, why does the server reply “stored” only after the database has saved the message?"
 
     Because if it replied first, and then crashed before saving, Alice would believe her message was sent, while it was actually lost. Confirming only after storing protects our most important requirement.
 

@@ -27,9 +27,9 @@ And server-sent events, or publish-subscribe, are like a radio station: one broa
 
 ### How fast is “instant”? { #s6 data-t=265 }
 
-How fast is instant for a human? Usability research, popularized by Jakob Nielsen, gives three rough limits. About 100 milliseconds feels instant, like a button reacting to your tap. About one second still feels connected: a message arriving, or a map updating, doesn’t break your flow. Around ten seconds, attention drifts, and people wonder if something is broken.
+How fast is “instant” for a human? Usability research, popularized by Jakob Nielsen, gives three rough limits. About 100 milliseconds feels instant, like a button reacting to your tap. About one second still feels connected: a message arriving, or a map updating, doesn’t break your flow. Around ten seconds, attention drifts, and people wonder if something is broken.
 
-<div class="slide sums"><p class="soft">~100 ms: feels instant (typing, button feedback)</p><p class="soft">~1s: still feels connected (message arrives, map updates)</p><p class="soft">~10 s: attention drifts; users wonder if it’s broken</p><p class="key">Budget for a chat message: network up 40 ms + server 20 ms + network down 40 ms ≈ 100 ms</p></div>
+<div class="slide sums"><p class="soft">~100 ms: feels instant (typing, button feedback)</p><p class="soft">~1 s: still feels connected (message arrives, map updates)</p><p class="soft">~10 s: attention drifts; users wonder if it’s broken</p><p class="key">Budget for a chat message: network up 40 ms + server 20 ms + network down 40 ms ≈ 100 ms</p></div>
 
 So for a chat message between two people in the same region, a good target is about 100 milliseconds end to end: perhaps 40 milliseconds of network to the server, 20 inside the server, and 40 back down. That budget is impossible with polling every two seconds, so let’s look at better techniques.
 

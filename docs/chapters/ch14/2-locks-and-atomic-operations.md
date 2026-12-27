@@ -17,13 +17,13 @@ A lock, also called a mutex, short for mutual exclusion, works like the key to a
 
 <figure markdown="span">![Thread A gets the lock and may change the stock. Thread B also wants the lock, and must wait until A gives it back. So only one thread at a time changes the stock.](../../assets/fig/14-11.webp){ width=1280 height=544 loading=lazy }</figure>
 
-When A finishes and releases the lock, B gets it, checks the stock, finds zero, and politely reports sold out. The check and the act now happen together, with no one in between. The cost: B had to wait. Locks trade some speed for correctness.
+When A finishes and releases the lock, B gets it, checks the stock, finds zero, and politely reports “sold out”. The check and the act now happen together, with no one in between. The cost: B had to wait. Locks trade some speed for correctness.
 
-In our Python demo, wrapping the check and the subtraction in a lock changes the output to: sold to Ada only, stock zero. Exactly right.
+In our Python program, wrapping the check and the subtraction in a lock changes the output to: sold to Ada only, stock zero. Exactly right.
 
 ### Using locks well { #s12 data-t=585 }
 
-Some rules for using locks well. Keep critical sections short. If you hold a lock while calling a slow payment provider, everyone else waits for that slow call too. Always release the lock, even when an error happens. In Python, the with statement does this automatically. Forgetting to release a lock freezes every other worker forever. Lock the smallest thing that works.
+Some rules for using locks well. Keep critical sections short. If you hold a lock while calling a slow payment provider, everyone else waits for that slow call too. Always release the lock, even when an error happens. In Python, the `with` statement does this automatically. Forgetting to release a lock freezes every other worker forever. Lock the smallest thing that works.
 
 <div class="slide"><ol><li>Keep critical sections short — never call a slow network service while holding a lock</li><li>Always release, even on errors (use ‘with lock:’ or try/finally)</li><li>Lock the smallest thing that works (one row, not the whole table)</li><li>A lock in one process protects nothing in another server</li></ol></div>
 
@@ -82,9 +82,9 @@ WHERE id = 1 AND stock > 0;
 -- Redis equivalent:  DECR stock:1   (atomic, returns new value)
 ```
 
-The fixed version is one statement: update items, set stock to stock minus one, where the ID is one and stock is greater than zero. The database performs the check and the change together, atomically, for that row. Then look at how many rows were affected. One means you got the lamp. Zero means it was already sold out.
+The fixed version is one statement: `UPDATE items SET stock = stock - 1 WHERE id = 1 AND stock > 0`. The database performs the check and the change together, atomically, for that row. Then look at how many rows were affected. One means you got the lamp. Zero means it was already sold out.
 
-No lock in your code, no race, and it works across any number of servers, because the database is the single place where the decision happens. Other systems have similar tools. Redis has atomic increment and decrement commands. This pattern, called a conditional update or compare and set, is the first tool to reach for.
+No lock in your code, no race, and it works across any number of servers, because the database is the single place where the decision happens. Other systems have similar tools. Redis has atomic increment and decrement commands. This pattern, called a conditional update or compare-and-set, is the first tool to reach for.
 
 {{simulation}}
 
@@ -107,11 +107,11 @@ When two sign-ups for Ada arrive at the same moment, one insert succeeds, and th
 
 ### Compare-and-swap (CAS) { #s19 data-t=949 }
 
-Underneath many of these tools is one idea: compare and swap, or CAS. It says: if this value is still what I expect, change it to my new value; otherwise, tell me it failed. The comparison and the change happen as one indivisible step. Thread A says: if stock is still one, make it zero. It is one, so it succeeds.
+Underneath many of these tools is one idea: compare-and-swap, or CAS. It says: “If this value is still what I expect, change it to my new value; otherwise, tell me it failed.” The comparison and the change happen as one indivisible step. Thread A says: “If stock is still 1, make it 0.” It is 1, so it succeeds.
 
-<div class="slide sums"><p class="soft">CAS(location, expected, new): ‘if it is still ×, change it to Y’</p><p>Thread A: CAS(stock, 1, 0) → stock was 1 → now 0 → success</p><p>Thread B: CAS(stock, 1, 0) → stock is 0, not 1 → fails</p><p class="key">B re-reads (0) → sold out</p><p class="soft">Processors provide CAS as one hardware instruction</p></div>
+<div class="slide sums"><p class="soft">CAS(location, expected, new): ‘if it is still X, change it to Y’</p><p>Thread A: CAS(stock, 1, 0) → stock was 1 → now 0 → success</p><p>Thread B: CAS(stock, 1, 0) → stock is 0, not 1 → fails</p><p class="key">B re-reads (0) → sold out</p><p class="soft">Processors provide CAS as one hardware instruction</p></div>
 
-Thread B says the same thing, but now the stock is zero, not one, so B’s swap fails. B re-reads, sees zero, and reports sold out. Modern processors provide compare and swap as a single hardware instruction, and it is the foundation of lock-free programming, databases, and, as we will see, optimistic concurrency.
+Thread B says the same thing, but now the stock is 0, not 1, so B’s swap fails. B re-reads, sees 0, and reports “sold out”. Modern processors provide compare-and-swap as a single hardware instruction, and it is the foundation of lock-free programming, databases, and, as we will see, optimistic concurrency.
 
 ### Quick check
 

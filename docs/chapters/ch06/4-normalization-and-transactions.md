@@ -35,13 +35,13 @@ Normalization fixes this by splitting the table so that each fact is stored in e
 
 <figure markdown="span">![Four tables after normalization. Each order points to one customer. Each row in order_items points to one order and one product, and keeps the quantity and the price paid. So a customer’s email and a product’s name are stored only once.](../../assets/fig/06-24.webp){ width=1280 height=454 loading=lazy }</figure>
 
-And because an order can contain many products, we add an order items table. Notice one subtle, deliberate detail: price paid. The price at the moment of purchase is a different fact from the product’s current price, so it is stored with the order item. Copying it is not duplication. It is history.
+And because an order can contain many products, we add an `order_items` table. Notice one subtle, deliberate detail: `price_paid`. The price at the moment of purchase is a different fact from the product’s current price, so it is stored with the order item. Copying it is not duplication. It is history.
 
 Database textbooks describe a series of normal forms, first, second, and third normal form. The everyday version is simple: one fact, in one place, identified by a key.
 
 ### Denormalization: duplicating on purpose { #s25 data-t=1361 }
 
-But sometimes we deliberately go the other way. A viral post has 5 million likes, and its page is shown a thousand times per second. Counting 5 million rows on every view is far too slow, even with an index. So we denormalize: we store a like count column on the post, and add one each time someone likes it.
+But sometimes we deliberately go the other way. A viral post has 5 million likes, and its page is shown a thousand times per second. Counting 5 million rows on every view is far too slow, even with an index. So we denormalize: we store a `like_count` column on the post, and add one each time someone likes it.
 
 <div class="slide sides"><div><b>Normalized</b><small>Count likes when needed</small><ul><li>SELECT COUNT(*) FROM likes WHERE post_id = 10</li><li>Always correct</li><li>Slow for a post with 5 million likes, shown 1,000× per second</li></ul></div><div><b>Denormalized</b><small>Store a counter on the post</small><ul><li>posts.like_count, +1 on every new like</li><li>Reading is instant</li><li>Must keep it in sync — risk of drift</li></ul></div></div>
 
@@ -61,11 +61,11 @@ Or what if two transfers from Ada’s account run at the same moment, both see 1
 
 ### ACID { #s27 data-t=1455 }
 
-Relational databases describe their transaction guarantees with the word ACID. A is for atomicity: all or nothing. If anything fails partway, the database rolls everything back, as if the transaction never started. C is for consistency: every transaction takes the database from one valid state to another, respecting all the rules, like balance never negative.
+Relational databases describe their transaction guarantees with the word ACID. A is for atomicity: all or nothing. If anything fails partway, the database rolls everything back, as if the transaction never started. C is for consistency: every transaction takes the database from one valid state to another, respecting all the rules, like “the balance is never negative”.
 
 <div class="slide"><table><thead><tr><th scope="col">Property</th><th scope="col">Promise</th><th scope="col">In the transfer</th></tr></thead><tbody><tr><td>Atomicity</td><td>All or nothing</td><td>Both updates happen, or neither does</td></tr><tr><td>Consistency</td><td>Rules always hold</td><td>Balance never negative; money not created</td></tr><tr><td>Isolation</td><td>Concurrent transactions don’t interfere</td><td>Two transfers can’t both spend the same $100</td></tr><tr><td>Durability</td><td>Committed means saved</td><td>After ‘OK’, a power cut can’t undo it</td></tr></tbody></table></div>
 
-I is for isolation: transactions running at the same time do not see each other’s half-finished work, so two transfers cannot both spend the same hundred dollars. And D is for durability: once the database says committed, the change survives crashes and power cuts. How? Before changing the data files, the database first writes the change to an append-only log on disk, called the write-ahead log.
+I is for isolation: transactions running at the same time do not see each other’s half-finished work, so two transfers cannot both spend the same hundred dollars. And D is for durability: once the database says “committed”, the change survives crashes and power cuts. How? Before changing the data files, the database first writes the change to an append-only log on disk, called the write-ahead log.
 
 After a crash, it replays the log. That is the answer to our question about the power cut mid-save.
 
@@ -83,7 +83,7 @@ The same log, by the way, is what powers replication to other servers, as we wil
 
 ### A transaction that rolls back { #s29 data-t=1599 }
 
-Let’s see atomicity happen. An accounts table, with a check constraint: balance must never go below zero. Ada has 100, Bayo 50. The transfer function wraps two updates in a with block, which in Python’s SQLite library means one transaction: commit if everything succeeds, roll back if anything fails. Notice we deliberately add to Bayo first, then subtract from Ada.
+Let’s see atomicity happen. An accounts table, with a check constraint: balance must never go below zero. Ada has 100, Bayo 50. The `transfer` function wraps two updates in a `with` block, which in Python’s SQLite library means one transaction: commit if everything succeeds, roll back if anything fails. Notice we deliberately add to Bayo first, then subtract from Ada.
 
 ```{ .python }
 import sqlite3
@@ -110,13 +110,13 @@ rolled back: CHECK constraint failed: balance >= 0
 [('ada', 70), ('bayo', 80)]
 ```
 
-Transfer 30: okay. Then try to transfer 500. Bayo’s balance is increased first, but subtracting 500 from Ada would break the check constraint. The database rejects it, and rolls back the whole transaction, including the addition to Bayo. Final balances: Ada 70, Bayo 80. Money is never created or destroyed. That is atomicity and consistency working together.
+Transferring 30 works. Then try to transfer 500. Bayo’s balance is increased first, but subtracting 500 from Ada would break the check constraint. The database rejects it, and rolls back the whole transaction, including the addition to Bayo. Final balances: Ada 70, Bayo 80. Money is never created or destroyed. That is atomicity and consistency working together.
 
 ### Isolation levels (a first look) { #s30 data-t=1661 }
 
 Perfect isolation is expensive, so databases let you choose a level. Read committed, the default in PostgreSQL, guarantees you never see another transaction’s unfinished changes. Repeatable read, the default for MySQL’s main storage engine, also guarantees that rows you read will not change under you within your transaction. Serializable is the strongest: the result is as if transactions ran one after another. Be careful: the same level name can behave differently in different databases. PostgreSQL’s repeatable read, for example, is stricter than the SQL standard requires, and not the same as MySQL’s. Always check your own database’s documentation.
 
-<div class="slide"><table><thead><tr><th scope="col">Level</th><th scope="col">Protects against</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>Read committed</td><td>Reading others’ uncommitted changes</td><td>PostgreSQL’s default</td></tr><tr><td>Repeatable read</td><td>Data changing between two reads in one transaction</td><td>MySQL InnoDB’s default</td></tr><tr><td>Serializable</td><td>All anomalies: as if transactions ran one at atime</td><td>Safest; may abort and retry more often</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Level</th><th scope="col">Protects against</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>Read committed</td><td>Reading others’ uncommitted changes</td><td>PostgreSQL’s default</td></tr><tr><td>Repeatable read</td><td>Data changing between two reads in one transaction</td><td>MySQL InnoDB’s default</td></tr><tr><td>Serializable</td><td>All anomalies: as if transactions ran one at a time</td><td>Safest; may abort and retry more often</td></tr></tbody></table></div>
 
 It is the safest, but under heavy contention more transactions are aborted and must be retried. For now, remember that weaker levels allow subtle race conditions, so code that must never oversell or double-spend needs careful design. [Chapter 14](../ch14/index.md) explores exactly that.
 

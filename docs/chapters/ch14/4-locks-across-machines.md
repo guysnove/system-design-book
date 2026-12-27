@@ -19,7 +19,7 @@ Across machines, it is much harder, for three reasons. There is no shared memory
 
 ### A distributed lock { #s27 data-t=1387 }
 
-A distributed lock lives in a separate, highly available lock service, such as etcd, ZooKeeper, or Redis. Worker one asks to acquire the lock named billing. It is free, so the service records: billing belongs to worker one. Worker two asks for the same lock, and is told it is taken. So worker two skips the job, or waits.
+A distributed lock lives in a separate, highly available lock service, such as etcd, ZooKeeper, or Redis. Worker one asks to acquire the lock named `billing`. It is free, so the service records: billing belongs to worker one. Worker two asks for the same lock, and is told it is taken. So worker two skips the job, or waits.
 
 <figure markdown="span">![Worker 1 asks a lock service, such as etcd, ZooKeeper or Redis, for the billing lock, and gets it for 30 seconds. Worker 2 asks for the same lock, and hears that it is taken.](../../assets/fig/14-27.webp){ width=1280 height=517 loading=lazy }</figure>
 

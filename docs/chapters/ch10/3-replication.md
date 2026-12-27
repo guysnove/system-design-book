@@ -37,7 +37,7 @@ It is easy, and it silently throws away the other write, and as we saw, timestam
 
 Conflict-free replicated data types, or CRDTs, are special data structures, like counters, sets, and even collaborative text, mathematically designed so concurrent changes always merge to the same result. Collaborative editors use ideas like these. And sometimes the right answer is to keep both versions and ask the user.
 
-Avoiding conflicts in the first place, as our home-region demo does, is often the simplest strategy of all.
+Avoiding conflicts in the first place, as this chapter’s worked example does, is often the simplest strategy of all.
 
 ### How followers copy the leader { #s21 data-t=1150 }
 
@@ -45,13 +45,13 @@ How does a follower actually copy the leader? The naive way, statement-based rep
 
 <div class="slide"><table><thead><tr><th scope="col">Method</th><th scope="col">What is sent</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>Statement-based</td><td>The SQL itself: UPDATE … SET …</td><td>Breaks with now(), random(), etc.</td></tr><tr><td>Physical log shipping</td><td>Write-ahead log bytes</td><td>Exact copy; same database version needed</td></tr><tr><td>Logical (row-based) log</td><td>‘Row 42: balance 100 → 70’</td><td>Version-independent; powers change data capture</td></tr></tbody></table></div>
 
-Physical log shipping sends the bytes of the write-ahead log from [Chapter 6](../ch06/index.md), producing an exact copy, but leader and followers must run the same database version. Logical, or row-based, replication sends a description of each changed row: row 42, balance changed from 100 to 70. It works across versions, and even into other systems.
+Physical log shipping sends the bytes of the write-ahead log from [Chapter 6](../ch06/index.md), producing an exact copy, but leader and followers must run the same database version. Logical, or row-based, replication sends a description of each changed row: “row 42, balance changed from 100 to 70”. It works across versions, and even into other systems.
 
 That logical change stream is exactly what change data capture tools read, to feed caches, search indexes, and data warehouses, as we will see in [Chapter 23](../ch23/index.md).
 
 ### Single-leader replication: synchronous vs asynchronous { #s22 data-t=1209 }
 
-Inside single leader replication, there is a key choice. The client sends an update to the leader. The leader writes it to its log, the same write-ahead log from [Chapter 6](../ch06/index.md), and sends the change to its followers. With synchronous replication, the leader waits until a follower confirms before telling the client okay.
+Inside single leader replication, there is a key choice. The client sends an update to the leader. The leader writes it to its log, the same write-ahead log from [Chapter 6](../ch06/index.md), and sends the change to its followers. With synchronous replication, the leader waits until a follower confirms before telling the client “OK”.
 
 <figure markdown="span">![One write with a leader and two followers. The client sets the balance to 70. The leader writes it to its log, sends it to follower 1, waits for the confirmation, and tells the client OK: two copies have it. Follower 2 gets it 300 ms later, and shows the old value until then.](../../assets/fig/10-22.webp){ width=1280 height=505 loading=lazy }</figure>
 
@@ -85,11 +85,11 @@ When A wakes up and tries to write with term seven, it is rejected as stale. The
 
 ### Replication lag: reading your own writes { #s25 data-t=1371 }
 
-Asynchronous replication causes a very visible problem. Ada changes her profile name. The write goes to the leader, which says okay. She reloads her profile, and to spread the load, reads go to followers. This follower has not caught up yet, so it shows her old name. To Ada, her change disappeared.
+Asynchronous replication causes a very visible problem. Ada changes her profile name. The write goes to the leader, which says “OK”. She reloads her profile, and to spread the load, reads go to followers. This follower has not caught up yet, so it shows her old name. To Ada, her change disappeared.
 
 <figure markdown="span">![Ada changes her name to Ada L. on the leader and gets OK. Then she reloads her profile, and the read goes to a follower that is behind, so she sees the old name. She thinks her change disappeared. The fix: let users read their own writes, for example from the leader.](../../assets/fig/10-25.webp){ width=1280 height=453 loading=lazy }</figure>
 
-The guarantee Ada expects has a name: read your own writes. Systems provide it with simple techniques: for a short time after a user writes, send that user’s reads to the leader, or remember the position of their last write and wait for a follower that has caught up. Users tolerate seeing other people’s updates a second late. They do not tolerate their own changes vanishing.
+The guarantee Ada expects has a name: “read your own writes”. Systems provide it with simple techniques: for a short time after a user writes, send that user’s reads to the leader, or remember the position of their last write and wait for a follower that has caught up. Users tolerate seeing other people’s updates a second late. They do not tolerate their own changes vanishing.
 
 ### Quick check
 

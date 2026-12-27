@@ -37,13 +37,13 @@ An idempotent consumer produces the same result whether it handles a message onc
 
 <div class="slide"><table><thead><tr><th scope="col">Technique</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Record processed message IDs</td><td>INSERT INTO processed(event_id) … skip if it already exists</td></tr><tr><td>Use naturally idempotent writes</td><td>SET status = ‘PAID’ (not ‘add 1 to paid_count’)</td></tr><tr><td>Conditional updates</td><td>UPDATE orders SET status='PAID' WHERE id=7731 AND status='PENDING'</td></tr><tr><td>Pass idempotency keys downstream</td><td>Charge card with key = event_id → provider deduplicates</td></tr><tr><td>Unique constraints</td><td>UNIQUE(order_id) on shipments → second insert fails harmlessly</td></tr></tbody></table></div>
 
-Second, prefer writes that are naturally idempotent: set status to paid, rather than add one to a counter. Third, conditional updates: change the status to paid only if it is still pending. A duplicate then changes nothing. Fourth, pass an idempotency key to outside services, like the payment provider from [Chapter 5](../ch05/index.md), so they deduplicate for you.
+Second, prefer writes that are naturally idempotent: set the status to `PAID`, rather than add one to a counter. Third, conditional updates: change the status to `PAID` only if it is still `PENDING`. A duplicate then changes nothing. Fourth, pass an idempotency key to outside services, like the payment provider from [Chapter 5](../ch05/index.md), so they deduplicate for you.
 
 Fifth, let unique constraints in the database reject a second shipment for the same order. With these, at-least-once delivery plus idempotent processing gives the exactly-once effect we wanted.
 
 ### Retries, duplicates, and a dead-letter queue in Python { #s27 data-t=1503 }
 
-Let’s follow these ideas run in a small Python program. A queue holds messages for three orders, plus a duplicate delivery of order 102. The email service is flaky: it times out 40% of the time. The consumer loop takes a message, and first checks whether its ID was already processed. If so, it skips it.
+Let’s follow these ideas in a small Python program. A queue holds messages for three orders, plus a duplicate delivery of order 102. The email service is flaky: it times out 40% of the time. The consumer loop takes a message, and first checks whether its ID was already processed. If so, it skips it.
 
 ```{ .python }
 import queue, random
@@ -96,7 +96,7 @@ Also distinguish errors: a timeout is worth retrying, but a message with invalid
 
 ### Delayed and scheduled messages { #s29 data-t=1646 }
 
-Queues can also schedule work for later. Many brokers support delayed messages, which become visible only after a set time. A classic use: when a shopper starts a bank transfer payment, publish a message, cancel if unpaid, to be delivered after 30 minutes. When it arrives, the consumer checks the order. Still waiting for payment? Cancel it and release the stock.
+Queues can also schedule work for later. Many brokers support delayed messages, which become visible only after a set time. A classic use: when a shopper starts a bank transfer payment, publish a message, “cancel if unpaid”, to be delivered after 30 minutes. When it arrives, the consumer checks the order. Still waiting for payment? Cancel it and release the stock.
 
 ```{ .text title="On checkout" }
 publish  CancelIfUnpaid { order_id: 7731 }   deliver_after: 30 minutes
@@ -131,7 +131,7 @@ An engineer inspects the message and the error, fixes the bug or the data, and r
 
 ### Message ordering { #s32 data-t=1800 }
 
-Does order matter? Often, yes. For one order, the events created, paid, and cancelled must be applied in that sequence. Applying cancelled before paid could leave the order in the wrong final state. But with competing consumers, order breaks easily. Worker one takes created, worker two takes paid. Worker one is slow, so paid is processed before created.
+Does order matter? Often, yes. For one order, the events “created”, “paid”, and “canceled” must be applied in that sequence. Applying “canceled” before “paid” could leave the order in the wrong final state. But with competing consumers, order breaks easily. Worker one takes “created”, worker two takes “paid”. Worker one is slow, so “paid” is processed before “created”.
 
 <figure markdown="span">![One queue holds the events Created, Paid and Cancelled of an order. Worker 1 takes Created and is slow. Worker 2 takes Paid and is fast. So Paid is processed before Created, in the wrong order.](../../assets/fig/09-32.webp){ width=1280 height=455 loading=lazy }</figure>
 

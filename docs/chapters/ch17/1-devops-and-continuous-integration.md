@@ -13,7 +13,7 @@ lesson: 1
 
 ### The wall of confusion { #s4 data-t=187 }
 
-Traditionally, two separate groups looked after software. Developers wrote it, and were rewarded for shipping features fast. Operations ran it, and were rewarded for keeping things stable. Their goals pulled in opposite directions. Developers would throw finished code over the wall to operations, who had to run something they didn’t understand, often at night. When it broke, each side blamed the other.
+Traditionally, two separate groups looked after software. Developers wrote it, and were rewarded for shipping features fast. Operations ran it, and were rewarded for keeping things stable. Their goals pulled in opposite directions. Developers would throw finished code “over the wall” to operations, who had to run something they didn’t understand, often at night. When it broke, each side blamed the other.
 
 <figure markdown="span">![Developers want to ship features fast. Operations wants to keep things stable. The developers throw their code over the wall to be deployed. Different goals lead to blame, slow releases and fragile systems.](../../assets/fig/17-04.webp){ width=1280 height=522 loading=lazy }</figure>
 
@@ -21,7 +21,7 @@ Releases became slow, rare, and scary. This is sometimes called the wall of conf
 
 ### DevOps: one team, shared responsibility { #s5 data-t=224 }
 
-DevOps is the answer: a combination of culture and practices that brings development and operations together. First, culture. The phrase you build it, you run it, from Amazon, means the team that writes a service also operates it, and shares the on-call duty. Suddenly, developers care a great deal about logs, alerts, and safe deployments. Second, automation.
+DevOps is the answer: a combination of culture and practices that brings development and operations together. First, culture. The phrase “you build it, you run it”, from Amazon, means the team that writes a service also operates it, and shares the on-call duty. Suddenly, developers care a great deal about logs, alerts, and safe deployments. Second, automation.
 
 <div class="slide sides"><div><b>Culture</b><ul><li>‘You build it, you run it’ — developers share on-call</li><li>Blameless learning from incidents (Ch 13)</li></ul></div><div><b>Automation</b><ul><li>Build, test, deploy, and infrastructure (Ch 16) as code</li><li>Machines do the repetitive, error-prone steps</li></ul></div><div><b>Measurement and flow</b><ul><li>Small changes flowing continuously</li><li>Measure speed AND stability, improve both</li></ul></div></div>
 
@@ -57,7 +57,7 @@ In a few minutes, the change is marked green, meaning it passed, or red, meaning
 
 ### Git in one picture { #s9 data-t=436 }
 
-If you are new to Git, here is the idea in one picture. Every saved change is a commit, with a unique ID, a message, and a link to the commit before it. Commits on the main line form the shared history: first send messages, then read receipts.
+If you are new to Git, here is the idea in one picture. Every saved change is a commit, with a unique ID, a message, and a link to the commit before it. Commits on the main line form the shared history: first “send messages”, then “read receipts”.
 
 <figure markdown="span">![Git history as a graph. The main line goes from commit a1, send messages, to commit b2, read receipts, to commit d4. From b2 a branch goes to commit c3, typing indicator. The branch is merged back into main at d4.](../../assets/fig/17-09.webp){ width=1280 height=580 loading=lazy }</figure>
 
@@ -65,7 +65,7 @@ To work on something new, a developer creates a branch: a short side line, here 
 
 ### A change, from branch to main { #s10 data-t=480 }
 
-Here is a typical change. A developer pushes a short-lived branch, called typing indicator, with 40 lines of change. The CI system runs the checks: code style, 1,800 tests, and a build. Seven minutes later: all green. The developer opens a pull request, and a colleague reviews it. Reviews catch design problems and share knowledge across the team.
+Here is a typical change. A developer pushes a short-lived branch, called `typing-indicator`, with 40 lines of change. The CI system runs the checks: code style, 1,800 tests, and a build. Seven minutes later: all green. The developer opens a pull request, and a colleague reviews it. Reviews catch design problems and share knowledge across the team.
 
 <figure markdown="span">![A pull request. The developer pushes a branch with 40 lines. CI checks it: style, 1,800 tests and the build, in 7 minutes. A reviewer reads it and approves, with one suggestion. The developer merges it into main, and CI builds the version to release.](../../assets/fig/17-10.webp){ width=1280 height=496 loading=lazy }</figure>
 
@@ -73,7 +73,7 @@ After approval, the branch is merged into main, and CI builds the release artifa
 
 ### Trunk-based vs long-lived branches { #s11 data-t=525 }
 
-How long should branches live? With long-lived feature branches, a developer works apart from main for weeks. When they finally merge, the changes conflict with everyone else’s, and integration problems are found late. It worked on my branch becomes a common phrase. Trunk-based development means merging into main, also called the trunk, at least daily, in small pieces.
+How long should branches live? With long-lived feature branches, a developer works apart from main for weeks. When they finally merge, the changes conflict with everyone else’s, and integration problems are found late. “It worked on my branch” becomes a common phrase. Trunk-based development means merging into main, also called the trunk, at least daily, in small pieces.
 
 <div class="slide sides"><div><b>Long-lived feature branches</b><small>Weeks apart from main</small><ul><li>Huge, conflicting merges</li><li>Integration problems found late</li><li>‘It worked on my branch’</li></ul></div><div><b>Trunk-based development</b><small>Merge to main (the trunk) at least daily</small><ul><li>Small merges, few conflicts</li><li>Unfinished work hidden behind feature flags</li><li>Strongly linked to high DORA performance</li></ul></div></div>
 
@@ -85,7 +85,7 @@ What should a human reviewer look for? Machines already check code style and run
 
 <div class="slide"><p class="intro">Machines check style and tests; humans check:</p><ol><li>Is the design right? Does it fit the architecture?</li><li>Will it be safe to deploy? (migrations, flags, backward compatibility)</li><li>Can we operate it? (logs, metrics, error messages)</li><li>Is it understandable to the next person?</li></ol></div>
 
-A 200-line change gets a real review; a 2,000-line change gets a quick looks good to me.
+A 200-line change gets a real review; a 2,000-line change gets a quick “looks good to me”.
 
 ### One repository or many? { #s13 data-t=616 }
 
@@ -105,7 +105,7 @@ And contract tests, which check that a service’s API still matches what its co
 
 ### What a unit test looks like { #s15 data-t=729 }
 
-What does a unit test look like? Here are two, for the chat service from [Chapter 15](../ch15/index.md). The first creates the service with an in-memory store, and checks that sending a message of only spaces raises an error. The second sends hi surrounded by spaces, and checks that the stored text is trimmed.
+What does a unit test look like? Here are two, for the chat service from [Chapter 15](../ch15/index.md). The first creates the service with an in-memory store, and checks that sending a message of only spaces raises an error. The second sends “hi” surrounded by spaces, and checks that the stored text is trimmed.
 
 ```{ .python }
 def test_rejects_empty_message():
@@ -129,7 +129,7 @@ A special enemy of pipelines is the flaky test: one that passes or fails randoml
 
 <div class="slide"><p class="intro">A flaky test passes or fails randomly for the same code:</p><ol><li>Causes: timing, shared state, real network calls, test order, clocks</li><li>Effect: people re-run until green, then ignore real failures</li><li>Fix: quarantine immediately, then remove the randomness</li><li>Track flakiness rate as a team metric</li></ol></div>
 
-People learn to press re-run until the build is green, and soon they ignore real failures too. The fix: quarantine a flaky test immediately, so it no longer blocks the pipeline, then find and remove the randomness. Good teams even track their flakiness rate as a metric. A pipeline is only useful if a red result is believed.
+People learn to press “re-run” until the build is green, and soon they ignore real failures too. The fix: quarantine a flaky test immediately, so it no longer blocks the pipeline, then find and remove the randomness. Good teams even track their flakiness rate as a metric. A pipeline is only useful if a red result is believed.
 
 ### Quick check
 

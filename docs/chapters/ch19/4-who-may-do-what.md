@@ -11,9 +11,9 @@ lesson: 4
 
 ### Authorization models { #s25 data-t=1336 }
 
-Now authorization. There are several models. Ownership, or resource-based, rules are the most common: a user may read chat seven if they are a member of chat seven. This check would have prevented our opening breach. Role-based access control, RBAC, gives permissions to roles: moderators may delete messages in groups. Users get roles. It suits staff and admin tools.
+Now authorization. There are several models. Ownership, or resource-based, rules are the most common: a user may read chat 7 if they are a member of chat 7. This check would have prevented our opening breach. Role-based access control, RBAC, gives permissions to roles: moderators may delete messages in groups. Users get roles. It suits staff and admin tools.
 
-<div class="slide"><table><thead><tr><th scope="col">Model</th><th scope="col">Rule looks like</th><th scope="col">Good for</th></tr></thead><tbody><tr><td>Ownership / resource-based</td><td>User may read chat 7 if they are a member of chat 7</td><td>Most user data (the hook!)</td></tr><tr><td>RBAC — role-based</td><td>Role ‘moderator’ may delete messages in groups</td><td>Staff and admin tools</td></tr><tr><td>ABAC — attribute-based</td><td>Allow if user.region = doc.region and time in office hours</td><td>Fine-grained enterprise rules</td></tr><tr><td>ReBAC — relationship-based</td><td>Allow if user → member of → group → owns → folder</td><td>Sharing, like Google Drive</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Model</th><th scope="col">Rule looks like</th><th scope="col">Good for</th></tr></thead><tbody><tr><td>Ownership / resource-based</td><td>User may read chat 7 if they are a member of chat 7</td><td>Most user data (our opening story!)</td></tr><tr><td>RBAC — role-based</td><td>Role ‘moderator’ may delete messages in groups</td><td>Staff and admin tools</td></tr><tr><td>ABAC — attribute-based</td><td>Allow if user.region = doc.region and time in office hours</td><td>Fine-grained enterprise rules</td></tr><tr><td>ReBAC — relationship-based</td><td>Allow if user → member of → group → owns → folder</td><td>Sharing, like Google Drive</td></tr></tbody></table></div>
 
 Attribute-based control, ABAC, uses attributes of the user, the resource, and the context, like region or time of day, for fine-grained rules. And relationship-based control follows chains of relationships: you may open this file because you are a member of a group that owns its folder. Google’s Zanzibar system, which inspired open source projects like OpenFGA and SpiceDB, works this way. Real systems often combine several models.
 
@@ -25,7 +25,7 @@ Here is role-based access in our app. Members read messages in their own chats. 
 
 Writing a table like this early forces useful conversations: should support ever see messages? Here the answer is no, and the design enforces it.
 
-### Fixing the hook: check ownership on every request { #s27 data-t=1438 }
+### Fixing the opening bug: check ownership on every request { #s27 data-t=1438 }
 
 Here is the fix for our opening story. Before: the endpoint required a logged-in user, but returned the messages of any chat ID it was given. Authenticated, but not authorized. After: before returning anything, it checks that this user is a member of this chat.
 
@@ -43,11 +43,11 @@ def messages(chat_id, user=Depends(current_user)):
     return db.messages(chat_id)
 ```
 
-If not, it returns 404, not found, rather than 403, forbidden, so an attacker cannot even learn which chat IDs exist. Better still, put such checks in one shared place, a policy layer or middleware, so a developer cannot forget them on a new endpoint. And write a test for every endpoint that tries to access someone else’s data. This class of bug is called an insecure direct object reference, or IDOR.
+If not, it returns 404, “not found”, rather than 403, “forbidden”, so an attacker cannot even learn which chat IDs exist. Better still, put such checks in one shared place, a policy layer or middleware, so a developer cannot forget them on a new endpoint. And write a test for every endpoint that tries to access someone else’s data. This class of bug is called an insecure direct object reference, or IDOR.
 
 ### Multi-tenant isolation (B2B apps) { #s28 data-t=1491 }
 
-If your product serves many companies, called tenants, the access control question becomes: can company A ever see company B’s data? The cheapest design shares tables, with a tenant ID column. Every query must filter by it, so enforce that centrally, for example with PostgreSQL’s row-level security, rather than trusting every developer to remember.
+If your product serves many companies, called tenants, the access control question becomes: can company A ever see company B’s data? The cheapest design shares tables, with a `tenant_id` column. Every query must filter by it, so enforce that centrally, for example with PostgreSQL’s row-level security, rather than trusting every developer to remember.
 
 <div class="slide sides"><div><b>Shared tables + tenant_id</b><small>Cheapest, most common</small><ul><li>Every query MUST filter by tenant_id</li><li>Enforce centrally: row-level security in the DB</li><li>One bug can leak across customers</li></ul></div><div><b>Separate schemas / databases</b><small>Stronger isolation</small><ul><li>Mistakes stay inside one tenant</li><li>Per-tenant keys and backups possible</li><li>More cost and operations</li></ul></div></div>
 

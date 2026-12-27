@@ -35,7 +35,7 @@ And 450,000 deliveries per second: fan-out work dominates, so the design must op
 
 ### Chat app: Step 3: API and data model { #s26 data-t=1179 }
 
-Step three: the API and data model. Real-time traffic uses [WebSocket](../../glossary.md#websocket){.term} frames, from [Chapter 20](../ch20/index.md): send, with a client ID and the chat; an acknowledgement with the assigned sequence; pushed messages; receipts; and resume after reconnecting. Ordinary REST endpoints create chats and page through history.
+Step three: the API and data model. Real-time traffic uses [WebSocket](../../glossary.md#websocket){.term} frames, from [Chapter 20](../ch20/index.md): `send`, with a client ID and the chat; an acknowledgment with the assigned sequence; pushed messages; receipts; and resume after reconnecting. Ordinary REST endpoints create chats and page through history.
 
 ```{ .text }
 WebSocket frames (Ch 20):
@@ -53,7 +53,7 @@ The messages table is keyed by chat and sequence, and sharded by chat ID, so a c
 
 ### API design tips for interviews { #s27 data-t=1232 }
 
-Some quick API tips for interviews, from [Chapter 5](../ch05/index.md). Name resources, not actions: post to chats, /ID, /messages, rather than /sendMessage. Include idempotency keys on writes that might be retried. Paginate every list, with cursors. And mention authentication once, all endpoints take a bearer token, then move on.
+Some quick API tips for interviews, from [Chapter 5](../ch05/index.md). Name resources, not actions: `POST /chats/{id}/messages`, rather than `POST /sendMessage`. Include idempotency keys on writes that might be retried. Paginate every list, with cursors. And mention authentication once (“All endpoints take a bearer token”), then move on.
 
 <div class="slide"><ol><li>Name resources, not actions: POST /chats/{id}/messages</li><li>Include idempotency keys on writes that might be retried</li><li>Paginate every list with cursors</li><li>Mention auth once (‘all endpoints take a bearer token’) and move on</li></ol></div>
 

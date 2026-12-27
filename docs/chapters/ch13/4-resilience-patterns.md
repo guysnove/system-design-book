@@ -65,7 +65,7 @@ Retries are spread across time, and the recovering service sees a smooth trickle
 
 Let’s look closer at why jitter matters. Imagine 1,000 clients that all failed at the same moment. Without jitter, they all retry at exactly one second, then all at two seconds, then four. Each retry is a wave of a thousand requests hitting the server together. The server recovers, and is immediately knocked down again. This is called the thundering herd.
 
-<div class="slide sides"><div><b>Backoff without jitter</b><small>1,000 clients fail at the same moment</small><ul><li>All retry at exactly 1s, then 2s, then 4s</li><li>Each retry wave hits the server at once</li><li>Server recovers, then is knocked down again</li></ul></div><div><b>Backoff with full jitter</b><small>Each waits a random time up to the limit</small><ul><li>Retries spread evenly over 0-1s, 0-2 s, 0-4 S</li><li>Smooth, gentle load</li><li>Server can recover</li></ul></div></div>
+<div class="slide sides"><div><b>Backoff without jitter</b><small>1,000 clients fail at the same moment</small><ul><li>All retry at exactly 1 s, then 2 s, then 4 s</li><li>Each retry wave hits the server at once</li><li>Server recovers, then is knocked down again</li></ul></div><div><b>Backoff with full jitter</b><small>Each waits a random time up to the limit</small><ul><li>Retries spread evenly over 0-1 s, 0-2 s, 0-4 s</li><li>Smooth, gentle load</li><li>Server can recover</li></ul></div></div>
 
 With full jitter, each client waits a random time between zero and the limit. The same thousand retries are spread smoothly across the whole interval, and the recovering server sees gentle, even load. One line of code, a random number, makes the difference between recovery and a repeated outage.
 
@@ -111,7 +111,7 @@ Now the service that fetches link previews becomes very slow. Its ten threads fi
 
 ### Load shedding: serve some, rather than fail all { #s39 data-t=2111 }
 
-What if traffic exceeds capacity, say 150%, faster than autoscaling can react? Without protection, every request slows down, queues grow, timeouts hit everyone, and [throughput](../../glossary.md#throughput){.term} collapses: the hockey stick from [Chapter 8](../ch08/index.md). Everyone gets nothing. Load shedding deliberately rejects some requests quickly, with 503 and a retry after header, to keep the load the system accepts at a healthy level.
+What if traffic exceeds capacity, say 150%, faster than autoscaling can react? Without protection, every request slows down, queues grow, timeouts hit everyone, and [throughput](../../glossary.md#throughput){.term} collapses: the hockey stick from [Chapter 8](../ch08/index.md). Everyone gets nothing. Load shedding deliberately rejects some requests quickly, with 503 and a `Retry-After` header, to keep the load the system accepts at a healthy level.
 
 <figure markdown="span">![Traffic is 150% of what the system can handle. Admission control keeps the load at about 90%. About two thirds are served normally, with checkout and logged-in users first. About one third, the less important requests, quickly get a 503 answer and can try again later.](../../assets/fig/13-39.webp){ width=1280 height=530 loading=lazy }</figure>
 
@@ -119,7 +119,7 @@ The admitted requests are served normally, fast. And shedding is prioritized: ch
 
 ### Rate limiting vs load shedding { #s40 data-t=2168 }
 
-Two related tools are often confused. [Rate limiting](../../glossary.md#rate-limit){.term} is about each client: it says you may send, for example, 100 requests per minute. It protects the system from one noisy or abusive client, and returns 429, too many requests. We will build one in [Chapter 26](../ch26/index.md).
+Two related tools are often confused. [Rate limiting](../../glossary.md#rate-limit){.term} is about each client: it says “you may send 100 requests per minute”, for example. It protects the system from one noisy or abusive client, and returns 429, “too many requests”. We will build one in [Chapter 26](../ch26/index.md).
 
 <div class="slide sides"><div><b>Rate limiting</b><small>Per client: ‘you may send 100 requests per minute’</small><ul><li>Protects against one noisy or abusive client</li><li>Returns 429 Too Many Requests</li><li>Fair sharing between users</li></ul></div><div><b>Load shedding</b><small>Per server: ‘I am overloaded, I refuse extra work’</small><ul><li>Protects the server from total overload</li><li>Returns 503 + Retry-After</li><li>Drops low-priority work first</li></ul></div></div>
 

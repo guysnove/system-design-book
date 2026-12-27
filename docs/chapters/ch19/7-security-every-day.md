@@ -31,7 +31,7 @@ Security protects data. Privacy asks whether we should have the data at all. Law
 
 <div class="slide"><table><thead><tr><th scope="col">Principle</th><th scope="col">In practice</th></tr></thead><tbody><tr><td>Data minimization</td><td>Don’t collect what you don’t need (do we need birth dates?)</td></tr><tr><td>Purpose limitation</td><td>Use data only for the reason it was collected</td></tr><tr><td>Retention limits</td><td>Delete or anonymize automatically after a set time</td></tr><tr><td>User rights</td><td>Export my data · delete my account — design APIs for these</td></tr><tr><td>Residency</td><td>Keep data in required regions (Ch 16)</td></tr></tbody></table></div>
 
-User rights: people can ask to export their data, or delete their account, so design APIs and data pipelines for that from the start, including backups and the events from [Chapter 15](../ch15/index.md). And data residency, from [Chapter 16](../ch16/index.md). I am not a lawyer, and these laws are detailed, so involve legal experts for real products.
+User rights: people can ask to export their data, or delete their account, so design APIs and data pipelines for that from the start, including backups and the events from [Chapter 15](../ch15/index.md). And data residency, from [Chapter 16](../ch16/index.md). This book is not legal advice, and these laws are detailed, so involve legal experts for real products.
 
 ### Making security everyone’s job { #s48 data-t=2533 }
 

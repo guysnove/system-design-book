@@ -29,7 +29,7 @@ Try to answer in your own words before you open each answer.
 
     Because of celebrities. One post would require tens of millions of feed inserts, taking a long time and costing a lot. The hybrid design pushes for normal accounts, and pulls posts from huge accounts at read time.
 
-??? question "The interviewer asks: what if a gateway server crashes? What should a strong answer include?"
+??? question "The interviewer asks “What if a gateway server crashes?” What should a strong answer include?"
 
     Clients reconnect, with jitter, to other gateways, and resume from their last sequence per chat. Messages were stored before being acknowledged, so nothing is lost. And mention draining gateways during planned deploys.
 

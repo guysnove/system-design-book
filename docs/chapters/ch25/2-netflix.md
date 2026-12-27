@@ -19,9 +19,9 @@ Video must start instantly, without buffering, on thousands of device types, fro
 
 ### Netflix: hypothesis: pressing play { #s19 data-t=781 }
 
-Our hypothesis for pressing play, using Chapters 5 and 21. The TV app calls the API gateway: play title 8123, including device and network information. The playback service checks the member’s entitlement, and which formats and codecs this TV supports. It returns a manifest, a decryption licence, and a ranked list of nearby caches.
+Our hypothesis for pressing play, using Chapters 5 and 21. The TV app calls the API gateway: “play title 8123”, including device and network information. The playback service checks the member’s entitlement, and which formats and codecs this TV supports. It returns a manifest, a decryption license, and a ranked list of nearby caches.
 
-<figure markdown="span">![Pressing play on Netflix, as we imagine it. The TV app asks the API gateway for title 8123, with information about the device and network. The playback service checks if the user may watch, and which formats the TV supports. It returns the playlist, a licence and a list of nearby caches, the best first. The TV gets the segments from the best cache, and changes if it becomes slow.](../../assets/fig/25-19.webp){ width=1280 height=388 loading=lazy }</figure>
+<figure markdown="span">![Pressing play on Netflix, as we imagine it. The TV app asks the API gateway for title 8123, with information about the device and network. The playback service checks if the user may watch, and which formats the TV supports. It returns the playlist, a license and a list of nearby caches, the best first. The TV gets the segments from the best cache, and changes if it becomes slow.](../../assets/fig/25-19.webp){ width=1280 height=388 loading=lazy }</figure>
 
 The player streams segments from the best cache, adapting bitrate as the network changes, and switching caches if one becomes slow. Netflix has open-sourced pieces of this world over the years, including Zuul, an API gateway, and Eureka, a service registry. The control plane makes a decision in milliseconds; the data plane then carries gigabytes.
 
@@ -37,7 +37,7 @@ Netflix built Open Connect, its own content delivery network, placing cache serv
 
 So Netflix’s design has two planes. The control plane, in the cloud, handles everything except video: logging in, browsing, recommendations, and the playback request. The data plane, Open Connect caches near viewers, delivers the video segments themselves, over HTTP, as in [Chapter 21](../ch21/index.md).
 
-<figure markdown="span">![Two halves of Netflix. A TV or phone talks to the control plane in the cloud for login, browsing, recommendations and licences. When you press play, the control plane picks the best caches nearby. The device then gets the segments over HTTP from an Open Connect cache inside the internet provider’s network. These caches are filled at night from the encoded catalogue.](../../assets/fig/25-21.webp){ width=1280 height=573 loading=lazy }</figure>
+<figure markdown="span">![Two halves of Netflix. A TV or phone talks to the control plane in the cloud for login, browsing, recommendations and licenses. When you press play, the control plane picks the best caches nearby. The device then gets the segments over HTTP from an Open Connect cache inside the internet provider’s network. These caches are filled at night from the encoded catalog.](../../assets/fig/25-21.webp){ width=1280 height=573 loading=lazy }</figure>
 
 Netflix has described filling its caches during off-peak hours, predicting what each location will need tomorrow, so popular titles are already nearby before anyone presses play. When you press play, the control plane chooses suitable caches for your device and network, and the player streams from them, adapting bitrate as it goes. Our diagram simplifies; the split itself is what Netflix has described.
 
@@ -45,7 +45,7 @@ Netflix has described filling its caches during off-peak hours, predicting what 
 
 Deep dive: why place caches inside internet providers? Let’s estimate with hypothetical numbers. An internet provider with a million subscribers, and 200,000 of them watching in the evening. At 5 megabits per second each, that’s one terabit per second. Without a local cache, all of it crosses expensive links into the provider’s network, at peak time.
 
-<div class="slide sums"><p class="soft">HYPOTHETICAL ISP: 1 million subscribers watching in the evening</p><p>200,000 concurrent streams × 5 Mbit/s = 1 Tbit/s</p><p>Without a local cache: 1 Tbit/s crosses expensive links into the ISP’s network</p><p class="key">With a local cache at ~95% hit ratio: only ~50 Gbit/s crosses — mostly overnight fill</p><p class="key">Better for viewers (closer), for the ISP (less transit), and for Netflix (less CDN cost)</p></div>
+<div class="slide sums"><p class="soft">HYPOTHETICAL ISP: 1 million subscribers, 200,000 of them watching in the evening</p><p>200,000 concurrent streams × 5 Mbit/s = 1 Tbit/s</p><p>Without a local cache: 1 Tbit/s crosses expensive links into the ISP’s network</p><p class="key">With a local cache at ~95% hit ratio: only ~50 Gbit/s crosses — mostly overnight fill</p><p class="key">Better for viewers (closer), for the ISP (less transit), and for Netflix (less CDN cost)</p></div>
 
 With a cache inside the provider, at a 95% hit ratio, only about 50 gigabits per second crosses, and much of the cache filling happens overnight, when links are quiet. Viewers get a closer source, the provider saves transit costs, and Netflix saves CDN costs. The hit ratio math from [Chapter 21](../ch21/index.md), at the scale of a nation.
 
@@ -61,7 +61,7 @@ And Netflix’s 2015 blog post on per-title encoding, tuning the ladder to each 
 
 Netflix’s personalization goes beyond which titles appear. In a 2017 tech blog post, Netflix described personalizing the artwork itself: the same film might be shown with different images to different members, for example featuring an actor a member watches often. These choices are learned from engagement, with careful online experiments.
 
-<div class="slide"><ol><li>Not only WHICH titles you see, but WHICH artwork for each title</li><li>Different images tested for different members (e.g. a favourite actor)</li><li>Learned from engagement, with careful online experiments</li><li>Experimentation culture: changes proven by A/B tests (Ch 22)</li></ol></div>
+<div class="slide"><ol><li>Not only WHICH titles you see, but WHICH artwork for each title</li><li>Different images tested for different members (e.g. a favorite actor)</li><li>Learned from engagement, with careful online experiments</li><li>Experimentation culture: changes proven by A/B tests (Ch 22)</li></ol></div>
 
 Netflix has written extensively about its experimentation culture, where product changes are proven with A/B tests, the evaluation discipline of [Chapter 22](../ch22/index.md). Even an image is a data-driven product decision.
 
@@ -95,7 +95,7 @@ Netflix has written, since around 2013, about running active-active across multi
 
 <figure markdown="span">![Three regions, US-East, US-West and EU, all serve members and copy their data to each other. If one region has a problem, its members are sent to the other two.](../../assets/fig/25-28.webp){ width=1243 height=725 loading=lazy }</figure>
 
-It’s static stability and N plus one headroom at the scale of entire regions, and they’ve described practicing it regularly, so it works when needed.
+It’s static stability and N + 1 headroom at the scale of entire regions, and they’ve described practicing it regularly, so it works when needed.
 
 ### Netflix: lessons { #s29 data-t=1284 }
 

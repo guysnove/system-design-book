@@ -15,7 +15,7 @@ Case study four: YouTube, which combines the media pipelines of [Chapter 21](../
 
 <div class="slide"><ol><li>Anyone can upload; huge volumes of new video every minute</li><li>Every upload transcoded into many formats and resolutions</li><li>Billions of views per day, on every device and network</li><li>Recommendations drive much of what people watch</li></ol></div>
 
-Videos are viewed billions of times per day, on every device and network. And recommendations drive much of what people watch. Unlike Netflix’s curated catalogue, YouTube’s catalogue grows without limit, and most of it is rarely watched: a long tail problem.
+Videos are viewed billions of times per day, on every device and network. And recommendations drive much of what people watch. Unlike Netflix’s curated catalog, YouTube’s catalog grows without limit, and most of it is rarely watched: a long tail problem.
 
 ### YouTube: documented { #s46 data-t=1970 }
 
@@ -71,7 +71,7 @@ If a live stream fails, those moments are gone forever, so redundancy matters mo
 
 YouTube has publicly discussed serving newer codecs, VP9 and AV1, to devices that support them, while older devices still receive H.264. Suppose, hypothetically, AV1 saves about 30% of bandwidth at similar quality. But it’s much more expensive to encode. So where should it be applied first? To the most-watched videos.
 
-<div class="slide sums"><p class="soft">YouTube serves VP9 and AV1to devices that support them</p><p>Suppose AV1 saves ~30% bandwidth vs H.264 at similar quality</p><p>…but encoding is much more expensive → apply first to the most-watched videos</p><p class="key">Encode cost paid once; bandwidth savings paid back on every view</p></div>
+<div class="slide sums"><p class="soft">YouTube serves VP9 and AV1 to devices that support them</p><p>Suppose AV1 saves ~30% bandwidth vs H.264 at similar quality</p><p>…but encoding is much more expensive → apply first to the most-watched videos</p><p class="key">Encode cost paid once; bandwidth savings paid back on every view</p></div>
 
 The encoding cost is paid once per video; the bandwidth saving is earned on every view. For a video watched a hundred million times, that’s an enormous return; for one watched ten times, it’s a loss. The head and tail reasoning, applied to codecs, and a cousin of the custom chip decision.
 
@@ -93,7 +93,7 @@ A reasonable hypothesis for any video platform: keep fast replicas for hot video
 
 ### YouTube: recommendations (documented, 2016 paper) { #s55 data-t=2435 }
 
-YouTube’s recommendations are among the best documented, thanks to a 2016 Google paper, Deep Neural Networks for YouTube Recommendations. It describes two stages: candidate generation, narrowing millions of videos to hundreds, and ranking, scoring those hundreds with richer features to pick a few dozen.
+YouTube’s recommendations are among the best documented, thanks to a 2016 Google paper, “Deep Neural Networks for YouTube Recommendations”. It describes two stages: candidate generation, narrowing millions of videos to hundreds, and ranking, scoring those hundreds with richer features to pick a few dozen.
 
 <div class="slide"><p class="intro">‘Deep Neural Networks for YouTube Recommendations’ (Google, 2016):</p><ol><li>Stage 1, candidate generation: millions of videos → hundreds</li><li>Stage 2, ranking: hundreds → a few dozen, with richer features</li><li>Trained to predict watch time rather than clicks alone</li><li>Exactly the two-stage design of Ch 22</li></ol></div>
 

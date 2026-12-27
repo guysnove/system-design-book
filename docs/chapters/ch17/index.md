@@ -26,10 +26,10 @@ By the end of this chapter, you will be able to design a pipeline that takes cod
 - Explain what DevOps means, and why small, frequent changes are safer than big, rare ones.
 - Describe [continuous integration](../../glossary.md#ci){.term}, [continuous delivery](../../glossary.md#cd){.term}, and continuous deployment, three ideas with confusingly similar names.
 - Design a pipeline that builds, tests, and packages your code once, and promotes that same package through environments.
-- Use safe deployment strategies: rolling updates, blue green, [canary](../../glossary.md#canary){.term} releases, and [feature flags](../../glossary.md#feature-flag){.term}.
+- Use safe deployment strategies: rolling updates, blue-green, [canary](../../glossary.md#canary){.term} releases, and [feature flags](../../glossary.md#feature-flag){.term}.
 - Measure how well a team delivers, using the DORA metrics.
 
-Our demonstration builds a pipeline for the chat API, with automatic canary analysis and rollback.
+The worked example builds a pipeline for the chat API, with automatic canary analysis and rollback.
 
 ### Words you will meet in this chapter { #s3 data-t=146 }
 

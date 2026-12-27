@@ -11,17 +11,17 @@ lesson: 1
 
 ### Two very different workloads: OLTP vs OLAP { #s6 data-t=271 }
 
-The root of the problem is that there are two very different workloads. OLTP, online transaction processing, runs the product: save this message, load Ada’s chat. Tiny reads and writes, found by key, thousands per second, each in milliseconds, working on the current state. Databases like Postgres and DynamoDB are built for this, as we saw in [Chapter 6](../ch06/index.md).
+The root of the problem is that there are two very different workloads. OLTP, online transaction processing, runs the product: “save this message”, “load Ada’s chat”. Tiny reads and writes, found by key, thousands per second, each in milliseconds, working on the current state. Databases like Postgres and DynamoDB are built for this, as we saw in [Chapter 6](../ch06/index.md).
 
 <div class="slide sides"><div><b>OLTP — online transaction processing</b><small>Running the product</small><ul><li>‘Save this message’, ‘load Ada’s chat’</li><li>Tiny reads/writes by key, thousands per second</li><li>Milliseconds; current state</li><li>Postgres, MySQL, DynamoDB</li></ul></div><div><b>OLAP — online analytical processing</b><small>Understanding the business</small><ul><li>‘Messages per country per day, last 90 days’</li><li>Few huge queries scanning billions of rows</li><li>Seconds to minutes; history</li><li>Warehouses: BigQuery, Snowflake, Redshift, ClickHouse</li></ul></div></div>
 
-OLAP, online analytical processing, helps people understand the business: messages per country, per day, over the last 90 days. A few huge queries, each scanning billions of rows, taking seconds or minutes, over long history. Analytical databases, called data warehouses, like BigQuery, Snowflake, Redshift, and ClickHouse, are built for this.
+OLAP, online analytical processing, helps people understand the business: “messages per country, per day, over the last 90 days”. A few huge queries, each scanning billions of rows, taking seconds or minutes, over long history. Analytical databases, called data warehouses, like BigQuery, Snowflake, Redshift, and ClickHouse, are built for this.
 
 Running OLAP queries on an OLTP database is what went wrong in our story. The fix is to copy data to a system built for analysis.
 
 ### An analogy: the restaurant kitchen and the accountant { #s7 data-t=340 }
 
-An analogy: a restaurant. The kitchen handles many small, fast orders: one soup for table seven. It must never stop during service. That’s OLTP. The accountant asks big questions: what sold best on Fridays this year? Nobody would let the accountant stand in the kitchen during dinner, reading every order slip.
+An analogy: a restaurant. The kitchen handles many small, fast orders: “one soup for table 7”. It must never stop during service. That’s OLTP. The accountant asks big questions: “What sold best on Fridays this year?” Nobody would let the accountant stand in the kitchen during dinner, reading every order slip.
 
 <div class="slide sides"><div><b>The kitchen (OLTP)</b><ul><li>Many small, fast orders: ‘one soup, table 7’</li><li>Must never stop during service</li></ul></div><div><b>The accountant (OLAP)</b><ul><li>‘What sold best on Fridays this year?’</li><li>Works from copies of the receipts, in the back office</li></ul></div></div>
 
@@ -47,7 +47,7 @@ Now, counting messages by country reads only the country column, skipping the te
 
 Let’s put numbers on it. 5 billion messages at about 200 bytes per row is about one terabyte. In a row store, counting by country reads roughly all of that terabyte. In a column store, the country column is about two bytes per message, 10 gigabytes, and after compression, perhaps one gigabyte. That is about a thousand times less data to read.
 
-<div class="slide sums"><p class="soft">5 billion messages × ~200 bytes per row ≈ 1TB</p><p>Row store: count by country must read ≈ 1TB</p><p>Column store: country column ≈ 2 bytes × 5 B = 10 GB → compressed ≈ 1GB</p><p class="key">≈ 1,000× less data to read; scanned in parallel across many machines</p></div>
+<div class="slide sums"><p class="soft">5 billion messages × ~200 bytes per row ≈ 1 TB</p><p>Row store: count by country must read ≈ 1 TB</p><p>Column store: country column ≈ 2 bytes × 5 B = 10 GB → compressed ≈ 1 GB</p><p class="key">≈ 1,000× less data to read; scanned in parallel across many machines</p></div>
 
 Warehouses also split the scan across many machines in parallel, the partitioning ideas from [Chapter 11](../ch11/index.md). Together, that turns a 40-minute query into a few seconds.
 

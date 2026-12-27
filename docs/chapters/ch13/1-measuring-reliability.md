@@ -63,7 +63,7 @@ Let’s make this concrete with our messaging app. We start from user journeys, 
 
 <div class="slide"><table><thead><tr><th scope="col">User journey</th><th scope="col">SLI</th><th scope="col">SLO (30 days)</th></tr></thead><tbody><tr><td>Send a message</td><td>% of send requests answered successfully</td><td>99.95%</td></tr><tr><td>Send latency</td><td>% of sends acknowledged within 300 ms</td><td>99%</td></tr><tr><td>Message delivery</td><td>% of messages delivered to an online recipient within 2 s</td><td>99.9%</td></tr><tr><td>Load history</td><td>% of history requests that succeed</td><td>99.9%</td></tr><tr><td>Upload photo</td><td>% of uploads that succeed</td><td>99.5%</td></tr></tbody></table></div>
 
-Loading history gets 99.9%, and photo uploads, which users retry happily, get a looser 99.5. Notice that different journeys get different targets. The most important features get the strictest objectives, and the strictest objectives cost the most.
+Loading history gets 99.9%, and photo uploads, which users retry happily, get a looser 99.5%. Notice that different journeys get different targets. The most important features get the strictest objectives, and the strictest objectives cost the most.
 
 ### Error budgets { #s11 data-t=563 }
 
@@ -81,13 +81,13 @@ An error budget only works if everyone agrees in advance what happens when it ru
 
 <div class="slide"><p class="intro">Agreed in advance by product and engineering:</p><ol><li>Budget left → ship features at normal speed</li><li>Budget burning fast → alert the on-call engineer (burn-rate alert)</li><li>Budget spent → freeze risky launches; focus on reliability work</li><li>Big incident → write a blameless postmortem</li></ol></div>
 
-This is called a burn rate alert. If the budget is fully spent, risky launches are frozen, and the team works on reliability until the budget recovers. And any large incident gets a blameless postmortem: a written analysis of what happened and how to prevent it, focused on fixing systems, not blaming people. This policy turns arguments between speed and safety into a simple, shared rule.
+This is called a burn-rate alert. If the budget is fully spent, risky launches are frozen, and the team works on reliability until the budget recovers. And any large incident gets a blameless postmortem: a written analysis of what happened and how to prevent it, focused on fixing systems, not blaming people. This policy turns arguments between speed and safety into a simple, shared rule.
 
 ### What each extra nine requires { #s13 data-t=687 }
 
 What does each nine cost? 99%, about seven hours of downtime a month, can be achieved with one server and a person who restarts it. 99.9, about 43 minutes, needs redundant servers, automatic restarts, and good monitoring. 99.95, about 22 minutes, needs multiple zones, automatic failover, and deployments without downtime.
 
-<div class="slide"><table><thead><tr><th scope="col">Target</th><th scope="col">Downtime / month</th><th scope="col">Typically requires</th></tr></thead><tbody><tr><td>99%</td><td>≈ 7,2 hours</td><td>One server, manual recovery</td></tr><tr><td>99.9%</td><td>≈ 43 minutes</td><td>Redundant servers, automatic restarts, good monitoring</td></tr><tr><td>99.95%</td><td>≈ 22 minutes</td><td>Multi-zone, automatic failover, zero-downtime deploys</td></tr><tr><td>99.99%</td><td>≈ 4.3 minutes</td><td>Everything above + fast detection, practiced runbooks, multi-region options</td></tr><tr><td>99.999%</td><td>≈ 26 seconds</td><td>Multi-region active-active, extreme automation, large dedicated teams</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Target</th><th scope="col">Downtime / month</th><th scope="col">Typically requires</th></tr></thead><tbody><tr><td>99%</td><td>≈ 7.2 hours</td><td>One server, manual recovery</td></tr><tr><td>99.9%</td><td>≈ 43 minutes</td><td>Redundant servers, automatic restarts, good monitoring</td></tr><tr><td>99.95%</td><td>≈ 22 minutes</td><td>Multi-zone, automatic failover, zero-downtime deploys</td></tr><tr><td>99.99%</td><td>≈ 4.3 minutes</td><td>Everything above + fast detection, practiced runbooks, multi-region options</td></tr><tr><td>99.999%</td><td>≈ 26 seconds</td><td>Multi-region active-active, extreme automation, large dedicated teams</td></tr></tbody></table></div>
 
 Four nines, about four minutes, means problems must be detected and fixed within minutes, automatically, with practiced procedures. And five nines, under half a minute a month, generally requires active multi-region systems and serious investment. Choose the target the business genuinely needs. Every nine roughly multiplies the effort.
 

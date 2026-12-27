@@ -43,23 +43,23 @@ How quickly does a new document become searchable? Engines built on Lucene write
 
 <div class="slide"><ol><li>New documents go to an in-memory buffer, then become a new immutable ‘segment’</li><li>A ‘refresh’ (e.g. every 1 s) makes new segments searchable</li><li>Background merging combines small segments into bigger ones</li><li>So: a new lesson becomes searchable about 1-2 seconds after indexing</li></ol></div>
 
-In the background, small segments are merged into bigger ones, much like the compaction of LSM trees we met with databases. The result is near-real-time search: a new lesson becomes searchable about one or two seconds after it is indexed, plus whatever delay the change data pipeline adds. Fast enough for nearly everything.
+In the background, small segments are merged into bigger ones, a clean-up that many databases do too, called compaction. The result is near-real-time search: a new lesson becomes searchable about one or two seconds after it is indexed, plus whatever delay the change data pipeline adds. Fast enough for nearly everything.
 
 ### Changing the index safely: reindex behind an alias { #s26 data-t=1225 }
 
-Changing text analysis, like adding stemming, requires rebuilding the index, because existing terms were stored the old way. The safe technique is an alias: the API always queries the name lessons, which points to the real index, lessons version 1. In the background, we build lessons version 2 with the new analyzer, replaying the source data, and catching up with recent changes.
+Changing text analysis, like adding stemming, requires rebuilding the index, because existing terms were stored the old way. The safe technique is an alias: the API always queries the name `lessons`, which points to the real index, version 1. In the background, we build version 2 with the new analyzer, replaying the source data, and catching up with recent changes.
 
 <figure markdown="span">![Changing an index without stopping. The search API always asks for the name lessons. This name is an alias. Before, it points to lessons_v1. A new index, lessons_v2, is built in the background. Then the alias is switched to it in one step.](../../assets/fig/22-26.webp){ width=1280 height=630 loading=lazy }</figure>
 
-We test it, then switch the alias atomically. Queries move instantly, with no downtime, and if quality drops, we switch back. It’s the blue green deployment of [Chapter 17](../ch17/index.md), applied to an index.
+We test it, then switch the alias atomically. Queries move instantly, with no downtime, and if quality drops, we switch back. It’s the blue-green deployment of [Chapter 17](../ch17/index.md), applied to an index.
 
 ### Search engine options { #s27 data-t=1270 }
 
 Which engine should you use? Elasticsearch and OpenSearch, both built on Lucene, are distributed and support keyword and [vector search](../../glossary.md#vector-search){.term}: the most common choice for product search. Solr is the mature Lucene-based alternative, common in enterprises and libraries.
 
-<div class="slide"><table><thead><tr><th scope="col">Option</th><th scope="col">Notes</th><th scope="col">Good for</th></tr></thead><tbody><tr><td>Elasticsearch / OpenSearch</td><td>Lucene-based, distributed, keyword + vector</td><td>Most product search</td></tr><tr><td>Apache Solr</td><td>Lucene-based, mature</td><td>Enterprise, libraries</td></tr><tr><td>PostgreSQL full-text + pgvector</td><td>Inside your database; simpler operations</td><td>Small-medium catalogues</td></tr><tr><td>Managed (Algolia, cloud search)</td><td>Hosted, fast to start, per-request pricing</td><td>Small teams, instant search</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Option</th><th scope="col">Notes</th><th scope="col">Good for</th></tr></thead><tbody><tr><td>Elasticsearch / OpenSearch</td><td>Lucene-based, distributed, keyword + vector</td><td>Most product search</td></tr><tr><td>Apache Solr</td><td>Lucene-based, mature</td><td>Enterprise, libraries</td></tr><tr><td>PostgreSQL full-text + pgvector</td><td>Inside your database; simpler operations</td><td>Small-medium catalogs</td></tr><tr><td>Managed (Algolia, cloud search)</td><td>Hosted, fast to start, per-request pricing</td><td>Small teams, instant search</td></tr></tbody></table></div>
 
-For small and medium catalogues, PostgreSQL’s built-in full text search, plus the pgvector extension, may be enough, with much simpler operations, since there’s no second system to sync. And hosted services, like Algolia or cloud providers’ search, get small teams started quickly. With 20,000 lessons, our platform could honestly start with PostgreSQL.
+For small and medium catalogs, PostgreSQL’s built-in full text search, plus the pgvector extension, may be enough, with much simpler operations, since there’s no second system to sync. And hosted services, like Algolia or cloud providers’ search, get small teams started quickly. With 20,000 lessons, our platform could honestly start with PostgreSQL.
 
 ### Quick check
 

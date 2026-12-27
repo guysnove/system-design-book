@@ -31,7 +31,7 @@ And beware crawler traps, like infinite calendar pages or session IDs in address
 
 ### Web crawler: keeping pages fresh { #s70 data-t=3241 }
 
-Pages change, so a crawler must revisit them. Re-crawl priority combines a page’s importance with how often it changed in the past: a news homepage every few minutes, an old blog post every few months. Revisits use conditional requests with ETags or last modified dates, from [Chapter 21](../ch21/index.md), so unchanged pages cost only a tiny 304 response.
+Pages change, so a crawler must revisit them. Re-crawl priority combines a page’s importance with how often it changed in the past: a news homepage every few minutes, an old blog post every few months. Revisits use conditional requests with `ETag` or `Last-Modified` values, from [Chapter 21](../ch21/index.md), so unchanged pages cost only a tiny 304 response.
 
 <div class="slide"><p class="intro">The web changes constantly:</p><ol><li>Re-crawl priority = importance × how often the page changed before</li><li>News homepages: minutes · old blog posts: months</li><li>Conditional requests (ETag / If-Modified-Since, Ch 21) → cheap 304s</li><li>Sitemaps and push notifications from sites (e.g. IndexNow) help</li></ol></div>
 

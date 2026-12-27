@@ -29,7 +29,7 @@ And crucially, from the outside, a node that is very slow and a node that is dea
 
 ### The Two Generals problem { #s11 data-t=547 }
 
-A classic thought experiment captures why this is so hard. Two generals on opposite hills must attack at the same time, or they lose. They can only communicate by messengers crossing a valley, where messengers may be captured. General A sends: attack at dawn? B agrees, but B cannot be sure the reply arrived, so A must confirm.
+A classic thought experiment captures why this is so hard. Two generals on opposite hills must attack at the same time, or they lose. They can only communicate by messengers crossing a valley, where messengers may be captured. General A sends: “Attack at dawn?” B agrees, but B cannot be sure the reply arrived, so A must confirm.
 
 <figure markdown="span">![Two generals send messengers. A asks: attack at dawn? B agrees, but does not know if A got the reply. A confirms, but does not know if B got the confirmation. And so on, forever. Over a connection that can lose messages, no one can ever be completely sure.](../../assets/fig/10-11.webp){ width=1280 height=389 loading=lazy }</figure>
 
@@ -65,7 +65,7 @@ A common compromise is a few times the normal p99 for individual requests, and s
 
 ### Heartbeats and gossip { #s15 data-t=781 }
 
-How do nodes notice that a peer has died? With heartbeats: small, regular messages saying, I am alive, sent every second or so. Missing several in a row makes a node suspect. In large clusters, every node cannot heartbeat every other node: with a thousand nodes, that is a million messages per second. So many systems use gossip protocols.
+How do nodes notice that a peer has died? With heartbeats: small, regular messages saying “I am alive”, sent every second or so. Missing several in a row makes a node suspect. In large clusters, every node cannot heartbeat every other node: with a thousand nodes, that is a million messages per second. So many systems use gossip protocols.
 
 <figure markdown="span">![Nodes A, B and C send each other a heartbeat every second. Node D has been silent for 15 seconds, so B tells C: D is suspect. The news spreads from node to node. This is called gossip.](../../assets/fig/10-15.webp){ width=1280 height=715 loading=lazy }</figure>
 
@@ -77,7 +77,7 @@ Here is another surprise. Each computer has its own clock, a cheap crystal that 
 
 <figure markdown="span">![Node A’s clock says 12:00:00.000, and node B’s clock is a little behind, 11:59:59.880. An event on A gets the time 12:00:00.000. A later event on B gets an earlier time, 11:59:59.950. So clock times can show the wrong order.](../../assets/fig/10-16.webp){ width=1280 height=375 loading=lazy }</figure>
 
-So node A records an event at 12 o’clock exactly, sends a message, and node B, whose clock is 120 milliseconds behind, records a later event with an earlier timestamp. If we sorted events by timestamp, we would put them in the wrong order. Rule: never rely on timestamps from different machines to decide which event happened first.
+So node A records an event at exactly 12 o’clock, sends a message, and node B, whose clock is 120 milliseconds behind, records a later event with an earlier timestamp. If we sorted events by timestamp, we would put them in the wrong order. Rule: never rely on timestamps from different machines to decide which event happened first.
 
 Distributed systems use other tools for ordering, such as a single leader assigning sequence numbers, or logical clocks, which count events rather than seconds. Google even built special hardware with atomic clocks and GPS for its Spanner database, to bound clock uncertainty.
 

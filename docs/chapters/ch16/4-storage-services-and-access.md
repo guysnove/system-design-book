@@ -15,9 +15,9 @@ lesson: 4
 
 The cloud offers three kinds of storage. Block storage is like a hard disk plugged into one virtual machine. It is fast, and used for operating system disks and databases. On AWS it is called EBS. File storage is like a shared network drive, with folders and files, that many servers can use at once.
 
-<div class="slide wide"><table><thead><tr><th scope="col">Type</th><th scope="col">Like…</th><th scope="col">Accessed as</th><th scope="col">Use for</th></tr></thead><tbody><tr><td>Block storage</td><td>A hard disk plugged into one VM</td><td>A disk drive (EBS)</td><td>Databases, OS disks</td></tr><tr><td>File storage</td><td>A shared network drive</td><td>Folders and files (EFS)</td><td>Shared files between servers</td></tr><tr><td>Object storage</td><td>An infinite warehouse of labelled boxes</td><td>HTTP: PUT / GET by key (S3)</td><td>Photos, videos, backups, logs, data lakes</td></tr></tbody></table></div>
+<div class="slide wide"><table><thead><tr><th scope="col">Type</th><th scope="col">Like…</th><th scope="col">Accessed as</th><th scope="col">Use for</th></tr></thead><tbody><tr><td>Block storage</td><td>A hard disk plugged into one VM</td><td>A disk drive (EBS)</td><td>Databases, OS disks</td></tr><tr><td>File storage</td><td>A shared network drive</td><td>Folders and files (EFS)</td><td>Shared files between servers</td></tr><tr><td>Object storage</td><td>An infinite warehouse of labeled boxes</td><td>HTTP: PUT / GET by key (S3)</td><td>Photos, videos, backups, logs, data lakes</td></tr></tbody></table></div>
 
-Object storage is like an infinite warehouse of labelled boxes. You store an object, any file, under a key, with an HTTP put, and get it back with a get. There are no folders really, just keys like photos/2026/cat.jpg. Amazon S3 is the famous example. It is where photos, videos, backups, logs, and data lakes live.
+Object storage is like an infinite warehouse of labeled boxes. You store an object, any file, under a key, with an HTTP `PUT`, and get it back with a `GET`. There are no folders really, just keys like `photos/2026/cat.jpg`. Amazon S3 is the famous example. It is where photos, videos, backups, logs, and data lakes live.
 
 ### Block storage performance: IOPS and throughput { #s30 data-t=1644 }
 
@@ -35,7 +35,7 @@ Object storage is the workhorse of the cloud. Its size is virtually unlimited, a
 
 It offers storage classes: standard for frequently used data, cheaper classes for data read rarely, and archive classes that cost very little, but take minutes or hours to read. Lifecycle rules move data automatically: for example, move to archive after 90 days, and delete after seven years.
 
-And pre-signed URLs let a phone upload a photo directly to storage, with a temporary permission, without the file passing through your own servers. That saves bandwidth and server load, and our demo will use it.
+And pre-signed URLs let a phone upload a photo directly to storage, with a temporary permission, without the file passing through your own servers. That saves bandwidth and server load, and this chapter’s worked example uses it.
 
 ## Managed services
 
@@ -53,13 +53,13 @@ Should you use the managed service, or run it yourself on virtual machines? Use 
 
 <div class="slide sides"><div><b>Use the managed service when…</b><ul><li>Your team is small</li><li>It’s not your competitive advantage</li><li>Reliability matters more than control</li><li>The default choice for most teams</li></ul></div><div><b>Consider self-running when…</b><ul><li>Huge scale makes the markup very costly</li><li>You need a version or setting not offered</li><li>You have specialists to run it 24/7</li><li>Portability across clouds is a hard requirement</li></ul></div></div>
 
-Consider running it yourself when your scale is huge and the markup becomes very expensive, when you need a version or configuration the service does not offer, when you have specialists available around the clock, or when moving between clouds is a hard requirement. A useful question: would our customers notice if we were brilliant at running databases? If not, rent it.
+Consider running it yourself when your scale is huge and the markup becomes very expensive, when you need a version or configuration the service does not offer, when you have specialists available around the clock, or when moving between clouds is a hard requirement. A useful question: “Would our customers notice if we were brilliant at running databases?” If not, rent it.
 
 ## Identity and access
 
 ### Identity and access management (IAM) { #s34 data-t=1861 }
 
-Every action in the cloud, starting a server, reading a file, deleting a database, is an API call that must be authorized. Identity and access management, or IAM, decides who can do what. Applications should not use passwords stored in files. Instead, the chat servers assume a role, called chat app, and automatically receive temporary credentials that expire after a short time.
+Every action in the cloud, starting a server, reading a file, deleting a database, is an API call that must be authorized. Identity and access management, or IAM, decides who can do what. Applications should not use passwords stored in files. Instead, the chat servers assume a role, called `chat-app`, and automatically receive temporary credentials that expire after a short time.
 
 <figure markdown="span">![The chat app servers take on a role called chat-app, with temporary credentials. The role may read and write the chat-media bucket. The billing database is not in its policy, so access is denied.](../../assets/fig/16-34.webp){ width=1280 height=614 loading=lazy }</figure>
 

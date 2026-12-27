@@ -9,7 +9,7 @@ lesson: 3
 
 {{where}}
 
-### Practical demonstration { #s19 data-t=1234 }
+### The task { #s19 data-t=1234 }
 
 Now let’s put everything together. We will design a basic messaging application, step by step, the way an engineer would. Our process has six steps: requirements, components, data, the interface between client and server, the request flow, and finally an honest evaluation of our design.
 
@@ -70,27 +70,27 @@ GET /conversations/bob/messages?since=2026-11-03T18:00:00Z
 ← 200 OK  [ { "id": 1042, "from": "alice", "text": "Free tonight?" } ]
 ```
 
-The client makes a post request to the messages address, with the recipient and the text, written in a simple text format called JSON. The server replies with a success code, the new message’s ID, and the time it was stored. Our second operation reads a conversation.
+The client makes a `POST` request to the `/messages` address, with the recipient and the text, written in a simple text format called JSON. The server replies with a success code, the new message’s ID, and the time it was stored. Our second operation reads a conversation.
 
-The client makes a get request, asking for all messages with Bob that arrived after a certain time. The server replies with a list of messages. Do not worry about memorizing this format. [Chapter 5](../ch05/index.md) is all about APIs.
+The client makes a `GET` request, asking for all messages with Bob that arrived after a certain time. The server replies with a list of messages. Do not worry about memorizing this format. [Chapter 5](../ch05/index.md) is all about APIs.
 
 The important idea here is that the client and server agree on a contract, and as long as both sides keep it, each side can be changed independently.
 
 ### Step 5: Following one message { #s24 data-t=1552 }
 
-Step five: let’s follow one message through the system. Alice types, are you free tonight, and taps send. Her app sends the post request to our server. The server checks the request. Is Alice really signed in? Is Bob a real user? Is the message empty, or impossibly long? Never trust input from the outside.
+Step five: let’s follow one message through the system. Alice types “are you free tonight?” and taps Send. Her app sends the `POST` request to our server. The server checks the request. Is Alice really signed in? Is Bob a real user? Is the message empty, or impossibly long? Never trust input from the outside.
 
 <figure markdown="span">![Alice’s app and Bob’s app connect to the application server, and the server connects to the database. The steps: 1. Alice taps Send. 2. The server checks if she is signed in and the message is valid. 3. The database saves the row. 4. The server replies: stored. 5. Bob’s app asks if there is anything new. 6. The server returns the message.](../../assets/fig/01-24.webp){ width=1280 height=432 loading=lazy }</figure>
 
-If anything is wrong, the server rejects the request right here. If everything is fine, the server asks the database to save a new row in the messages table. The database writes it to disk and confirms. Only now does the server reply to Alice: stored, here is the message ID. Her app shows the message as sent.
+If anything is wrong, the server rejects the request right here. If everything is fine, the server asks the database to save a new row in the messages table. The database writes it to disk and confirms. Only now does the server reply to Alice: “Stored. Here is the message ID.” Her app shows the message as sent.
 
-This order matters a lot, and we will come back to it soon. Now, how does Bob find out? In this first version, Bob’s app simply asks the server every few seconds: are there any new messages for me since my last check? This technique is called polling.
+This order matters a lot, and we will come back to it soon. Now, how does Bob find out? In this first version, Bob’s app simply asks the server every few seconds: “Are there any new messages for me since my last check?” This technique is called polling.
 
 The server looks in the database for Bob’s new messages, finds Alice’s, and returns it. Bob’s phone buzzes. We have a working design. Every requirement for version 1 is met.
 
 ### The server logic, in a few lines of Python { #s25 data-t=1631 }
 
-To make this concrete, here is the heart of that server, written in a few lines of Python. This is a teaching sketch, not production code. A plain Python list called messages stands in for the database table. The send message function receives the sender, the recipient, the text, and the current time.
+To make this concrete, here is the heart of that server, written in a few lines of Python. This is a teaching sketch, not production code. A plain Python list called `messages` stands in for the database table. The `send_message` function receives the sender, the recipient, the text, and the current time.
 
 ```{ .python }
 messages = []          # stand-in for the database table
@@ -119,19 +119,19 @@ print(get_new_messages("bob", since=50))
 [{'id': 1, 'from': 'alice', 'to': 'bob', 'text': 'Free tonight?', 'time': 100}]
 ```
 
-First, it validates: an empty message, or one longer than 2,000 characters, is rejected with an error. Then it builds a row with a new ID, saves it, and only after saving, returns ok with the ID. Save first, then confirm. That is the same order you saw in the animation. The get new messages function is what Bob’s polling calls.
+First, it validates: an empty message, or one longer than 2,000 characters, is rejected with an error. Then it builds a row with a new ID, saves it, and only after saving, returns “ok” with the ID. Save first, then confirm. That is the same order as in step five. The `get_new_messages` function is what Bob’s polling calls.
 
 It returns every message addressed to that user with a time later than the last check. When we run it, Alice’s message is stored with ID one, and Bob’s check returns exactly that message.
 
 ### What if the server crashes? { #s26 data-t=1694 }
 
-Good designers always ask: what happens when something fails? Suppose the server crashes in the middle of handling Alice’s message, before saving it. Alice never receives the stored confirmation. Her app shows the message as not sent yet, and tries again later. Nothing is lost, because nobody was promised anything.
+Good designers always ask: what happens when something fails? Suppose the server crashes in the middle of handling Alice’s message, before saving it. Alice never receives the “stored” confirmation. Her app shows the message as not sent yet, and tries again later. Nothing is lost, because nobody was promised anything.
 
 <figure markdown="span">![Alice’s app sends to the application server, which has crashed, and behind it is the database. If the crash comes before the save, Alice sees no check mark and her app tries again. If it comes after the save, the message is safe on disk. The rule: confirm only after the data is stored. The risk of trying again: duplicates.](../../assets/fig/01-26.webp){ width=1280 height=346 loading=lazy }</figure>
 
 Now suppose the crash happens after the database saved the message, but before the reply reached Alice. The message is safe on disk. When the server restarts, Bob will still receive it. This is why we confirm only after the data is stored.
 
-If we had replied ok first and saved second, a crash between those two steps would mean Alice was told sent, but the message was gone forever. That would break our most important requirement. Did you spot the remaining problem? In the second case, Alice’s app might retry, and the message could be saved twice. Bob would see it twice.
+If we had replied “ok” first and saved second, a crash between those two steps would mean Alice was told “sent”, but the message was gone forever. That would break our most important requirement. Did you spot the remaining problem? In the second case, Alice’s app might retry, and the message could be saved twice. Bob would see it twice.
 
 Solving that cleanly uses an idea called idempotency, which we will meet in [Chapter 9](../ch09/index.md).
 

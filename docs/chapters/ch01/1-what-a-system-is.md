@@ -35,7 +35,7 @@ Those differences are exactly why system design is its own discipline. The analo
 
 Let’s state it carefully, now for software. A software system is a set of components. Components can be programs, like your app or the server program. They can be machines, the computers those programs run on. And they can be data stores, such as databases.
 
-<div class="slide sums"><p>A software system is a set of components</p><p class="soft">— programs, computers, and data stores —</p><p>that communicate with each other</p><p>to deliver a useful service to Its users.</p></div>
+<div class="slide sums"><p>A software system is a set of components</p><p class="soft">— programs, computers, and data stores —</p><p>that communicate with each other</p><p>to deliver a useful service to its users.</p></div>
 
 These components communicate with each other, usually over a network, to deliver a useful service to the people using it. Sending messages, streaming movies, ordering food, paying for a coffee. Every one of those services is a software system.
 
@@ -71,7 +71,7 @@ For example, how should the code that saves a message be organized so it is easy
 
 ### High-Level Design vs Low-Level Design { #s10 data-t=555 }
 
-Inside system design itself, there are two common levels of detail. They are called high-level design, often shortened to HLD, and low-level design, or LLD. High-level design is the big picture. On the left, you see boxes and arrows: the client, the server, the database, and how requests flow between them.
+Inside system design itself, there are two common levels of detail. They are called high-level design, often shortened to HLD, and low-level design, or LLD. High-level design is the big picture. The left side of the diagram shows boxes and arrows: the client, the server, the database, and how requests flow between them.
 
 <figure markdown="span">![High-level design on the left: a client sends to a server, and the server sends to a database. A dotted line leads from the server to low-level design on the right: the data fields and the functions inside that one server.](../../assets/fig/01-10.webp){ width=1280 height=562 loading=lazy }</figure>
 
@@ -89,7 +89,7 @@ get_messages(user, since)
     → list of Message
 ```
 
-A high-level design answers the question: what are the major parts, and how do they fit together? You could explain it on a whiteboard in five minutes. Low-level design zooms into one of those boxes. On the right, you see the details of the server: the exact shape of a message record, the functions the server provides, and their inputs and outputs.
+A high-level design answers the question: what are the major parts, and how do they fit together? You could explain it on a whiteboard in five minutes. Low-level design zooms into one of those boxes. The right side shows the details of the server: the exact shape of a message record, the functions the server provides, and their inputs and outputs.
 
 A low-level design answers the question: how exactly will this part be built? Usually, teams agree on the high-level design first, and then write low-level designs for each part. This book moves mostly at the high level, and Chapters 27 and 28 bring us down to the low level and to real code.
 

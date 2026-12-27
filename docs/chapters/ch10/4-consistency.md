@@ -39,7 +39,7 @@ A simple fix: always route a given user’s reads to the same replica, for examp
 
 ### Quorums: simulating replicas in Python { #s29 data-t=1591 }
 
-Leaderless systems control consistency with quorums. Let’s simulate it. Three replicas hold one record, each with a version number. The write function applies a new value to only w replicas, imitating the moment before the others catch up. The read function asks r random replicas, and returns the value with the highest version among the answers.
+Leaderless systems control consistency with quorums. Let’s simulate it. Three replicas hold one record, each with a version number. The `write` function applies a new value to only `w` replicas, imitating the moment before the others catch up. The `read` function asks `r` random replicas, and returns the value with the highest version among the answers.
 
 ```{ .python }
 import random
@@ -65,9 +65,9 @@ W=1, R=1 reads: ['v2', 'v2', 'v2', 'v2', 'v1', 'v1']
 W=2, R=2 reads: ['v3', 'v3', 'v3', 'v3', 'v3', 'v3']
 ```
 
-First, we write v2 to just one replica, and read from just one replica, six times. The real output: four reads return v2, but two return the stale v1. With W = 1 and R = 1, we read whichever copy we happen to hit.
+First, we write `v2` to just one replica, and read from just one replica, six times. The real output: four reads return `v2`, but two return the stale `v1`. With W = 1 and R = 1, we read whichever copy we happen to hit.
 
-Now we write v3 to two replicas, a majority, and read from two replicas. Every read returns v3. Why? With three replicas, any two that were written and any two that are read must share at least one replica. The rule is: if W plus R is greater than N, the number of replicas, every read overlaps the latest completed write.
+Now we write `v3` to two replicas, a majority, and read from two replicas. Every read returns `v3`. Why? With three replicas, any two that were written and any two that are read must share at least one replica. The rule is: if W plus R is greater than N, the number of replicas, every read overlaps the latest completed write.
 
 That is the quorum condition, and systems like Cassandra let you choose W and R for each query.
 

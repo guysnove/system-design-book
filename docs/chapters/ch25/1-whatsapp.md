@@ -21,7 +21,7 @@ Messages must arrive, in order, and appear exactly once, even if a phone was off
 
 Before looking at facts, let’s estimate with the method of [Chapter 4](../ch04/index.md), using hypothetical round numbers, not WhatsApp’s real figures. Assume 2 billion users, each sending about 40 messages a day. That’s 80 billion messages a day, about 930,000 per second on average, and perhaps nearly 3 million per second at peak. Group chats multiply deliveries further.
 
-<div class="slide sums"><p class="soft">Assume 2 billion users, each sends ~40 messages/day</p><p>80 billion messages/day ÷ 86,400 s ≈ 930,000 messages/s on average</p><p>Peak ~3× → ~2.8 M messages/s; group fan-out multiplies deliveries</p><p class="key">If ~500 M phones connected at peak and 1-2 M connections per server → a few hundred connec</p></div>
+<div class="slide sums"><p class="soft">Assume 2 billion users, each sends ~40 messages/day</p><p>80 billion messages/day ÷ 86,400 s ≈ 930,000 messages/s on average</p><p>Peak ~3× → ~2.8 M messages/s; group fan-out multiplies deliveries</p><p class="key">If ~500 M phones connected at peak and 1-2 M connections per server → a few hundred connection servers</p></div>
 
 If around 500 million phones are connected at peak, and each server holds 1 to 2 million connections, as WhatsApp’s 2012 post suggests is possible, only a few hundred connection servers are needed. That’s how efficient connection handling turns into a small team and a modest fleet.
 
@@ -75,19 +75,19 @@ How might such a system handle failures? Again, our hypothesis, using this book�
 
 <div class="slide"><table><thead><tr><th scope="col">Failure</th><th scope="col">What the design does</th><th scope="col">Chapter</th></tr></thead><tbody><tr><td>Phone offline for 3 days</td><td>Messages wait server-side for a limited time, then delivered in order</td><td>20</td></tr><tr><td>Connection server crashes</td><td>Phones reconnect (with jitter) to another server; resend unacked</td><td>13,20</td></tr><tr><td>Duplicate send after retry</td><td>Client message ID deduplicated</td><td>13</td></tr><tr><td>Regional network problem</td><td>Phones connect to another region’s servers</td><td>16</td></tr></tbody></table></div>
 
-And a regional network problem sends phones to another region’s servers. None of this is exotic: it’s acknowledgements, idempotency, and jittered reconnection, done very well, at enormous scale.
+And a regional network problem sends phones to another region’s servers. None of this is exotic: it’s acknowledgments, idempotency, and jittered reconnection, done very well, at enormous scale.
 
 ### WhatsApp: what it chose not to build (early years) { #s14 data-t=612 }
 
-Part of WhatsApp’s efficiency came from what it chose not to build. Its founders were widely quoted, in the early years, describing a no ads, no games, no gimmicks philosophy: just messaging. Using the phone number as identity removed usernames and passwords to manage. And treating the server as a relay, not an archive, removed huge storage systems.
+Part of WhatsApp’s efficiency came from what it chose not to build. Its founders were widely quoted, in the early years, describing a “no ads, no games, no gimmicks” philosophy: just messaging. Using the phone number as identity removed usernames and passwords to manage. And treating the server as a relay, not an archive, removed huge storage systems.
 
-<div class="slide"><p class="intro">Widely reported product philosophy, early 2010s:</p><ol><li>No ads, no games, no gimmicks — ‘just messaging’</li><li>Phone number as identity: no usernames or passwords to manage</li><li>Server as relay, not archive</li><li>Every ‘no’ removed whole systems: ad serving, feeds, profiles search</li></ol></div>
+<div class="slide"><p class="intro">Widely reported product philosophy, early 2010s:</p><ol><li>No ads, no games, no gimmicks — ‘just messaging’</li><li>Phone number as identity: no usernames or passwords to manage</li><li>Server as relay, not archive</li><li>Every ‘no’ removed whole systems: ad serving, feeds, profile search</li></ol></div>
 
-Every no removed whole subsystems: ad serving, news feeds, and profile search. In system design, the cheapest, most reliable component is the one you don’t build.
+Every “no” removed whole subsystems: ad serving, news feeds, and profile search. In system design, the cheapest, most reliable component is the one you don’t build.
 
 ### WhatsApp: privacy shapes presence (settings documented; mechanics hypothesis) { #s15 data-t=652 }
 
-WhatsApp’s app settings let users control who sees their last seen and online status: everyone, contacts, or nobody. That changes the presence system from [Chapter 20](../ch20/index.md): every presence update must be filtered per viewer, not simply broadcast. Read receipts can be turned off, so read events aren’t sent back.
+WhatsApp’s app settings let users control who sees their “last seen” and online status: everyone, contacts, or nobody. That changes the presence system from [Chapter 20](../ch20/index.md): every presence update must be filtered per viewer, not simply broadcast. Read receipts can be turned off, so read events aren’t sent back.
 
 <div class="slide"><table><thead><tr><th scope="col">Feature</th><th scope="col">User control</th><th scope="col">System consequence</th></tr></thead><tbody><tr><td>Last seen / online</td><td>Everyone, contacts, nobody (and exceptions)</td><td>Presence fan-out filtered per viewer</td></tr><tr><td>Read receipts</td><td>Can be turned off</td><td>Read events not sent back</td></tr><tr><td>Profile photo</td><td>Visibility settings</td><td>Access check on every fetch</td></tr></tbody></table></div>
 
@@ -95,11 +95,11 @@ And profile photo visibility means an access check on every fetch, the [authoriz
 
 ### WhatsApp: lessons { #s16 data-t=690 }
 
-Lessons from WhatsApp. Choose technology that fits the core problem: for WhatsApp, holding enormous numbers of mostly idle connections. And simplicity scales teams: a small set of features, done extremely well, allowed a tiny team to serve a huge audience. Storing less, relaying and deleting, reduces both cost and risk. And what not to copy: the lesson isn’t use Erlang.
+Lessons from WhatsApp. Choose technology that fits the core problem: for WhatsApp, holding enormous numbers of mostly idle connections. And simplicity scales teams: a small set of features, done extremely well, allowed a tiny team to serve a huge audience. Storing less, relaying and deleting, reduces both cost and risk. And what not to copy: the lesson isn’t “use Erlang”.
 
 <div class="slide"><ol><li>Pick technology that fits the core problem (huge numbers of connections) — Ch 20</li><li>Simplicity scales teams: few features, done extremely well</li><li>Store less: relay and delete reduces cost and risk — Ch 19</li><li>Don’t copy blindly: Erlang isn’t required; the fit is the lesson</li></ol></div>
 
-It’s choose tools that fit your hardest problem, and say no to complexity. A different team, with different strengths, might succeed with Go or Java.
+It’s “choose tools that fit your hardest problem, and say no to complexity”. A different team, with different strengths, might succeed with Go or Java.
 
 ### Quick check
 

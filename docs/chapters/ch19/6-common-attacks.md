@@ -31,7 +31,7 @@ The same principle applies to shell commands, NoSQL queries, and templates. Neve
 
 ### Input validation: allow-lists beat block-lists { #s36 data-t=1906 }
 
-When validating input, block lists try to reject known bad things, like script tags or drop table. Attackers find encodings you didn’t think of, and block lists often reject real users, like someone named O’Brien, whose apostrophe looks suspicious.
+When validating input, block lists try to reject known bad things, like `<script>` tags or `DROP TABLE`. Attackers find encodings you didn’t think of, and block lists often reject real users, like someone named O’Brien, whose apostrophe looks suspicious.
 
 <div class="slide sides"><div><b>Block-list</b><small>‘Reject inputs containing &lt;script&gt; or DROP TABLE’</small><ul><li>Attackers find encodings you didn’t list</li><li>Endless cat-and-mouse</li><li>Blocks legitimate users (‘O’Brien’)</li></ul></div><div><b>Allow-list</b><small>‘Accept only what’s valid’</small><ul><li>username: 3-30 letters, digits, underscore</li><li>amount: integer 1-100,000 cents</li><li>Then still use parameterized queries and escaping</li></ul></div></div>
 
@@ -45,15 +45,15 @@ Cross-site scripting, or XSS, is injection into web pages. An attacker sends a c
 
 First, escape output: display the less-than sign as text, never as markup. Modern frameworks like React do this by default; dangerous functions that skip it should be rare and reviewed. Second, a Content Security Policy header tells the browser to run only scripts from our own domain.
 
-Third, HTTP only cookies cannot be read by scripts at all, so even a successful attack can’t steal the session.
+Third, `HttpOnly` cookies cannot be read by scripts at all, so even a successful attack can’t steal the session.
 
 ### Security headers worth setting { #s38 data-t=2008 }
 
-A few HTTP response headers add cheap protection. Strict transport security tells browsers to always use HTTPS for your domain, for a year. A content security policy allowing scripts only from your own site blocks most injected scripts. No sniff stops browsers from guessing a file’s type, so an uploaded file declared as an image can’t be run as a script.
+A few HTTP response headers add cheap protection. `Strict-Transport-Security` tells browsers to always use HTTPS for your domain, for a year. A `Content-Security-Policy` allowing scripts only from your own site blocks most injected scripts. `nosniff` stops browsers from guessing a file’s type, so an uploaded file declared as an image can’t be run as a script.
 
 <div class="slide"><table><thead><tr><th scope="col">Header</th><th scope="col">Example</th><th scope="col">Effect</th></tr></thead><tbody><tr><td>Strict-Transport-Security</td><td>max-age=31536000; includeSubDomains</td><td>Always HTTPS</td></tr><tr><td>Content-Security-Policy</td><td>script-src ‘self’</td><td>Blocks injected scripts</td></tr><tr><td>X-Content-Type-Options</td><td>nosniff</td><td>No guessing file types</td></tr><tr><td>frame-ancestors (CSP)</td><td>‘none’</td><td>Stops clickjacking in iframes</td></tr></tbody></table></div>
 
-And frame ancestors none prevents other sites from embedding your pages invisibly, to trick users into clicking, an attack called clickjacking. Set them once, at the gateway or edge, for every response.
+And `frame-ancestors 'none'` prevents other sites from embedding your pages invisibly, to trick users into clicking, an attack called clickjacking. Set them once, at the gateway or edge, for every response.
 
 ### Cross-site request forgery (CSRF) { #s39 data-t=2054 }
 
@@ -61,7 +61,7 @@ Cross-site request forgery, or CSRF, abuses the fact that browsers attach cookie
 
 <div class="slide"><p class="intro">A malicious site makes YOUR browser send a request to a site where you’re logged in:</p><ol><li>evil.example contains a hidden form → POST chat.example.com/account/delete</li><li>Your browser attaches your chat.example.com cookie automatically</li><li>Defenses: SameSite=Lax/Strict cookies · CSRF tokens in forms · check the Origin header</li><li>APIs using Authorization headers (not cookies) are naturally protected</li></ol></div>
 
-Defenses: mark cookies Same Site lax or strict, so browsers don’t send them on requests started by other sites. Add a secret CSRF token to forms, which the other site cannot know. Check the origin header. And APIs that use tokens in an authorization header, rather than cookies, are naturally protected, because browsers never add those headers automatically.
+Defenses: mark cookies `SameSite=Lax` or `Strict`, so browsers don’t send them on requests started by other sites. Add a secret CSRF token to forms, which the other site cannot know. Check the `Origin` header. And APIs that use tokens in an `Authorization` header, rather than cookies, are naturally protected, because browsers never add those headers automatically.
 
 ### Server-side request forgery (SSRF) { #s40 data-t=2111 }
 

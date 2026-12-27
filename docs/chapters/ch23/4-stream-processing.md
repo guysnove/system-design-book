@@ -11,7 +11,7 @@ lesson: 4
 
 ### Event time vs processing time { #s28 data-t=1389 }
 
-Stream processing has a subtle but crucial idea: two kinds of time. Event time is when something actually happened, for example, a message sent at 11:59 and 50 seconds, on a phone in a tunnel. Business questions are about event time: how many messages were sent yesterday? Processing time is when our system saw the event: three minutes after midnight, when the phone reconnected.
+Stream processing has a subtle but crucial idea: two kinds of time. Event time is when something actually happened, for example, a message sent at 23:59:50, on a phone in a tunnel. Business questions are about event time: “How many messages were sent yesterday?” Processing time is when our system saw the event: 00:03:10, just after midnight, when the phone reconnected.
 
 <div class="slide sides"><div><b>Event time</b><small>When it actually happened (on the phone)</small><ul><li>Message sent at 23:59:50</li><li>What business questions are about</li><li>Events can arrive late or out of order</li></ul></div><div><b>Processing time</b><small>When our system saw it</small><ul><li>Arrived at 00:03:10 (phone was offline)</li><li>Easy, but gives wrong answers</li><li>‘Yesterday’ would miss this message</li></ul></div></div>
 
@@ -19,23 +19,23 @@ Counting by processing time is easy, but gives wrong answers: this message would
 
 ### Windows: grouping an endless stream { #s29 data-t=1439 }
 
-An endless stream can’t be totaled, so stream processors group events into windows. Tumbling windows are fixed and don’t overlap: ten o’clock to 10:01, then 10:01 to 10:02. Good for messages per minute. Sliding, or hopping, windows have a fixed size but overlap: the last five minutes, recomputed every minute.
+An endless stream can’t be totaled, so stream processors group events into windows. Tumbling windows are fixed and don’t overlap: 10:00 to 10:01, then 10:01 to 10:02. Good for messages per minute. Sliding, or hopping, windows have a fixed size but overlap: the last five minutes, recomputed every minute.
 
 <div class="slide sides"><div><b>Tumbling</b><ul><li>Fixed, non-overlapping: 10:00–10:01, 10:01–10:02</li><li>Messages per minute</li></ul></div><div><b>Sliding / hopping</b><ul><li>Fixed size, overlapping: last 5 min, every 1 min</li><li>Moving averages, rate alerts</li></ul></div><div><b>Session</b><ul><li>Ends after a gap of inactivity (e.g. 30 min)</li><li>A user’s study session</li></ul></div></div>
 
-Good for moving averages, and rate alerts like more than a hundred failed logins in five minutes. Session windows end after a gap of inactivity, say 30 minutes, so each window captures one user’s study session, however long it was.
+Good for moving averages, and rate alerts, like “more than a hundred failed logins in five minutes”. Session windows end after a gap of inactivity, say 30 minutes, so each window captures one user’s study session, however long it was.
 
 ### How much state does a streaming job hold? { #s30 data-t=1484 }
 
 Streaming jobs keep state, so let’s size it. Our abuse rule tracks, per sender, messages to new contacts in a five-minute sliding window. With 10 million active senders and about a hundred bytes of counters each, that’s around one gigabyte of state, or about 125 megabytes for each of eight workers.
 
-<div class="slide sums"><p class="soft">Abuse rule: per sender, messages to new contacts in a 5-minute sliding window</p><p>10 million active senders × ~100 bytes of counters</p><p>≈ 1GB of state — spread over 8 workers ≈ 125 MB each</p><p class="key">Kept in RocksDB on local disk + checkpointed to object storage</p><p class="soft">Expire idle keys, or state grows forever</p></div>
+<div class="slide sums"><p class="soft">Abuse rule: per sender, messages to new contacts in a 5-minute sliding window</p><p>10 million active senders × ~100 bytes of counters</p><p>≈ 1 GB of state — spread over 8 workers ≈ 125 MB each</p><p class="key">Kept in RocksDB on local disk + checkpointed to object storage</p><p class="soft">Expire idle keys, or state grows forever</p></div>
 
 Flink keeps large state in an embedded key-value store called RocksDB, on local disk, and checkpoints it to object storage. One essential rule: expire keys that have been idle, for example senders silent for an hour. Otherwise state grows forever, and the job slowly runs out of memory. A classic streaming bug.
 
 ### Watermarks: when is a window complete? (runnable) { #s31 data-t=1535 }
 
-If events can arrive late, when is a window complete? Stream processors use a watermark: a moving estimate saying we believe we’ve now seen all events up to this time. In our small runnable program, the watermark is the latest event time seen, minus 60 seconds of allowed lateness. A one-minute window is emitted once the watermark passes its end.
+If events can arrive late, when is a window complete? Stream processors use a watermark: a moving estimate saying “we believe we’ve now seen all events up to this time”. In our small runnable program, the watermark is the latest event time seen, minus 60 seconds of allowed lateness. A one-minute window is emitted once the watermark passes its end.
 
 ```{ .python }
 ALLOWED_LATENESS = 60                       # seconds
@@ -50,7 +50,7 @@ watermark = max_event_time_seen - ALLOWED_LATENESS
 # watermark 10:02:05 -> emit window 10:01 count=2
 ```
 
-Here are the arrivals, including one event from 10:00:55 that arrives late, and one from 10:00:20 that arrives very late. The real output: when the watermark reaches 10:01 and ten seconds, the ten o’clock window is emitted with a count of three, correctly including the slightly late event.
+Here are the arrivals, including one event from 10:00:55 that arrives late, and one from 10:00:20 that arrives very late. The real output: when the watermark reaches 10:01:10, the 10:00 window is emitted with a count of three, correctly including the slightly late event.
 
 The very late event arrives after the window closed, so instead of being silently lost, it goes to a late data table, where a batch job can correct the totals later. Longer allowed lateness means more complete results, but slower ones. That’s the central trade-off of streaming.
 
@@ -58,7 +58,7 @@ The very late event arrives after the window closed, so instead of being silentl
 
 ### Streaming SQL { #s32 data-t=1606 }
 
-Stream processors increasingly speak SQL. In Flink SQL, we declare a table backed by a Kafka topic, with an event time column, and a watermark 60 seconds behind it, exactly the rule from our runnable demo. Then a query that looks almost like ordinary SQL: count messages per country, in one-minute tumbling windows, by event time.
+Stream processors increasingly speak SQL. In Flink SQL, we declare a table backed by a Kafka topic, with an event time column, and a watermark 60 seconds behind it, exactly the rule from our runnable program. Then a query that looks almost like ordinary SQL: count messages per country, in one-minute tumbling windows, by event time.
 
 ```{ .sql }
 -- Flink SQL: messages per country per minute, by event time
@@ -86,7 +86,7 @@ With transactional writes to the output, Flink and Kafka can provide exactly-onc
 
 ### Enriching a stream with a table { #s34 data-t=1710 }
 
-Streams often need context. A message sent event contains only a user ID, but the abuse rule wants the sender’s account age and plan. The users table arrives as a stream too: its CDC changelog. A stream-table join keeps the latest row for each user in its state, updated by the changelog, and attaches it to each passing event.
+Streams often need context. A “message sent” event contains only a user ID, but the abuse rule wants the sender’s account age and plan. The users table arrives as a stream too: its CDC changelog. A stream-table join keeps the latest row for each user in its state, updated by the changelog, and attaches it to each passing event.
 
 <figure markdown="span">![Joining a stream with a table. One stream has the events of sent messages. The other has the changes of the users table. The join job keeps the latest row of each user in memory, and adds the country and plan to each message event.](../../assets/fig/23-34.webp){ width=1280 height=505 loading=lazy }</figure>
 

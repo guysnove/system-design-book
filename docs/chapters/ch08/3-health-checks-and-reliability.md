@@ -13,7 +13,7 @@ lesson: 3
 
 ### Health checks { #s18 data-t=1003 }
 
-How does a load balancer know a server is broken? With health checks. Every few seconds, it sends a small request to each server, often to an endpoint like /health, which we met in [Chapter 3](../ch03/index.md). Server one answers 200, okay. Server two does not answer in time.
+How does a load balancer know a server is broken? With health checks. Every few seconds, it sends a small request to each server, often to an endpoint like `/health`, which we met in [Chapter 3](../ch03/index.md). Server one answers `200 OK`. Server two does not answer in time.
 
 <figure markdown="span">![Health checks. Every 5 seconds the load balancer asks each server for /health. Server 1 answers 200 OK. Server 2 does not answer, twice in a row, so it is marked unhealthy, and all traffic goes to server 1. Later server 2 answers 200 OK three times, and it is healthy again.](../../assets/fig/08-18.webp){ width=1280 height=557 loading=lazy }</figure>
 
@@ -25,7 +25,7 @@ These are called active health checks. Load balancers also use passive checks: i
 
 What should a health check actually test? Engineers distinguish two questions. Liveness asks: is the process alive at all? It should be cheap and should not depend on other services. If it fails, restart the process. Readiness asks: can this server handle traffic right now? A server that is still starting up, or warming its cache, is alive but not ready.
 
-<div class="slide sides"><div><b>Liveness</b><small>‘Is the process alive?’</small><ul><li>Cheap: can! respond at all?</li><li>If it fails → restart the process</li><li>Never depends on other services</li></ul></div><div><b>Readiness</b><small>‘Can I serve traffic right now?’</small><ul><li>Finished starting up, warmed caches?</li><li>Can reach essential dependencies?</li><li>If it fails → stop sending traffic, don’t restart</li></ul></div></div>
+<div class="slide sides"><div><b>Liveness</b><small>‘Is the process alive?’</small><ul><li>Cheap: can I respond at all?</li><li>If it fails → restart the process</li><li>Never depends on other services</li></ul></div><div><b>Readiness</b><small>‘Can I serve traffic right now?’</small><ul><li>Finished starting up, warmed caches?</li><li>Can reach essential dependencies?</li><li>If it fails → stop sending traffic, don’t restart</li></ul></div></div>
 
 If readiness fails, stop sending traffic, but do not restart it. One classic mistake: making every server’s health check depend on the database. When the database has a short hiccup, every server fails its check at once, the load balancer removes all of them, and a small problem becomes a total outage. Kubernetes, in [Chapter 16](../ch16/index.md), uses exactly these two kinds of checks.
 

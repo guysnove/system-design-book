@@ -21,23 +21,23 @@ This is the deepest benefit of pub-sub: new behavior is added by adding listener
 
 ### Point-to-point queue vs pub-sub topic { #s12 data-t=615 }
 
-To summarize the two shapes. A point-to-point queue delivers each message to one consumer. It distributes work, like pack this order: you want it done exactly once, by whichever worker is free. A pub-sub topic delivers each message to every subscriber. It broadcasts facts, like an order was placed, to anyone interested. A useful naming habit follows.
+To summarize the two shapes. A point-to-point queue delivers each message to one consumer. It distributes work, like “pack this order”: you want it done exactly once, by whichever worker is free. A pub-sub topic delivers each message to every subscriber. It broadcasts facts, like “an order was placed”, to anyone interested. A useful naming habit follows.
 
 <div class="slide sides"><div><b>Queue (point-to-point)</b><small>Each message → ONE consumer</small><ul><li>Distributes work: ‘pack this order’</li><li>Workers compete for messages</li><li>Message gone once acknowledged</li></ul></div><div><b>Topic (publish-subscribe)</b><small>Each message → EVERY subscriber</small><ul><li>Broadcasts facts: ‘an order was placed’</li><li>Each subscriber gets its own copy</li><li>Subscribers added without changing the producer</li></ul></div></div>
 
-Commands, which ask for something to be done, are named like instructions: pack order. Events, which report that something happened, are named in the past tense: order placed. Commands usually go to queues, and events usually go to topics.
+Commands, which ask for something to be done, are named like instructions: “pack order”. Events, which report that something happened, are named in the past tense: “order placed”. Commands usually go to queues, and events usually go to topics.
 
 ### Asynchronous request-reply { #s13 data-t=660 }
 
-What if a user asks for something slow, like a 40-second sales report, but still needs the result? Use asynchronous request-reply. The API puts a job on a queue and immediately answers 202, accepted, with a status address for this job. A worker generates the report.
+What if a user asks for something slow, like a 40-second sales report, but still needs the result? Use asynchronous request-reply. The API puts a job on a queue and immediately answers 202, “accepted”, with a status address for this job. A worker generates the report.
 
 <figure markdown="span">![A long report as a background job. The page asks the API for a report. The API puts job 55 in a queue and answers at once: accepted. A worker takes the job, which needs 40 seconds. The page asks for the status and hears: running. When the worker is done, the page asks again and gets a link to the file.](../../assets/fig/09-13.webp){ width=1280 height=497 loading=lazy }</figure>
 
-Meanwhile, the user interface checks the status address every few seconds, seeing running, and finally ready, with a link to the file. Instead of polling, the server could also notify the client through a WebSocket or a webhook, as in Chapters 2 and 5. This pattern keeps the API fast and the workers scalable, while the user still gets their answer.
+Meanwhile, the user interface checks the status address every few seconds, seeing “running”, and finally “ready”, with a link to the file. Instead of polling, the server could also notify the client through a WebSocket or a webhook, as in Chapters 2 and 5. This pattern keeps the API fast and the workers scalable, while the user still gets their answer.
 
 ### Event-driven architecture { #s14 data-t=708 }
 
-When pub-sub becomes the main way services communicate, we call it event-driven architecture. Services announce what happened, order placed, payment succeeded, through an event backbone. Other services react to the events they care about. Inventory reacts to order placed. Shipping reacts to payment succeeded. Notifications react to both. No central program tells everyone what to do.
+When pub-sub becomes the main way services communicate, we call it event-driven architecture. Services announce what happened, like “order placed” or “payment succeeded”, through an event backbone. Other services react to the events they care about. Inventory reacts to “order placed”. Shipping reacts to “payment succeeded”. Notifications react to both. No central program tells everyone what to do.
 
 <figure markdown="span">![The orders service sends OrderPlaced events, and the payments service sends PaymentSucceeded events, to an event backbone such as Kafka or RabbitMQ. From there the events go to the inventory, shipping and notifications services. The services don’t call each other directly.](../../assets/fig/09-14.webp){ width=1280 height=622 loading=lazy }</figure>
 
@@ -47,7 +47,7 @@ The benefits are loose coupling and easy extension. The costs: the overall flow 
 
 There are two ways to run a multi-step business process with events. In choreography, there is no conductor. Each service listens for events and reacts, like dancers who know the routine. It is loosely coupled, and adding a new reaction is easy. But nobody holds the full picture: to understand the order process, you must read the code of several services.
 
-<div class="slide sides"><div><b>Choreography</b><small>Services react to each other’s events</small><ul><li>No central controller</li><li>Very loosely coupled; easy to add reactions</li><li>Hard to see the whole flow</li><li>Our demo uses this</li></ul></div><div><b>Orchestration</b><small>A coordinator tells each service what to do</small><ul><li>One place describes the whole process</li><li>Easier to monitor, change, and handle failures</li><li>The orchestrator is a central dependency</li><li>Workflow engines, e.g. Temporal, Step Functions</li></ul></div></div>
+<div class="slide sides"><div><b>Choreography</b><small>Services react to each other’s events</small><ul><li>No central controller</li><li>Very loosely coupled; easy to add reactions</li><li>Hard to see the whole flow</li><li>Our worked example uses this</li></ul></div><div><b>Orchestration</b><small>A coordinator tells each service what to do</small><ul><li>One place describes the whole process</li><li>Easier to monitor, change, and handle failures</li><li>The orchestrator is a central dependency</li><li>Workflow engines, e.g. Temporal, Step Functions</li></ul></div></div>
 
 In orchestration, a coordinator, called an orchestrator, explicitly tells each service what to do next, and waits for the outcome, often through messages. The whole process is described in one place, making it easier to monitor, change, and handle failures. The cost is a central component every step depends on.
 
@@ -55,7 +55,7 @@ Workflow engines such as Temporal, AWS Step Functions, or Azure Durable Function
 
 ### Designing a good event { #s16 data-t=832 }
 
-Events are contracts, just like APIs, so they deserve design. Here is a good order placed event. It has a unique event ID, which consumers will use to detect duplicates. A type, and a schema version. The time it happened. And the important business data: order, customer, items, and total.
+Events are contracts, just like APIs, so they deserve design. Here is a good “order placed” event. It has a unique event ID, which consumers will use to detect duplicates. A type, and a schema version. The time it happened. And the important business data: order, customer, items, and total.
 
 ```{ .text title="OrderPlaced (version 2)" }
 {

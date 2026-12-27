@@ -15,7 +15,7 @@ How do you run an object-oriented design exercise, at work or in an interview? O
 
 <div class="slide"><table><thead><tr><th scope="col">Step</th><th scope="col">What you do</th></tr></thead><tbody><tr><td>1. Clarify</td><td>Scope, actors, rules: ‘Multiple floors? Payment? Reservations?’</td></tr><tr><td>2. Use cases</td><td>List what actors do: park, pay, leave, view free spots</td></tr><tr><td>3. Nouns → classes</td><td>Lot, Floor, Spot, Vehicle, Ticket, Payment</td></tr><tr><td>4. Responsibilities</td><td>Who knows what? Who does what? (one reason to change each)</td></tr><tr><td>5. Relationships</td><td>has-a, is-a, uses; draw a class diagram</td></tr><tr><td>6. Code + edge cases</td><td>Key methods; full lot, lost ticket, concurrency</td></tr></tbody></table></div>
 
-Who knows which spots are free? Who computes the price? Each class should have one reason to change. Five: define relationships, has a, is a, and uses, and draw a class diagram.
+Who knows which spots are free? Who computes the price? Each class should have one reason to change. Five: define relationships, “has a”, “is a”, and “uses”, and draw a class diagram.
 
 And six: write the key methods, and walk through edge cases: the lot is full, a ticket is lost, and two cars arrive for the last spot at the same time. Let’s do exactly this.
 
@@ -25,7 +25,7 @@ Before the parking lot, a quick look at our messaging app’s domain model. A us
 
 <figure markdown="span">![The objects of a chat app and their relations. A chat has many messages. A user has many devices. A membership joins one user and one chat, with a role, admin or member, and the date of joining. So a user can be in many chats, and a chat can have many users.](../../assets/fig/27-36.webp){ width=1280 height=498 loading=lazy }</figure>
 
-Membership connects users and chats, and carries its own data: the role, admin or member, and when they joined. Modelling the relationship as its own class is a common, useful trick, because relationships often have rules of their own. Devices hold push tokens and encryption keys, from Chapters 19 and 20.
+Membership connects users and chats, and carries its own data: the role, admin or member, and when they joined. Modeling the relationship as its own class is a common, useful trick, because relationships often have rules of their own. Devices hold push tokens and encryption keys, from Chapters 19 and 20.
 
 The class model and the database model of [Chapter 6](../ch06/index.md) usually look similar, but serve different purposes.
 
@@ -39,11 +39,11 @@ A plain arrow means one class uses or refers to another: a ticket refers to a ve
 
 ### Names are design { #s38 data-t=1802 }
 
-Names are part of design. Vague names, like manager, helper, util, processor, or a method called do stuff, hide what the code really does, and invite unrelated code to pile in, because anything can be managed or processed.
+Names are part of design. Vague names, like `Manager`, `Helper`, `Util`, `Processor`, or a method called `doStuff()`, hide what the code really does, and invite unrelated code to pile in, because anything can be managed or processed.
 
 <div class="slide sides"><div><b>Vague names</b><ul><li>Manager, Helper, Util, Processor, Data</li><li>doStuff(), handle(), process2()</li><li>Hide what the code really does</li></ul></div><div><b>Precise names</b><ul><li>SpotAssigner, FeeCalculator, TicketRepository</li><li>assign_smallest_free_spot(), refund()</li><li>The business’s own words (Ch 15 ubiquitous language)</li></ul></div></div>
 
-Precise names, like spot assigner, fee calculator, and ticket repository, with methods like assign smallest free spot, make responsibilities obvious, and push back against misuse. Use the business’s own words, the ubiquitous language from [Chapter 15](../ch15/index.md). If you can’t find a precise name for a class, it may be doing too many things.
+Precise names, like `SpotAssigner`, `FeeCalculator`, and `TicketRepository`, with methods like `assign_smallest_free_spot()`, make responsibilities obvious, and push back against misuse. Use the business’s own words, the ubiquitous language from [Chapter 15](../ch15/index.md). If you can’t find a precise name for a class, it may be doing too many things.
 
 ### Quick check
 

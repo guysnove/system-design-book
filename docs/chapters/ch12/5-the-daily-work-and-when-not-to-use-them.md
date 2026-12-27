@@ -25,11 +25,11 @@ Microservices work best with a matching team structure. Stream-aligned teams eac
 
 <figure markdown="span">![A platform team gives self-service tools to the checkout team and the catalog team. This is called a paved road: the easy way is the right way.](../../assets/fig/12-40.webp){ width=1280 height=652 loading=lazy }</figure>
 
-The goal is a paved road: the easiest way to create and run a service is also the correct way, with tracing, security, and alerts built in. These ideas are described in the book Team Topologies. Without a platform team, every product team reinvents infrastructure, and progress slows to a crawl.
+The goal is a paved road: the easiest way to create and run a service is also the correct way, with tracing, security, and alerts built in. These ideas are described in the book *Team Topologies*. Without a platform team, every product team reinvents infrastructure, and progress slows to a crawl.
 
 ### Security between services { #s41 data-t=2192 }
 
-In a monolith, modules call each other inside one process. In microservices, calls cross the network, so we must ask: is this caller really the orders service? Each service gets an identity, typically a certificate, and calls are encrypted and mutually authenticated, called mutual TLS, where both sides prove who they are.
+In a monolith, modules call each other inside one process. In microservices, calls cross the network, so we must ask: “Is this caller really the orders service?” Each service gets an identity, typically a certificate, and calls are encrypted and mutually authenticated, called mutual TLS, where both sides prove who they are.
 
 <div class="slide"><p class="intro">Inside the network is not automatically safe:</p><ol><li>Every service has an identity (e.g. a certificate)</li><li>Calls are encrypted and mutually authenticated (mTLS)</li><li>Each service may call only what it needs (least privilege)</li><li>User identity flows with the request (signed token) for authorization</li></ol></div>
 
@@ -61,7 +61,7 @@ So when should you not use microservices? When the team is small. If a few dozen
 
 Early on, you do not yet understand the business well enough to draw good boundaries, and wrong boundaries in microservices are expensive to move. In a monolith, moving code between modules is cheap. When you lack automated testing, deployment, and monitoring. Microservices without automation are chaos.
 
-When most features need [strong consistency](../../glossary.md#strong-consistency){.term} across many entities, or when flows would become chains of chatty calls. In all these cases, a well-structured modular monolith, from [Chapter 3](../ch03/index.md), is the better choice. A popular piece of advice, often called monolith first, says: start with a monolith, keep its modules clean, and extract services only when a real pain demands it.
+When most features need [strong consistency](../../glossary.md#strong-consistency){.term} across many entities, or when flows would become chains of chatty calls. In all these cases, a well-structured modular monolith, from [Chapter 3](../ch03/index.md), is the better choice. A popular piece of advice, often called “monolith first”, says: start with a monolith, keep its modules clean, and extract services only when a real pain demands it.
 
 ### It’s a spectrum, not a binary choice { #s45 data-t=2424 }
 
@@ -89,7 +89,7 @@ New services must often talk to the old monolith, or to an external partner, who
 
 <figure markdown="span">![The new shipping service has a clean model. An anti-corruption layer translates between it and the old system, which has odd names and old formats. So the old names never enter the new service.](../../assets/fig/12-47.webp){ width=1280 height=165 loading=lazy }</figure>
 
-The new service speaks its clean model, shipment, and the layer translates to and from the legacy format. When the legacy system is finally retired, only the translation layer changes.
+The new service speaks its clean model, `Shipment`, and the layer translates to and from the legacy format. When the legacy system is finally retired, only the translation layer changes.
 
 ### Quick check
 

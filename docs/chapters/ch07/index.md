@@ -13,7 +13,7 @@ Our database from [Chapter 6](../ch06/index.md) is correct and well indexed. But
 
 ### The same question, 5,000 times a second { #s1 data-t=27 }
 
-A flash sale starts. 5,000 shoppers per second open the same product page, the desk lamp. Every request asks the database the same question: give me product 42. The answer has not changed in hours, but the database works it out from scratch, 5,000 times every second. Its processors hit 98%. Queries queue up.
+A flash sale starts. 5,000 shoppers per second open the same product page, the desk lamp. Every request asks the database the same question: “Give me product 42.” The answer has not changed in hours, but the database works it out from scratch, 5,000 times every second. Its processors hit 98%. Queries queue up.
 
 <figure markdown="span">![A flash sale. Many shoppers use the app servers, and every page asks the database for the same product 42. The database is at 98% CPU and fails.](../../assets/fig/07-01.webp){ width=1280 height=193 loading=lazy }</figure>
 
@@ -27,6 +27,6 @@ Pages that loaded in 50 milliseconds now take five seconds, then time out. The f
 - Choose expiry times and [eviction](../../glossary.md#eviction){.term} policies.
 - Handle the hard parts: [invalidation](../../glossary.md#invalidation){.term}, consistency, stampedes, and caches spread across many machines.
 
-Our demonstration adds Redis to a product catalog service.
+The worked example adds Redis to a product catalog service.
 
 {{lessons}}

@@ -11,17 +11,17 @@ lesson: 1
 
 ### Rules vs learned models { #s4 data-t=184 }
 
-What is a model? Imagine detecting spam with hand-written rules: if the text contains free and click, it’s spam. Easy to understand, but spammers simply change their wording, and hundreds of rules become unmanageable.
+What is a model? Imagine detecting spam with hand-written rules: if the text contains “free” and “click”, it’s spam. Easy to understand, but spammers simply change their wording, and hundreds of rules become unmanageable.
 
-<div class="slide sides"><div><b>Hand-written rules</b><small>if ‘free’ in text and ‘click’ in text: spam</small><ul><li>Easy to understand</li><li>Breaks when wording changes</li><li>Hundreds of rules become unmanageable</li></ul></div><div><b>A learned model</b><small>Learns patterns from labelled examples</small><ul><li>Finds patterns humans wouldn’t write</li><li>Outputs a probability: spam = 0.87</li><li>Needs data, evaluation, monitoring</li></ul></div></div>
+<div class="slide sides"><div><b>Hand-written rules</b><small>if ‘free’ in text and ‘click’ in text: spam</small><ul><li>Easy to understand</li><li>Breaks when wording changes</li><li>Hundreds of rules become unmanageable</li></ul></div><div><b>A learned model</b><small>Learns patterns from labeled examples</small><ul><li>Finds patterns humans wouldn’t write</li><li>Outputs a probability: spam = 0.87</li><li>Needs data, evaluation, monitoring</li></ul></div></div>
 
-A learned model is given many labelled examples, messages marked spam or not spam, and a training algorithm adjusts the model’s internal numbers, its parameters, until it predicts the labels well. It finds patterns humans wouldn’t think to write, and usually outputs a probability, like spam = 0.87.
+A learned model is given many labeled examples, messages marked spam or not spam, and a training algorithm adjusts the model’s internal numbers, its parameters, until it predicts the labels well. It finds patterns humans wouldn’t think to write, and usually outputs a probability, like spam = 0.87.
 
 The price: it needs data, careful evaluation, and monitoring, because it’s only as good as the examples it learned from.
 
 ### An analogy: training an apprentice { #s5 data-t=233 }
 
-An analogy: training a kitchen apprentice. You don’t hand them 10,000 rules. You show them many dishes: this one is good, this one is burnt. They learn the patterns. You judge them on dishes they’ve never seen, not on the ones they practiced, or you’d only measure their memory.
+An analogy: training a kitchen apprentice. You don’t hand them 10,000 rules. You show them many dishes: “this one is good, this one is burnt”. They learn the patterns. You judge them on dishes they’ve never seen, not on the ones they practiced, or you’d only measure their memory.
 
 <div class="slide sides"><div><b>Examples, not rules</b><ul><li>Show 10,000 dishes: ‘this is good, this is burnt’</li><li>The apprentice learns the patterns</li></ul></div><div><b>Tested on new dishes</b><ul><li>Judge on dishes they’ve never seen</li><li>Not on the ones they practiced</li></ul></div><div><b>Retrained as tastes change</b><ul><li>New ingredients, new customers</li><li>Yesterday’s skills slowly go stale</li></ul></div></div>
 
@@ -29,7 +29,7 @@ And as ingredients and customers change, their skills slowly go stale, so they k
 
 ### Common kinds of ML tasks { #s6 data-t=269 }
 
-Machine learning tasks come in a few common shapes. Classification outputs a category with a probability: spam or not, fraud or not. Regression outputs a number: a delivery time in minutes, or tomorrow’s demand. Ranking outputs an ordered list, like the search and recommendations of [Chapter 22](../ch22/index.md). Anomaly detection says this looks unusual, useful for security and monitoring.
+Machine learning tasks come in a few common shapes. Classification outputs a category with a probability: spam or not, fraud or not. Regression outputs a number: a delivery time in minutes, or tomorrow’s demand. Ranking outputs an ordered list, like the search and recommendations of [Chapter 22](../ch22/index.md). Anomaly detection says “this looks unusual”, useful for security and monitoring.
 
 <div class="slide"><table><thead><tr><th scope="col">Task</th><th scope="col">Output</th><th scope="col">Example in our systems</th></tr></thead><tbody><tr><td>Classification</td><td>A category + probability</td><td>Spam / not spam; fraud / not fraud</td></tr><tr><td>Regression</td><td>A number</td><td>Delivery time in minutes; demand next hour</td></tr><tr><td>Ranking</td><td>An ordered list</td><td>Search results, recommendations (Ch 22)</td></tr><tr><td>Anomaly detection</td><td>‘This looks unusual’</td><td>Sudden traffic or login patterns</td></tr><tr><td>Generation</td><td>New text, images, code</td><td>LLM answers, summaries</td></tr></tbody></table></div>
 
@@ -70,7 +70,7 @@ p = model.predict_proba(vec.transform(X_test))[:, 1]  # 900 unseen messages
 
 The real output. With a threshold of 0.5, precision is 98.6%: of the messages flagged as spam, nearly all really were. Recall is 92.3%: we caught most spam. Raise the threshold to 0.9, and precision becomes perfect, but recall falls to 26%: we miss most spam.
 
-And two new messages: claim your free crypto prize now gets 0.87; free pizza at noon in the kitchen gets 0.18, despite containing free. Notice: the model gives probabilities, and choosing the threshold is a product decision, not a technical one. That’s our next topic.
+And two new messages: “claim your free crypto prize now” gets 0.87; “free pizza at noon in the kitchen” gets 0.18, despite containing “free”. Notice: the model gives probabilities, and choosing the threshold is a product decision, not a technical one. That’s our next topic.
 
 ### Overfitting, and why we hold data back { #s10 data-t=485 }
 
@@ -78,7 +78,7 @@ A model can fail by memorizing instead of learning, called overfitting: 99.9% co
 
 <div class="slide sides"><div><b>Overfitting</b><small>Memorizing instead of learning</small><ul><li>99.9% on training data, 70% on new data</li><li>Learned noise and coincidences</li><li>Like memorizing exam answers</li></ul></div><div><b>Proper evaluation</b><small>Train / validation / test</small><ul><li>Train on ~70%; tune on validation; report on untouched test</li><li>For time-based data: train on the past, test on the future</li><li>Never let test data leak into training</li></ul></div></div>
 
-Train on about 70%, tune settings on a validation set, and report results only on an untouched test set, as our demo did with 900 unseen messages. For data that changes over time, like spam, train on the past and test on the future, which is what production will look like. And never let test data leak into training.
+Train on about 70%, tune settings on a validation set, and report results only on an untouched test set, as our program did with 900 unseen messages. For data that changes over time, like spam, train on the past and test on the future, which is what production will look like. And never let test data leak into training.
 
 ### Precision, recall, and the cost of mistakes { #s11 data-t=532 }
 
@@ -90,7 +90,7 @@ So the design question is: what does each mistake cost? A common answer: auto-hi
 
 ### Where labels come from { #s12 data-t=587 }
 
-Labels are often the hardest part. They come from user actions, like report spam and appeals, plentiful but biased, because only some users report. From human reviewers, accurate but costly, and reviewers sometimes disagree, so measure their agreement. From outcomes, like chargebacks proving a payment was fraud, reliable but arriving weeks later.
+Labels are often the hardest part. They come from user actions, like “report spam” and appeals, plentiful but biased, because only some users report. From human reviewers, accurate but costly, and reviewers sometimes disagree, so measure their agreement. From outcomes, like chargebacks proving a payment was fraud, reliable but arriving weeks later.
 
 <div class="slide"><table><thead><tr><th scope="col">Source</th><th scope="col">Example</th><th scope="col">Watch out for</th></tr></thead><tbody><tr><td>User actions</td><td>‘Report spam’, ‘not spam’ appeals</td><td>Biased: only some users report</td></tr><tr><td>Human reviewers</td><td>Trust &amp; safety team labels samples</td><td>Cost; reviewer disagreement</td></tr><tr><td>Outcomes</td><td>Chargebacks prove fraud (weeks later)</td><td>Delay</td></tr><tr><td>Rules / weak labels</td><td>Known spam domains</td><td>Teaches the rules’ blind spots</td></tr></tbody></table></div>
 

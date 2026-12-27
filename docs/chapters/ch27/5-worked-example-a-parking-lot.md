@@ -11,7 +11,7 @@ lesson: 5
 
 ### The task: designing a parking lot: requirements { #s39 data-t=1848 }
 
-Our demonstration: designing a parking lot, a classic interview question. After clarifying questions, we agree: spots come in three sizes, small for motorbikes, medium for cars, and large for buses and vans. A vehicle parks in the smallest free spot that fits it.
+This chapter’s worked example: designing a parking lot, a classic interview question. After clarifying questions, we agree: spots come in three sizes, small for motorbikes, medium for cars, and large for buses and vans. A vehicle parks in the smallest free spot that fits it.
 
 <div class="slide"><p class="intro">After clarifying questions:</p><ol><li>Spots in three sizes: small (motorbike), medium (car), large (bus/van)</li><li>A vehicle parks in the smallest free spot that fits</li><li>Ticket on entry; pay on exit; pricing rules will change often</li><li>Show free spots per size; handle ‘lot full’</li><li>Later: EV charging spots, reservations</li></ol></div>
 
@@ -23,11 +23,11 @@ Step one: classes and responsibilities. The parking lot has many spots, handles 
 
 <figure markdown="span">![The classes of a parking lot. ParkingLot has many spots, issues tickets, and uses a pricing strategy. A ticket refers to one vehicle and one spot. HourlyPricing is one kind of pricing strategy.](../../assets/fig/27-40.webp){ width=1280 height=781 loading=lazy }</figure>
 
-Pricing is separated into its own abstraction, pricing strategy, with one method: price for a number of minutes. Hourly pricing is one implementation. The lot uses a strategy, but doesn’t know which. Because the business said pricing changes often, we isolated exactly the part that changes: the [strategy pattern](../../glossary.md#strategy){.term}, and the open closed principle, applied.
+Pricing is separated into its own abstraction, `PricingStrategy`, with one method: price for a number of minutes. Hourly pricing is one implementation. The lot uses a strategy, but doesn’t know which. Because the business said pricing changes often, we isolated exactly the part that changes: the [strategy pattern](../../glossary.md#strategy){.term}, and the open/closed principle, applied.
 
 ### Step 2: The code (runnable) { #s41 data-t=1946 }
 
-Step two: the code, from our runnable demo. A spot fits a vehicle if it’s empty, and at least as big. The lot’s enter method sorts spots from smallest to largest, takes the first that fits, and raises lot full if none does. It marks the spot taken, creates a ticket with a new ID, and returns it.
+Step two: the code, which you can run. A spot fits a vehicle if it’s empty, and at least as big. The lot’s `enter` method sorts spots from smallest to largest, takes the first that fits, and raises `LotFull` if none does. It marks the spot taken, creates a ticket with a new ID, and returns it.
 
 ```{ .python }
 class Spot:
@@ -44,19 +44,19 @@ class HourlyPricing(PricingStrategy):
     def price(self, minutes): return math.ceil(minutes / 60) * self.per_hour
 ```
 
-Exit removes the ticket, frees the spot, and asks the pricing strategy for the price, given the minutes parked. Hourly pricing rounds up to whole hours. Each class is small, and each method does one thing. Notice the lot never contains a pricing formula: that’s the pricing strategy’s single responsibility.
+The `exit` method removes the ticket, frees the spot, and asks the pricing strategy for the price, given the minutes parked. Hourly pricing rounds up to whole hours. Each class is small, and each method does one thing. Notice the lot never contains a pricing formula: that’s the pricing strategy’s single responsibility.
 
 ### Designing errors, not just successes { #s42 data-t=1993 }
 
-Good designs also design their errors. Use specific exception types, like lot full, ticket not found, and illegal transition, instead of one generic error, so callers can respond appropriately. Fail early, with a clear message, rather than returning nothing and letting a confusing error appear somewhere else later.
+Good designs also design their errors. Use specific exception types, like `LotFull`, `TicketNotFound`, and `IllegalTransition`, instead of one generic error, so callers can respond appropriately. Fail early, with a clear message, rather than returning nothing and letting a confusing error appear somewhere else later.
 
-<div class="slide"><ol><li>Specific exceptions: LotFull, TicketNotFound, IllegalTransition — not a generic error</li><li>Fail early with a clear message; never return None for ‘something went wrong’</li><li>Errors are part of the interface: document and test them</li><li>At service boundaries, map them to HTTP codes (409, 404 — Ch 3)</li></ol></div>
+<div class="slide"><ol><li>Specific exceptions: LotFull, TicketNotFound, IllegalTransition — not a generic error</li><li>Fail early with a clear message; never return None for ‘something went wrong’</li><li>Errors are part of the interface: document and test them</li><li>At service boundaries, map them to HTTP codes (409, 404 — Ch 5)</li></ol></div>
 
-Errors are part of a class’s interface: document them, and test them, as our full lot test did. And at a service’s boundary, map them to the right HTTP status codes from [Chapter 5](../ch05/index.md): lot full might become 409, conflict, and ticket not found becomes 404.
+Errors are part of a class’s interface: document them, and test them, as our full lot test did. And at a service’s boundary, map them to the right HTTP status codes from [Chapter 5](../ch05/index.md): `LotFull` might become 409, “conflict”, and `TicketNotFound` becomes 404.
 
 ### Step 3: Running it (real output) { #s43 data-t=2040 }
 
-Step three: running it, with three spots: one small, one medium, one large, and hourly pricing at 250. The real output: the motorbike gets small spot A one; the car gets medium B one. A second car finds no medium spot free, so it takes the large spot C one. Then a bus arrives: lot full.
+Step three: running it, with three spots: one small, one medium, one large, and hourly pricing at 250. The real output: the motorbike gets the small spot, A1; the car gets the medium spot, B1. A second car finds no medium spot free, so it takes the large spot, C1. Then a bus arrives: the lot is full for it.
 
 ```{ .python }
 lot = ParkingLot([Spot('A1', SMALL), Spot('B1', MEDIUM), Spot('C1', LARGE)], HourlyPricing(2.5))
@@ -70,13 +70,13 @@ lot.pricing = FirstHourFree(HourlyPricing(2.5))       # decorator, swapped at ru
 # motorbike leaves after 1h30m: $2.50 (first hour free)
 ```
 
-The car leaves after two hours ten minutes, which rounds up to three hours: 750. Then the business introduces a promotion: first hour free. We wrap the hourly pricing in a first hour free decorator, and swap it in while the program runs, without changing the parking lot at all.
+The car leaves after two hours ten minutes, which rounds up to three hours: 750. Then the business introduces a promotion: “first hour free”. We wrap the hourly pricing in a `FirstHourFree` decorator, and swap it in while the program runs, without changing the parking lot at all.
 
 The motorbike, after an hour and a half, pays for just the remaining half hour, rounded up: 250. New business rules, zero changes to tested code.
 
 ### Step 3b: Display boards with the observer pattern { #s44 data-t=2098 }
 
-Step three b: the requirement to show free spots per size. Rather than making the parking lot call each display, the lot publishes a spot changed event whenever a spot is taken or freed. The entrance display board, the mobile app, and an occupancy statistics module all subscribe, with the observer pattern.
+Next, the requirement to show free spots per size. Rather than making the parking lot call each display, the lot publishes a “spot changed” event whenever a spot is taken or freed. The entrance display board, the mobile app, and an occupancy statistics module all subscribe, with the observer pattern.
 
 <figure markdown="span">![The parking lot publishes SpotChanged. Three listeners react: the board at the entrance, which shows free places, the mobile app, and the statistics for prices. The parking lot does not know who listens.](../../assets/fig/27-44.webp){ width=1060 height=785 loading=lazy }</figure>
 
@@ -84,7 +84,7 @@ Adding a new subscriber, say, a sign on the highway, never changes the parking l
 
 ### Step 4: Deep dive: the bus that couldn’t park { #s45 data-t=2139 }
 
-Step four, a deep dive into what the demo revealed. The second car took the only large spot, so the bus that arrived next couldn’t park, although a car could have waited for a medium spot. Our smallest fit rule is greedy: it chooses the best spot now, ignoring the future.
+Step four, a deep dive into what running the code revealed. The second car took the only large spot, so the bus that arrived next couldn’t park, although a car could have waited for a medium spot. Our “smallest fit” rule is greedy: it chooses the best spot now, ignoring the future.
 
 <div class="slide sides"><div><b>What happened</b><ul><li>Second car took the only LARGE spot</li><li>Then a bus arrived → ‘lot full’</li><li>Smallest-fit is greedy: it ignores the future</li></ul></div><div><b>Design options</b><small>A SpotAssignmentStrategy!</small><ul><li>Reserve some large spots for large vehicles only</li><li>Let cars use large spots only when &gt; 80% full</li><li>Make the rule a strategy, so the business can choose</li></ul></div></div>
 
@@ -94,15 +94,15 @@ Running code to find surprises like this is exactly why we build, not just draw.
 
 ### Step 5: Two cars, one last spot (chapter 14 again) { #s46 data-t=2190 }
 
-Step five: concurrency. A real lot has several entry gates. Two cars arrive at the last free medium spot at the same moment. Both calls see B one free, and both assign it: two cars, one spot, the race condition from [Chapter 14](../ch14/index.md), inside an object. The fix: make finding and claiming a spot atomic.
+Step five: concurrency. A real lot has several entry gates. Two cars arrive at the last free medium spot at the same moment. Both calls see B1 free, and both assign it: two cars, one spot, the race condition from [Chapter 14](../ch14/index.md), inside an object. The fix: make finding and claiming a spot atomic.
 
 <figure markdown="span">![Two cars arrive at two gates in the same millisecond. Both see that spot B1 is free, and both get it, which is wrong. The fix: a lock for the whole lot, or a claim of each spot in one step. Then car X gets the ticket for B1, and car Y hears: lot full.](../../assets/fig/27-46.webp){ width=1280 height=444 loading=lazy }</figure>
 
-For one process, a lock around the lot’s enter method is simple and fine. If the lot’s state lives in a database, shared by several servers, use the atomic conditional update: claim spot B one only if it’s still free. Car X gets B one; car Y is told the lot is full. Object design and system design meet here.
+For one process, a lock around the lot’s `enter` method is simple and fine. If the lot’s state lives in a database, shared by several servers, use the atomic conditional update: claim spot B1 only if it’s still free. Car X gets B1; car Y is told the lot is full. Object design and system design meet here.
 
 ### Step 5b: Edge cases worth naming { #s47 data-t=2241 }
 
-Step five b: edge cases worth naming in an interview, and in real life. A lost ticket: look the vehicle up by its plate from a camera, or charge the daily maximum. A car leaving without paying: the barrier only opens after payment.
+Here are edge cases worth naming in an interview, and in real life. A lost ticket: look the vehicle up by its plate from a camera, or charge the daily maximum. A car leaving without paying: the barrier only opens after payment.
 
 <div class="slide"><table><thead><tr><th scope="col">Edge case</th><th scope="col">Design decision</th></tr></thead><tbody><tr><td>Lost ticket</td><td>Look up by plate (camera) or charge the daily maximum</td></tr><tr><td>Car leaves without paying</td><td>Barrier only opens after payment; record plate</td></tr><tr><td>Clock change at night (DST)</td><td>Store times in UTC; compute minutes from UTC (Ch 26)</td></tr><tr><td>Spot sensor broken</td><td>Mark spot out of service; exclude from search</td></tr><tr><td>Price rule changed while parked</td><td>Use the rule active at entry (store rule version on ticket)</td></tr></tbody></table></div>
 
@@ -120,15 +120,15 @@ Keep locked sections tiny, and never call slow input or output, like a payment p
 
 ### Step 6: Adding features later { #s49 data-t=2341 }
 
-Step six: does the design survive new features? A weekend flat price is a new pricing strategy class, open closed in action. Electric vehicle charging spots: a spot has a charger, by composition, rather than a tree of subclasses like electric small spot and electric medium spot.
+Step six: does the design survive new features? A weekend flat price is a new pricing strategy class, open/closed in action. Electric vehicle charging spots: a spot has a charger, by composition, rather than a tree of subclasses like `ElectricSmallSpot` and `ElectricMediumSpot`.
 
 <div class="slide"><table><thead><tr><th scope="col">New requirement</th><th scope="col">Change</th><th scope="col">Principle at work</th></tr></thead><tbody><tr><td>Weekend flat price</td><td>New PricingStrategy class</td><td>Open/closed</td></tr><tr><td>EV charging spots</td><td>Spot HAS a Charger (composition), not EVSpot subclass tree</td><td>Composition</td></tr><tr><td>Reservations</td><td>New ReservationService; Spot gets ‘reserved_until’</td><td>Single responsibility</td></tr><tr><td>Pay by app</td><td>PaymentGateway interface + adapters</td><td>Dependency inversion, adapter</td></tr></tbody></table></div>
 
-Reservations become a new reservation service, with a reserved until field on spots: a new responsibility, a new class. And paying by app uses a payment gateway interface, with adapters for each provider. Each feature adds pieces, instead of growing one function. That’s the opposite of our opening story.
+Reservations become a new reservation service, with a `reserved_until` field on spots: a new responsibility, a new class. And paying by app uses a payment gateway interface, with adapters for each provider. Each feature adds pieces, instead of growing one function. That’s the opposite of our opening story.
 
 ### Step 7: Tests that the design makes easy { #s50 data-t=2389 }
 
-Step seven: tests. Because responsibilities are separated, tests are small and direct. A motorbike in a lot with one small and one large spot takes the small one. First hour free costs nothing for exactly 60 minutes, and 250 for 61: testing the edge of the rule, the place bugs usually hide.
+Step seven: tests. Because responsibilities are separated, tests are small and direct. A motorbike in a lot with one small and one large spot takes the small one. “First hour free” costs nothing for exactly 60 minutes, and 250 for 61: testing the edge of the rule, the place bugs usually hide.
 
 ```{ .python }
 def test_motorbike_takes_smallest_spot():

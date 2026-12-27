@@ -29,13 +29,13 @@ But the cloud is not magic, and not automatically cheap. Startup B’s bill coul
 - Choose storage and managed services, and automate everything with infrastructure as code.
 - Estimate and control costs.
 
-Our demonstration deploys the messaging app to the cloud, with a real cost estimate.
+The worked example deploys the messaging app to the cloud, with a real cost estimate.
 
 ### Words you will meet in this chapter { #s3 data-t=141 }
 
-Some words first. A region is a geographic area, and a zone is one independent group of data centres inside it. A VPC is your private network in the cloud, and a subnet is a slice of it. A VM is a rented virtual computer, and a container is a lightweight package of your app.
+Some words first. A region is a geographic area, and a zone is one independent group of data centers inside it. A VPC is your private network in the cloud, and a subnet is a slice of it. A VM is a rented virtual computer, and a container is a lightweight package of your app.
 
-<div class="slide"><table><thead><tr><th scope="col">Word</th><th scope="col">Plain meaning</th></tr></thead><tbody><tr><td>Region / zone</td><td>A geographic area / one independent data centre group inside it</td></tr><tr><td>VPC, subnet</td><td>Your private network in the cloud / a slice of it</td></tr><tr><td>VM, container</td><td>A rented virtual computer / a lightweight package of your app</td></tr><tr><td>Serverless</td><td>Run code without managing any servers; pay per use</td></tr><tr><td>Managed service</td><td>A building block the provider operates for you</td></tr><tr><td>IaC</td><td>Infrastructure described as code files</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Word</th><th scope="col">Plain meaning</th></tr></thead><tbody><tr><td>Region / zone</td><td>A geographic area / one independent data center group inside it</td></tr><tr><td>VPC, subnet</td><td>Your private network in the cloud / a slice of it</td></tr><tr><td>VM, container</td><td>A rented virtual computer / a lightweight package of your app</td></tr><tr><td>Serverless</td><td>Run code without managing any servers; pay per use</td></tr><tr><td>Managed service</td><td>A building block the provider operates for you</td></tr><tr><td>IaC</td><td>Infrastructure described as code files</td></tr></tbody></table></div>
 
 Serverless means running code without managing any servers, paying per use. A managed service is a building block the provider operates for you. And IaC, infrastructure as code, means describing your infrastructure in code files. Each gets its own explanation shortly.
 

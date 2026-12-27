@@ -13,7 +13,7 @@ Computers are fast because they do many things at the same time. But when many t
 
 ### Two customers, one lamp { #s1 data-t=29 }
 
-An online shop has exactly one lamp left. Ada clicks buy. 2 milliseconds later, Bruno clicks buy. Their requests land on two different servers, running at the same time. Server one asks the database: is there stock? Yes, one. Server two asks the same question at almost the same moment. Yes, one.
+An online shop has exactly one lamp left. Ada clicks “Buy”. Two milliseconds later, Bruno clicks “Buy”. Their requests land on two different servers, running at the same time. Server one asks the database: “Is there stock?” “Yes, one.” Server two asks the same question at almost the same moment. “Yes, one.”
 
 <figure markdown="span">![Ada clicks Buy at 10:00:00.000, through server 1. Bruno clicks Buy 2 ms later, through server 2. Both servers ask the database if there is stock, and both hear yes. But there is only one lamp.](../../assets/fig/14-01.webp){ width=1280 height=516 loading=lazy }</figure>
 
@@ -29,7 +29,7 @@ This is a [race condition](../../glossary.md#race-condition){.term}, and by the 
 - Explain distributed locks, leases, and [fencing tokens](../../glossary.md#fencing-token){.term}, which coordinate many machines.
 - Describe [leader election](../../glossary.md#leader-election){.term}, and how the Raft consensus algorithm lets machines agree.
 
-Our demonstration designs a concert ticket system that never sells the same seat twice.
+The worked example designs a concert ticket system that never sells the same seat twice.
 
 ### Words you will meet in this chapter { #s3 data-t=139 }
 

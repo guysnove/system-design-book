@@ -33,7 +33,7 @@ Try to answer in your own words before you open each answer.
 
     The step was not idempotent, so the numbers doubled. It should overwrite that day’s partition, or merge on a unique key, so re-running gives the same result.
 
-??? question "Messages sent at 11:59 arrive at three minutes past midnight after a phone reconnects. Which time should daily counts use, and how do you handle lateness?"
+??? question "Messages sent at 23:59 arrive at 00:03, just after midnight, after a phone reconnects. Which time should daily counts use, and how do you handle lateness?"
 
     Event time. Use windows with a watermark and allowed lateness, and send very late events to a correction path, such as a late data table used by the next batch run.
 

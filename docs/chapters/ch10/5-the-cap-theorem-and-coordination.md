@@ -23,7 +23,7 @@ Replica A stays available, but now A says 70 and B still says 100. A user in Fra
 
 ### Reading CAP correctly { #s33 data-t=1871 }
 
-CAP is often summarized as pick any two of consistency, availability, and partition tolerance. That is misleading. It suggests you could choose consistency and availability, and simply skip partitions. But partitions are not a feature you opt out of. Networks break whether you planned for it or not.
+CAP is often summarized as “pick any two of consistency, availability, and partition tolerance”. That is misleading. It suggests you could choose consistency and availability, and simply skip partitions. But partitions are not a feature you opt out of. Networks break whether you planned for it or not.
 
 <div class="slide sides"><div><b>Common misreading</b><small>‘Pick any two of three’</small><ul><li>As if you could choose ‘CA’ and skip P</li><li>Networks partition whether you like it or not</li><li>Applies to every request, all the time</li></ul></div><div><b>Correct reading</b><small>‘During a partition: C or A’</small><ul><li>Partitions are a fact of life, so P is not optional</li><li>Only when partitioned must you choose: refuse (CP) or diverge (AP)</li><li>Can choose differently per operation</li></ul></div></div>
 
@@ -43,7 +43,7 @@ And like counts can be eventually consistent. Notice that one application contai
 
 ### The trade-off as real database settings { #s35 data-t=1994 }
 
-These trade-offs are not just theory. They appear as settings you choose. In PostgreSQL, synchronous commit and the list of synchronous standbys decide whether a commit waits for replicas. In MongoDB, write concern and read concern let you choose, per operation, between acknowledging from a majority of replicas or just one.
+These trade-offs are not just theory. They appear as settings you choose. In PostgreSQL, `synchronous_commit` and the list of synchronous standbys decide whether a commit waits for replicas. In MongoDB, write concern and read concern let you choose, per operation, between acknowledging from a majority of replicas or just one.
 
 <div class="slide"><table><thead><tr><th scope="col">Database</th><th scope="col">Setting</th><th scope="col">Stronger ←→ faster</th></tr></thead><tbody><tr><td>PostgreSQL</td><td>synchronous_commit, synchronous_standby_names</td><td>wait for standbys ←→ leader only</td></tr><tr><td>MongoDB</td><td>writeConcern / readConcern</td><td>‘majority’ ←→ w: 1, ‘local’</td></tr><tr><td>Cassandra</td><td>consistency level per query</td><td>ALL / QUORUM ←→ ONE</td></tr><tr><td>Amazon DynamoDB</td><td>ConsistentRead on reads</td><td>strongly consistent ←→ eventually consistent (default)</td></tr></tbody></table></div>
 
@@ -79,13 +79,13 @@ With autoscaling, servers appear and disappear constantly, each with a new [IP a
 
 <figure markdown="span">![A service registry, such as Consul, etcd or Kubernetes DNS. Two payment instances register their addresses and send heartbeats. The order service asks the registry where payment is, and then calls instance 1 directly.](../../assets/fig/10-38.webp){ width=1280 height=588 loading=lazy }</figure>
 
-A caller asks the registry: where is payment? It gets the list of healthy instances, and calls one, using client-side load balancing from [Chapter 8](../ch08/index.md), or the registry hands the job to a [load balancer](../../glossary.md#load-balancer){.term}. Common registries include Consul, etcd, and the built-in service discovery in Kubernetes, which exposes services through internal DNS names, as we will see in [Chapter 16](../ch16/index.md).
+A caller asks the registry: “Where is payment?” It gets the list of healthy instances, and calls one, using client-side load balancing from [Chapter 8](../ch08/index.md), or the registry hands the job to a [load balancer](../../glossary.md#load-balancer){.term}. Common registries include Consul, etcd, and the built-in service discovery in Kubernetes, which exposes services through internal DNS names, as we will see in [Chapter 16](../ch16/index.md).
 
 Notice the registry itself is critical, so it is replicated and must stay consistent: a distributed system serving a distributed system.
 
 ### Two styles of service discovery { #s39 data-t=2248 }
 
-Service discovery comes in two main styles. DNS based discovery gives each service an internal name, like payment.internal, that resolves to the current healthy instances. Every language understands DNS, which is why Kubernetes uses it. But DNS caching, the same [TTL](../../glossary.md#ttl){.term} problem from [Chapter 8](../ch08/index.md), means clients may keep using an address that just disappeared.
+Service discovery comes in two main styles. DNS based discovery gives each service an internal name, like `payment.internal`, that resolves to the current healthy instances. Every language understands DNS, which is why Kubernetes uses it. But DNS caching, the same [TTL](../../glossary.md#ttl){.term} problem from [Chapter 8](../ch08/index.md), means clients may keep using an address that just disappeared.
 
 <div class="slide sides"><div><b>DNS-based</b><small>payment.internal → current IPs</small><ul><li>Every language and tool understands DNS</li><li>Caching and TTLs can serve dead addresses</li><li>Little health or load information</li></ul></div><div><b>Registry API (client-side)</b><small>Ask Consul/etcd; watch for changes</small><ul><li>Instant updates, rich health data</li><li>Clients need a library or sidecar</li><li>Supports smarter load balancing</li></ul></div></div>
 

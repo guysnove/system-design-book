@@ -13,7 +13,7 @@ Caching, in the last chapter, reduced the work each request causes. But sooner o
 
 ### A supermarket with one checkout { #s1 data-t=26 }
 
-Picture a supermarket on a Saturday morning with only one checkout open. The cashier works as fast as possible, but the queue keeps growing. Shoppers wait 20 minutes, and some simply leave their trolleys and walk out. The shop opens two more checkouts. Now someone must direct shoppers: you go to checkout two, you go to three.
+Picture a supermarket on a Saturday morning with only one checkout open. The cashier works as fast as possible, but the queue keeps growing. Shoppers wait 20 minutes, and some simply leave their trolleys and walk out. The shop opens two more checkouts. Now someone must direct shoppers: “You go to checkout two. You go to three.”
 
 <figure markdown="span">![A growing queue of shoppers waits at checkout 1, the only one open. Checkouts 2 and 3 are closed.](../../assets/fig/08-01.webp){ width=1280 height=505 loading=lazy }</figure>
 
@@ -27,6 +27,6 @@ And if a till breaks, nobody should be sent there. That person directing the que
 - Explain [health checks](../../glossary.md#health-check){.term}, reverse proxies, horizontal and vertical scaling, and [autoscaling](../../glossary.md#autoscaling){.term}.
 - Route users around the world to the right region.
 
-Our demonstration scales a web application from one server to many, step by step.
+The worked example scales a web application from one server to many, step by step.
 
 {{lessons}}

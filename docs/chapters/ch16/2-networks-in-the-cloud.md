@@ -25,13 +25,13 @@ Network addresses in the cloud are written in CIDR notation, which looks scary b
 
 <div class="slide wide"><table><thead><tr><th scope="col">Range</th><th scope="col">Meaning</th><th scope="col">Addresses</th><th scope="col">Used for</th></tr></thead><tbody><tr><td>10.0.0.0/16</td><td>First 16 bits fixed: 10.0.x.x</td><td>65,536</td><td>The whole VPC</td></tr><tr><td>10.0.1.0/24</td><td>First 24 bits fixed: 10.0.1.x</td><td>256</td><td>Public subnet, zone A</td></tr><tr><td>10.0.11.0/24</td><td>10.0.11.x</td><td>256</td><td>Private app subnet, zone A</td></tr><tr><td>0.0.0.0/0</td><td>No bits fixed: every address</td><td>all</td><td>‘Anywhere on the internet’</td></tr></tbody></table></div>
 
-So 10.0.1.0/24 could be the public subnet in zone A, and 10.0.11, the private app subnet in zone A. And 0.0.0.0/0 fixes no bits at all, meaning every address: anywhere on the internet. When you see it in a firewall rule, check twice.
+So 10.0.1.0/24 could be the public subnet in zone A, and 10.0.11.0/24 the private app subnet in zone A. And 0.0.0.0/0 fixes no bits at all, meaning every address: anywhere on the internet. When you see it in a firewall rule, check twice.
 
 ### Security groups: firewalls around each resource { #s16 data-t=851 }
 
 Subnets are one layer. Security groups are another: a virtual firewall around each resource, listing exactly which traffic may come in. The load balancer’s group allows HTTPS on port 443 from anyone on the internet. The app servers’ group allows port 8080, but only from the load balancer’s group.
 
-<div class="slide"><table><thead><tr><th scope="col">Security group</th><th scope="col">Allow inbound</th><th scope="col">From</th></tr></thead><tbody><tr><td>Ib-sg (load balancer)</td><td>TCP 443 (HTTPS)</td><td>0.0.0.0/0 — anyone on the internet</td></tr><tr><td>app-sg (app servers)</td><td>TCP 8080</td><td>lb-sg only</td></tr><tr><td>db-sg (database)</td><td>TCP 5432 (Postgres)</td><td>app-sg only</td></tr><tr><td>Everything else</td><td>Denied by default</td><td></td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Security group</th><th scope="col">Allow inbound</th><th scope="col">From</th></tr></thead><tbody><tr><td>lb-sg (load balancer)</td><td>TCP 443 (HTTPS)</td><td>0.0.0.0/0 — anyone on the internet</td></tr><tr><td>app-sg (app servers)</td><td>TCP 8080</td><td>lb-sg only</td></tr><tr><td>db-sg (database)</td><td>TCP 5432 (Postgres)</td><td>app-sg only</td></tr><tr><td>Everything else</td><td>Denied by default</td><td></td></tr></tbody></table></div>
 
 And the database’s group allows port 5432, only from the app servers’ group. Notice that rules can refer to other groups, not just addresses, so they keep working when servers come and go. Everything else is denied by default. This is the principle of [least privilege](../../glossary.md#least-privilege){.term} applied to the network: allow only what is needed, nothing more. We go deeper into security in [Chapter 19](../ch19/index.md).
 
@@ -49,7 +49,7 @@ Cloud providers offer managed load balancers, from [Chapter 8](../ch08/index.md)
 
 <div class="slide sides"><div><b>Network load balancer (layer 4)</b><small>Looks only at IP addresses and ports</small><ul><li>Extremely fast, millions of connections</li><li>Any TCP/UDP protocol (games, MQTT, VoIP)</li><li>No idea what a URL is</li></ul></div><div><b>Application load balancer (layer 7)</b><small>Understands HTTP</small><ul><li>Routes /api to one group, /images to another</li><li>Terminates HTTPS, checks health by URL</li><li>WebSockets, HTTP/2</li></ul></div></div>
 
-An application load balancer works at layer seven: it understands HTTP. It can route /api to one group of servers and /images to another, handle HTTPS encryption, check health using a URL, and support WebSockets for our chat. Most web systems use an application load balancer.
+An application load balancer works at layer seven: it understands HTTP. It can route `/api` to one group of servers and `/images` to another, handle HTTPS encryption, check health using a URL, and support WebSockets for our chat. Most web systems use an application load balancer.
 
 ### Quick check
 

@@ -11,7 +11,7 @@ lesson: 2
 
 ### Authentication vs authorization { #s12 data-t=623 }
 
-Two words that sound alike, but mean different things. Authentication, often written auth N, answers: who are you? Passwords, passkeys, multi-factor authentication, and single sign-on all prove identity. The result is a verified identity: this is user 1001. Like showing your passport at the airport. Authorization, auth Z, answers: what are you allowed to do? It depends on roles, ownership, and permissions, and must be checked on every request, for every resource.
+Two words that sound alike, but mean different things. Authentication, often written AuthN, answers: who are you? Passwords, passkeys, multi-factor authentication, and single sign-on all prove identity. The result is a verified identity: this is user 1001. Like showing your passport at the airport. Authorization, or AuthZ, answers: what are you allowed to do? It depends on roles, ownership, and permissions, and must be checked on every request, for every resource.
 
 <div class="slide sides"><div><b>Authentication (AuthN)</b><small>WHO are you?</small><ul><li>Passwords, passkeys, MFA, single sign-on</li><li>Result: a verified identity (user 1001)</li><li>Like showing your passport at the airport</li></ul></div><div><b>Authorization (AuthZ)</b><small>What are you ALLOWED to do?</small><ul><li>Roles, ownership, permissions</li><li>Checked on EVERY request, for EVERY resource</li><li>Like the boarding pass: which plane, which seat</li></ul></div></div>
 
@@ -56,7 +56,7 @@ What password rules should a system enforce? The United States standards body, N
 
 <div class="slide"><ol><li>Long beats complex: allow at least 64 characters; require at least 8 (15 if it’s the only factor)</li><li>Check against breached-password lists</li><li>No forced periodic changes — only after suspected compromise</li><li>Allow paste and password managers</li><li>No security questions (‘first pet’ is public on social media)</li></ol></div>
 
-That just produces Summer2026, then Autumn2026. Change only after a suspected compromise. Allow pasting, so password managers work. And avoid security questions: your first pet’s name is often on social media. Good rules make the secure choice the easy one.
+That just produces “Summer2026”, then “Autumn2026”. Change only after a suspected compromise. Allow pasting, so password managers work. And avoid security questions: your first pet’s name is often on social media. Good rules make the secure choice the easy one.
 
 ### Factors and multi-factor authentication (MFA) { #s16 data-t=848 }
 
@@ -64,13 +64,13 @@ Passwords alone are weak. People reuse them across sites, so a leak elsewhere op
 
 <div class="slide"><table><thead><tr><th scope="col">Factor</th><th scope="col">Example</th><th scope="col">Strength</th></tr></thead><tbody><tr><td>Something you know</td><td>Password, PIN</td><td>Phished, reused, guessed</td></tr><tr><td>Something you have</td><td>Authenticator app code, SMS code, security key</td><td>SMS can be redirected (SIM swap)</td></tr><tr><td>Something you are</td><td>Fingerprint, face (unlocks a device key)</td><td>Stays on the device</td></tr><tr><td>Passkeys (FIDO2/WebAuthn)</td><td>Device holds a private key; site keeps the public key</td><td>Phishing-resistant; nothing to steal from the server</td></tr></tbody></table></div>
 
-Text message codes are better than nothing, but attackers can sometimes redirect a phone number by tricking the mobile carrier, called a SIM swap. Something you are: a fingerprint or face, which unlocks a key stored on the device. The modern best choice is passkeys, built on the FIDO two and WebAuthn standards.
+Text message codes are better than nothing, but attackers can sometimes redirect a phone number by tricking the mobile carrier, called a SIM swap. Something you are: a fingerprint or face, which unlocks a key stored on the device. The modern best choice is passkeys, built on the FIDO2 and WebAuthn standards.
 
 The device creates a key pair for each website: the private key never leaves the device, and the website stores only the public key. There is no password to phish or reuse, and nothing useful to steal from the server’s database. Major platforms now support passkeys widely.
 
 ### Account recovery: the back door { #s17 data-t=915 }
 
-A common design blind spot is account recovery. The front door may be excellent, with passkeys and multi-factor authentication. But if forgot password resets everything with just an emailed link, an attacker who controls the user’s email walks in through the back door. An account is only as strong as its weakest way in.
+A common design blind spot is account recovery. The front door may be excellent, with passkeys and multi-factor authentication. But if “forgot password” resets everything with just an emailed link, an attacker who controls the user’s email walks in through the back door. An account is only as strong as its weakest way in.
 
 <figure markdown="span">![Two ways into one account. The front door is very strong: a passkey and a second factor. But the way through forgot password uses only email, and is weak. An account is only as strong as its weakest way in.](../../assets/fig/19-17.webp){ width=1280 height=626 loading=lazy }</figure>
 

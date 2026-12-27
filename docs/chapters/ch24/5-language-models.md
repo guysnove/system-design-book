@@ -19,7 +19,7 @@ It needs large GPUs or other accelerators, or you call a provider’s API. Text 
 
 ### Embeddings: meaning as numbers { #s32 data-t=1603 }
 
-One building block appears everywhere in modern AI systems: embeddings, which we met in [Chapter 22](../ch22/index.md). An embedding model maps a piece of text to a list of numbers, perhaps 768 of them. Reset my password and I forgot my login share no words, yet their vectors are very close, with a cosine similarity around 0.9. Pizza recipe lands far away.
+One building block appears everywhere in modern AI systems: embeddings, which we met in [Chapter 22](../ch22/index.md). An embedding model maps a piece of text to a list of numbers, perhaps 768 of them. “Reset my password” and “I forgot my login” share almost no words, yet their vectors are very close, with a cosine similarity around 0.9. “Pizza recipe” lands far away.
 
 <div class="slide sums"><p class="soft">An embedding model maps text → e.g. 768 numbers</p><p>‘reset my password’ ≈ [0.12, -0.40, 0.88, …]</p><p>‘I forgot my login’ ≈ [0.10, -0.37, 0.91, …] → very close (cosine 0.92)</p><p>‘pizza recipe’ ≈ [-0.65, 0.20, 0.05, …] → far (cosine 0.08)</p><p class="key">Used for semantic search, RAG retrieval, clustering, recommendations, dedup</p></div>
 
@@ -29,9 +29,9 @@ The numbers here are illustrative, but the behavior is real. That single idea po
 
 Three numbers govern LLM design. Tokens: roughly three quarters of an English word each, so a thousand words is about 1,300 tokens; prices and limits are counted in tokens. The context window: the maximum number of tokens, prompt plus answer, the model can consider at once. Everything the model should know about this request must fit there.
 
-<div class="slide sums"><p class="soft">1 token ≈ % of an English word; 1,000 words ≈ 1,300 tokens</p><p class="soft">Context window: the max tokens of prompt + answer the model can see at once</p><p>Latency = time to first token (e.g. 0.3-1s) + output tokens ÷ speed (e.g. 50-100 tokens/s)</p><p class="key">A 300-token answer at 60 tokens/s ≈ 5s → stream it as it’s generated (SSE, Ch 20)</p></div>
+<div class="slide sums"><p class="soft">1 token ≈ ¾ of an English word; 1,000 words ≈ 1,300 tokens</p><p class="soft">Context window: the max tokens of prompt + answer the model can see at once</p><p>Latency = time to first token (e.g. 0.3-1 s) + output tokens ÷ speed (e.g. 50-100 tokens/s)</p><p class="key">A 300-token answer at 60 tokens/s ≈ 5 s → stream it as it’s generated (SSE, Ch 20)</p></div>
 
-And latency: time to first token, often a fraction of a second to a second, plus the output length divided by the generation speed, often 50 to a hundred tokens per second; these vary a lot by model and provider. A 300 token answer at 60 tokens per second takes about five seconds.
+And latency: time to first token, often a fraction of a second to a second, plus the output length divided by the generation speed, often 50 to a hundred tokens per second; these vary a lot by model and provider. A 300-token answer at 60 tokens per second takes about five seconds.
 
 That’s why chat assistants stream the answer as it’s generated, using [server-sent events](../../glossary.md#sse){.term} from [Chapter 20](../ch20/index.md): the user starts reading after half a second, instead of waiting five.
 

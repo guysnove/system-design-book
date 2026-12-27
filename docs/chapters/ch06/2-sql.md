@@ -11,7 +11,7 @@ lesson: 2
 
 ### SQL in five statements { #s11 data-t=569 }
 
-Relational databases speak SQL, the Structured Query Language, which is over 40 years old and still everywhere. Five statements cover most daily work. Create table defines a table, its columns, types, and constraints. Insert adds rows. Select asks questions. This one reads: give me the ID and body of posts, where the user ID is one, newest first, at most 20.
+Relational databases speak SQL, the Structured Query Language, which is over 40 years old and still everywhere. Five statements cover most daily work. `CREATE TABLE` defines a table, its columns, types, and constraints. `INSERT` adds rows. `SELECT` asks questions. This one reads: “Give me the ID and body of posts, where the user ID is 1, newest first, at most 20.”
 
 ```{ .sql title="CREATE — define a table" }
 CREATE TABLE posts (id BIGINT PRIMARY KEY, user_id BIGINT REFERENCES users(id),
@@ -31,9 +31,9 @@ UPDATE posts SET body = 'Hello, world!' WHERE id = 10;
 DELETE FROM posts WHERE id = 10;
 ```
 
-Notice SQL is declarative: you describe what you want, not how to find it. The database’s query planner figures out the how. That is a huge advantage. Update changes rows, and delete removes them. Always with a where clause.
+Notice SQL is declarative: you describe what you want, not how to find it. The database’s query planner figures out the how. That is a huge advantage. `UPDATE` changes rows, and `DELETE` removes them. Always use them with a `WHERE` clause.
 
-An update without a where clause changes every single row in the table, a mistake that has caused many real outages, which is one reason production changes are reviewed and run inside transactions.
+An `UPDATE` without a `WHERE` clause changes every single row in the table, a mistake that has caused many real outages, which is one reason production changes are reviewed and run inside transactions.
 
 ### JOIN: combining tables { #s12 data-t=634 }
 
@@ -105,7 +105,7 @@ Worse inputs can delete tables or read passwords. This attack, SQL injection, ha
 
 ### Counting and grouping { #s15 data-t=813 }
 
-SQL can also summarize. Group by collects rows into groups, here one group per user, and count tells how many rows are in each group. Other functions work the same way: sum, average, minimum, maximum. The result: user one wrote two posts, user two wrote one. Reports, dashboards, and leaderboards are built from queries like this.
+SQL can also summarize. `GROUP BY` collects rows into groups, here one group per user, and `COUNT` tells how many rows are in each group. Other functions work the same way: sum, average, minimum, maximum. The result: user 1 wrote two posts, and user 2 wrote one. Reports, dashboards, and leaderboards are built from queries like this.
 
 ```{ .sql title="How many posts has each user written?" }
 SELECT user_id, COUNT(*) AS post_count

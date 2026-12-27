@@ -11,7 +11,7 @@ lesson: 8
 
 ### The task: search and recommendations for the lesson platform { #s45 data-t=2184 }
 
-Our demonstration: search and recommendations for the lesson platform. Search must answer within 200 milliseconds at p99, and autocomplete within 50. New lessons must be searchable within a minute. Quality: a zero results rate under 3%, with typos and synonyms handled. Recommendations: a next lesson suggestion, and personalized rows on the home page.
+This chapter’s worked example: search and recommendations for the lesson platform. Search must answer within 200 milliseconds at p99, and autocomplete within 50. New lessons must be searchable within a minute. Quality: a zero results rate under 3%, with typos and synonyms handled. Recommendations: a “next lesson” suggestion, and personalized rows on the home page.
 
 <div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Target</th></tr></thead><tbody><tr><td>Search latency</td><td>p99 &lt; 200 ms; autocomplete p99 &lt; 50 ms</td></tr><tr><td>Freshness</td><td>New lessons searchable within 1 minute</td></tr><tr><td>Quality</td><td>Zero-results rate &lt; 3%; handle typos and synonyms</td></tr><tr><td>Recommendations</td><td>‘Next lesson’ + home page rows, personalized</td></tr><tr><td>Traffic</td><td>1M learners/day; peak 3,000 searches/s</td></tr></tbody></table></div>
 
@@ -27,15 +27,15 @@ The lessons database feeds the search cluster through change data capture and an
 
 ### Step 2: One search, end to end { #s47 data-t=2270 }
 
-Step two: one search, end to end. A beginner asks: how to make queries faster. The API sends a hybrid query: BM25 and vector nearest neighbors together, filtered to published English lessons. The cluster merges both result lists with reciprocal rank fusion, and returns the top hundred in 35 milliseconds.
+Step two: one search, end to end. A beginner asks “how to make queries faster”. The API sends a hybrid query: BM25 and vector nearest neighbors together, filtered to published English lessons. The cluster merges both result lists with reciprocal rank fusion, and returns the top hundred in 35 milliseconds.
 
 <figure markdown="span">![One search. A beginner asks: how to make queries faster. The search API sends a combined word and vector search to the cluster, and gets the best 100 in 35 ms. A re-ranker sorts them with the completion rate and the level, 12 ms, and returns 10. The learner sees first: Database indexes, for beginners.](../../assets/fig/22-47.webp){ width=1280 height=444 loading=lazy }</figure>
 
-A light re-ranker adjusts the top hundred using the lesson’s completion rate, and how well its level matches the learner, in 12 milliseconds. The learner sees database indexes for beginners first, then reading query plans. About 50 milliseconds in total, well within our 200-millisecond target.
+A light re-ranker adjusts the top hundred using the lesson’s completion rate, and how well its level matches the learner, in 12 milliseconds. The learner sees “Database indexes for beginners” first, then “Reading query plans”. About 50 milliseconds in total, well within our 200-millisecond target.
 
 ### Step 2b: Building autocomplete from real queries { #s48 data-t=2317 }
 
-Step two b: building autocomplete. An hourly job reads 30 days of search logs, and counts queries that led to success: a click followed by watching. Rare queries and queries that found nothing are dropped. Queries are normalized, and anything containing personal data or blocked words is removed.
+Now, building autocomplete. An hourly job reads 30 days of search logs, and counts queries that led to success: a click followed by watching. Rare queries and queries that found nothing are dropped. Queries are normalized, and anything containing personal data or blocked words is removed.
 
 <div class="slide"><p class="intro">Hourly job over the last 30 days of search logs:</p><ol><li>Count queries that led to success (click + watch); drop rare and zero-result ones</li><li>Normalize, remove personal data and blocked words</li><li>For each prefix (2-20 chars): keep top 10 by success count, plus lesson titles</li><li>Ship as an in-memory table to the suggest service (≈ 30 MB)</li></ol></div>
 
@@ -43,15 +43,15 @@ For every prefix between two and 20 characters, the job keeps the top ten comple
 
 ### Step 3: “Next lesson” recommendations { #s49 data-t=2361 }
 
-Step three: the next lesson recommendation. Ada just completed database indexes. Candidates come from three sources: lessons co-completed by similar learners, using the item-to-item method from our demo; the next lessons in the same course; and nearest neighbors in embedding space. About 120 in total. We filter out lessons she already completed, lessons in other languages, and lessons well above her level.
+Step three: the “next lesson” recommendation. Ada just completed “Database indexes”. Candidates come from three sources: lessons co-completed by similar learners, using the item-to-item method from this chapter; the next lessons in the same course; and nearest neighbors in embedding space. About 120 in total. We filter out lessons she already completed, lessons in other languages, and lessons well above her level.
 
 <div class="slide sums"><p class="soft">Ada just completed ‘Database indexes’</p><p>Candidates: co-completed (item-to-item CF) + same course sequence + embedding neighbors → 120</p><p>Filter: already completed, wrong language, above her level</p><p>Rank by predicted completion probability; diversify topics</p><p class="key">Show 3: ‘Reading query plans’ · ‘Transactions’ · ‘Caching basics’</p></div>
 
-Then we rank by the predicted probability that she will complete each one, and diversify the topics. She sees three: reading query plans, transactions, and, for variety, caching basics. Notice that the goal we optimize is completion, a sign of real learning, not just clicks.
+Then we rank by the predicted probability that she will complete each one, and diversify the topics. She sees three: “Reading query plans”, “Transactions”, and, for variety, “Caching basics”. Notice that the goal we optimize is completion, a sign of real learning, not just clicks.
 
 ### Step 4: Proving it works: an A/B test { #s50 data-t=2413 }
 
-Step four: proving it works, with an A/B test. Half the learners get the old keyword-only search, and half get the new hybrid search with re-ranking, for two weeks. Search success, a click followed by at least two minutes of watching, rises from 61 to 68%. The zero results rate falls from 6.1 to 1.9%, meeting our target.
+Step four: proving it works, with an A/B test. Half the learners get the old keyword-only search, and half get the new hybrid search with re-ranking, for two weeks. Search success, a click followed by at least two minutes of watching, rises from 61% to 68%. The zero results rate falls from 6.1% to 1.9%, meeting our target.
 
 <div class="slide"><table><thead><tr><th scope="col">Metric (2 weeks, 50/50 split)</th><th scope="col">Old: keyword only</th><th scope="col">New: hybrid + re-rank</th></tr></thead><tbody><tr><td>Search success (click + watch &gt; 2 min)</td><td>61%</td><td>68% (+7 pts)</td></tr><tr><td>Zero-results rate</td><td>6.1%</td><td>1.9%</td></tr><tr><td>p99 latency</td><td>120 ms</td><td>170 ms</td></tr><tr><td>Lessons completed per learner</td><td>1.82</td><td>1.91 (+5%)</td></tr></tbody></table></div>
 

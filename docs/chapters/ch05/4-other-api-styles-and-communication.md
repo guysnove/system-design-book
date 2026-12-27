@@ -33,13 +33,13 @@ query {
 
 That is over-fetching, which wastes mobile data. GraphQL, created at Facebook and now open source, takes a different approach. There is usually a single endpoint. The client sends a query describing exactly the shape of data it wants: the order’s status, the items with quantity, product name and price, and the courier’s tracking URL.
 
-The response has exactly that shape, in one round trip. Mobile and web teams love this flexibility. But there are costs. Every request goes to one address with a post, so ordinary HTTP caching does not work. A careless query can ask for enormous amounts of nested data, so servers must limit query depth and cost.
+The response has exactly that shape, in one round trip. Mobile and web teams love this flexibility. But there are costs. Every request goes to one address with a `POST`, so ordinary HTTP caching does not work. A careless query can ask for enormous amounts of nested data, so servers must limit query depth and cost.
 
-And the server must be careful not to run one database query per item, a performance trap called the N plus one problem. GraphQL fits best when many different clients need different views of rich, connected data.
+And the server must be careful not to run one database query per item, a performance trap called the N + 1 problem. GraphQL fits best when many different clients need different views of rich, connected data.
 
 ### gRPC: contracts and speed between services { #s23 data-t=1413 }
 
-Inside a company, services call each other millions of times per minute, and speed and strictness matter more than human readability. That is where gRPC shines. You first write a contract in a file using a language called Protocol Buffers. This one defines an inventory service with a reserve method, its request message, and its reply.
+Inside a company, services call each other millions of times per minute, and speed and strictness matter more than human readability. That is where gRPC shines. You first write a contract in a file using a language called Protocol Buffers. This one defines an inventory service with a `Reserve` method, its request message, and its reply.
 
 ```{ .text title="Contract: inventory.proto" }
 service Inventory {
@@ -84,7 +84,7 @@ Whatever the API style, there are two fundamentally different ways for services 
 
 <figure markdown="span">![The order service talks in two ways. It calls the payment service and waits, because the answer decides what happens next. It also sends an OrderPaid event to a message queue and moves on. An email worker and an analytics worker take the event from the queue later.](../../assets/fig/05-26.webp){ width=1280 height=484 loading=lazy }</figure>
 
-In asynchronous communication, the caller drops a message into a queue and moves on immediately, like leaving a voicemail. Sending the receipt email and updating analytics do not need to finish before the customer sees, order confirmed. Asynchronous messages also survive a receiver that is slow or temporarily down: the queue holds the message until it can be processed.
+In asynchronous communication, the caller drops a message into a queue and moves on immediately, like leaving a voicemail. Sending the receipt email and updating analytics do not need to finish before the customer sees “Order confirmed”. Asynchronous messages also survive a receiver that is slow or temporarily down: the queue holds the message until it can be processed.
 
 The trade-off is that the caller does not know immediately whether the work succeeded, and the system becomes harder to reason about. Rule of thumb: synchronous when the answer decides what happens next, asynchronous for everything else. [Chapter 9](../ch09/index.md) is all about the asynchronous side.
 
@@ -94,17 +94,17 @@ Whenever one program calls another synchronously, the caller needs a policy for 
 
 <div class="slide"><table><thead><tr><th scope="col">Response</th><th scope="col">Retry?</th><th scope="col">How</th></tr></thead><tbody><tr><td>Timeout / connection error</td><td>maybe</td><td>Only if idempotent or has an idempotency key</td></tr><tr><td>503 Unavailable, 429 Too Many</td><td>yes</td><td>Wait: Retry-After, or exponential backoff</td></tr><tr><td>500 Internal Error</td><td>carefully</td><td>A few times, with backoff</td></tr><tr><td>400, 401, 403, 404, 409</td><td>no</td><td>Same request will fail again — fix it first</td></tr><tr><td>Every call</td><td></td><td>Always set a timeout (e.g. 2-10 s)</td></tr></tbody></table></div>
 
-Wait first, using the retry after header if present, otherwise exponential backoff: wait one second, then two, then four, adding a little randomness. A 500 might be a temporary glitch, so a few careful retries are reasonable. But 400, 401, 403, 404, and 409 mean the request itself is wrong, or not allowed. Sending it again will fail again.
+Wait first, using the `Retry-After` header if present, otherwise exponential backoff: wait one second, then two, then four, adding a little randomness. A 500 might be a temporary glitch, so a few careful retries are reasonable. But 400, 401, 403, 404, and 409 mean the request itself is wrong, or not allowed. Sending it again will fail again.
 
 And on every single call, set a timeout. A caller without a timeout can hang forever, holding a worker, and that is how one slow service drags down a whole system. [Chapter 13](../ch13/index.md) turns these rules into patterns like circuit breakers.
 
 ### Webhooks: APIs that call you back { #s28 data-t=1741 }
 
-Sometimes the other side needs to tell us something later, maybe hours later. Polling every minute, asking, is it done yet, would be wasteful. Instead, many external APIs use webhooks. We register a URL of ours with the provider. We start a slow operation, like a bank transfer, and the provider answers 202, accepted: it will take a while.
+Sometimes the other side needs to tell us something later, maybe hours later. Asking “is it done yet?” every minute would be wasteful. Instead, many external APIs use webhooks. We register a URL of ours with the provider. We start a slow operation, like a bank transfer, and the provider answers 202, “accepted”: it will take a while.
 
 <figure markdown="span">![A webhook. Our shop gives the payment provider an address to notify, and starts a bank transfer for order 7731. The provider answers: accepted, this takes hours. When the transfer is complete, the provider calls our address: order 7731 is paid, with a signature. We check the signature, mark the order as paid, and answer 200 OK.](../../assets/fig/05-28.webp){ width=1280 height=503 loading=lazy }</figure>
 
-When the transfer completes, the provider calls us: it sends a post request to our webhook address, with the result. Two important rules. First, verify the signature on the webhook, because anyone on the internet could send a fake, payment succeeded, message to that address.
+When the transfer completes, the provider calls us: it sends a `POST` request to our webhook address, with the result. Two important rules. First, verify the signature on the webhook, because anyone on the internet could send a fake “payment succeeded” message to that address.
 
 Second, process it idempotently, because providers retry webhooks if our reply is slow, so the same notification may arrive twice. Then reply 200, so they stop retrying.
 

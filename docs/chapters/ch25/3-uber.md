@@ -27,11 +27,11 @@ In 2020 it described a domain-oriented microservice architecture, grouping servi
 
 ### Uber: deep dive: why hexagons? { #s33 data-t=1429 }
 
-Deep dive: why hexagons? With a square grid, each cell has four neighbors sharing an edge, and four touching only at a corner, which are farther away. Distances to neighbors are uneven, which complicates questions like how many drivers are near here? In a hexagonal grid, every neighbor shares an edge, and all six neighbor centers are the same distance away.
+Deep dive: why hexagons? With a square grid, each cell has four neighbors sharing an edge, and four touching only at a corner, which are farther away. Distances to neighbors are uneven, which complicates questions like “How many drivers are near here?” In a hexagonal grid, every neighbor shares an edge, and all six neighbor centers are the same distance away.
 
 <div class="slide sides"><div><b>Square grid</b><ul><li>A cell has 4 edge neighbors and 4 corner neighbors</li><li>Corner neighbors are farther away</li><li>Distances to ‘neighbors’ are uneven</li></ul></div><div><b>Hexagonal grid (H3)</b><ul><li>Every neighbor shares an edge: 6 neighbors</li><li>All neighbor centers are the same distance</li><li>‘Nearby’ = this cell + its ring of neighbors</li></ul></div></div>
 
-So nearby can be defined simply: this cell, plus a ring of neighbors, plus another ring if needed. Uber’s H3 blog post explains this reasoning. A data structure choice that makes the most common question, what is near me, simple and fast.
+So “nearby” can be defined simply: this cell, plus a ring of neighbors, plus another ring if needed. Uber’s H3 blog post explains this reasoning. A data structure choice that makes the most common question, “What is near me?”, simple and fast.
 
 ### Uber: hypothesis: matching a ride { #s34 data-t=1473 }
 
@@ -45,11 +45,11 @@ Concurrency control from [Chapter 14](../ch14/index.md) ensures one driver isn�
 
 ### Uber: hypothesis: a trip is a state machine { #s35 data-t=1526 }
 
-Our hypothesis: a trip is a state machine, like the payment in [Chapter 13](../ch13/index.md). Requested, when the rider taps request, with an idempotency key against double taps. Matched, when a driver accepts, with concurrency control so two drivers can’t both accept, as with concert seats in [Chapter 14](../ch14/index.md).
+Our hypothesis: a trip is a state machine, like the payment in [Chapter 13](../ch13/index.md). `REQUESTED`, when the rider taps “Request”, with an idempotency key against double taps. `MATCHED`, when a driver accepts, with concurrency control so two drivers can’t both accept, as with concert seats in [Chapter 14](../ch14/index.md).
 
-<div class="slide"><table><thead><tr><th scope="col">State</th><th scope="col">Entered when</th><th scope="col">Must be safe against</th></tr></thead><tbody><tr><td>REQUESTED</td><td>Rider taps ‘request’ (idempotency key)</td><td>Double taps (Ch 13)</td></tr><tr><td>MATCHED</td><td>A driver accepts</td><td>Two drivers accepting (Ch 14)</td></tr><tr><td>IN_PROGRESS</td><td>Driver starts the trip</td><td>Phone offline → events queued</td></tr><tr><td>COMPLETED</td><td>Driver ends trip; fare computed</td><td>Duplicate completion events</td></tr><tr><td>PAID</td><td>Payment confirmed</td><td>Double charge (Ch 13 demo)</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">State</th><th scope="col">Entered when</th><th scope="col">Must be safe against</th></tr></thead><tbody><tr><td>REQUESTED</td><td>Rider taps ‘request’ (idempotency key)</td><td>Double taps (Ch 13)</td></tr><tr><td>MATCHED</td><td>A driver accepts</td><td>Two drivers accepting (Ch 14)</td></tr><tr><td>IN_PROGRESS</td><td>Driver starts the trip</td><td>Phone offline → events queued</td></tr><tr><td>COMPLETED</td><td>Driver ends trip; fare computed</td><td>Duplicate completion events</td></tr><tr><td>PAID</td><td>Payment confirmed</td><td>Double charge (Ch 13)</td></tr></tbody></table></div>
 
-In progress, when the trip starts, with events queued on the phone if it goes offline. Completed, with the fare computed, safe against duplicate events. And paid, using exactly the idempotent payment design from [Chapter 13](../ch13/index.md). The state machine makes every edge case explicit, which is essential when money and safety are involved.
+`IN_PROGRESS`, when the trip starts, with events queued on the phone if it goes offline. `COMPLETED`, with the fare computed, safe against duplicate events. And `PAID`, using exactly the idempotent payment design from [Chapter 13](../ch13/index.md). The state machine makes every edge case explicit, which is essential when money and safety are involved.
 
 ### Uber: dynamic pricing by area (concept documented; numbers hypothetical) { #s36 data-t=1573 }
 
@@ -63,7 +63,7 @@ The price multiplier rises in that cell, smoothed across neighboring cells so pr
 
 Let’s size the location updates, with hypothetical round numbers. Assume a million active drivers worldwide at peak. One update every four seconds is 250,000 updates per second, at about a hundred bytes each, about 25 megabytes per second. Large, but very manageable when partitioned.
 
-<div class="slide sums"><p class="soft">Assume 1 million active drivers worldwide at peak</p><p>One update every 4s → 250,000 updates/s</p><p>Each ~100 bytes → ~25 MB/s of location data</p><p class="key">Partition by city/cell: each city handles only its own drivers</p><p class="key">Keep latest position in memory; stream the history to the data platform (Ch 23)</p></div>
+<div class="slide sums"><p class="soft">Assume 1 million active drivers worldwide at peak</p><p>One update every 4 s → 250,000 updates/s</p><p>Each ~100 bytes → ~25 MB/s of location data</p><p class="key">Partition by city/cell: each city handles only its own drivers</p><p class="key">Keep latest position in memory; stream the history to the data platform (Ch 23)</p></div>
 
 Partition by city, or by cell, so each partition handles only its own area’s drivers; a driver in Lagos never needs to be compared with a rider in Lima. Keep only the latest position in memory for matching, and stream the full history to the data platform of [Chapter 23](../ch23/index.md), for analytics and model training.
 
@@ -73,7 +73,7 @@ Uber’s data needs were large enough that it built its own tools. Uber created 
 
 <div class="slide"><ol><li>Uber created Apache Hudi (open-sourced 2017) for its data lake</li><li>Goal: apply updates and deletes to huge lake tables incrementally</li><li>Instead of rewriting whole tables every night</li><li>One of the table formats behind today’s lakehouses (Ch 23)</li></ol></div>
 
-Hudi is one of the open table formats, alongside Iceberg and Delta Lake, behind the lakehouses of [Chapter 23](../ch23/index.md). A pattern we’ve seen twice now: YouTube with Vitess, and Uber with Hudi. Companies build what they need, and the community benefits.
+Hudi is one of the open table formats, alongside Iceberg and Delta Lake, behind the lakehouses of [Chapter 23](../ch23/index.md). A pattern we’ve seen twice now: Netflix with Iceberg, and Uber with Hudi. Companies build what they need, and the community benefits.
 
 ### Uber: hypothesis: when things go wrong { #s39 data-t=1715 }
 

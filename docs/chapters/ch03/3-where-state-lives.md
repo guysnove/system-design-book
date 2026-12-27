@@ -15,7 +15,7 @@ Now one of the most important ideas in system design: state. State is informatio
 
 <figure markdown="span">![A shopper’s first request, add lamp, goes to server A, which keeps the cart in its own memory. The next request, view cart, goes to server B, where the cart is empty. If server A restarts, the cart is gone.](../../assets/fig/03-15.webp){ width=1280 height=503 loading=lazy }</figure>
 
-The shopper’s next request, view my cart, happens to go to B. B has never seen this shopper. Your cart is empty. Worse, if server A restarts for an update, every cart in its memory disappears. Stateful servers make it hard to add servers, hard to remove them, and hard to survive crashes.
+The shopper’s next request, “view my cart”, happens to go to B. B has never seen this shopper, so it answers “Your cart is empty.” Worse, if server A restarts for an update, every cart in its memory disappears. Stateful servers make it hard to add servers, hard to remove them, and hard to survive crashes.
 
 There is a workaround, called sticky [sessions](../../glossary.md#session){.term}, where the load balancer always sends a user to the same server. It helps, but a crash still loses the data.
 

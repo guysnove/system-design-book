@@ -21,7 +21,7 @@ An agent running inside the cluster, such as Argo CD or Flux, watches the reposi
 
 ### Infrastructure changes go through a pipeline too { #s38 data-t=1855 }
 
-Infrastructure changes deserve the same pipeline. When an engineer opens a pull request changing Terraform code, the pipeline automatically runs terraform plan, and posts the result as a comment. The reviewer sees exactly what will be created, changed, or destroyed. After merge, the pipeline applies the change to staging, then production.
+Infrastructure changes deserve the same pipeline. When an engineer opens a pull request changing Terraform code, the pipeline automatically runs `terraform plan`, and posts the result as a comment. The reviewer sees exactly what will be created, changed, or destroyed. After merge, the pipeline applies the change to staging, then production.
 
 <div class="slide"><p class="intro">Terraform from Chapter 16, delivered like application code:</p><ol><li>Pull request → automatic ‘terraform plan’ posted as a comment</li><li>Reviewer reads exactly what will be created, changed, or destroyed</li><li>Merge → pipeline applies to staging, then production</li><li>Policy checks block dangerous changes (public buckets, open databases)</li></ol></div>
 
@@ -39,7 +39,7 @@ Pin library versions, and record a software bill of materials, an SBOM, listing 
 
 ### The DORA metrics { #s40 data-t=1954 }
 
-How do we know if a team delivers well? Years of research by the DORA group, published in the book Accelerate and the annual State of DevOps reports, identified four key metrics, and DORA has since added a fifth. Two measure speed. Deployment frequency: how often do we deploy to production? And lead time for changes: how long from a commit to running in production? The other three measure stability.
+How do we know if a team delivers well? Years of research by the DORA group, published in the book *Accelerate* and the annual State of DevOps reports, identified four key metrics, and DORA has since added a fifth. Two measure speed. Deployment frequency: how often do we deploy to production? And lead time for changes: how long from a commit to running in production? The other three measure stability.
 
 <div class="slide"><table><thead><tr><th scope="col">Metric</th><th scope="col">Question</th><th scope="col">Measures</th></tr></thead><tbody><tr><td>Deployment frequency</td><td>How often do we deploy to production?</td><td>Speed</td></tr><tr><td>Lead time for changes</td><td>Commit → running in production: how long?</td><td>Speed</td></tr><tr><td>Change failure rate</td><td>What % of deployments cause a problem?</td><td>Stability</td></tr><tr><td>Failed deployment recovery time</td><td>When a deployment breaks something, how fast is it fixed?</td><td>Stability</td></tr><tr><td>Deployment rework rate</td><td>What % of deployments are unplanned fixes?</td><td>Stability (newest)</td></tr></tbody></table></div>
 

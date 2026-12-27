@@ -44,7 +44,7 @@ with Pool(4) as p: partials = p.map(map_phase, chunks)            # map
 # total: 1,000,000
 ```
 
-The real output: on November first, Brazil had 100,530 messages, assembled from four partial counts, one per worker. India, 175,532. The total is exactly 1 million, nothing lost or double-counted. Spark would express this in one line, group by day and country, count, and run it across a cluster.
+The real output: on November 1, Brazil had 100,530 messages, assembled from four partial counts, one per worker. India, 175,532. The total is exactly 1 million, nothing lost or double-counted. Spark would express this in one line (group by day and country, then count), and run it across a cluster.
 
 ### Data skew: the straggler problem { #s23 data-t=1141 }
 
@@ -89,7 +89,7 @@ Then compute daily metrics, and run data quality checks that can block publishin
 
 ### A DAG as code (Airflow-style) { #s27 data-t=1342 }
 
-Here is such a DAG as code, in the style of Apache Airflow. It runs at two every morning. Catch up true means that if the scheduler was down for three days, it runs the missing days. Each task retries three times, ten minutes apart.
+Here is such a DAG as code, in the style of Apache Airflow. It runs at two every morning. `catchup=True` means that if the scheduler was down for three days, it runs the missing days. Each task retries three times, ten minutes apart.
 
 ```{ .python }
 with DAG("daily_messages", schedule="0 2 * * *", catchup=True,
@@ -103,7 +103,7 @@ with DAG("daily_messages", schedule="0 2 * * *", catchup=True,
     raw >> silver >> joined;  snap >> joined;  joined >> gold >> checks
 ```
 
-The tasks: wait for the bronze partition, load the CDC snapshot, clean, join users, run dbt for the gold models, and run their tests. The last line declares the arrows. Every task receives the logical date, ds, so the whole DAG can be run for any past day, which makes backfills a matter of choosing dates.
+The tasks: wait for the bronze partition, load the CDC snapshot, clean, join users, run dbt for the gold models, and run their tests. The last line declares the arrows. Every task receives the logical date, `ds`, so the whole DAG can be run for any past day, which makes backfills a matter of choosing dates.
 
 ### Quick check
 

@@ -25,7 +25,7 @@ One that hangs drags everything with it. The next patterns exist to stop this ca
 
 Two simple defenses come first. Timeouts, which we have stressed since [Chapter 3](../ch03/index.md): payments gives up on the provider after three seconds, and orders gives up on payments after four. Now a slow dependency frees workers quickly. A few requests fail, but the problem stays small. Bulkheads limit how much of a service’s capacity any one dependency can consume.
 
-<div class="slide sides"><div><b>Timeouts</b><small>Never wait forever</small><ul><li>Payments → provider: give up after 3s</li><li>Orders → payments: give up after 4s</li><li>Workers are freed quickly; errors stay small</li></ul></div><div><b>Bulkheads</b><small>Separate pools so one problem can’t sink the ship</small><ul><li>Payments calls get at most 20 workers</li><li>Order history uses its own pool</li><li>Like watertight compartments in a ship’s hull</li></ul></div></div>
+<div class="slide sides"><div><b>Timeouts</b><small>Never wait forever</small><ul><li>Payments → provider: give up after 3 s</li><li>Orders → payments: give up after 4 s</li><li>Workers are freed quickly; errors stay small</li></ul></div><div><b>Bulkheads</b><small>Separate pools so one problem can’t sink the ship</small><ul><li>Payments calls get at most 20 workers</li><li>Order history uses its own pool</li><li>Like watertight compartments in a ship’s hull</li></ul></div></div>
 
 Calls to payments may use at most 20 workers. Order history has its own separate pool. So even if payments hangs, order history keeps working. The name comes from ships, whose hulls are divided into watertight compartments, so one leak cannot sink the whole ship.
 
@@ -39,7 +39,7 @@ One user request becomes three times three times three: 27 calls to a provider t
 
 ### The circuit breaker { #s33 data-t=1725 }
 
-The most famous resilience pattern is the circuit breaker, popularized by Michael Nygard’s book Release It. It wraps calls to a dependency and, like an electrical circuit breaker, it has states. Normally it is closed, and calls flow through, while it counts failures. If failures pass a threshold, say three in a row or 50% in ten seconds, it trips open.
+The most famous resilience pattern is the circuit breaker, popularized by Michael Nygard’s book *Release It!* It wraps calls to a dependency and, like an electrical circuit breaker, it has states. Normally it is closed, and calls flow through, while it counts failures. If failures pass a threshold, say three in a row or 50% in ten seconds, it trips open.
 
 <figure markdown="span">![The three states of a circuit breaker. Closed: calls go through normally. After too many failures it becomes open: calls fail at once, and a fallback is used. After a cool-down it becomes half-open: one trial call is allowed. If the trial works, it closes again. If it fails, it opens again.](../../assets/fig/12-33.webp){ width=1063 height=725 loading=lazy }</figure>
 
@@ -133,7 +133,7 @@ Logs must change too. Every service writes structured logs, usually JSON lines, 
 {"ts":"18:04:06.330","level":"warn","trace_id":"7f3a","provider":"cardco","ms":1120,"msg":"slow provider response"}
 ```
 
-Now an engineer searches for trace seven f three a, and sees the gateway’s request, the order saga starting, and the payment service’s warning about a slow provider, in order, across three services. Without shared IDs and central collection, debugging 40 services means logging into 40 places, and guessing which lines belong together.
+Now an engineer searches for trace `7f3a`, and sees the gateway’s request, the order saga starting, and the payment service’s warning about a slow provider, in order, across three services. Without shared IDs and central collection, debugging 40 services means logging into 40 places, and guessing which lines belong together.
 
 ### Three golden numbers for every service { #s38 data-t=2038 }
 

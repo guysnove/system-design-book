@@ -11,7 +11,7 @@ lesson: 3
 
 ### RabbitMQ: smart routing to queues { #s18 data-t=950 }
 
-Two brokers dominate. RabbitMQ is a classic message broker. Producers send messages to an exchange, with a routing key such as order.placed. The exchange copies each message into the queues whose binding rules match the key: the email queue wants everything starting with order, the warehouse queue only wants order placed, and the audit queue wants everything.
+Two brokers dominate. RabbitMQ is a classic message broker. Producers send messages to an exchange, with a routing key such as `order.placed`. The exchange copies each message into the queues whose binding rules match the key: the email queue wants everything starting with `order`, the warehouse queue only wants `order.placed`, and the audit queue wants everything.
 
 <figure markdown="span">![RabbitMQ. A producer sends a message with the key order.placed to an exchange, which follows rules. The rule order.* sends a copy to the email queue, with its workers. The rule order.placed sends a copy to the warehouse queue. The rule #, which means everything, sends a copy to the audit queue.](../../assets/fig/09-18.webp){ width=1280 height=488 loading=lazy }</figure>
 
@@ -39,7 +39,7 @@ In Kafka, the consumers of one service form a consumer group, and Kafka assigns 
 
 Each consumer periodically commits its offset, so after a rebalance, the new owner of a partition continues from the last committed position. Anything processed after the last commit, but before the change, will be processed again, which is one more reason consumers must be idempotent.
 
-And a group can never usefully have more consumers than partitions, which is why we chose partition counts carefully in the demo.
+And a group can never usefully have more consumers than partitions, which is why we choose the number of partitions carefully in this chapter’s worked example.
 
 ### Kafka retention and log compaction { #s21 data-t=1142 }
 

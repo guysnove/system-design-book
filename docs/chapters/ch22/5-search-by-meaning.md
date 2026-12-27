@@ -11,7 +11,7 @@ lesson: 5
 
 ### Semantic search: matching meaning, not words { #s28 data-t=1318 }
 
-Keyword search has a limit: it matches words, not meaning. A learner types: how do I make my queries faster? The best lesson, about database indexes, uses different words. Semantic search uses an embedding model, a neural network that turns text into a list of numbers, called a vector, perhaps 768 numbers long, such that texts with similar meaning get similar vectors.
+Keyword search has a limit: it matches words, not meaning. A learner types “How do I make my queries faster?” The best lesson, about database indexes, uses different words. Semantic search uses an embedding model, a neural network that turns text into a list of numbers, called a vector, perhaps 768 numbers long, such that texts with similar meaning get similar vectors.
 
 <figure markdown="span">![Semantic search. The question how do I make my queries faster goes into an embedding model, which turns the text into 768 numbers. The vector index finds the texts with the nearest numbers. It finds the lesson about database indexes, although the two texts share only one word: queries.](../../assets/fig/22-28.webp){ width=1280 height=531 loading=lazy }</figure>
 
@@ -27,7 +27,7 @@ Quantization stores each number in one byte instead of four, cutting memory to a
 
 ### Keyword vs semantic: so use both { #s30 data-t=1428 }
 
-Which is better? Each wins in different places. Keyword search is excellent for exact names, product codes, and error messages, like ERR conn reset. It is explainable, cheap, and mature. But it misses paraphrases. Semantic search handles paraphrases, natural questions, and even other languages, but needs a model, more computing and memory, and can miss exact rare terms.
+Which is better? Each wins in different places. Keyword search is excellent for exact names, product codes, and error messages, like `ERR_CONN_RESET`. It is explainable, cheap, and mature. But it misses paraphrases. Semantic search handles paraphrases, natural questions, and even other languages, but needs a model, more computing and memory, and can miss exact rare terms.
 
 <div class="slide sides"><div><b>Keyword (BM25)</b><ul><li>Exact names, codes, error messages: ‘ERR_CONN_RESET’</li><li>Explainable, cheap, mature</li><li>Misses paraphrases and synonyms</li></ul></div><div><b>Semantic (vectors)</b><ul><li>Paraphrases, questions, other languages</li><li>Needs a model; more compute and memory</li><li>Can miss exact rare terms</li></ul></div></div>
 
@@ -35,17 +35,17 @@ So modern systems use hybrid search: run both, and merge the results, for exampl
 
 ### Reciprocal rank fusion, by hand { #s31 data-t=1477 }
 
-Let’s compute reciprocal rank fusion by hand. Each document’s fused score is the sum, over each result list, of one divided by 60 plus its rank in that list. 60 is a commonly used constant that softens the difference between top ranks. Database indexes: second in keyword, first in vector search: one over 62 plus one over 61, about 0.0325.
+Let’s compute reciprocal rank fusion by hand. Each document’s fused score is the sum, over each result list, of one divided by 60 plus its rank in that list. 60 is a commonly used constant that softens the difference between top ranks. “Database indexes” is second in keyword search and first in vector search: 1/62 + 1/61, about 0.0325.
 
 <div class="slide sums"><p class="soft">score(doc) = Σ 1 / (60 + rank in each list)</p><p>‘Database indexes’: keyword rank 2, vector rank 1 → 1/62 + 1/61 = 0.0325</p><p>‘Query plans’: keyword rank 1, vector rank 5 → 1/61 + 1/65 = 0.0318</p><p>‘Join our community’: keyword rank 3, not in vector top → 1/63 = 0.0159</p><p class="key">Agreement between methods wins; no score calibration needed</p></div>
 
-Query plans: first in keyword, fifth in vector: about 0.0318. Join our community: third in keyword, but absent from the vector results: about 0.0159. Documents that both methods agree on rise to the top, and the off-topic community page sinks. Nicely, RRF uses only ranks, so it doesn’t need the two methods’ very different scores to be comparable.
+“Query plans” is first in keyword search and fifth in vector search: about 0.0318. “Join our community” is third in keyword search, but absent from the vector results: about 0.0159. Documents that both methods agree on rise to the top, and the off-topic community page sinks. Nicely, RRF uses only ranks, so it doesn’t need the two methods’ very different scores to be comparable.
 
 ### Measuring search quality { #s32 data-t=1539 }
 
-How do we know if search is good? Offline, teams keep a set of real queries, with results labelled by people as relevant or not. Precision at ten asks: of the top ten results, how many are relevant? Recall asks: of all relevant documents, how many did we find? NDCG checks whether the best results are near the top, because position matters enormously: people rarely scroll.
+How do we know if search is good? Offline, teams keep a set of real queries, with results labeled by people as relevant or not. Precision at ten asks: of the top ten results, how many are relevant? Recall asks: of all relevant documents, how many did we find? NDCG checks whether the best results are near the top, because position matters enormously: people rarely scroll.
 
-<div class="slide"><table><thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">How measured</th></tr></thead><tbody><tr><td>Precision@10</td><td>Of the top 10 results, how many are relevant?</td><td>Human-labelled query set</td></tr><tr><td>Recall</td><td>Of all relevant docs, how many did we find?</td><td>Labelled set</td></tr><tr><td>NDCG</td><td>Are the BEST results near the top?</td><td>Graded labels</td></tr><tr><td>Click-through / success</td><td>Did the user click and stay (or complete the lesson)?</td><td>Logs, A/B tests</td></tr><tr><td>Zero-results rate</td><td>% of searches with nothing found</td><td>Logs — a goldmine of missing synonyms</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">How measured</th></tr></thead><tbody><tr><td>Precision@10</td><td>Of the top 10 results, how many are relevant?</td><td>Human-labeled query set</td></tr><tr><td>Recall</td><td>Of all relevant docs, how many did we find?</td><td>Labeled set</td></tr><tr><td>NDCG</td><td>Are the BEST results near the top?</td><td>Graded labels</td></tr><tr><td>Click-through / success</td><td>Did the user click and stay (or complete the lesson)?</td><td>Logs, A/B tests</td></tr><tr><td>Zero-results rate</td><td>% of searches with nothing found</td><td>Logs — a goldmine of missing synonyms</td></tr></tbody></table></div>
 
 Online, we watch behavior: did the user click a result, and stay, or even complete the lesson? These are compared in A/B tests. And the zero results rate, the share of searches that found nothing, is a goldmine: it reveals missing synonyms, typos, and content people want that doesn’t exist yet.
 

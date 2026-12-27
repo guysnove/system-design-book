@@ -29,7 +29,7 @@ Whoever wins the lock reloads the data. For very hot keys, refresh them in the b
 
 ### Caching “not found” (negative caching) { #s29 data-t=1625 }
 
-Another subtle problem: requests for things that do not exist. A bot requests product 99999999. The cache misses, the database says not found, and since there is nothing to cache, the next request misses again. 10,000 such requests per second all go straight to the database. This is sometimes called cache penetration.
+Another subtle problem: requests for things that do not exist. A bot requests product 99999999. The cache misses, the database says “not found”, and since there is nothing to cache, the next request misses again. 10,000 such requests per second all go straight to the database. This is sometimes called cache penetration.
 
 ```{ .text title="The problem" }
 GET /v1/products/99999999   ← doesn't exist
@@ -64,7 +64,7 @@ Sharding has its own trap: the hot key. Every key lives on exactly one node. Dur
 
 <figure markdown="span">![Three cache nodes. Everyone asks for product 42, which is on node 2, so node 2 gets 50,000 requests per second and fails, while nodes 1 and 3 are quiet. The fix: keep a local copy in each app server, or copy that key to several nodes.](../../assets/fig/07-31.webp){ width=1280 height=460 loading=lazy }</figure>
 
-The fixes: keep a tiny in-process copy of the hottest keys inside each application server, for just a few seconds, or store several copies of the key under different names, like product 42, copy one, copy two, and pick one at random. Detecting hot keys early is another reason to monitor per-node load, not just the cluster average.
+The fixes: keep a tiny in-process copy of the hottest keys inside each application server, for just a few seconds, or store several copies of the key under different names, like `product:42:copy1` and `product:42:copy2`, and pick one at random. Detecting hot keys early is another reason to monitor per-node load, not just the cluster average.
 
 ### When not to cache { #s32 data-t=1803 }
 

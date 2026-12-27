@@ -11,7 +11,7 @@ lesson: 2
 
 ### Three terms, carefully { #s17 data-t=816 }
 
-Now three terms that are often confused. Continuous integration, as we saw: merge small changes often, and build and test each one automatically. Continuous delivery goes further: every change that passes the pipeline is ready to release at any moment, already packaged and tested in a production-like environment. A human decides when, and presses deploy.
+Now three terms that are often confused. Continuous integration, as we saw: merge small changes often, and build and test each one automatically. Continuous delivery goes further: every change that passes the pipeline is ready to release at any moment, already packaged and tested in a production-like environment. A human decides when, and presses “deploy”.
 
 <div class="slide"><table><thead><tr><th scope="col">Practice</th><th scope="col">Meaning</th><th scope="col">Last step to production</th></tr></thead><tbody><tr><td>Continuous integration</td><td>Merge small changes often; build and test each automatically</td><td></td></tr><tr><td>Continuous delivery</td><td>Every passing change is READY to release at any moment</td><td>A human presses ‘deploy’</td></tr><tr><td>Continuous deployment</td><td>Every passing change IS released automatically</td><td>No human step</td></tr></tbody></table></div>
 
@@ -19,7 +19,7 @@ Continuous deployment goes all the way: every passing change is released to prod
 
 ### A deployment pipeline { #s18 data-t=867 }
 
-Here is a deployment pipeline. A commit triggers the build and the fast unit tests. In about two minutes, the developer knows if something basic is broken. Fast checks run first, so most problems are found quickly. The build produces an artifact, for example the container image chat API 1.42, stored in a registry. This artifact is built once, and never rebuilt.
+Here is a deployment pipeline. A commit triggers the build and the fast unit tests. In about two minutes, the developer knows if something basic is broken. Fast checks run first, so most problems are found quickly. The build produces an artifact, for example the container image `chat-api:1.42`, stored in a registry. This artifact is built once, and never rebuilt.
 
 <figure markdown="span">![A delivery pipeline. A commit is built and unit-tested in 2 minutes, and becomes one image, version 1.42, which is built only once. The same image goes to staging for bigger tests, and then to production, first for a few users and then for all.](../../assets/fig/17-18.webp){ width=1280 height=521 loading=lazy }</figure>
 
@@ -27,7 +27,7 @@ The same artifact is deployed to staging, where slower integration and end-to-en
 
 ### Naming what you ship { #s19 data-t=921 }
 
-How do we name artifacts? For services deployed many times a day, a tag based on the commit ID is ideal: it says exactly which code is inside, and can never be confused with another build. For libraries and public APIs, semantic versioning is common: major, minor, patch, like 2.4.1. A patch increase means a bug fix.
+How do we name artifacts? For services deployed many times a day, a tag based on the commit ID is ideal: it says exactly which code is inside, and can never be confused with another build. For libraries and public APIs, semantic versioning is common: major, minor, and patch, like 2.4.1. A patch increase means a bug fix.
 
 <div class="slide sides"><div><b>Commit-based tag</b><ul><li>chat-api:9f3c2a1 — exactly which code is inside</li><li>Perfect for services deployed many times a day</li></ul></div><div><b>Semantic version</b><ul><li>MAJOR.MINOR.PATCH, e.g. 2.4.1</li><li>MAJOR = breaking change · MINOR = new feature · PATCH = fix</li></ul></div></div>
 
@@ -51,7 +51,7 @@ And production serves real users. An important truth: staging is never exactly l
 
 ### A pipeline as code (GitHub Actions) { #s22 data-t=1056 }
 
-Pipelines are also written as code, kept in the repository. This is GitHub Actions. On every push to main, the build job checks out the code, installs libraries, runs the unit tests, builds the container image, tagged with the commit’s unique ID, and pushes it to the registry. The deploy staging job runs only after build succeeds.
+Pipelines are also written as code, kept in the repository. This is GitHub Actions. On every push to `main`, the `build` job checks out the code, installs libraries, runs the unit tests, builds the container image, tagged with the commit’s unique ID, and pushes it to the registry. The `deploy-staging` job runs only after `build` succeeds.
 
 ```{ .yaml }
 on: { push: { branches: [main] } }
@@ -72,7 +72,7 @@ jobs:
     steps: [ { run: ./canary.sh ${{ github.sha }} } ]
 ```
 
-It deploys that exact image to staging, and runs end-to-end tests. The deploy prod job runs after staging, and starts a canary release. The environment production line can require a person to approve, which gives continuous delivery. Remove the approval, and it becomes continuous deployment. The whole path to production is now visible, reviewable, and repeatable.
+It deploys that exact image to staging, and runs end-to-end tests. The `deploy-prod` job runs after staging, and starts a canary release. The `environment: production` line can require a person to approve, which gives continuous delivery. Remove the approval, and it becomes continuous deployment. The whole path to production is now visible, reviewable, and repeatable.
 
 ### Quick check
 

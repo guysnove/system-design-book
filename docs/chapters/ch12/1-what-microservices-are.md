@@ -25,7 +25,7 @@ A microservices architecture builds the application as a set of small services. 
 
 <figure markdown="span">![An API gateway sends requests to separate services: catalog, cart and orders. Orders calls payments. Each service has its own database, belongs to one team and is deployed alone. Orders and payments also publish events to a broker.](../../assets/fig/12-04.webp){ width=1280 height=521 loading=lazy }</figure>
 
-Each service owns its data, in its own database, and other services can only access that data through its API or its events. And services communicate over the network, synchronously through APIs, and asynchronously through events, using everything from Chapters 5 and 9. The word micro is misleading: the point is not small code size. The point is independence: of deployment, of data, and of teams.
+Each service owns its data, in its own database, and other services can only access that data through its API or its events. And services communicate over the network, synchronously through APIs, and asynchronously through events, using everything from Chapters 5 and 9. The word “micro” is misleading: the point is not small code size. The point is independence: of deployment, of data, and of teams.
 
 ### Where microservices came from { #s5 data-t=238 }
 
@@ -33,7 +33,7 @@ Microservices did not appear from nowhere. In the 2000s, many companies practice
 
 <div class="slide"><p class="intro">A short history:</p><ol><li>2000s: ‘service-oriented architecture’ (SOA) — services, but often heavy, shared middleware</li><li>Large web companies split their monoliths to let many teams move fast</li><li>2010s: cloud, containers, and automation made running many services practical</li><li>2014: the term ‘microservices’ popularized (Lewis &amp; Fowler)</li></ol></div>
 
-In the 2010s, cloud computing, containers, and deployment automation made running hundreds of small services practical. In 2014, James Lewis and Martin Fowler published an influential article describing the style, and the name microservices spread. Notice the order: the organizational need came first, and the tooling made it affordable. Without that tooling, microservices are far more painful.
+In the 2010s, cloud computing, containers, and deployment automation made running hundreds of small services practical. In 2014, James Lewis and Martin Fowler published an influential article describing the style, and the name “microservices” spread. Notice the order: the organizational need came first, and the tooling made it affordable. Without that tooling, microservices are far more painful.
 
 ### Monolith vs microservices { #s6 data-t=303 }
 

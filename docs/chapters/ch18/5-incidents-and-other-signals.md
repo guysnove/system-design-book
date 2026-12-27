@@ -33,11 +33,11 @@ In larger incidents, people take roles, borrowed from emergency services. The in
 
 <div class="slide sides"><div><b>Incident commander</b><ul><li>Coordinates, decides, keeps the timeline</li><li>Does NOT debug — keeps the big picture</li></ul></div><div><b>Operations / fixers</b><ul><li>Investigate and apply mitigations</li><li>Say what they’re doing before doing it</li></ul></div><div><b>Communications</b><ul><li>Status page + support team every 30 min</li><li>‘We’re investigating slow message sending’</li></ul></div></div>
 
-And a communications lead updates the status page and the support team regularly, perhaps every 30 minutes, in plain language: we are investigating slow message sending. Users forgive outages more easily than silence.
+And a communications lead updates the status page and the support team regularly, perhaps every 30 minutes, in plain language: “We are investigating slow message sending.” Users forgive outages more easily than silence.
 
 ### A good status page update { #s38 data-t=1889 }
 
-Here is a good status page update. At ten past nine: investigating. Some users may see slow message sending, especially in large group chats. Messages are not lost. That last sentence matters: it answers users’ biggest fear. At 20 past nine: identified, the fix is applied, and we are monitoring.
+Here is a good status page update. The first entry, at 21:10, says that the team is investigating, that some users may see slow message sending, especially in large group chats, and that messages are not lost. That last sentence matters: it answers users’ biggest fear. The second, at 21:20, says that the cause is found, the fix is applied, and the team is monitoring.
 
 ```{ .text }
 21:10  Investigating — Some users may see slow message sending,
@@ -49,7 +49,7 @@ Here is a good status page update. At ten past nine: investigating. Some users m
        were lost. We've added safeguards to prevent this happening again.
 ```
 
-And at five past ten: resolved, with the exact time range, who was affected, reassurance that no messages were lost, and a promise of safeguards. Plain language, no blame, no jargon.
+And the last, at 22:05, says that the problem is resolved, with the exact time range, who was affected, reassurance that no messages were lost, and a promise of safeguards. Plain language, no blame, no jargon.
 
 ## Beyond the three pillars
 

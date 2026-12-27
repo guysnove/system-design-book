@@ -29,9 +29,9 @@ And no single layer is trusted alone. If the door guard is fooled, the vault sti
 
 How do we find threats systematically, before attackers do? With threat modeling. A popular checklist, created at Microsoft, is STRIDE: six kinds of threat. Spoofing means pretending to be someone else, like logging in with a stolen password. Defense: strong authentication with multiple factors. Tampering means changing data or code, like modifying a message as it travels. Defense: TLS and signatures.
 
-<div class="slide wide"><table><thead><tr><th scope="col">Threat</th><th scope="col">Meaning</th><th scope="col">Messaging app example</th><th scope="col">Defense</th></tr></thead><tbody><tr><td>Spoofing</td><td>Pretending to be someone else</td><td>Logging in with a stolen password</td><td>MFA, strong auth</td></tr><tr><td>Tampering</td><td>Changing data or code</td><td>Editing a message in transit</td><td>TLS, signatures</td></tr><tr><td>Repudiation</td><td>Denying an action</td><td>‘I never deleted that group’</td><td>Audit logs</td></tr><tr><td>Information disclosure</td><td>Leaking data</td><td>Reading others’ chats (our hook)</td><td>Authorization, encryption</td></tr><tr><td>Denial of service</td><td>Making it unavailable</td><td>Flooding the login endpoint</td><td>Rate limits, DDoS protection</td></tr><tr><td>Elevation of privilege</td><td>Gaining more rights</td><td>A user becoming an admin</td><td>Least privilege, checks</td></tr></tbody></table></div>
+<div class="slide wide"><table><thead><tr><th scope="col">Threat</th><th scope="col">Meaning</th><th scope="col">Messaging app example</th><th scope="col">Defense</th></tr></thead><tbody><tr><td>Spoofing</td><td>Pretending to be someone else</td><td>Logging in with a stolen password</td><td>MFA, strong auth</td></tr><tr><td>Tampering</td><td>Changing data or code</td><td>Editing a message in transit</td><td>TLS, signatures</td></tr><tr><td>Repudiation</td><td>Denying an action</td><td>‘I never deleted that group’</td><td>Audit logs</td></tr><tr><td>Information disclosure</td><td>Leaking data</td><td>Reading others’ chats (our opening story)</td><td>Authorization, encryption</td></tr><tr><td>Denial of service</td><td>Making it unavailable</td><td>Flooding the login endpoint</td><td>Rate limits, DDoS protection</td></tr><tr><td>Elevation of privilege</td><td>Gaining more rights</td><td>A user becoming an admin</td><td>Least privilege, checks</td></tr></tbody></table></div>
 
-Repudiation means denying you did something: I never deleted that group. Defense: tamper-resistant audit logs. Information disclosure means leaking data, exactly our opening story. Defense: authorization and encryption. Denial of service means making the system unavailable, for example flooding the login page. Defense: rate limits and DDoS protection.
+Repudiation means denying you did something: “I never deleted that group.” Defense: tamper-resistant audit logs. Information disclosure means leaking data, exactly our opening story. Defense: authorization and encryption. Denial of service means making the system unavailable, for example flooding the login page. Defense: rate limits and DDoS protection.
 
 And elevation of privilege means gaining rights you shouldn’t have, like a normal user becoming an administrator. Defense: least privilege and careful checks. To threat-model, draw your system’s diagram, and walk through STRIDE for each component and each arrow.
 
@@ -45,7 +45,7 @@ Insiders already have legitimate access, and may misuse it, from a grudge, for m
 
 ### The human factor: phishing and social engineering { #s8 data-t=423 }
 
-Many breaches start with a person, not a software bug. Phishing sends a convincing email linking to a fake login page, which collects the password, and even the one-time code. Pretexting is a phone call or message: hi, I’m from IT, please read me the code we just sent you. Design can help a lot.
+Many breaches start with a person, not a software bug. Phishing sends a convincing email linking to a fake login page, which collects the password, and even the one-time code. Pretexting is a phone call or message: “Hi, I’m from IT. Please read me the code we just sent you.” Design can help a lot.
 
 <div class="slide"><p class="intro">Many breaches start with a person, not a bug:</p><ol><li>Phishing: a fake login page steals passwords and MFA codes</li><li>Pretexting: ‘Hi, I’m from IT, please read me the code we just sent’</li><li>Defenses: phishing-resistant MFA (passkeys, security keys)</li><li>Design: never ask users for codes by phone; confirm risky actions in-app</li></ol></div>
 
@@ -57,7 +57,7 @@ A key idea in threat modeling is the trust boundary: a line where data passes fr
 
 <figure markdown="span">![Trust boundaries. The phone app is not trusted, because the user controls it, and anything can arrive from it. The API gateway is the first boundary. The chat service checks everything again, and only then uses the database.](../../assets/fig/19-09.webp){ width=1280 height=329 loading=lazy }</figure>
 
-So the rule is: never trust data that crossed a boundary. Hiding a button in the app does not protect anything. Every request must be validated and authorized on the server. In our hook, the app only ever asked for the user’s own chats, but the server trusted the number in the request. That trust was the bug.
+So the rule is: never trust data that crossed a boundary. Hiding a button in the app does not protect anything. Every request must be validated and authorized on the server. In our opening story, the app only ever asked for the user’s own chats, but the server trusted the number in the request. That trust was the bug.
 
 ### Shrinking the attack surface { #s10 data-t=517 }
 

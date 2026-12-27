@@ -15,11 +15,11 @@ lesson: 6
 
 Relational databases are excellent general-purpose tools. But in the 2000s, companies like Google, Amazon, and Facebook hit their limits. Their data and traffic had outgrown what one relational server could handle, and spreading a relational database across many machines, with joins and transactions, is very hard. Some of their data did not fit neatly into fixed tables either.
 
-<div class="slide"><p class="intro">In the 2000s, some companies hit limits of a single relational server:</p><ol><li>Scale: data and traffic too big for one machine</li><li>Shape: data that doesn’t fit neatly into fixed tables</li><li>Speed for one access pattern: e.g. ‘get everything for key ×’</li><li>Availability across many machines and data centers</li></ol></div>
+<div class="slide"><p class="intro">In the 2000s, some companies hit limits of a single relational server:</p><ol><li>Scale: data and traffic too big for one machine</li><li>Shape: data that doesn’t fit neatly into fixed tables</li><li>Speed for one access pattern: e.g. ‘get everything for key X’</li><li>Availability across many machines and data centers</li></ol></div>
 
 Often, they needed extreme speed for one particular access pattern, such as fetching everything about one user by key, and they needed to stay available across many machines and data centers. Designs such as Google’s Bigtable and Amazon’s Dynamo, described in influential research papers, inspired a family of databases now called NoSQL.
 
-The name originally suggested no SQL, and today is usually read as not only SQL. These databases trade some relational features for scale, flexibility, or speed.
+The name originally suggested “no SQL”, and today is usually read as “not only SQL”. These databases trade some relational features for scale, flexibility, or speed.
 
 ### The four NoSQL families { #s37 data-t=2081 }
 
@@ -27,11 +27,11 @@ NoSQL databases come in four main families. Key-value stores are the simplest: g
 
 <div class="slide wide"><table><thead><tr><th scope="col">Family</th><th scope="col">Data model</th><th scope="col">Examples</th><th scope="col">Great for</th></tr></thead><tbody><tr><td>Key-value</td><td>key → value (opaque blob)</td><td>Redis, DynamoDB</td><td>Sessions, caches, carts</td></tr><tr><td>Document</td><td>key → JSON-like document</td><td>MongoDB</td><td>Profiles, catalogs, varied shapes</td></tr><tr><td>Wide-column</td><td>partition → sorted rows</td><td>Cassandra, ScyllaDB</td><td>Huge write volumes, time series, feeds</td></tr><tr><td>Graph</td><td>nodes + relationships</td><td>Neo4j</td><td>Social graphs, recommendations, fraud</td></tr></tbody></table></div>
 
-Wide-column stores, like Cassandra, spread enormous amounts of data across many machines, organized by a partition key, with rows sorted inside each partition. They excel at heavy write volumes. And graph databases, like Neo4j, store nodes and the relationships between them, making questions like, friends of my friends who like jazz, natural and fast. Each family is a specialist. Each is excellent at its own access pattern, and awkward at others.
+Wide-column stores, like Cassandra, spread enormous amounts of data across many machines, organized by a partition key, with rows sorted inside each partition. They excel at heavy write volumes. And graph databases, like Neo4j, store nodes and the relationships between them, making questions like “friends of my friends who like jazz” natural and fast. Each family is a specialist. Each is excellent at its own access pattern, and awkward at others.
 
 ### Key-value design: a shopping cart { #s38 data-t=2150 }
 
-Let’s make key-value concrete with a shopping cart. The key is a string that encodes what the value is: cart:user:981. The value is the whole cart. The store does not care what is inside. The operations are tiny: get the cart, set the cart, and set an expiry so abandoned carts disappear automatically after 30 days.
+Let’s make key-value concrete with a shopping cart. The key is a string that encodes what the value is: `cart:user:981`. The value is the whole cart. The store does not care what is inside. The operations are tiny: get the cart, set the cart, and set an expiry so abandoned carts disappear automatically after 30 days.
 
 ```{ .text title="Key" }
 cart:user:981
@@ -47,11 +47,11 @@ SET cart:user:981 {…}      → replace it
 EXPIRE cart:user:981 30d   → forget abandoned carts automatically
 ```
 
-Each takes about a millisecond, and the store can handle huge numbers of them. What you cannot do is ask, which carts contain product 42? The store only knows keys. That is the trade-off of key-value: blazing speed for known keys, almost no flexibility for other questions.
+Each takes about a millisecond, and the store can handle huge numbers of them. What you cannot do is ask “Which carts contain product 42?” The store only knows keys. That is the trade-off of key-value: blazing speed for known keys, almost no flexibility for other questions.
 
 ### Graph databases: questions about connections { #s39 data-t=2199 }
 
-Graph databases are built for questions about connections. Suppose we ask: friends of my friends who like jazz. In SQL, that is a join of follows with follows, then with likes. Each extra hop adds another join, and paths of five or six hops become slow and hard to write.
+Graph databases are built for questions about connections. Suppose we ask for friends of my friends who like jazz. In SQL, that is a join of follows with follows, then with likes. Each extra hop adds another join, and paths of five or six hops become slow and hard to write.
 
 <div class="slide sides"><div><b>In SQL</b><small>Friends of friends who like jazz</small><ul><li>Join follows to follows to likes…</li><li>Each extra ‘hop’ adds another self-join</li><li>Deep paths get slow and hard to write</li></ul></div><div><b>In a graph query (Cypher)</b><small>Same question</small><ul><li>MATCH (me)-[:FOLLOWS]-&gt;()-[:FOLLOWS]-&gt;(f)</li><li>-[:LIKES]→(:Genre {name:'jazz'})</li><li>Hops are followed directly, like pointers</li></ul></div></div>
 
@@ -59,7 +59,7 @@ In a graph database like Neo4j, the same question is written as a pattern, in a 
 
 ### MongoDB in a little more detail { #s40 data-t=2256 }
 
-Let’s look a little closer at the two NoSQL databases named in our curriculum. MongoDB stores documents in collections, roughly like rows in tables. Internally, documents are stored in a binary form of JSON called BSON. Flexible schema does not mean no schema.
+Let’s look a little closer at the two NoSQL databases that you will meet most in this book. MongoDB stores documents in collections, roughly like rows in tables. Internally, documents are stored in a binary form of JSON called BSON. Flexible schema does not mean no schema.
 
 <div class="slide"><p class="intro">Key ideas when you use MongoDB:</p><ol><li>Collections of JSON-like documents (stored as BSON)</li><li>Schema-flexible — but you still need a schema, enforced by your code or validation rules</li><li>Secondary indexes, just like relational databases</li><li>Replica sets for availability; sharding for scale</li></ol></div>
 
@@ -69,7 +69,7 @@ For [availability](../../glossary.md#availability){.term}, it runs as a replica 
 
 ### The document model (MongoDB) { #s41 data-t=2320 }
 
-Here is the document model. In MongoDB, a post can be one document that contains everything shown on its page: the author’s name, the body, a list of tags, and even the comments, nested inside. Reading the whole post page is one fast lookup. No joins. Queries can reach inside documents, here finding posts tagged databases.
+Here is the document model. In MongoDB, a post can be one document that contains everything shown on its page: the author’s name, the body, a list of tags, and even the comments, nested inside. Reading the whole post page is one fast lookup. No joins. Queries can reach inside documents, here finding posts tagged “databases”.
 
 ```{ .json title="One document in the ‘posts’ collection" }
 {
@@ -91,7 +91,7 @@ Document databases shine when data is naturally self-contained, like a product w
 
 ### Wide-column (Cassandra): design for the query { #s42 data-t=2378 }
 
-Cassandra looks like SQL on the surface, but you design differently. Instead of normalizing first and querying later, you start from the question, and build a table for it. Here the question is: a user’s newest posts. The partition key is user ID: all of one user’s posts live together, on the same set of machines.
+Cassandra looks like SQL on the surface, but you design differently. Instead of normalizing first and querying later, you start from the question, and build a table for it. Here the question is: a user’s newest posts. The partition key is `user_id`: all of one user’s posts live together, on the same set of machines.
 
 ```{ .sql title="Table designed for one question: ‘a user’s newest posts’" }
 CREATE TABLE posts_by_user (
@@ -107,7 +107,7 @@ CREATE TABLE posts_by_user (
 SELECT body FROM posts_by_user WHERE user_id = 1 LIMIT 20;
 ```
 
-Inside the partition, rows are sorted by created at, newest first. So the query, user one’s newest 20 posts, reads one partition, already in order. It is fast no matter how many billions of posts exist, and Cassandra can spread partitions across hundreds of machines.
+Inside the partition, rows are sorted by `created_at`, newest first. So the query “user 1’s newest 20 posts” reads one partition, already in order. It is fast no matter how many billions of posts exist, and Cassandra can spread partitions across hundreds of machines.
 
 The cost: there are no joins, and if you also need posts by tag, you build and maintain a second table holding the same posts organized by tag. Data is duplicated on purpose, one table per query. That is the opposite of normalization, and it is the price of massive scale.
 

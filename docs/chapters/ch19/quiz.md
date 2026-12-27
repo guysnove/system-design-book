@@ -25,7 +25,7 @@ lesson: quiz
 
 Try to answer in your own words before you open each answer.
 
-??? question "A logged-in user changes /orders/501 to 502, and sees someone else’s order. What is the bug, and the fix?"
+??? question "A logged-in user changes `/orders/501` to `/orders/502`, and sees someone else’s order. What is the bug, and the fix?"
 
     Broken access control, an insecure direct object reference: the user is authenticated, but not authorized. Check ownership on every request, return not found, and test it automatically.
 

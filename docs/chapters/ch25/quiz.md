@@ -35,7 +35,7 @@ Try to answer in your own words before you open each answer.
 
 ??? question "Why does Uber’s H3 use hexagons instead of squares?"
 
-    Because every neighbor of a hexagon shares an edge, at the same distance, so nearby can be defined simply as a cell plus rings of neighbors, giving simple, uniform proximity.
+    Because every neighbor of a hexagon shares an edge, at the same distance, so “nearby” can be defined simply as a cell plus rings of neighbors, giving simple, uniform proximity.
 
 ## Check yourself
 
@@ -43,4 +43,4 @@ Try to answer in your own words before you open each answer.
 
 ## Practice
 
-Write your own case study of a product you use, such as Spotify, Airbnb, or Duolingo. Find three documented facts from the company’s own blog or talks, noting their dates. Sketch one core flow, labelled as a hypothesis. Identify the one hard problem that shaped the design. And list one idea worth copying, and one not to copy, at a small company.
+Write your own case study of a product you use, such as Spotify, Airbnb, or Duolingo. Find three documented facts from the company’s own blog or talks, noting their dates. Sketch one core flow, labeled as a hypothesis. Identify the one hard problem that shaped the design. And list one idea worth copying, and one not to copy, at a small company.

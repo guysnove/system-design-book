@@ -13,7 +13,7 @@ A system with 20 services, three databases, and a million users is far too large
 
 ### “The app is slow”: but where? { #s1 data-t=26 }
 
-At nine in the evening, complaints arrive: sending a message takes forever. The on-call engineer looks at the system. A request passes through a gateway, the chat service, the members service, a database, and the push service. Every server is up. No errors in the obvious places. So where is the time going? Is it the network, the database, a slow deployment, one unlucky server, or one unlucky group of users? Without the right information, the engineer can only guess, restart things, and hope.
+At nine in the evening, complaints arrive: “Sending a message takes forever.” The on-call engineer looks at the system. A request passes through a gateway, the chat service, the members service, a database, and the push service. Every server is up. No errors in the obvious places. So where is the time going? Is it the network, the database, a slow deployment, one unlucky server, or one unlucky group of users? Without the right information, the engineer can only guess, restart things, and hope.
 
 <figure markdown="span">![Users say that messages take forever. Their requests go to the gateway, then to chat, which calls push and members, and members calls Postgres. Which part is slow? There is a question mark.](../../assets/fig/18-01.webp){ width=1280 height=525 loading=lazy }</figure>
 
@@ -27,7 +27,7 @@ By the end of this chapter, you will be able to find the cause of this problem i
 - Design dashboards and alerts that matter, including alerts based on [error budget](../../glossary.md#error-budget){.term} [burn rate](../../glossary.md#burn-rate){.term}.
 - Investigate an incident from the first symptom to the root cause.
 
-Our demonstration solves the slow messages mystery, step by step.
+The worked example solves the slow messages mystery, step by step.
 
 ### Words you will meet in this chapter { #s3 data-t=123 }
 

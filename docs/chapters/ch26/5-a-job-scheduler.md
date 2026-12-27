@@ -11,15 +11,15 @@ lesson: 5
 
 ### Job scheduler: requirements { #s56 data-t=2542 }
 
-Design five: a distributed job scheduler, which runs work at a future time, or on a repeating schedule, reliably. Requirements. The scheduler handles one-off jobs, like remind Ada at nine tomorrow, and recurring jobs, like every night at two. Scale: a hundred million scheduled reminders, with peaks of 50,000 due in the same second, because people love round times, like nine o’clock.
+Design five: a distributed job scheduler, which runs work at a future time, or on a repeating schedule, reliably. Requirements. The scheduler handles one-off jobs, like “remind Ada at 09:00 tomorrow”, and recurring jobs, like “every night at 02:00”. Scale: a hundred million scheduled reminders, with peaks of 50,000 due in the same second, because people love round times, like nine o’clock.
 
-<div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Detail</th></tr></thead><tbody><tr><td>One-off and recurring jobs</td><td>‘Remind Ada at 09:00 tomorrow’ · ‘every night at 02:00’</td></tr><tr><td>Scale</td><td>100 M scheduled reminders; peaks of 50,000 due per second (on the hour)</td></tr><tr><td>Timeliness</td><td>Run within ~1s of due time</td></tr><tr><td>Reliability</td><td>Never lose a job; run each effectively once, even if workers crash</td></tr><tr><td>Visibility</td><td>Status, retries, history; cancel and edit</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Detail</th></tr></thead><tbody><tr><td>One-off and recurring jobs</td><td>‘Remind Ada at 09:00 tomorrow’ · ‘every night at 02:00’</td></tr><tr><td>Scale</td><td>100 M scheduled reminders; peaks of 50,000 due per second (on the hour)</td></tr><tr><td>Timeliness</td><td>Run within ~1 s of due time</td></tr><tr><td>Reliability</td><td>Never lose a job; run each effectively once, even if workers crash</td></tr><tr><td>Visibility</td><td>Status, retries, history; cancel and edit</td></tr></tbody></table></div>
 
 Jobs should run within about a second of their due time. A job must never be lost, and should run effectively once, even when workers crash. And operators need visibility: status, retries, history, and the ability to cancel or edit jobs.
 
 ### Job scheduler: architecture { #s57 data-t=2586 }
 
-The architecture. The scheduler API stores jobs in a jobs table, with the due time, status, and payload, partitioned by due time, so finding what’s due now never scans a hundred million rows. Dispatchers repeatedly ask: which jobs are due now? They claim each job with a lease, an atomic conditional update, so two dispatchers never claim the same job, and put it on a ready queue.
+The architecture. The scheduler API stores jobs in a jobs table, with the due time, status, and payload, partitioned by due time, so finding what’s due now never scans a hundred million rows. Dispatchers repeatedly ask: “Which jobs are due now?” They claim each job with a lease, an atomic conditional update, so two dispatchers never claim the same job, and put it on a ready queue.
 
 <figure markdown="span">![The job scheduler. The scheduler API saves jobs in a table, divided by due time. Dispatchers look for jobs that are due now, claim them with a lease, and put them in a ready queue. Executors take them, run them, and mark them as done. Only one dispatcher is responsible for each part, so no job is sent twice.](../../assets/fig/26-57.webp){ width=1280 height=599 loading=lazy }</figure>
 
@@ -27,19 +27,19 @@ To spread load, each dispatcher can own a set of partitions, assigned through th
 
 ### Job scheduler: finding due jobs quickly { #s58 data-t=2643 }
 
-With a hundred million jobs, how do dispatchers find the due ones quickly? Group jobs into time buckets: every job due during the minute 9:00 goes in bucket 09:00, the next minute in bucket 09:01, and so on. In a database, that’s partitioning by due time; in Redis, a sorted set per bucket, scored by due time.
+With a hundred million jobs, how do dispatchers find the due ones quickly? Group jobs into time buckets: every job due during the minute 09:00 goes in bucket 09:00, the next minute in bucket 09:01, and so on. In a database, that’s partitioning by due time; in Redis, a sorted set per bucket, scored by due time.
 
 <figure markdown="span">![Jobs are stored in buckets, one for each minute: 09:00, 09:01, 09:02. The dispatcher reads only the bucket for now. It is like a calendar: look at today’s page, not at the whole book.](../../assets/fig/26-58.webp){ width=1280 height=724 loading=lazy }</figure>
 
 A dispatcher reads only the current bucket, like looking at today’s page of a calendar instead of the whole book. Buckets can be split across dispatchers for parallelism, and old, completed buckets can be dropped cheaply.
 
-### Cancelling and editing scheduled jobs { #s59 data-t=2686 }
+### Canceling and editing scheduled jobs { #s59 data-t=2686 }
 
 Users change their minds. Ada moves her reminder from nine to ten. Update the job row with a version check, the optimistic concurrency of [Chapter 14](../ch14/index.md), so an edit and a claim can’t silently conflict. If the job is already running, it may be too late, or a cancel flag can be set, which the executor checks.
 
 <div class="slide"><p class="intro">Ada changes her reminder from 09:00 to 10:00:</p><ol><li>Update the job row with a version check (optimistic, Ch 14)</li><li>If already claimed (RUNNING): too late — or cancel via a flag the executor checks</li><li>Move it to the 10:00 bucket atomically</li><li>Executors re-check ‘still wanted?’ just before acting</li></ol></div>
 
-The job moves to the ten o’clock bucket atomically. And as a final safety net, executors re-check that the job is still wanted just before acting. Users forgive a slightly late reminder; they don’t forgive one they cancelled.
+The job moves to the ten o’clock bucket atomically. And as a final safety net, executors re-check that the job is still wanted just before acting. Users forgive a slightly late reminder; they don’t forgive one they canceled.
 
 ### Claiming jobs with leases (runnable) { #s60 data-t=2730 }
 
@@ -58,13 +58,13 @@ WHERE id=? AND (status='PENDING' OR lease_until < now)      -- atomic claim
 #   job (1, 'DONE', 'C', 2)  job (2, 'DONE', 'B', 1)  job (3, 'RUNNING', 'B', 1)
 ```
 
-At time 100, worker A claims job one, and B claims job two. B finishes. A crashes while running job one. At 120, worker C finds nothing to claim, because A’s lease is still valid until 130. At 131, the lease has expired, so C claims job one: an automatic retry, on its second attempt.
+At time 100, worker A claims job 1, and B claims job 2. B finishes. A crashes while running job 1. At 120, worker C finds nothing to claim, because A’s lease is still valid until 130. At 131, the lease has expired, so C claims job 1: an automatic retry, on its second attempt.
 
-C finishes, and at 200, B claims job three when it becomes due. No job was lost, despite a crash. But notice: if A had been slow rather than dead, job one might run twice. So jobs must be idempotent, or use fencing tokens.
+C finishes, and at 200, B claims job 3 when it becomes due. No job was lost, despite a crash. But notice: if A had been slow rather than dead, job 1 might run twice. So jobs must be idempotent, or use fencing tokens.
 
 ### Job scheduler: “exactly once” in practice { #s61 data-t=2799 }
 
-Can a scheduler run a job exactly once? As we learned in [Chapter 20](../ch20/index.md), the network only offers at least once. So we combine at-least-once execution with idempotent jobs. Every run gets an ID, like job one at nine o’clock on November third.
+Can a scheduler run a job exactly once? As we learned in [Chapter 20](../ch20/index.md), the network only offers at least once. So we combine at-least-once execution with idempotent jobs. Every run gets an ID, like “job 1 at 09:00 on November 3”.
 
 <div class="slide"><p class="intro">At-least-once execution + idempotent jobs = effectively once (Ch 20):</p><ol><li>Give every run an ID: job 1 @ 2026-11-03T09:00</li><li>The job’s effect uses it as an idempotency key (e.g. ‘send reminder r-981@09:00’)</li><li>Fencing token = lease version: stale workers’ writes rejected (Ch 14)</li><li>Record completion and side effects in one transaction (outbox, Ch 9)</li></ol></div>
 
@@ -104,7 +104,7 @@ Recurring jobs bring their own traps. Store the rule, a cron expression plus a t
 
 Define what the scheduler does in both cases, and test it. And if the scheduler was down during an outage, what about missed runs? Run once now, run every missed occurrence, or skip? It depends on the job: a nightly report runs once; a billing job may need every run; a reminder from yesterday is useless.
 
-Make it a per-job policy, like the catch up setting of Airflow in [Chapter 23](../ch23/index.md).
+Make it a per-job policy, like the `catchup` setting of Airflow in [Chapter 23](../ch23/index.md).
 
 ### Job scheduler: build or use? { #s66 data-t=3061 }
 

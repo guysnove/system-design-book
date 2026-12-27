@@ -27,6 +27,6 @@ Worse, if the email service is down, the whole checkout fails, even though the p
 - Master the reliability tools: delivery guarantees, [idempotency](../../glossary.md#idempotency){.term}, retries, and [dead-letter queues](../../glossary.md#dead-letter){.term}.
 - Reason about message ordering, and about [backpressure](../../glossary.md#backpressure){.term}, which is what happens when work arrives faster than it can be done.
 
-Our demonstration designs an asynchronous order processing system.
+The worked example designs an asynchronous order processing system.
 
 {{lessons}}

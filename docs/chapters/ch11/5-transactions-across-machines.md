@@ -19,7 +19,7 @@ If shard three commits and shard nine crashes before committing, money disappear
 
 ### Two-phase commit (2PC) { #s32 data-t=1766 }
 
-Two-phase commit uses a coordinator. In phase one, the prepare phase, the coordinator asks every participant: can you commit your part? Each participant does the work, locks the affected rows, writes everything durably, and answers yes, which is a promise: I can commit, no matter what, if you tell me to.
+Two-phase commit uses a coordinator. In phase one, the prepare phase, the coordinator asks every participant: “Can you commit your part?” Each participant does the work, locks the affected rows, writes everything durably, and answers yes, which is a promise: “I can commit, no matter what, if you tell me to.”
 
 <figure markdown="span">![Two-phase commit. The coordinator asks shard 3 and shard 9 to prepare: minus 30 for Ada, plus 30 for Bruno. Both answer yes, locked and ready. The coordinator writes down its decision and tells both to commit. If one says no or does not answer, it tells both to abort.](../../assets/fig/11-32.webp){ width=1280 height=557 loading=lazy }</figure>
 
@@ -57,11 +57,11 @@ Sagas never hold locks across services, so they are fast and available. The pric
 
 Designing a saga means writing a table like this: each step, its action, and its compensation. Reserve two lamps, compensated by releasing them. Charge 50 dollars, compensated by a refund. Every action and compensation must be idempotent, because messages may be retried. Notice that compensation is not perfect undo.
 
-<div class="slide wide"><table><thead><tr><th scope="col">Step</th><th scope="col">Action</th><th scope="col">Compensation</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>1</td><td>Reserve 2 lamps</td><td>Release 2 lamps</td><td>Idempotent by order ID</td></tr><tr><td>2</td><td>Charge $50</td><td>Refund $50</td><td>Refunds can’t ‘uncharge’ fees</td></tr><tr><td>3</td><td>Create shipment</td><td>Cancel shipment</td><td>Can’t compensate after it ships!</td></tr><tr><td>4</td><td>Send confirmation email</td><td>Send ‘order cancelled’ email</td><td>Can’t unsend: compensate forward</td></tr></tbody></table></div>
+<div class="slide wide"><table><thead><tr><th scope="col">Step</th><th scope="col">Action</th><th scope="col">Compensation</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>1</td><td>Reserve 2 lamps</td><td>Release 2 lamps</td><td>Idempotent by order ID</td></tr><tr><td>2</td><td>Charge $50</td><td>Refund $50</td><td>Refunds can’t ‘uncharge’ fees</td></tr><tr><td>3</td><td>Create shipment</td><td>Cancel shipment</td><td>Can’t compensate after it ships!</td></tr><tr><td>4</td><td>Send confirmation email</td><td>Send ‘order canceled’ email</td><td>Can’t unsend: compensate forward</td></tr></tbody></table></div>
 
-A refund is not the same as never charging: there may be fees, and the customer saw the charge. A shipment cannot be cancelled once it has left the warehouse. And an email cannot be unsent; the best we can do is send another one.
+A refund is not the same as never charging: there may be fees, and the customer saw the charge. A shipment cannot be canceled once it has left the warehouse. And an email cannot be unsent; the best we can do is send another one.
 
-So order the steps carefully: put actions that are easy to compensate first, and actions that cannot be undone, like shipping or emailing, last, after everything risky has succeeded. And use visible pending states, like order processing, so users and other services know a saga is still in progress.
+So order the steps carefully: put actions that are easy to compensate first, and actions that cannot be undone, like shipping or emailing, last, after everything risky has succeeded. And use visible pending states, like “order processing”, so users and other services know a saga is still in progress.
 
 ### Sagas lack isolation: and how to cope { #s37 data-t=2089 }
 
@@ -69,7 +69,7 @@ Because each saga step commits immediately, other requests can see the system in
 
 <div class="slide sides"><div><b>The problem</b><small>Other requests see half-finished sagas</small><ul><li>Stock reserved, payment still pending</li><li>A report counts the order as sold</li><li>Then payment fails → the report was wrong</li></ul></div><div><b>Countermeasures</b><ul><li>Explicit pending states: RESERVED, PAYMENT_PENDING</li><li>Semantic locks: ‘this order is being processed’</li><li>Readers decide how to treat pending data</li><li>Re-check values before acting (version checks)</li></ul></div></div>
 
-Store explicit pending states, like reserved and payment pending, rather than pretending the order is complete. Use semantic locks: a flag saying this order is being processed, which other operations respect. Let readers decide how to treat pending data: a report may exclude it, while a stock display may count it as taken.
+Store explicit pending states, like `RESERVED` and `PAYMENT_PENDING`, rather than pretending the order is complete. Use semantic locks: a flag saying “this order is being processed”, which other operations respect. Let readers decide how to treat pending data: a report may exclude it, while a stock display may count it as taken.
 
 And before acting, re-check values, using version checks from [Chapter 14](../ch14/index.md). Designing these states is most of the work of building a good saga.
 

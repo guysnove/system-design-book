@@ -13,7 +13,7 @@ A whiteboard diagram doesn’t serve a single user. Somebody has to turn boxes a
 
 ### Same diagram, two codebases { #s1 data-t=33 }
 
-Two teams receive the same architecture diagram. Team A says: we’ll structure it later. Six months on, they have one folder with 40 files, SQL inside the HTTP handlers, configuration hard-coded, and secrets committed to the repository. Their tests need a real database, so nobody runs them. Every incident begins with: what is this code even doing? Team B makes the architecture visible in the code.
+Two teams receive the same architecture diagram. Team A says: “We’ll structure it later.” Six months on, they have one folder with 40 files, SQL inside the HTTP handlers, configuration hard-coded, and secrets committed to the repository. Their tests need a real database, so nobody runs them. Every incident begins with “What is this code even doing?” Team B makes the architecture visible in the code.
 
 <div class="slide sides"><div><b>Team A: ‘we’ll structure it later’</b><ul><li>One folder, 40 files, SQL inside HTTP handlers</li><li>Config hard-coded; secrets in the repo</li><li>Tests need a real database, so nobody runs them</li><li>Every outage starts with ‘what is this doing?’</li></ul></div><div><b>Team B: architecture visible in the code</b><ul><li>Folders mirror the design: domain, adapters, API</li><li>Config from the environment; secrets from a manager</li><li>Fast tests on every commit</li><li>Logs, metrics, health checks from day one</li></ul></div></div>
 
@@ -29,7 +29,7 @@ By the end of this chapter, you’ll know how to be team B, and you’ll have se
 - Build in observability, health checks, and [graceful shutdown](../../glossary.md#graceful-shutdown){.term}.
 - Package, test, and document a service so other people can run it and change it safely.
 
-Our demonstration is a working chat service, in about 90 lines of Python, with its tests.
+The worked example is a working chat service, in about 90 lines of Python, with its tests.
 
 ### Words you will meet in this chapter { #s3 data-t=141 }
 

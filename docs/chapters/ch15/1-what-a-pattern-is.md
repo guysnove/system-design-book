@@ -15,7 +15,7 @@ What is an architectural pattern? First, it is a reusable shape: a proven arrang
 
 <div class="slide sides"><div><b>A reusable shape</b><ul><li>A proven arrangement of components and how they talk</li><li>Like ‘open-plan office’ or ‘hospital wing’ in buildings</li></ul></div><div><b>A shared vocabulary</b><ul><li>‘Let’s use CQRS here’ replaces a 20-minute explanation</li><li>New engineers recognize the shape quickly</li></ul></div><div><b>A set of trade-offs</b><ul><li>Every pattern solves some problems and creates others</li><li>There is no ‘best’ pattern, only a best fit</li></ul></div></div>
 
-Saying let’s use CQRS here replaces a long explanation, and new engineers recognize the shape quickly. Third, and most important, each pattern is a set of trade-offs. Every pattern solves some problems and creates new ones. There is no best pattern, only the best fit for a particular problem, team, and stage. We will name the costs of each pattern as clearly as its benefits.
+Saying “Let’s use CQRS here” replaces a long explanation, and new engineers recognize the shape quickly. Third, and most important, each pattern is a set of trade-offs. Every pattern solves some problems and creates new ones. There is no best pattern, only the best fit for a particular problem, team, and stage. We will name the costs of each pattern as clearly as its benefits.
 
 ### An analogy: planning a city { #s5 data-t=233 }
 

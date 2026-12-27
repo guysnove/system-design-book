@@ -35,7 +35,7 @@ Try to answer in your own words before you open each answer.
 
 ??? question "A payment server crashed after calling the bank, but before saving the result. What prevents a double charge?"
 
-    The payment was durably marked submitted before the call. The retry, or the reconciler, sees that, and asks the bank or resends with the same idempotency key, instead of charging again.
+    The payment was durably marked `SUBMITTED` before the call. The retry, or the reconciler, sees that, and asks the bank or resends with the same idempotency key, instead of charging again.
 
 ## Check yourself
 

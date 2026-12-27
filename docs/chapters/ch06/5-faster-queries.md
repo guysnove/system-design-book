@@ -11,7 +11,7 @@ lesson: 5
 
 ### Basic query optimization { #s32 data-t=1782 }
 
-When a database is slow, the cause is usually one of a few simple things. A missing index. Run explain on the slow query, and look for full table scans on big tables. Fetching too much: select star when you need two columns, or a list with no limit. The N plus one problem, which we will picture in a moment.
+When a database is slow, the cause is usually one of a few simple things. A missing index. Run `EXPLAIN` on the slow query, and look for full table scans on big tables. Fetching too much: `SELECT *` when you need two columns, or a list with no limit. The N + 1 problem, which we will look at in a moment.
 
 <div class="slide"><p class="intro">Most slow databases are slow for a few simple reasons:</p><ol><li>Missing index → use EXPLAIN to see scans</li><li>Fetching too much: SELECT *, no LIMIT, no pagination</li><li>The N + 1 problem: one query per item in a loop</li><li>Doing in the app what SQL does better (filter, sort, count)</li><li>Long transactions holding locks</li></ol></div>
 
@@ -29,19 +29,19 @@ This is another case of reusing an expensive setup, exactly like reusing HTTP co
 
 ### The N + 1 query problem { #s34 data-t=1895 }
 
-Here is the N plus one problem. The app loads 20 posts with one query. Then, in a loop, it fetches the author of each post, one query per post. That is 21 round trips to the database instead of one or two. At 1 millisecond each, 21 milliseconds, and for a page with a hundred items, much worse.
+Here is the N + 1 problem. The app loads 20 posts with one query. Then, in a loop, it fetches the author of each post, one query per post. That is 21 round trips to the database instead of one or two. At 1 millisecond each, 21 milliseconds, and for a page with a hundred items, much worse.
 
-<figure markdown="span">![The N plus one problem. The application first asks for 20 posts, and then asks for the author’s name of each post, one by one: 21 round trips, about 21 ms. Better: one JOIN, or one query with all the IDs: 1 or 2 round trips, about 2 ms.](../../assets/fig/06-34.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![The N + 1 problem. The application first asks for 20 posts, and then asks for the author’s name of each post, one by one: 21 round trips, about 21 ms. Better: one JOIN, or one query with all the IDs: 1 or 2 round trips, about 2 ms.](../../assets/fig/06-34.webp){ width=1280 height=496 loading=lazy }</figure>
 
-The fix is to fetch everything at once: a join, or one query asking for all 20 authors with where ID in a list. One or two round trips. This bug is very common with tools that hide SQL behind objects, called ORMs, because a simple loop in the code silently becomes hundreds of queries. Remember the [latency](../../glossary.md#latency){.term} lessons from [Chapter 2](../ch02/index.md): round trips are expensive.
+The fix is to fetch everything at once: a join, or one query asking for all 20 authors with `WHERE id IN (…)`. One or two round trips. This bug is very common with tools that hide SQL behind objects, called ORMs, because a simple loop in the code silently becomes hundreds of queries. Remember the [latency](../../glossary.md#latency){.term} lessons from [Chapter 2](../ch02/index.md): round trips are expensive.
 
 ### ORMs: objects instead of SQL { #s35 data-t=1950 }
 
-Many applications do not write SQL directly. They use an object relational mapper, or ORM, such as SQLAlchemy or the Django ORM in Python, or Hibernate in Java. You work with objects, like post.author.name, and the ORM writes the SQL. It reduces repetitive code, handles parameters safely, and often includes tools for changing the schema.
+Many applications do not write SQL directly. They use an object relational mapper, or ORM, such as SQLAlchemy or the Django ORM in Python, or Hibernate in Java. You work with objects, like `post.author.name`, and the ORM writes the SQL. It reduces repetitive code, handles parameters safely, and often includes tools for changing the schema.
 
 <div class="slide sides"><div><b>Benefits</b><small>e.g. SQLAlchemy, Django ORM, Hibernate</small><ul><li>Work with objects: post.author.name</li><li>Less repetitive code; safe parameters</li><li>Database migrations tooling</li></ul></div><div><b>Risks</b><small>Know what SQL it generates</small><ul><li>Hidden N + 1 queries in loops</li><li>Inefficient queries for complex reports</li><li>Easy to forget indexes exist at all</li></ul></div></div>
 
-The risk is that it hides what really happens. Accessing post.author inside a loop can silently trigger the N plus one problem. Complex reports may become inefficient queries. The healthy approach: use the ORM for everyday work, turn on query logging during development to see the SQL it produces, and write SQL by hand for the queries that matter most.
+The risk is that it hides what really happens. Accessing `post.author` inside a loop can silently trigger the N + 1 problem. Complex reports may become inefficient queries. The healthy approach: use the ORM for everyday work, turn on query logging during development to see the SQL it produces, and write SQL by hand for the queries that matter most.
 
 ### Quick check
 

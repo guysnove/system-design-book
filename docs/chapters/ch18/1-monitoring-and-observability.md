@@ -15,7 +15,7 @@ Two words, often mixed up. Monitoring means watching for problems you predicted 
 
 <div class="slide sides"><div><b>Monitoring</b><small>Watching for problems you predicted</small><ul><li>‘Alert if CPU &gt; 90%’</li><li>Answers known questions</li><li>Like a car’s warning lights</li></ul></div><div><b>Observability</b><small>Understanding problems you did NOT predict</small><ul><li>‘Why are messages slow only for big group chats on Android?’</li><li>Lets you ask new questions without new code</li><li>Like a mechanic’s diagnostic computer</li></ul></div></div>
 
-Why are messages slow, but only for large group chats, on Android, since six o’clock? A system is observable if you can answer new questions like that from the data it already produces, without adding new code and redeploying. Like a mechanic’s diagnostic computer, which can examine anything in the engine. Monitoring is part of observability. In complex systems, most serious problems are ones nobody predicted.
+For example: “Why are messages slow, but only for large group chats, on Android, since six o’clock?” A system is observable if you can answer new questions like that from the data it already produces, without adding new code and redeploying. Like a mechanic’s diagnostic computer, which can examine anything in the engine. Monitoring is part of observability. In complex systems, most serious problems are ones nobody predicted.
 
 ### The three pillars { #s5 data-t=220 }
 

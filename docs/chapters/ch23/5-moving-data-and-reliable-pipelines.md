@@ -13,11 +13,11 @@ lesson: 5
 
 ### Change data capture (CDC) { #s36 data-t=1807 }
 
-How do database changes reach the data platform without slowing the database, or changing application code? Change data capture. Every database keeps a log of changes for its own recovery and replication, the write-ahead log from [Chapter 6](../ch06/index.md). ACDC tool, such as Debezium, reads that log, just like a replica would.
+How do database changes reach the data platform without slowing the database, or changing application code? Change data capture. Every database keeps a log of changes for its own recovery and replication, the write-ahead log from [Chapter 6](../ch06/index.md). A CDC tool, such as Debezium, reads that log, just like a replica would.
 
 <figure markdown="span">![How a change in a database reaches the lakehouse. The chat app changes the country of user 981. Postgres writes the change to its log. Debezium reads the log and sends an event to Kafka: country from Brazil to Portugal. The lakehouse applies the change to its table.](../../assets/fig/23-36.webp){ width=1280 height=389 loading=lazy }</figure>
 
-Each change becomes an event: user nine eighty-one’s country changed from Brazil to Portugal. Events flow through Kafka, and are merged into the lakehouse table within seconds. Unlike nightly snapshots, CDC captures every change, including deletes, with almost no load on the database. We’ve relied on it in several chapters; this is how it works.
+Each change becomes an event: “User 981’s country changed from Brazil to Portugal.” Events flow through Kafka, and are merged into the lakehouse table within seconds. Unlike nightly snapshots, CDC captures every change, including deletes, with almost no load on the database. We’ve relied on it in several chapters; this is how it works.
 
 ### Lambda vs Kappa architecture { #s37 data-t=1861 }
 
@@ -53,11 +53,11 @@ SELECT country, count(*) FROM silver.messages WHERE day = '2026-11-02' GROUP BY 
 -- (or MERGE on a unique key)
 ```
 
-The fixed version overwrites exactly one partition, the day of November second, with freshly computed counts. Running it once, twice, or ten times gives the same table. Merging on a unique key works too. Partitioning tables by date makes this natural, and it also makes backfills easy, as we’ll see.
+The fixed version overwrites exactly one partition, the day of November 2, with freshly computed counts. Running it once, twice, or ten times gives the same table. Merging on a unique key works too. Partitioning tables by date makes this natural, and it also makes backfills easy, as we’ll see.
 
 ### Backfills: fixing history { #s40 data-t=2003 }
 
-A backfill re-computes historical data. Suppose we discover that test accounts have been counted as real users since August first. We fix the filter in the step from silver to gold, with a code review and a test. Then we backfill: re-run the DAG for every day from August first to November second, 94 daily partitions.
+A backfill re-computes historical data. Suppose we discover that test accounts have been counted as real users since August 1. We fix the filter in the step from silver to gold, with a code review and a test. Then we backfill: re-run the DAG for every day from August 1 to November 2, 94 daily partitions.
 
 <div class="slide sums"><p class="soft">Bug: test accounts were counted as real users since 1 August</p><p>Fix the filter in the silver → gold step (code review, tests)</p><p>Backfill: re-run the DAG for 1 Aug … 2 Nov = 94 daily partitions</p><p>Each partition overwritten independently; 10 in parallel → ~2 hours</p><p class="key">Raw bronze data made it possible; idempotency made it safe</p></div>
 

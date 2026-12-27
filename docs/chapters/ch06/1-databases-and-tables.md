@@ -23,7 +23,7 @@ You ask, and the librarian knows exactly where to look, keeps the catalog up to 
 
 ### Why not just use memory or files? { #s4 data-t=174 }
 
-Why not keep data in the program’s memory, like the Python dictionaries in our earlier demos? Because memory is wiped when the program restarts or crashes, it is limited to one machine, and only that program can see it. Why not write data to files? Finding one customer means reading the whole file.
+Why not keep data in the program’s memory, like the Python dictionaries in our earlier examples? Because memory is wiped when the program restarts or crashes, it is limited to one machine, and only that program can see it. Why not write data to files? Finding one customer means reading the whole file.
 
 <div class="slide sides"><div><b>Program memory</b><small>A Python dictionary</small><ul><li>Gone on restart or crash</li><li>Limited by one machine’s RAM</li><li>Only that one program can see it</li></ul></div><div><b>Plain files</b><small>Write JSON to disk</small><ul><li>Finding one record means reading all</li><li>Two writers at once can corrupt the file</li><li>A crash mid-write leaves half a record</li></ul></div><div><b>A database</b><small>Built for this job</small><ul><li>Durable: survives crashes</li><li>Indexes find records fast</li><li>Safe concurrent access + transactions</li><li>Rules (constraints) keep data valid</li></ul></div></div>
 
@@ -35,7 +35,7 @@ It lets many clients read and write safely at the same time, with transactions. 
 
 ### Tables, rows, and columns { #s5 data-t=234 }
 
-The most widely used kind of database is the relational database. It stores data in tables, which look a lot like spreadsheets. This is a table called users. Each column describes one attribute, with a name and a type: the ID is a number, the name is text, joined at is a date. Each row is one record, one user.
+The most widely used kind of database is the relational database. It stores data in tables, which look a lot like spreadsheets. This is a table called `users`. Each column describes one attribute, with a name and a type: the ID is a number, the name is text, `joined_at` is a date. Each row is one record, one user.
 
 <div class="slide wide"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">email</th><th scope="col">joined_at</th></tr></thead><tbody><tr><td>1</td><td>Ada</td><td>ada@mail.example</td><td>2026-01-14</td></tr><tr><td>2</td><td>Bayo</td><td>bayo@mail.example</td><td>2026-02-03</td></tr><tr><td>3</td><td>Chen</td><td>chen@mail.example</td><td>2026-03-22</td></tr></tbody></table></div>
 
@@ -53,15 +53,15 @@ An idea from over 50 years ago, still at the center of system design.
 
 ### Data types and constraints { #s7 data-t=349 }
 
-Column definitions do more than name a type. They add constraints: rules the database refuses to break. Primary key means every row has a unique ID. Not null and unique on email mean every user has an email, and no two users share one. Check constraints enforce business rules, like a balance can never be negative.
+Column definitions do more than name a type. They add constraints: rules the database refuses to break. `PRIMARY KEY` means every row has a unique ID. `NOT NULL` and `UNIQUE` on `email` mean every user has an email, and no two users share one. `CHECK` constraints enforce business rules, like “a balance can never be negative”.
 
 <div class="slide"><table><thead><tr><th scope="col">Column definition</th><th scope="col">What the database guarantees</th></tr></thead><tbody><tr><td>id BIGINT PRIMARY KEY</td><td>Every row has a unique id</td></tr><tr><td>email TEXT NOT NULL UNIQUE</td><td>Always present; no two users share it</td></tr><tr><td>balance NUMERIC(12,2) CHECK (balance &gt;= 0)</td><td>Exact money amounts; never negative</td></tr><tr><td>joined_at TIMESTAMPTZ DEFAULT now()</td><td>Filled in automatically if omitted</td></tr><tr><td>user_id BIGINT REFERENCES users(id)</td><td>Must point to a real user (foreign key)</td></tr></tbody></table></div>
 
-Notice the numeric type for money: never store money as floating point numbers, which cannot represent amounts like ten cents exactly. Defaults fill in values automatically. And references creates a foreign key, which we will look at next. Every rule you put in the database protects the data from every application that touches it, including buggy ones written years from now.
+Notice the `NUMERIC` type for money: never store money as floating point numbers, which cannot represent amounts like ten cents exactly. Defaults fill in values automatically. And `REFERENCES` creates a foreign key, which we will look at next. Every rule you put in the database protects the data from every application that touches it, including buggy ones written years from now.
 
 ### NULL: “unknown”, not “empty” { #s8 data-t=402 }
 
-One special value causes many beginner bugs: null. Null means no value, or unknown. It is not zero, and not an empty string. If Ada’s phone is null, we do not know her phone. An empty string might mean we know she has none. Here is the trap. In SQL, comparing anything with null gives unknown, not true.
+One special value causes many beginner bugs: `NULL`. It means no value, or unknown. It is not zero, and not an empty string. If Ada’s phone is `NULL`, we do not know her phone. An empty string might mean we know she has none. Here is the trap. In SQL, comparing anything with `NULL` gives unknown, not true.
 
 ```{ .text title="NULL means ‘no value / unknown’" }
 phone = NULL   ← we don't know Ada's phone
@@ -73,7 +73,7 @@ SELECT * FROM users WHERE phone = NULL;     -- returns NOTHING, ever
 SELECT * FROM users WHERE phone IS NULL;    -- correct
 ```
 
-So `WHERE phone = NULL` returns nothing, ever. The correct test is where phone is null. Because nulls complicate logic, a good habit is to declare columns not null unless there is a real reason a value can be missing.
+So `WHERE phone = NULL` returns nothing, ever. The correct test is `WHERE phone IS NULL`. Because nulls complicate logic, a good habit is to declare columns `NOT NULL` unless there is a real reason a value can be missing.
 
 ### Primary keys { #s9 data-t=446 }
 
@@ -87,13 +87,13 @@ The [trade-off](../../glossary.md#tradeoff){.term}: sequential numbers are compa
 
 ### Foreign keys and relationships { #s10 data-t=509 }
 
-Data is connected. A user writes many posts, and each post has exactly one author. This is a one-to-many relationship. We store it by putting the author’s ID in each post, in a column called user ID. That column is a foreign key: a reference to a primary key in another table.
+Data is connected. A user writes many posts, and each post has exactly one author. This is a one-to-many relationship. We store it by putting the author’s ID in each post, in a column called `user_id`. That column is a foreign key: a reference to a primary key in another table.
 
 <figure markdown="span">![Two kinds of relations. One-to-many: many posts point to one user, through the column user_id. Many-to-many: a join table called enrollments points to both students and courses, with one row for each student in each course.](../../assets/fig/06-10.webp){ width=1280 height=529 loading=lazy }</figure>
 
-The database guarantees every post points to a real user, and can refuse to delete a user who still has posts. Some relationships are many-to-many. A student takes many courses, and a course has many students. We cannot store a list inside one column, so we add a third table, called a join table, here enrollments.
+The database guarantees every post points to a real user, and can refuse to delete a user who still has posts. Some relationships are many-to-many. A student takes many courses, and a course has many students. We cannot store a list inside one column, so we add a third table, called a join table, here `enrollments`.
 
-Each row says: this student is in this book. Following foreign keys to combine tables is what the word relational is about, and it is done with a join.
+Each row says: this student is in this course. Following foreign keys to combine tables is what the word “relational” is about, and it is done with a join.
 
 ### Quick check
 

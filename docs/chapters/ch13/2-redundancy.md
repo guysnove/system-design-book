@@ -35,13 +35,13 @@ There are two ways to arrange redundant copies. In active-passive, one copy serv
 
 <div class="slide sides"><div><b>Active-passive</b><small>Standby waits, takes over on failure</small><ul><li>Simple; no conflicts</li><li>Standby capacity sits idle</li><li>Failover takes time (seconds–minutes)</li><li>Typical for databases</li></ul></div><div><b>Active-active</b><small>All copies serve traffic</small><ul><li>No idle capacity; instant absorption</li><li>Each must handle extra load if another fails</li><li>Shared state is harder (conflicts)</li><li>Typical for stateless app servers</li></ul></div></div>
 
-In active-active, every copy serves traffic all the time, like our application servers behind a load balancer. There is no idle capacity, and a failure is absorbed instantly. But each copy must be able to handle extra load when another fails, the N plus one rule from [Chapter 4](../ch04/index.md).
+In active-active, every copy serves traffic all the time, like our application servers behind a load balancer. There is no idle capacity, and a failure is absorbed instantly. But each copy must be able to handle extra load when another fails, the N + 1 rule from [Chapter 4](../ch04/index.md).
 
 And if the copies hold state that changes, active-active brings back the conflict problems of multi-leader replication from [Chapter 10](../ch10/index.md). So: active-active for stateless tiers, and usually active-passive for the data tier.
 
 ### Health checks: how do we know something died? { #s18 data-t=980 }
 
-Failover depends on detecting failure, usually with [health checks](../../glossary.md#health-check){.term}. A shallow check, sometimes called liveness, simply asks the server: are you running? It is cheap, and it catches crashed processes. But a server can be running and still useless, for example if it lost its database connection. A deep check, sometimes called readiness, also tests the important dependencies.
+Failover depends on detecting failure, usually with [health checks](../../glossary.md#health-check){.term}. A shallow check, sometimes called liveness, simply asks the server: “Are you running?” It is cheap, and it catches crashed processes. But a server can be running and still useless, for example if it lost its database connection. A deep check, sometimes called readiness, also tests the important dependencies.
 
 <div class="slide sides"><div><b>Shallow check (liveness)</b><small>GET /health → 200 ‘I am running’</small><ul><li>Cheap, fast, every few seconds</li><li>Catches crashed processes</li><li>Misses: ‘running but cannot reach its database’</li></ul></div><div><b>Deep check (readiness)</b><small>GET /ready → checks DB, cache, disk</small><ul><li>Catches broken dependencies</li><li>Danger: a DB blip marks ALL servers unhealthy</li><li>Use carefully; combine with thresholds</li></ul></div></div>
 
@@ -73,9 +73,9 @@ Regions are tens to hundreds of milliseconds apart, so replication between them 
 
 ### Failure domains: what can fail together { #s22 data-t=1184 }
 
-Redundancy only helps if the copies do not fail together. The set of things that can fail together is called a failure domain. A single process can crash from a bug, so we run several. A machine or a rack can lose power, so we spread copies across racks. A zone can lose a data centre, so we use several zones.
+Redundancy only helps if the copies do not fail together. The set of things that can fail together is called a failure domain. A single process can crash from a bug, so we run several. A machine or a rack can lose power, so we spread copies across racks. A zone can lose a data center, so we use several zones.
 
-<div class="slide"><table><thead><tr><th scope="col">Failure domain</th><th scope="col">Example failure</th><th scope="col">Protection</th></tr></thead><tbody><tr><td>Process</td><td>Bug crashes one server process</td><td>Several instances + restarts</td></tr><tr><td>Machine / rack</td><td>Power supply or switch dies</td><td>Spread across racks</td></tr><tr><td>Availability zone</td><td>Data centre power or cooling loss</td><td>Multi-zone deployment</td></tr><tr><td>Region</td><td>Earthquake, regional network cut</td><td>Multi-region + DR plan</td></tr><tr><td>Deployment / config</td><td>Bad release reaches every server</td><td>Canary, gradual rollout, quick rollback</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Failure domain</th><th scope="col">Example failure</th><th scope="col">Protection</th></tr></thead><tbody><tr><td>Process</td><td>Bug crashes one server process</td><td>Several instances + restarts</td></tr><tr><td>Machine / rack</td><td>Power supply or switch dies</td><td>Spread across racks</td></tr><tr><td>Availability zone</td><td>Data center power or cooling loss</td><td>Multi-zone deployment</td></tr><tr><td>Region</td><td>Earthquake, regional network cut</td><td>Multi-region + DR plan</td></tr><tr><td>Deployment / config</td><td>Bad release reaches every server</td><td>Canary, gradual rollout, quick rollback</td></tr></tbody></table></div>
 
 A whole region can suffer an earthquake or a network cut, so critical systems plan for other regions. And here is the domain people forget: a bad deployment or configuration change reaches every server, in every zone, at once. Many of the largest real outages were caused by a change, not a broken machine. That is why gradual rollouts and fast rollbacks are reliability tools too.
 

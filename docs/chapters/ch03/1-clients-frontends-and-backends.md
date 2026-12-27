@@ -39,7 +39,7 @@ Here is the useful insight for system design: if the backend exposes a clean JSO
 
 ### An analogy: the bank { #s6 data-t=284 }
 
-An everyday picture helps. Think of a bank. The customer talks to a teller at a window. That window is the frontend: friendly, visible, and limited. Behind the teller is the back office, which applies the rules: is there enough money, is this person who they claim to be? And behind that is the vault and the ledgers, where the money and the records actually live.
+An everyday picture helps. Think of a bank. The customer talks to a teller at a window. That window is the frontend: friendly, visible, and limited. Behind the teller is the back office, which applies the rules: Is there enough money? Is this person who they claim to be? And behind that is the vault and the ledgers, where the money and the records actually live.
 
 <figure markdown="span">![A bank as three parts. The customer talks to the teller window, which is the frontend. The teller passes work to the back office, which has the rules and approvals. Only the back office reaches the vault and ledgers. Customers never walk into the vault.](../../assets/fig/03-06.webp){ width=1280 height=409 loading=lazy }</figure>
 
@@ -51,7 +51,7 @@ Inside the backend, there are often two different kinds of server program. A web
 
 <figure markdown="span">![A browser sends HTTPS requests to a web server such as Nginx. Paths that start with /static/ go to stored files: images, CSS and JavaScript. Paths that start with /api/ go to the application server with your code, which uses SQL to read the database.](../../assets/fig/03-07.webp){ width=1280 height=415 loading=lazy }</figure>
 
-Many requests are for static files, things that are the same for every user, like images, style sheets, and JavaScript files. The web server sends those directly from disk, without running any of your code. Requests that need real work, like show my cart, are passed on to an application server.
+Many requests are for static files, things that are the same for every user, like images, style sheets, and JavaScript files. The web server sends those directly from disk, without running any of your code. Requests that need real work, like “show my cart”, are passed on to an application server.
 
 That is where your own code runs: the business logic written in Python, Java, Go, or JavaScript. It talks to the database and builds a dynamic response, different for each user. When a web server forwards requests to other servers like this, it is acting as a reverse proxy.
 

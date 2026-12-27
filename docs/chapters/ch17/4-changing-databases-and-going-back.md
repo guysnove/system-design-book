@@ -11,7 +11,7 @@ lesson: 4
 
 ### Changing the database safely: expand and contract { #s31 data-t=1510 }
 
-One part of deployment is especially dangerous: changing the database. During a rolling or blue green deployment, old and new code run at the same time, against the same database. So every database change must work with both versions. The technique is called [expand and contract](../../glossary.md#expand-contract){.term}. Suppose we want to rename the column name to display name.
+One part of deployment is especially dangerous: changing the database. During a rolling or blue-green deployment, old and new code run at the same time, against the same database. So every database change must work with both versions. The technique is called [expand and contract](../../glossary.md#expand-contract){.term}. Suppose we want to rename the column `name` to `display_name`.
 
 <div class="slide wide"><table><thead><tr><th scope="col">Step</th><th scope="col">Change</th><th scope="col">Old code v1.42</th><th scope="col">New code</th></tr></thead><tbody><tr><td>1. Expand</td><td>Add new column display_name (nullable)</td><td>works (ignores it)</td><td></td></tr><tr><td>2. Migrate</td><td>Deploy v1.43: writes both columns; backfill old rows</td><td>still works</td><td>works</td></tr><tr><td>3. Switch</td><td>Deploy v1.44: reads only display_name</td><td>retired</td><td>works</td></tr><tr><td>4. Contract</td><td>Drop old column ‘name’ (weeks later)</td><td></td><td>works</td></tr></tbody></table></div>
 
@@ -47,7 +47,7 @@ The goal is to make rollback boring: one command, or fully automatic, as with ou
 
 ### Checking production continuously: synthetic tests { #s34 data-t=1667 }
 
-After a deployment, how do you know the most important user journeys still work, even at quiet times with few real users? Synthetic tests: a robot user logs in, sends a message, and reads it back, every minute, from several regions. If send message fails twice in a row, an alert fires, often before any real user notices.
+After a deployment, how do you know the most important user journeys still work, even at quiet times with few real users? Synthetic tests: a robot user logs in, sends a message, and reads it back, every minute, from several regions. If “send message” fails twice in a row, an alert fires, often before any real user notices.
 
 <figure markdown="span">![A robot user logs in, sends a message and reads it, in production, every minute, from 3 regions. When sending fails twice, an alert starts.](../../assets/fig/17-34.webp){ width=1280 height=151 loading=lazy }</figure>
 

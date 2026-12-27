@@ -63,13 +63,13 @@ Another technique, anycast, announces the same IP address from many locations, a
 
 How quickly can DNS-based routing move users away from a failed region? Let’s add it up. Health checks every ten seconds, with three failures needed to declare the region down: about 30 seconds. Then users’ cached DNS answers must expire. With a 60-second TTL, that is up to another minute.
 
-<div class="slide sums"><p>Health checks every 10 s · 3 failures to mark a region down → ≈ 30s</p><p>DNS record TTL = 60 s → cached answers expire within ≈ 60s</p><p class="key">Total ≈ 30 + 60 = 90 s for most users (some clients cache longer)</p><p class="soft">TTL 300 s would mean ≈ 5.5 minutes — that’s why failover records use short TTLs</p><p class="soft">Anycast: routing changes in seconds, no DNS caching involved</p></div>
+<div class="slide sums"><p>Health checks every 10 s · 3 failures to mark a region down → ≈ 30 s</p><p>DNS record TTL = 60 s → cached answers expire within ≈ 60 s</p><p class="key">Total ≈ 30 + 60 = 90 s for most users (some clients cache longer)</p><p class="soft">TTL 300 s would mean ≈ 5.5 minutes — that’s why failover records use short TTLs</p><p class="soft">Anycast: routing changes in seconds, no DNS caching involved</p></div>
 
 So about 90 seconds for most users, though some devices and resolvers cache longer than they should. With a five minute TTL, failover would take five and a half minutes, which is why records used for failover have short TTLs, accepting more DNS lookups as the price. Anycast avoids DNS caching altogether, because the internet’s routing itself shifts traffic, often within seconds. That speed is one reason global front ends use it.
 
 ### What a load balancer config looks like (Nginx) { #s31 data-t=1789 }
 
-To make this concrete, here is what a small load balancer configuration looks like in Nginx. An upstream block defines the pool, named shop app, and chooses the least connections algorithm. Three servers are listed with their private addresses and ports. The first two have weight four, and the third, a canary running a new version, has weight one.
+To make this concrete, here is what a small load balancer configuration looks like in Nginx. An upstream block defines the pool, named `shop_app`, and chooses the least connections algorithm. Three servers are listed with their private addresses and ports. The first two have weight four, and the third, a canary running a new version, has weight one.
 
 ```{ .nginx title="nginx.conf (excerpt)" }
 upstream shop_app {
@@ -84,13 +84,13 @@ server {
 }
 ```
 
-Max fails and fail timeout are passive health checking: after two failed requests, a server is skipped for ten seconds. The server block listens on port 443 with TLS for shop.example, and sends paths under /api to the pool. Every idea in this chapter, in ten lines.
+`max_fails` and `fail_timeout` are passive health checking: after two failed requests, a server is skipped for ten seconds. The server block listens on port 443 with TLS for shop.example, and sends paths under `/api` to the pool. Every idea in this chapter, in ten lines.
 
 ### Load balancers you will meet { #s32 data-t=1839 }
 
 Here are names you will meet in practice. Nginx, HAProxy, and Envoy are software load balancers you run yourself. Nginx is the most common, doubling as a web server. HAProxy is known for performance and detailed health checking. Envoy is a modern proxy that forms the basis of many service meshes. The cloud providers offer managed load balancers.
 
-<div class="slide"><table><thead><tr><th scope="col">Product</th><th scope="col">Kind</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>Nginx</td><td>Software, L7 (and L4)</td><td>Web server + reverse proxy; very common</td></tr><tr><td>HAProxy</td><td>Software, L4 + L7</td><td>High-performance, detailed health checks</td></tr><tr><td>Envoy</td><td>Software, L7</td><td>Modern proxy; basis of many service meshes</td></tr><tr><td>AWS ALB / NLB</td><td>Managed, L7 /L4</td><td>Application vs Network Load Balancer</td></tr><tr><td>Azure Load Balancer / Application Gateway</td><td>Managed, L4 / L7</td><td>Plus Front Door for global routing</td></tr><tr><td>Google Cloud Load Balancing</td><td>Managed, L4 + L7</td><td>Global anycast front end</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Product</th><th scope="col">Kind</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>Nginx</td><td>Software, L7 (and L4)</td><td>Web server + reverse proxy; very common</td></tr><tr><td>HAProxy</td><td>Software, L4 + L7</td><td>High-performance, detailed health checks</td></tr><tr><td>Envoy</td><td>Software, L7</td><td>Modern proxy; basis of many service meshes</td></tr><tr><td>AWS ALB / NLB</td><td>Managed, L7 / L4</td><td>Application vs Network Load Balancer</td></tr><tr><td>Azure Load Balancer / Application Gateway</td><td>Managed, L4 / L7</td><td>Plus Front Door for global routing</td></tr><tr><td>Google Cloud Load Balancing</td><td>Managed, L4 + L7</td><td>Global anycast front end</td></tr></tbody></table></div>
 
 Amazon has the Application Load Balancer for layer seven and the Network Load Balancer for layer four. Microsoft Azure has its Load Balancer, Application Gateway, and Front Door for global routing. Google Cloud’s load balancing offers a global, anycast front end. The concepts in this chapter apply to all of them. Only the configuration screens differ.
 

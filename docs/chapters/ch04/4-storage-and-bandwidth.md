@@ -37,13 +37,13 @@ That observation leads directly to design decisions, like serving images from a 
 
 ### Estimating cache memory: the 80/20 rule { #s26 data-t=1530 }
 
-One more estimate you will need soon: how much memory for a cache? A useful rule of thumb is the eighty-twenty rule. In many systems, roughly 20% of the data receives about 80% of the reads. Popular products, recent messages, trending videos. Suppose the shop reads 50 gigabytes of distinct product data per day.
+One more estimate you will need soon: how much memory for a cache? A useful rule of thumb is the 80/20 rule. In many systems, roughly 20% of the data receives about 80% of the reads. Popular products, recent messages, trending videos. Suppose the shop reads 50 gigabytes of distinct product data per day.
 
 <div class="slide sums"><p class="soft">Often ~20% of the data receives ~80% of the reads</p><p>Example: the shop reads 50 GB of distinct product data per day</p><p class="key">Cache the hottest 20%: 0.2 × 50 GB = 10 GB of memory</p><p>10 GB fits in one cache server’s RAM (servers often have 64+ GB)</p><p class="soft">Serves most reads from memory: ~100 ns instead of ~1 ms+ from the database</p></div>
 
 Caching the hottest 20% means 10 gigabytes of memory. 10 gigabytes fits comfortably in a single server’s memory, since servers commonly have 64 gigabytes or more. And it would let most reads be answered from memory, which our latency table showed is far faster than a database round trip.
 
-The eighty-twenty split is not a law of nature, so we check it against real access patterns once the system is live.
+The 80/20 split is not a law of nature, so we check it against real access patterns once the system is live.
 
 ### Growth projections { #s27 data-t=1588 }
 
@@ -79,7 +79,7 @@ Headroom deserves one picture. Suppose three servers share the peak load, each 6
 
 <figure markdown="span">![A load balancer shares requests between three servers, each 60% busy. Server 3 fails, and the other two jump to 90%. So keep spare capacity on every server.](../../assets/fig/04-30.webp){ width=1280 height=509 loading=lazy }</figure>
 
-So capacity plans include spares: if the load needs N servers, run at least N plus one, so that losing any one server still leaves enough capacity. Larger systems plan for losing a whole data center building, which in cloud terms is called an availability zone, as we will see in Chapters 13 and 16.
+So capacity plans include spares: if the load needs N servers, run at least N + 1, so that losing any one server still leaves enough capacity. Larger systems plan for losing a whole data center building, which in cloud terms is called an availability zone, as we will see in Chapters 13 and 16.
 
 ### Quick check
 

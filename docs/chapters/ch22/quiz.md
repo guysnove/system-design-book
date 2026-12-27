@@ -29,9 +29,9 @@ Try to answer in your own words before you open each answer.
 
     It maps each term to the list of documents that contain it, so a query only reads the postings lists of its own terms, instead of scanning every document.
 
-??? question "Searching running shoes doesn’t find a document titled Run Shoe Guide. Which part of the system should you fix?"
+??? question "Searching “running shoes” doesn’t find a document titled “Run Shoe Guide”. Which part of the system should you fix?"
 
-    The text analysis. Add stemming, so running becomes run and shoes becomes shoe, applied to both documents and queries, and perhaps synonyms.
+    The text analysis. Add stemming, so “running” becomes “run” and “shoes” becomes “shoe”, applied to both documents and queries, and perhaps synonyms.
 
 ??? question "A brand new lesson never appears in recommendations. What is this called, and how do you fix it?"
 

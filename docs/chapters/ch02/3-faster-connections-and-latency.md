@@ -15,7 +15,7 @@ HTTP itself has evolved. In version 1.1, which is still everywhere, a connection
 
 <div class="slide wide"><table><thead><tr><th scope="col">Version</th><th scope="col">Runs on</th><th scope="col">Key idea</th><th scope="col">Problem it solves</th></tr></thead><tbody><tr><td>HTTP/1.1</td><td>TCP</td><td>Text messages, one at a time per connection</td><td>Simple and universal</td></tr><tr><td>HTTP/2</td><td>TCP</td><td>Many requests in parallel on one connection</td><td>Fewer connections; header compression</td></tr><tr><td>HTTP/3</td><td>QUIC over UDP</td><td>Independent streams; faster setup</td><td>One lost packet no longer blocks all streams</td></tr></tbody></table></div>
 
-Pages load faster with fewer connections. But remember TCP’s weakness: one lost packet holds up everything behind it, and now everything means every parallel request on that connection. HTTP/3 fixes this by replacing TCP with a newer protocol called QUIC, which runs on top of UDP.
+Pages load faster with fewer connections. But remember TCP’s weakness: one lost packet holds up everything behind it, and now “everything” means every parallel request on that connection. HTTP/3 fixes this by replacing TCP with a newer protocol called QUIC, which runs on top of UDP.
 
 QUIC builds its own reliability, but per stream, so a lost packet only delays its own request. It also combines the connection setup and the encryption handshake, saving round trips, and it can survive a phone switching from Wi-Fi to mobile data. The good news for application developers: the requests and responses look the same. The improvement happens underneath.
 
@@ -31,9 +31,9 @@ On a clean network, the difference is small. On a lossy mobile network, where pa
 
 ### REST, WebSockets, and gRPC { #s22 data-t=1499 }
 
-Applications build their own conversation styles on top of these protocols. You will meet three constantly. REST is the most common style for web APIs. It treats data as resources with addresses, like messages/42, and uses HTTP methods to read or change them. It is simple, readable, and works everywhere. Its limitation: the client must ask. The server cannot speak first.
+Applications build their own conversation styles on top of these protocols. You will meet three constantly. REST is the most common style for web APIs. It treats data as resources with addresses, like `/messages/42`, and uses HTTP methods to read or change them. It is simple, readable, and works everywhere. Its limitation: the client must ask. The server cannot speak first.
 
-<div class="slide sides"><div><b>REST</b><small>Resources over plain HTTP</small><ul><li>Client asks, server answers</li><li>URLs name things: /messages/42</li><li>Readable JSON, easy to debug</li><li>Default for public APIs</li></ul></div><div><b>WebSockets</b><small>A connection that stays open</small><ul><li>Starts as HTTP, then ‘upgrades’</li><li>Both sides can send any time</li><li>Server can push instantly</li><li>Chat, live dashboards, games</li></ul></div><div><b>gRPC</b><small>Fast calls between services</small><ul><li>Built on HTTP/2</li><li>Compact binary messages (Protocol Buffers) -</li><li>Strict contracts, generated code</li><li>Service-to-service traffic, streaming</li></ul></div></div>
+<div class="slide sides"><div><b>REST</b><small>Resources over plain HTTP</small><ul><li>Client asks, server answers</li><li>URLs name things: /messages/42</li><li>Readable JSON, easy to debug</li><li>Default for public APIs</li></ul></div><div><b>WebSockets</b><small>A connection that stays open</small><ul><li>Starts as HTTP, then ‘upgrades’</li><li>Both sides can send any time</li><li>Server can push instantly</li><li>Chat, live dashboards, games</li></ul></div><div><b>gRPC</b><small>Fast calls between services</small><ul><li>Built on HTTP/2</li><li>Compact binary messages (Protocol Buffers)</li><li>Strict contracts, generated code</li><li>Service-to-service traffic, streaming</li></ul></div></div>
 
 WebSockets solve that. A WebSocket starts as an ordinary HTTP request that asks to upgrade the connection. After that, the connection stays open, and both sides can send messages at any time. That is ideal for chat, live sports scores, and multiplayer games. The cost: the server must keep many long-lived connections open, which changes how we scale.
 
@@ -43,7 +43,7 @@ It is fast and strict, but harder to read by eye, and less convenient directly f
 
 ### How a WebSocket starts { #s23 data-t=1611 }
 
-Let’s look at how a WebSocket actually begins, because it shows protocols cooperating. The client sends a normal HTTP request, but with special headers saying: I would like to upgrade this connection to the WebSocket protocol. If the server agrees, it answers with status code 101, switching protocols. From this moment, the same TCP connection, usually protected by TLS, stops speaking HTTP.
+Let’s look at how a WebSocket actually begins, because it shows protocols cooperating. The client sends a normal HTTP request, but with special headers saying: “I would like to upgrade this connection to the WebSocket protocol.” If the server agrees, it answers with status code 101, “switching protocols”. From this moment, the same TCP connection, usually protected by TLS, stops speaking HTTP.
 
 ```{ .text title="Client asks to upgrade" }
 GET /chat HTTP/1.1
@@ -81,7 +81,7 @@ Engineers often talk about round trip time, the time to go there and back, becau
 
 Where does latency actually come from? Engineers split it into four parts. Propagation delay is the time for the signal to travel the distance. It depends only on distance and the medium. You cannot negotiate with physics. Transmission delay is the time to push all the bits of a packet onto the link.
 
-<div class="slide"><p class="intro">Four kinds of delay add up on every hop:</p><ol><li>Propagation — signal travelling the distance (speed of light in the medium)</li><li>Transmission — pushing all the bits onto the link (size ÷ bandwidth)</li><li>Processing — routers and servers reading and handling the packet</li><li>Queuing — waiting in line behind other packets when links are busy</li></ol></div>
+<div class="slide"><p class="intro">Four kinds of delay add up on every hop:</p><ol><li>Propagation — signal traveling the distance (speed of light in the medium)</li><li>Transmission — pushing all the bits onto the link (size ÷ bandwidth)</li><li>Processing — routers and servers reading and handling the packet</li><li>Queuing — waiting in line behind other packets when links are busy</li></ol></div>
 
 That is size divided by bandwidth, so this is where bandwidth enters. Processing delay is the time routers and servers spend reading and handling the packet. And on the server, this includes your own code, and database queries. Queuing delay is waiting in line.
 
@@ -93,7 +93,7 @@ That is why systems feel fine at 60% load and terrible at 95%, a pattern we will
 
 Let’s calculate. Light in optical fiber travels at roughly 200,000 kilometers per second, about two thirds of its speed in a vacuum. Suppose Alice in Lagos talks to a server in London, roughly 5,000 kilometers away in a straight line. Real cables take longer routes, so this is a best case. One way: 5,000 divided by 200,000 is 0.025 seconds. 25 milliseconds.
 
-<div class="slide sums"><p class="soft">Light in optical fiber travels about 200,000 km per second</p><p class="soft">Lagos → London ≈ 5,000 km (cable route is longer in reality)</p><p>One way: 5,000 km ÷ 200,000 km/s = 0.025 s = 25 ms</p><p>Round trip: 2 × 25 ms = 50 ms minimum — before any routing delays</p><p>New HTTPS connection: TCP handshake (1RTT) + TLS 1.3 (1RTT) + request (1 RTT)</p><p class="key">≈ 3 × 50 ms = 150 ms — distance dominates for small messages</p><p>Sending a 5 MB video at 20 Mbit/s: 5 × 8 = 40 Mbit ÷ 20 Mbit/s = 2s</p><p class="key">Total ≈ 0.15 s setup + 2 s transfer — here bandwidth dominates</p></div>
+<div class="slide sums"><p class="soft">Light in optical fiber travels about 200,000 km per second</p><p class="soft">Lagos → London ≈ 5,000 km (cable route is longer in reality)</p><p>One way: 5,000 km ÷ 200,000 km/s = 0.025 s = 25 ms</p><p>Round trip: 2 × 25 ms = 50 ms minimum — before any routing delays</p><p>New HTTPS connection: TCP handshake (1 RTT) + TLS 1.3 (1 RTT) + request (1 RTT)</p><p class="key">≈ 3 × 50 ms = 150 ms — distance dominates for small messages</p><p>Sending a 5 MB video at 20 Mbit/s: 5 × 8 = 40 Mbit ÷ 20 Mbit/s = 2 s</p><p class="key">Total ≈ 0.15 s setup + 2 s transfer — here bandwidth dominates</p></div>
 
 A round trip is double that: 50 milliseconds at the very minimum, before adding any time spent inside routers. No amount of money can beat the speed of light. Now count round trips for a brand new secure connection. One for the TCP handshake. One for the TLS handshake. One for the actual request and response.
 

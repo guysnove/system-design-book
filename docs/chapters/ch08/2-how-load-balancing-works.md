@@ -17,7 +17,7 @@ Load balancers work at one of two layers, using the layer model from [Chapter 2]
 
 <div class="slide sides"><div><b>Layer 4 (transport)</b><small>Looks at IP addresses and ports</small><ul><li>Forwards TCP/UDP connections</li><li>Doesn’t read the HTTP request</li><li>Extremely fast, very high throughput</li><li>Any protocol: databases, games, MQTT</li></ul></div><div><b>Layer 7 (application)</b><small>Reads the HTTP request</small><ul><li>Routes by path, host, header, cookie</li><li>/api → API servers, /images → image servers</li><li>Can terminate TLS, retry, rewrite, cache</li><li>More work per request; HTTP-aware</li></ul></div></div>
 
-That makes it extremely fast, and it works for any protocol, including databases and game traffic. A layer seven load balancer works at the application layer. It actually reads each HTTP request: the path, the host name, headers, and cookies. So it can make smart decisions: send requests for /api to the API servers, and requests for /images to the image servers.
+That makes it extremely fast, and it works for any protocol, including databases and game traffic. A layer seven load balancer works at the application layer. It actually reads each HTTP request: the path, the host name, headers, and cookies. So it can make smart decisions: send requests for `/api` to the API servers, and requests for `/images` to the image servers.
 
 It can also terminate [TLS](../../glossary.md#tls){.term}, retry failed requests on another server, and add headers. The [trade-off](../../glossary.md#tradeoff){.term} is more work per request. Many large systems use both: a layer four tier at the very front for raw speed, and layer seven behind it for smart routing.
 
@@ -27,7 +27,7 @@ Here is layer seven routing in practice. One load balancer receives everything. 
 
 <figure markdown="span">![A layer 7 load balancer reads the host name and the path of each request. Requests for shop.example go to the web servers, paths that start with /v1/ go to the API servers, and paths that start with /images/ go to the image storage.](../../assets/fig/08-09.webp){ width=1280 height=628 loading=lazy }</figure>
 
-This is also how a gradual migration works: route one path, say /v1/search, to a brand new service, while everything else still goes to the old one. We will use that trick again for microservices in [Chapter 12](../ch12/index.md).
+This is also how a gradual migration works: route one path, say `/v1/search`, to a brand new service, while everything else still goes to the old one. We will use that trick again for microservices in [Chapter 12](../ch12/index.md).
 
 ### Reverse proxies { #s10 data-t=527 }
 

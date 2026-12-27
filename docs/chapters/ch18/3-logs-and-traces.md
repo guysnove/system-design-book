@@ -13,11 +13,11 @@ lesson: 3
 
 ### Unstructured vs structured logs { #s16 data-t=780 }
 
-Logs come in two styles. Unstructured logs are free text: error, could not send message for Ada in chat seven after 1,200 milliseconds. Easy for a human to read, one line at a time. But with a billion lines a day, searching and counting free text is slow and unreliable.
+Logs come in two styles. Unstructured logs are free text, like “ERROR could not send msg for ada in chat 7 after 1203ms”. That is easy for a human to read, one line at a time. But with a billion lines a day, searching and counting free text is slow and unreliable.
 
-<div class="slide sides"><div><b>Unstructured</b><small>Free text</small><ul><li>ERROR could not send msg for ada in chat 7 after 1203ms</li><li>Easy for humans to read, one ata time</li><li>Hard to search, count, or filter reliably</li></ul></div><div><b>Structured (JSON)</b><small>Named fields</small><ul><li>{“level”:“error”, “event”:“send_failed”, “user”:“ada”,</li><li>“chat”:7, “ms”:1203, “trace_id”:“4bf9…”}</li><li>Query: count send_failed where ms &gt; 1000, by chat</li></ul></div></div>
+<div class="slide sides"><div><b>Unstructured</b><small>Free text</small><ul><li>ERROR could not send msg for ada in chat 7 after 1203ms</li><li>Easy for humans to read, one at a time</li><li>Hard to search, count, or filter reliably</li></ul></div><div><b>Structured (JSON)</b><small>Named fields</small><ul><li>{“level”:“error”, “event”:“send_failed”, “user”:“ada”,</li><li>“chat”:7, “ms”:1203, “trace_id”:“4bf9…”}</li><li>Query: count send_failed where ms &gt; 1000, by chat</li></ul></div></div>
 
-Structured logs use named fields, usually as JSON: level error, event send failed, user Ada, chat seven, 1,203 milliseconds, and a trace ID. Now a log system can answer precise questions: count the send failures over one second, grouped by chat. Always log in a structured format.
+Structured logs use named fields, usually as JSON: the level, the event, the user, the chat, the time in milliseconds, and a trace ID. Now a log system can answer precise questions: count the send failures over one second, grouped by chat. Always log in a structured format.
 
 And always include a trace ID, which connects each log line to its request’s trace, as we’ll see.
 
@@ -41,13 +41,13 @@ A very effective habit is to write one wide log line per request, sometimes call
  "flags":["big_groups"], "trace_id":"4bf9…"}
 ```
 
-Plus business context: the chat size, time spent in the database, number of queries, whether the cache was hit, which [feature flags](../../glossary.md#feature-flag){.term} were active, and the trace ID. With lines like these, the question are slow requests related to chat size, or to a flag, becomes a single query.
+Plus business context: the chat size, time spent in the database, number of queries, whether the cache was hit, which [feature flags](../../glossary.md#feature-flag){.term} were active, and the trace ID. With lines like these, the question “Are slow requests related to chat size, or to a flag?” becomes a single query.
 
 This is the heart of modern observability: rich, wide events you can slice any way.
 
 ### Asking “what is different about the slow requests?” { #s19 data-t=934 }
 
-With wide log lines, you can ask a powerful question: what is different about the slow requests? Compare the slowest 1% with all requests, field by field. 91% of slow requests come from chats with more than 500 members, but only 4% of all requests do. A huge difference. The big groups flag is also over-represented.
+With wide log lines, you can ask a powerful question: what is different about the slow requests? Compare the slowest 1% with all requests, field by field. 91% of slow requests come from chats with more than 500 members, but only 4% of all requests do. A huge difference. The `big_groups` flag is also over-represented.
 
 <div class="slide"><table><thead><tr><th scope="col">Field</th><th scope="col">Slow requests (p99+)</th><th scope="col">All requests</th></tr></thead><tbody><tr><td>chat_size &gt; 500</td><td>91%</td><td>4%</td></tr><tr><td>flag big_groups</td><td>88%</td><td>47%</td></tr><tr><td>client android</td><td>52%</td><td>50%</td></tr><tr><td>version 1.47</td><td>49%</td><td>50%</td></tr><tr><td>zone b</td><td>34%</td><td>33%</td></tr></tbody></table></div>
 
@@ -73,11 +73,11 @@ The fixes: write one wide line per request instead of five narrow ones, keep all
 
 ### Distributed tracing: following one request { #s22 data-t=1082 }
 
-Distributed tracing follows one request across services. When a request arrives, the gateway creates a trace ID, here 4bf9, and records a span: a named, timed piece of work. Each service it calls records its own span, pointing to its parent span. Chat and members are children of the gateway’s span, and the database query is a child of members.
+Distributed tracing follows one request across services. When a request arrives, the gateway creates a trace ID, here `4bf9`, and records a span: a named, timed piece of work. Each service it calls records its own span, pointing to its parent span. Chat and members are children of the gateway’s span, and the database query is a child of members.
 
 <figure markdown="span">![One trace through several services. The gateway starts trace 4bf9 with span A. It calls chat, span B, and members, span C. Members calls Postgres, span D, whose parent is C. The trace ID travels along in a header.](../../assets/fig/18-22.webp){ width=1280 height=593 loading=lazy }</figure>
 
-How does the trace ID get from one service to the next? It travels in a header with each request, standardized as the W3C trace context header, called traceparent. Every service reads it, and passes it on. Collected together, the spans form a tree that shows exactly where the time went.
+How does the trace ID get from one service to the next? It travels in a header with each request, standardized as the W3C trace context header, called `traceparent`. Every service reads it, and passes it on. Collected together, the spans form a tree that shows exactly where the time went.
 
 OpenTelemetry is the open standard and toolkit for producing traces, metrics, and logs, supported by almost every vendor.
 
@@ -91,7 +91,7 @@ Now one trace shows the whole journey: the user sent a message, it was saved, an
 
 ### Reading a trace (runnable) { #s24 data-t=1185 }
 
-Here is a trace, printed as a waterfall by a small program. Each line is a span: its name, when it started, how long it took, and a bar showing it on the timeline. The whole request, post messages, took 1,240 milliseconds. Checking the token took 18. Saving the message took 35.
+Here is a trace, printed as a waterfall by a small program. Each line is a span: its name, when it started, how long it took, and a bar showing it on the timeline. The whole request, `POST /messages`, took 1,240 milliseconds. Checking the token took 18. Saving the message took 35.
 
 ```{ .text }
 POST /messages             0 ms  1240 ms |##################################################
@@ -102,7 +102,7 @@ members.list              60 ms  1150 ms |  ####################################
 push.enqueue            1212 ms    20 ms |                                                #
 ```
 
-Then members list took 1,150 milliseconds, and almost all of it was one database query, select members, taking 1,140. Pushing the notification took 20. In two seconds of looking, we know exactly where the time went: one slow database query in the members service. No guessing, no restarting random servers.
+Then listing the members took 1,150 milliseconds, and almost all of it was one database query, a `SELECT` on the members table, taking 1,140. Pushing the notification took 20. In two seconds of looking, we know exactly where the time went: one slow database query in the members service. No guessing, no restarting random servers.
 
 ### Sampling: you can’t keep every trace { #s25 data-t=1238 }
 
@@ -120,7 +120,7 @@ The real power comes from connecting the pillars. On a latency graph, you see a 
 
 <figure markdown="span">![Three jumps to find a cause. Start at a peak in a metric and click on a slow example. That opens trace 4bf9, where the slow part is a SELECT on members. Then open the logs with the same trace ID. They say: sequential scan on chat_members.](../../assets/fig/18-26.webp){ width=1280 height=160 loading=lazy }</figure>
 
-Click it, and you jump to the logs with the same trace ID, which explain exactly what happened: here, the database performed a sequential scan on the chat members table. Metric to trace to log, in three clicks. This only works if every log line carries the trace ID, and every service propagates it. Design for it from the start.
+Click it, and you jump to the logs with the same trace ID, which explain exactly what happened: here, the database performed a sequential scan on the `chat_members` table. Metric to trace to log, in three clicks. This only works if every log line carries the trace ID, and every service propagates it. Design for it from the start.
 
 ### Quick check
 

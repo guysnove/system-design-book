@@ -19,7 +19,7 @@ Instead of storing the result, we store every change as an event, in an append-o
 
 ### Event sourcing in Python (runnable) { #s28 data-t=1465 }
 
-Here is event sourcing in a tiny runnable program. The event store is just a list we only ever append to. Each event gets a sequence number. The balance function replays the events in order: deposits add, withdrawals subtract. And the real output. Four events: opened, deposited 100, withdrawn 30, deposited 50. The balance now is 120.
+Here is event sourcing in a tiny runnable program. The event store is just a list we only ever append to. Each event gets a sequence number. The `balance` function replays the events in order: deposits add, withdrawals subtract. And the real output. Four events: opened, deposited 100, withdrawn 30, deposited 50. The balance now is 120.
 
 ```{ .python }
 events = []                                    # append-only event store
@@ -39,15 +39,15 @@ def balance(account, upto=None):               # state = replay of events
 # balance now: 120          balance after event #3 (time travel): 70
 ```
 
-But look at the last line: we can also ask, what was the balance after event three? 70. That is time travel: we can reconstruct the state at any moment in history, just by replaying fewer events. The customer support engineer from our story could now answer: the balance was 70 after a withdrawal of 30, and then 50 was deposited.
+But look at the last line: we can also ask “What was the balance after event 3?” The answer is 70. That is time travel: we can reconstruct the state at any moment in history, just by replaying fewer events. The customer support engineer from our story could now answer: the balance was 70 after a withdrawal of 30, and then 50 was deposited.
 
 ### What an event store looks like { #s29 data-t=1521 }
 
-In a real system, an event store can be a normal database table. Each row is one event. The stream ID groups the events of one thing, such as Ada’s account. The version numbers the events within that stream: one, two, three.
+In a real system, an event store can be a normal database table. Each row is one event. The stream ID groups the events of one thing, such as Ada’s account. The version numbers the events within that stream: 1, 2, 3.
 
 <div class="slide wide"><table><thead><tr><th scope="col">stream_id</th><th scope="col">version</th><th scope="col">type</th><th scope="col">data</th><th scope="col">recorded_at</th></tr></thead><tbody><tr><td>account-ada</td><td>1</td><td>AccountOpened</td><td>{owner: 'Ada'}</td><td>2026-03-01 09:00</td></tr><tr><td>account-ada</td><td>2</td><td>Deposited</td><td>{amount: 100}</td><td>2026-03-01 09:05</td></tr><tr><td>account-ada</td><td>3</td><td>Withdrawn</td><td>{amount: 30}</td><td>2026-03-02 18:40</td></tr><tr><td>account-bob</td><td>1</td><td>AccountOpened</td><td>{owner: 'Bob'}</td><td>2026-03-02 19:00</td></tr></tbody></table></div>
 
-A unique constraint on stream ID plus version is the secret ingredient: if two writers try to append version 4 to the same stream at the same time, only one succeeds. That is the [optimistic concurrency](../../glossary.md#optimistic){.term} from [Chapter 14](../ch14/index.md), built into the table. Specialized databases like EventStoreDB exist, but many teams simply use PostgreSQL this way.
+A unique constraint on `stream_id` plus `version` is the secret ingredient: if two writers try to append version 4 to the same stream at the same time, only one succeeds. That is the [optimistic concurrency](../../glossary.md#optimistic){.term} from [Chapter 14](../ch14/index.md), built into the table. Specialized databases like EventStoreDB exist, but many teams simply use PostgreSQL this way.
 
 ### What event sourcing gives you { #s30 data-t=1568 }
 
@@ -71,7 +71,7 @@ A common solution is to encrypt each user’s personal data with their own key, 
 
 Let’s put numbers on snapshots. A very busy account might have 200,000 events. Replaying each takes about half a microsecond, so a full replay takes 100 milliseconds, for every single command. Too slow. With a snapshot every 1,000 events, we load the latest snapshot, plus at most 999 newer events.
 
-<div class="slide sums"><p class="soft">A busy account has 200,000 events; replay ≈ 0.5 Us each</p><p>Full replay: 200,000 × 0.5 µs = 100 ms per command — too slow</p><p>Snapshot every 1,000 events → load snapshot + ≤ 999 events</p><p class="key">≤ 1,000 × 0.5 us ≈ 0.5 ms + Tread ≈ 2 ms per command</p></div>
+<div class="slide sums"><p class="soft">A busy account has 200,000 events; replay ≈ 0.5 µs each</p><p>Full replay: 200,000 × 0.5 µs = 100 ms per command — too slow</p><p>Snapshot every 1,000 events → load snapshot + ≤ 999 events</p><p class="key">≤ 1,000 × 0.5 µs ≈ 0.5 ms + 1 read ≈ 2 ms per command</p></div>
 
 That is about half a millisecond of replay, and around 2 milliseconds per command including the reads. Snapshots are just a cache of computed state, and like any cache, they can be thrown away and rebuilt from the events.
 

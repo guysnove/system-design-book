@@ -11,7 +11,7 @@ lesson: 3
 
 ### Three ways to serve predictions { #s19 data-t=946 }
 
-There are three ways to serve predictions. Batch inference scores everything on a schedule, and stores the results, like the precomputed recommendations of [Chapter 22](../ch22/index.md): every night, which users are likely to leave? Simple and cheap, but hours old.
+There are three ways to serve predictions. Batch inference scores everything on a schedule, and stores the results, like the precomputed recommendations of [Chapter 22](../ch22/index.md): every night, “Which users are likely to leave?” Simple and cheap, but hours old.
 
 <div class="slide wide"><table><thead><tr><th scope="col">Mode</th><th scope="col">How</th><th scope="col">Latency</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Batch</td><td>Score everything on a schedule; store results</td><td>Hours old</td><td>Nightly ‘users likely to leave’</td></tr><tr><td>Online (request/response)</td><td>Model behind an API; score per request</td><td>~10-100 ms</td><td>Spam check on send</td></tr><tr><td>Streaming</td><td>Score events as they flow through a stream processor</td><td>Seconds</td><td>Fraud on payment events</td></tr></tbody></table></div>
 
@@ -37,9 +37,9 @@ Distillation trains a small student model to imitate a big teacher model, keepin
 
 ### The spam check’s latency budget { #s22 data-t=1114 }
 
-Models must fit into latency budgets. Our message send objective, from [Chapter 20](../ch20/index.md), is an acknowledgement within 300 milliseconds at p99. We give the spam check at most 30 milliseconds, 10%. Fetching features takes 4 milliseconds, vectorizing the text two, the model three, plus overhead: about 12 milliseconds at p99. Comfortable. A large neural model taking 120 milliseconds would break the budget.
+Models must fit into latency budgets. Our message send objective, from [Chapter 20](../ch20/index.md), is an acknowledgment within 300 milliseconds at p99. We give the spam check at most 30 milliseconds, 10%. Fetching features takes 4 milliseconds, vectorizing the text two, the model three, plus overhead: about 12 milliseconds at p99. Comfortable. A large neural model taking 120 milliseconds would break the budget.
 
-<div class="slide sums"><p class="soft">Message send SLO: p99 acknowledgement &lt; 300 ms (Ch 20)</p><p>Spam check budget: 30 ms max (10% of the total)</p><p>Feature fetch 4 ms + text vectorize 2 ms + model 3 ms + overhead ≈ 12 ms p99</p><p class="key">A large neural model at 120 ms would break the budget → use it async instead</p></div>
+<div class="slide sums"><p class="soft">Message send SLO: p99 acknowledgment &lt; 300 ms (Ch 20)</p><p>Spam check budget: 30 ms max (10% of the total)</p><p>Feature fetch 4 ms + text vectorize 2 ms + model 3 ms + overhead ≈ 12 ms p99</p><p class="key">A large neural model at 120 ms would break the budget → use it async instead</p></div>
 
 So such a model runs asynchronously, after delivery, to catch what the fast model missed, and can hide a message seconds later. Fast model inline, slow model behind: a common pattern.
 

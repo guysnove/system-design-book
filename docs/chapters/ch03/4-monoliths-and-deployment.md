@@ -23,7 +23,7 @@ And if only the search feature is busy, you must still copy the entire applicati
 
 ### Inside a well-organized monolith { #s20 data-t=1175 }
 
-A monolith does not have to be a tangled mess. Inside a well-organized one, code is arranged in layers. Routes, sometimes called controllers, only deal with HTTP: reading the request and writing the response. Services hold the business rules, like, you cannot check out an empty cart. Repositories are the only code that talks to the database.
+A monolith does not have to be a tangled mess. Inside a well-organized one, code is arranged in layers. Routes, sometimes called controllers, only deal with HTTP: reading the request and writing the response. Services hold the business rules, like “you cannot check out an empty cart”. Repositories are the only code that talks to the database.
 
 <figure markdown="span">![Layers inside one application, from top to bottom: routes and controllers receive HTTP, services hold the business rules, repositories do all database access, and under them is the database. Each layer calls only the one below it.](../../assets/fig/03-20.webp){ width=1185 height=779 loading=lazy }</figure>
 
@@ -43,7 +43,7 @@ Secrets, like the database password, are passed as configuration, never written 
 
 ### What runs on the server machine? { #s22 data-t=1308 }
 
-Running an application in production needs more than the code itself. Four supporting pieces appear in almost every deployment. A process manager, such as systemd, or a container platform, starts the application when the machine boots, and restarts it automatically if it crashes. A health check is a tiny endpoint, often /health, that answers I am okay.
+Running an application in production needs more than the code itself. Four supporting pieces appear in almost every deployment. A process manager, such as systemd, or a container platform, starts the application when the machine boots, and restarts it automatically if it crashes. A health check is a tiny endpoint, often `/health`, that answers “I am OK”.
 
 <div class="slide"><p class="intro">Beyond your code, a production machine needs:</p><ol><li>A process manager — starts the app, restarts it if it crashes</li><li>A health check — an endpoint like /health that says ‘I am OK’</li><li>Logs — a record of every request and error, kept somewhere safe</li><li>Configuration from the environment — secrets never in the code</li></ol></div>
 

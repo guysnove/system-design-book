@@ -19,7 +19,7 @@ These services keep one efficient connection to each phone for all apps, and wak
 
 ### Designing push notifications well { #s43 data-t=2084 }
 
-Some design rules for push notifications. Keep the payload minimal: new message from Ada, or for end-to-end encrypted chats, just you have new messages, letting the app fetch and decrypt the content itself. Use collapse keys, so four new messages replaces three new messages, instead of stacking dozens of notifications.
+Some design rules for push notifications. Keep the payload minimal: “New message from Ada”, or for end-to-end encrypted chats, just “You have new messages”, letting the app fetch and decrypt the content itself. Use collapse keys, so “4 new messages” replaces “3 new messages”, instead of stacking dozens of notifications.
 
 <div class="slide"><ol><li>Payload: minimal (‘New message from Ada’), or just ‘You have new messages’ for encrypted chats</li><li>Collapse keys: replace ‘3 new messages’ with ‘4 new messages’, don’t stack</li><li>Respect quiet hours and mute settings; rate limit per user</li><li>Remove device tokens the push service reports as invalid</li></ol></div>
 
@@ -35,7 +35,7 @@ STUN servers help each device discover its public address. When firewalls preven
 
 ### Real-time collaboration: OT and CRDTs { #s45 data-t=2178 }
 
-Real-time collaboration, like several people editing one document, adds a new problem: concurrent edits to the same data. Operational transformation, used by Google Docs, sends edits to a central server, which adjusts them for each other. If Ada inserts at position five while Bruno deletes position two, Ada’s insertion is shifted to position four, so both end up with the same text.
+Real-time collaboration, like several people editing one document, adds a new problem: concurrent edits to the same data. Operational transformation, used by Google Docs, sends edits to a central server, which adjusts them for each other. If Ada inserts at position 5 while Bruno deletes position 2, Ada’s insertion is shifted to position 4, so both end up with the same text.
 
 <div class="slide sides"><div><b>Operational transformation (OT)</b><small>Central server transforms concurrent edits</small><ul><li>Ada inserts at 5 while Bruno deletes at 2 → shift Ada’s edit to 4</li><li>Used by Google Docs</li><li>Needs a central server to order operations</li></ul></div><div><b>CRDTs (conflict-free replicated data types)</b><small>Data structures that always merge</small><ul><li>Every replica can edit offline</li><li>Merges give the same result in any order</li><li>Used by Figma-like tools, Automerge, Yjs</li></ul></div></div>
 
@@ -61,7 +61,7 @@ Client-side prediction moves your character immediately when you press a key, an
 
 Real-time systems need special testing. Connection load tests open a million simulated sockets, mostly idle, with realistic heartbeats, because idle connections are the real load. Churn tests have thousands of clients connecting and disconnecting every second, as happens during a commute. Kill a gateway in the middle of a test, and measure reconnect time and database load.
 
-<div class="slide"><ol><li>Connection load tests: open 1 M simulated sockets, mostly idle, realistic heartbeats</li><li>Churn tests: thousands connecting and disconnecting per second</li><li>Killa gateway mid-test: measure reconnect time and DB load</li><li>Network chaos: add latency, packet loss, and drops (mobile conditions)</li></ol></div>
+<div class="slide"><ol><li>Connection load tests: open 1 M simulated sockets, mostly idle, realistic heartbeats</li><li>Churn tests: thousands connecting and disconnecting per second</li><li>Kill a gateway mid-test: measure reconnect time and DB load</li><li>Network chaos: add latency, packet loss, and drops (mobile conditions)</li></ol></div>
 
 And add network chaos: latency, packet loss, and dropped connections, simulating mobile conditions. Our capacity estimate’s 200,000 connections per gateway must be proven this way before launch.
 

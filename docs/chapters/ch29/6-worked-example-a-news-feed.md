@@ -19,7 +19,7 @@ Worked example two: design a news feed, like the home timeline of a social netwo
 
 ### News feed: the clarifying conversation { #s40 data-t=1809 }
 
-Here’s what the clarifying conversation might sound like. Chronological or ranked? Start chronological; ranking later. Any accounts with huge followings? Yes, some with tens of millions. That one answer reveals the whole interview’s key challenge. How fresh must the feed be? A few seconds is fine, which permits asynchronous fan-out. Three questions, and the design space is clear. Good questions aren’t a formality; they find the problem’s shape.
+Here’s what the clarifying conversation might sound like. “Chronological or ranked?” “Start chronological; ranking later.” “Any accounts with huge followings?” “Yes, some with tens of millions.” That one answer reveals the whole interview’s key challenge. “How fresh must the feed be?” “A few seconds is fine.” That permits asynchronous fan-out. Three questions, and the design space is clear. Good questions aren’t a formality; they find the problem’s shape.
 
 <figure markdown="span">![Good first questions about a news feed. By time or ranked? Start by time, ranking comes later. Are there accounts with very many followers? Yes, some have tens of millions. How fresh must the feed be? A few seconds is fine.](../../assets/fig/29-40.webp){ width=1280 height=444 loading=lazy }</figure>
 

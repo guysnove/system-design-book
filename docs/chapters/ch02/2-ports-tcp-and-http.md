@@ -23,7 +23,7 @@ When programmers write networking code, they literally open a socket, send bytes
 
 ### Sockets in a few lines of Python { #s14 data-t=862 }
 
-Let’s make sockets concrete with a tiny program you can run on your own computer. We create a [TCP](../../glossary.md#tcp){.term} socket, bind it to port 5050 on this machine, and tell it to listen. This is the server side. The handle function waits for a client to connect. accept returns a new socket for that one conversation.
+Let’s make sockets concrete with a tiny program you can run on your own computer. We create a [TCP](../../glossary.md#tcp){.term} socket, bind it to port 5050 on this machine, and tell it to listen. This is the server side. The `handle` function waits for a client to connect. `accept` returns a new socket for that one conversation.
 
 ```{ .python }
 import socket, threading
@@ -48,17 +48,17 @@ client socket: ('127.0.0.1', 36196)
 server said: b'got: hi Bob'
 ```
 
-It reads up to 1,024 bytes, sends back a reply, and closes the connection. We run it in the background on a separate thread. Now the client side. create connection performs the TCP handshake with port 5050. Then we print the client’s own socket: its address and the temporary port the operating system picked for it.
+It reads up to 1,024 bytes, sends back a reply, and closes the connection. We run it in the background on a separate thread. Now the client side. `create_connection` performs the TCP handshake with port 5050. Then we print the client’s own socket: its address and the temporary port the operating system picked for it.
 
-The client sends the bytes, hi Bob, and reads the reply. When we run it, the client got temporary port 36196, and the server answered, got hi Bob. Every web server, database, and chat server is built on exactly these operations: listen, accept, receive, send. Libraries hide them from you, but they are always there underneath.
+The client sends the bytes “hi Bob” and reads the reply. When we ran it, the client got temporary port 36196, and the server answered “got: hi Bob”. Every web server, database, and chat server is built on exactly these operations: listen, accept, receive, send. Libraries hide them from you, but they are always there underneath.
 
 ### TCP: reliable, ordered delivery { #s15 data-t=941 }
 
-Since IP only promises best effort, most applications use a protocol on top of it called TCP, the Transmission Control Protocol. TCP turns unreliable packets into a reliable, ordered stream of bytes. Here is how. First, the two sides set up a connection with a short exchange called the three-way handshake. The client says, let’s talk.
+Since IP only promises best effort, most applications use a protocol on top of it called TCP, the Transmission Control Protocol. TCP turns unreliable packets into a reliable, ordered stream of bytes. Here is how. First, the two sides set up a connection with a short exchange called the three-way handshake. The client says, “Let’s talk.”
 
 <figure markdown="span">![A TCP conversation between client and server. First three messages to connect: SYN, SYN-ACK, ACK. The client sends parts 1 and 2, and the server confirms both. Part 3 gets lost and no confirmation comes, so the client sends part 3 again, and the server confirms it.](../../assets/fig/02-15.webp){ width=1280 height=568 loading=lazy }</figure>
 
-The server answers, yes, can you hear me? The client confirms. This costs one full round trip before any real data flows. Then data flows. Every piece is numbered, and the receiver acknowledges what it has received. Because of the numbers, the receiver can put pieces back in order, and throw away duplicates.
+The server answers, “Yes, can you hear me?” The client confirms. This costs one full round trip before any real data flows. Then data flows. Every piece is numbered, and the receiver acknowledges what it has received. Because of the numbers, the receiver can put pieces back in order, and throw away duplicates.
 
 If an acknowledgment does not come back in time, the sender assumes the piece was lost, and sends it again. TCP also slows down when the network is congested, so that it does not overwhelm the routers. The result: your program writes bytes in, and the other side reads exactly the same bytes, in the same order.
 
@@ -76,7 +76,7 @@ When timeliness matters more than completeness, UDP is often better. And as you 
 
 ### HTTP: the language of the web { #s17 data-t=1099 }
 
-On top of TCP sits the protocol you use every day without seeing it: HTTP, the Hypertext Transfer Protocol. It was designed for web pages, but today almost every app uses it to talk to servers. HTTP is a request and response protocol. The client sends a request. The first line has a method, which is the action, here get, meaning read.
+On top of TCP sits the protocol you use every day without seeing it: HTTP, the Hypertext Transfer Protocol. It was designed for web pages, but today almost every app uses it to talk to servers. HTTP is a request and response protocol. The client sends a request. The first line has a method, which is the action, here `GET`, meaning read.
 
 ```{ .text title="Request (client → server)" }
 GET /messages?since=1042 HTTP/1.1
@@ -92,7 +92,7 @@ Content-Type: application/json
 [{"id": 1043, "from": "bob", "text": "Yes, 7pm?"}]
 ```
 
-Then the path, which is the resource we want: messages since number 1,042. Then come headers: extra information, like which site we want, who we are, and what format we accept. The server replies with a response. The first line holds a status code. 200 means okay. You may know 404, not found, and 500, server error.
+Then the path, which is the resource we want: the messages since number 1042. Then come headers: extra information, like which site we want, who we are, and what format we accept. The server replies with a response. The first line holds a status code. 200 means “OK”. You may know 404, “not found”, and 500, “server error”.
 
 Then headers, then the body, here a list of messages in JSON format. Each request stands on its own. The server does not have to remember previous requests, which makes HTTP simple to scale. We will study methods and status codes properly in [Chapter 5](../ch05/index.md).
 
@@ -104,7 +104,7 @@ Here is why connection reuse matters so much. Suppose the server is 50 milliseco
 
 If the app keeps one connection open and reuses it, a feature HTTP calls keep-alive, it pays the two setup round trips once, and then just one round trip per request. That is 600 milliseconds. And with HTTP/2, all ten requests can travel at the same time over that one connection. Roughly three round trips in total, about 150 milliseconds.
 
-Same server, same network, ten times faster, purely by reducing round trips. This lesson is worth remembering for every design you make.
+Same server, same network, ten times faster, purely by reducing round trips. This idea is worth remembering for every design you make.
 
 ### HTTPS = HTTP + TLS encryption { #s19 data-t=1246 }
 

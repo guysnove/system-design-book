@@ -47,7 +47,7 @@ A deployment with a broken configuration then fails immediately, during the cana
 
 ### Feature flags in code { #s23 data-t=1115 }
 
-Feature flags, from [Chapter 17](../ch17/index.md), appear in code as simple checks: if the show edits flag is enabled for this user, return messages with their edit history; otherwise, the old behavior. Three rules keep flags healthy. Default to off, and stay safe if the flag service is unreachable.
+Feature flags, from [Chapter 17](../ch17/index.md), appear in code as simple checks: if the `show_edits` flag is enabled for this user, return messages with their edit history; otherwise, the old behavior. Three rules keep flags healthy. Default to off, and stay safe if the flag service is unreachable.
 
 ```{ .python }
 def history(self, chat_id, user, after_seq=0, limit=50):
@@ -66,11 +66,11 @@ Give each flag an owner and a removal date, because old flags turn into permanen
 
 ### Time in code { #s24 data-t=1153 }
 
-Time deserves special care in code. Store and compute in UTC, and convert to local time only when displaying, avoiding daylight saving bugs, as in [Chapter 26](../ch26/index.md). Inject a clock, from [Chapter 27](../ch27/index.md), rather than calling now deep inside business rules.
+Time deserves special care in code. Store and compute in UTC, and convert to local time only when displaying, avoiding daylight saving bugs, as in [Chapter 26](../ch26/index.md). Inject a clock, from [Chapter 27](../ch27/index.md), rather than calling `now()` deep inside business rules.
 
 <div class="slide"><ol><li>Store and compute in UTC; convert to local time only for display</li><li>Inject a Clock (Ch 27) — never call now() deep inside rules</li><li>Edit window rule: now − sent_at ≤ 15 min, tested with a FixedClock</li><li>Use the database’s time for ordering, not each server’s (Ch 14)</li></ol></div>
 
-Then the new rule, messages can be edited within 15 minutes, is tested precisely with a fixed clock: at 14 minutes 59, allowed; at 15 minutes one, refused. And for ordering, rely on the database’s sequence or time, not each server’s clock, as [Chapter 14](../ch14/index.md) warned.
+Then the new rule, “messages can be edited within 15 minutes”, is tested precisely with a fixed clock: at 14:59 (14 minutes and 59 seconds), allowed; at 15:01, refused. And for ordering, rely on the database’s sequence or time, not each server’s clock, as [Chapter 14](../ch14/index.md) warned.
 
 ### Secrets in code: the rules { #s25 data-t=1199 }
 
@@ -82,7 +82,7 @@ And design the service to pick up rotated secrets, by re-reading them, or by res
 
 ### A local environment in one command { #s26 data-t=1240 }
 
-New team members should be productive in minutes. A compose file describes a local environment: Postgres, Kafka, and the chat service itself, configured to use them. The password here is a throwaway development value, never a real secret. One command, docker compose up, runs the whole service with real dependencies on a laptop.
+New team members should be productive in minutes. A compose file describes a local environment: Postgres, Kafka, and the chat service itself, configured to use them. The password here is a throwaway development value, never a real secret. One command, `docker compose up`, runs the whole service with real dependencies on a laptop.
 
 ```{ .yaml }
 # compose.yaml

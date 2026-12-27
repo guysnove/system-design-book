@@ -27,7 +27,7 @@ If each worker handles one request at a time, we need about 200 workers. If one 
 
 ### Where do per-server numbers come from? { #s20 data-t=1163 }
 
-Several of our calculations depend on a number like: one server handles 1,000 requests per second. Where does such a number come from? At first, it is a guess, based on experience or published benchmarks, and it must be written down as an assumption. Real capacity depends heavily on what each request does. Then you replace the guess with a measurement.
+Several of our calculations depend on a number like “one server handles 1,000 requests per second”. Where does such a number come from? At first, it is a guess, based on experience or published benchmarks, and it must be written down as an assumption. Real capacity depends heavily on what each request does. Then you replace the guess with a measurement.
 
 <div class="slide"><p class="intro">Never trust a capacity number you haven’t measured:</p><ol><li>Start from rough experience or published benchmarks — as an assumption</li><li>Build a prototype of the most common request</li><li>Load-test it: increase traffic until latency targets break</li><li>Use the measured limit, minus headroom, in the estimate</li></ol></div>
 
@@ -39,11 +39,11 @@ One that returns cached data might handle many thousands. This is why the same e
 
 When we state latency requirements, averages can be misleading. Engineers use [percentiles](../../glossary.md#percentile){.term} instead. Imagine measuring 100 requests and sorting them from fastest to slowest. The fiftieth one is the median, or p50. Half of the requests were faster. Say 80 milliseconds. The ninety-fifth is p95: 300 milliseconds. And the ninety-ninth, p99, might be 1.2 seconds. Tools calculate percentiles in slightly different ways: some pick a real measurement, and others estimate between two. With many requests, the difference is tiny. With few, expect small disagreements between tools.
 
-<div class="slide sums"><p class="soft">Measure 100 requests, sort them from fastest to slowest</p><p>p50 (median): the 50th — half are faster → 80 ms</p><p>p95: the 95th — 95% are faster → 300 ms</p><p>p99: the 99th — only 1in 100 is slower → 1,200 ms</p><p class="key">The average (150 ms) hides the slow tail</p><p class="soft">A page making 10 calls hits a p99 delay about 1 time in 10</p></div>
+<div class="slide sums"><p class="soft">Measure 100 requests, sort them from fastest to slowest</p><p>p50 (median): the 50th — half are faster → 80 ms</p><p>p95: the 95th — 95% are faster → 300 ms</p><p>p99: the 99th — only 1 in 100 is slower → 1,200 ms</p><p class="key">The average (150 ms) hides the slow tail</p><p class="soft">A page making 10 calls hits a p99 delay about 1 time in 10</p></div>
 
 Only one request in a hundred is slower than that. The average here might be 150 milliseconds, which sounds fine, and hides the fact that some users wait more than a second. And it gets worse: if one page makes ten calls, the chance that at least one of them hits the slow 1% is roughly one in ten.
 
-That is why requirements are written like: p95 under 300 milliseconds, p99 under one second.
+That is why requirements are written like “p95 under 300 milliseconds, p99 under one second”.
 
 ### Latency numbers, roughly { #s22 data-t=1292 }
 

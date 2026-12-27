@@ -45,7 +45,7 @@ Building your own gateways makes sense at very large scale, when you need a cust
 
 Deployments are dangerous for stateful servers. Suppose we restart a gateway holding 200,000 connections. If all clients reconnect immediately, the other gateways face 200,000 TLS handshakes in about one second, and the database receives 200,000 catch-up queries at once. That can trigger the cascading failure from [Chapter 13](../ch13/index.md): a reconnect storm, the thundering herd again. Instead, drain the server.
 
-<div class="slide sums"><p class="soft">Restart a gateway holding 200,000 connections</p><p>All clients reconnect immediately: 200,000 TLS handshakes + resyncs in ~1s</p><p>→ CPU spike, database flooded with ‘messages after #N’ → cascading failure</p><p class="key">Drain instead: stop new connections, tell clients ‘reconnect within 60 s’ + random jitter</p><p class="key">200,000 ÷ 60 s ≈ 3,300 reconnects/s — easily absorbed</p></div>
+<div class="slide sums"><p class="soft">Restart a gateway holding 200,000 connections</p><p>All clients reconnect immediately: 200,000 TLS handshakes + resyncs in ~1 s</p><p>→ CPU spike, database flooded with ‘messages after #N’ → cascading failure</p><p class="key">Drain instead: stop new connections, tell clients ‘reconnect within 60 s’ + random jitter</p><p class="key">200,000 ÷ 60 s ≈ 3,300 reconnects/s — easily absorbed</p></div>
 
 Stop accepting new connections, and tell connected clients to reconnect within 60 seconds, each at a random moment, using jitter. 200,000 over 60 seconds is about 3,300 reconnects per second, easily absorbed. Clients should also use [exponential backoff](../../glossary.md#backoff){.term} with jitter when reconnecting after failures.
 

@@ -51,7 +51,7 @@ Redis offers rich data structures, optional persistence, replication, and atomic
 
 ### Designing cache keys { #s15 data-t=802 }
 
-Cache bugs are often key bugs. Good keys are namespaced, starting with the kind of thing, like product. They include a version, so a change in the cached format never reads old data. And they include every input that affects the result: a category page sorted by price, page two, is a different result from page one. Bad keys cause real incidents.
+Cache bugs are often key bugs. Good keys are namespaced, starting with the kind of thing, like `product`. They include a version, so a change in the cached format never reads old data. And they include every input that affects the result: a category page sorted by price, page two, is a different result from page one. Bad keys cause real incidents.
 
 ```{ .text title="Good keys — namespaced, versioned, include every input" }
 product:42:v3
@@ -79,7 +79,7 @@ The next request finds it in the cache. Cache-aside is popular because it is sim
 
 ### Cache-aside in Python (with a fake slow database) { #s17 data-t=915 }
 
-Here is cache-aside in a few lines of Python. A dictionary plays the cache, storing each value with its expiry time. A fake database function sleeps 20 milliseconds, to imitate a real query. get_product builds a key, product:42. If the cache has it, and it has not expired, return it. That is a hit.
+Here is cache-aside in a few lines of Python. A dictionary plays the cache, storing each value with its expiry time. A fake database function sleeps 20 milliseconds, to imitate a real query. `get_product` builds a key, `product:42`. If the cache has it, and it has not expired, return it. That is a hit.
 
 ```{ .python }
 import time

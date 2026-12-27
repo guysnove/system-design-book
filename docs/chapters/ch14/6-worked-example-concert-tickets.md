@@ -11,7 +11,7 @@ lesson: 6
 
 ### The task: a concert ticket system: requirements { #s43 data-t=2266 }
 
-Our practical demonstration: a concert ticket system. The absolute rule: never sell the same seat twice. The challenge: when sales open, 200,000 fans arrive for 20,000 seats, producing up to 50,000 requests per second, all fighting over the same rows. Fans can hold seats for ten minutes while they pay.
+This chapter’s worked example: a concert ticket system. The absolute rule: never sell the same seat twice. The challenge: when sales open, 200,000 fans arrive for 20,000 seats, producing up to 50,000 requests per second, all fighting over the same rows. Fans can hold seats for ten minutes while they pay.
 
 <div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Target</th></tr></thead><tbody><tr><td>Never sell the same seat twice</td><td>Zero tolerance</td></tr><tr><td>Sale opening: 200,000 fans, 20,000 seats</td><td>Peak ≈ 50,000 requests/s</td></tr><tr><td>Fans may hold seats while paying</td><td>Hold for 10 minutes, then release</td></tr><tr><td>Pay at most once per order</td><td>Idempotent payments (Ch 13)</td></tr><tr><td>Fair, understandable experience</td><td>Clear ‘seat taken’ messages</td></tr></tbody></table></div>
 
@@ -27,7 +27,7 @@ The operations that must be correct, holding and selling seats, go to the seats 
 
 ### Step 1: Holding a seat atomically { #s45 data-t=2348 }
 
-Step one: holding a seat, atomically. Each seat is a row, with a status, who holds it, and when the hold expires. To hold seat B12, we run one conditional update: set the status to held, by this user, expiring in ten minutes, but only where the seat is free, or held by someone whose hold has already expired.
+Step one: holding a seat, atomically. Each seat is a row, with a status, who holds it, and when the hold expires. To hold seat B12, we run one conditional update: set the status to `HELD`, by this user, expiring in ten minutes, but only where the seat is free, or held by someone whose hold has already expired.
 
 ```{ .sql }
 -- seats(concert_id, seat, status, held_by, hold_expires, version)
@@ -44,7 +44,7 @@ If one row is updated, the seat is yours for ten minutes. If zero rows are updat
 
 ### Holding several seats together { #s46 data-t=2402 }
 
-What if a family wants three seats together, B12, 13, and 14, all or nothing? We use one transaction, and lock the rows in seat order. Remember lock ordering: if every request locks seats in the same order, two families wanting overlapping seats can never deadlock. We update all three seats where they are free.
+What if a family wants three seats together, B12, B13, and B14, all or nothing? We use one transaction, and lock the rows in seat order. Remember lock ordering: if every request locks seats in the same order, two families wanting overlapping seats can never deadlock. We update all three seats where they are free.
 
 <div class="slide"><p class="intro">A family wants seats B12, B13, B14 — all or nothing:</p><ol><li>One transaction; lock rows in seat order (avoids deadlock)</li><li>UPDATE … WHERE seat IN ('B12','B13','B14') AND status = 'FREE'</li><li>Rows updated = 3 → commit · fewer → roll back, ‘some seats were just taken’</li></ol></div>
 
@@ -56,7 +56,7 @@ Step two: the race we feared. Fan A and fan B both try to hold seat B12, 1 milli
 
 <figure markdown="span">![Two fans want seat B12. Fan A asks to hold it, and fan B asks 1 ms later. The API tries both updates, each only if the seat is free. The update for A changes 1 row. The update for B changes 0 rows. Fan A hears: held for you until 10:10. Fan B hears: B12 was just taken, try B13?](../../assets/fig/14-47.webp){ width=1280 height=496 loading=lazy }</figure>
 
-Fan A gets the seat. Fan B immediately sees: B12 was just taken, would you like B13? No overselling, and a helpful message, in a few milliseconds.
+Fan A gets the seat. Fan B immediately sees: “B12 was just taken. Would you like B13?” No overselling, and a helpful message, in a few milliseconds.
 
 ### Step 3: The sale-opening stampede { #s48 data-t=2487 }
 
@@ -98,7 +98,7 @@ Notice what we did not use: a big distributed lock around the whole booking. Goo
 
 Finally, step seven: prove it. Concurrency bugs hide from ordinary tests, so we load test with real contention: 200,000 simulated fans, all arriving in the same opening second, for 20,000 seats. Then we check invariants, the rules that must always be true. No seat appears in more than one ticket: the query must return zero rows.
 
-<div class="slide sums"><p class="soft">Load test: 200,000 simulated fans, 20,000 seats, same opening second</p><p>Check 1: SELECT seat, count(*) FROM tickets GROUP BY seat HAVING count(*) &gt; 1 → 0 rows</p><p>Check 2: sold seats + held seats + free seats = 20,000</p><p>Check 3: kill the sweeper leader mid-test → standby takes over in &lt; 15s</p><p class="key">Concurrency bugs hide from normal tests — test with real contention</p></div>
+<div class="slide sums"><p class="soft">Load test: 200,000 simulated fans, 20,000 seats, same opening second</p><p>Check 1: SELECT seat, count(*) FROM tickets GROUP BY seat HAVING count(*) &gt; 1 → 0 rows</p><p>Check 2: sold seats + held seats + free seats = 20,000</p><p>Check 3: kill the sweeper leader mid-test → standby takes over in &lt; 15 s</p><p class="key">Concurrency bugs hide from normal tests — test with real contention</p></div>
 
 Sold, held, and free seats always add up to 20,000. And we kill the sweeper leader during the test, and confirm the standby takes over within 15 seconds. Writing down invariants and checking them under heavy, realistic contention is the only reliable way to gain confidence.
 

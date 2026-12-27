@@ -13,7 +13,7 @@ lesson: 5
 
 ### Infrastructure as code (Terraform) { #s37 data-t=2012 }
 
-Clicking through a web console to build infrastructure is slow, error-prone, and impossible to review. The professional approach is infrastructure as code: describe your infrastructure in text files, kept in version control, like application code. Here is Terraform, a popular tool. This block declares a storage bucket called chat media prod.
+Clicking through a web console to build infrastructure is slow, error-prone, and impossible to review. The professional approach is infrastructure as code: describe your infrastructure in text files, kept in version control, like application code. Here is Terraform, a popular tool. This block declares a storage bucket called `chat-media-prod`.
 
 ```{ .hcl }
 resource "aws_s3_bucket" "media" {
@@ -30,7 +30,7 @@ resource "aws_db_instance" "chat" {
 # $ terraform apply  → makes reality match the code
 ```
 
-This block declares a Postgres database: its size, multi AZ true, which keeps a standby in another zone, 14 days of backups, and not publicly accessible. Every important setting is visible, and reviewable by a colleague. Terraform plan shows exactly what would change, before anything happens. Terraform apply makes reality match the code.
+This block declares a Postgres database: its size, `multi_az = true`, which keeps a standby in another zone, 14 days of backups, and not publicly accessible. Every important setting is visible, and reviewable by a colleague. `terraform plan` shows exactly what would change, before anything happens. `terraform apply` makes reality match the code.
 
 The benefits are huge: environments can be recreated identically, changes are reviewed and recorded, and a disaster recovery region can be built from the same files. Similar tools include AWS CloudFormation, Pulumi, and the AWS CDK.
 
@@ -44,7 +44,7 @@ A mistake in development, or a leaked development key, cannot touch production, 
 
 ### Pets vs cattle: immutable infrastructure { #s39 data-t=2128 }
 
-A famous comparison: pets versus cattle. Pets are servers with names, like chat server 03, patched and adjusted by hand for years. Nobody knows exactly what is installed on them, and losing one is a crisis. Cattle are identical servers, built from the same image or container, and never repaired by hand.
+A famous comparison: pets versus cattle. Pets are servers with names, like `chat-server-03`, patched and adjusted by hand for years. Nobody knows exactly what is installed on them, and losing one is a crisis. Cattle are identical servers, built from the same image or container, and never repaired by hand.
 
 <div class="slide sides"><div><b>Pets</b><small>Servers with names, nursed back to health</small><ul><li>‘chat-server-03’ patched by hand for years</li><li>Nobody knows exactly what is installed</li><li>Losing it is a crisis</li></ul></div><div><b>Cattle</b><small>Identical servers, replaced, never repaired</small><ul><li>Built from an image or container</li><li>To change: build a new image, replace servers</li><li>Losing one is routine</li></ul></div></div>
 
@@ -56,7 +56,7 @@ Terraform remembers what it created in a state file, stored remotely, for exampl
 
 <div class="slide"><ol><li>Terraform keeps a ‘state’ file: what it created, stored remotely and locked</li><li>Drift: someone changes a setting by hand in the console</li><li>terraform plan reveals drift; the code wins on the next apply</li><li>Rule: no hand changes in production — change the code, review, apply</li></ol></div>
 
-Terraform plan reveals the difference, and the next apply puts the code’s version back, which can surprise whoever made the manual change. So teams adopt a simple rule: no hand changes in production. Change the code, get it reviewed, and apply it. In an emergency, a hand change is allowed, but it must be copied into the code immediately afterwards.
+`terraform plan` reveals the difference, and the next apply puts the code’s version back, which can surprise whoever made the manual change. So teams adopt a simple rule: no hand changes in production. Change the code, get it reviewed, and apply it. In an emergency, a hand change is allowed, but it must be copied into the code immediately afterwards.
 
 ## Cost
 
@@ -108,9 +108,9 @@ You gain negotiating power, and some regulators like it. But you limit yourself 
 
 ### Hybrid cloud { #s46 data-t=2493 }
 
-Some organizations run a hybrid cloud: partly in the cloud, partly on their own premises. A bank may keep its core ledger in its own data centre for regulatory reasons, while its mobile apps run in the cloud. A factory needs local, low-latency control of its machines. The two sides connect with private links, such as VPNs or dedicated lines.
+Some organizations run a hybrid cloud: partly in the cloud, partly on their own premises. A bank may keep its core ledger in its own data center for regulatory reasons, while its mobile apps run in the cloud. A factory needs local, low-latency control of its machines. The two sides connect with private links, such as VPNs or dedicated lines.
 
-<div class="slide"><p class="intro">Some systems run partly in the cloud and partly on-premises:</p><ol><li>Banks: core ledger in their own data centre, mobile apps in the cloud</li><li>Factories: machines need local, low-latency control</li><li>Connected with private links (VPN, dedicated lines)</li><li>Costs: two environments to secure and operate</li></ol></div>
+<div class="slide"><p class="intro">Some systems run partly in the cloud and partly on-premises:</p><ol><li>Banks: core ledger in their own data center, mobile apps in the cloud</li><li>Factories: machines need local, low-latency control</li><li>Connected with private links (VPN, dedicated lines)</li><li>Costs: two environments to secure and operate</li></ol></div>
 
 The cost is operating and securing two environments. Hybrid is common in large, regulated organizations, and usually unnecessary for a new product.
 

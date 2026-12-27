@@ -11,7 +11,7 @@ lesson: 3
 
 ### Commands vs events { #s20 data-t=1048 }
 
-Now the system level, starting with event-driven architecture. First, an important distinction. A command says please do this, and is sent to one specific receiver: send welcome email to user 42. The sender knows who must act, and the receiver may refuse. An event says this happened, and is broadcast to anyone interested: user signed up, user 42, at 10:02.
+Now the system level, starting with event-driven architecture. First, an important distinction. A command says “please do this”, and is sent to one specific receiver: “send welcome email to user 42”. The sender knows who must act, and the receiver may refuse. An event says “this happened”, and is broadcast to anyone interested: “user signed up: user 42, at 10:02”.
 
 <div class="slide sides"><div><b>Command</b><small>‘Please do this’ — sent to one receiver</small><ul><li>SendWelcomeEmail(user=42)</li><li>The sender knows who must act</li><li>Can be refused</li><li>Imperative: future tense</li></ul></div><div><b>Event</b><small>‘This happened’ — broadcast to anyone interested</small><ul><li>UserSignedUp(user=42, at=10:02)</li><li>The sender doesn’t know who listens</li><li>A fact: cannot be refused</li><li>Past tense</li></ul></div></div>
 
@@ -19,7 +19,7 @@ The sender does not know, or care, who is listening. And an event is a fact abou
 
 ### Publish-subscribe: adding features without touching the sender { #s21 data-t=1099 }
 
-Here is publish subscribe in action. When someone signs up, the user service publishes a user signed up event to a topic. The email service subscribes and sends a welcome email. Analytics subscribes and counts sign-ups. The user service does not call either of them. It does not even know they exist.
+Here is publish subscribe in action. When someone signs up, the user service publishes a “user signed up” event to a topic. The email service subscribes and sends a welcome email. Analytics subscribes and counts sign-ups. The user service does not call either of them. It does not even know they exist.
 
 <figure markdown="span">![The user service publishes one event, UserSignedUp, to a topic. The email service sends a welcome email, analytics counts the sign-up, and a new rewards service gives 100 points. The user service was not changed for the new one.](../../assets/fig/15-21.webp){ width=1280 height=678 loading=lazy }</figure>
 
@@ -27,7 +27,7 @@ Now the business wants a new feature: give every new user 100 reward points. Wit
 
 ### Choreography vs orchestration { #s22 data-t=1151 }
 
-When several services must cooperate on one business process, there are two styles, which we touched on with [sagas](../../glossary.md#saga){.term} in [Chapter 12](../ch12/index.md). Choreography is like dancers who each know their part and react to the music: order placed triggers payment, payment done triggers shipping. There is no central coordinator, so it is very decoupled.
+When several services must cooperate on one business process, there are two styles, which we touched on with [sagas](../../glossary.md#saga){.term} in [Chapter 12](../ch12/index.md). Choreography is like dancers who each know their part and react to the music: “order placed” triggers payment, “payment done” triggers shipping. There is no central coordinator, so it is very decoupled.
 
 <div class="slide sides"><div><b>Choreography</b><small>Each service reacts to events on its own</small><ul><li>OrderPlaced → Payment charges → PaymentDone → Shipping ships</li><li>No central coordinator: very decoupled</li><li>Hard to see or change the whole flow</li></ul></div><div><b>Orchestration</b><small>A coordinator tells each service what to do</small><ul><li>Order workflow: charge, then reserve, then ship</li><li>The flow is visible in one place</li><li>The coordinator becomes a central dependency</li></ul></div></div>
 
@@ -37,7 +37,7 @@ A useful rule: choreography for simple, independent reactions, orchestration for
 
 ### Two styles of event { #s23 data-t=1214 }
 
-Events come in two styles. A thin event, called an event notification, carries little more than an ID: order placed, order 981. Consumers who need details must call back to the order service to fetch them. Events stay small, but every consumer adds load to the producer, and depends on it being up.
+Events come in two styles. A thin event, called an event notification, carries little more than an ID: “order placed, order 981”. Consumers who need details must call back to the order service to fetch them. Events stay small, but every consumer adds load to the producer, and depends on it being up.
 
 ```{ .text title="Event notification (thin)" }
 OrderPlaced { orderId: 981 }
@@ -53,7 +53,7 @@ A fat event, called event-carried state transfer, includes everything consumers 
 
 ### A well-designed event { #s24 data-t=1267 }
 
-What does a well-designed event look like? It has a unique event ID, so consumers can detect duplicates. A type, in the past tense, like message sent. A schema version, so the format can evolve safely. And the time it occurred.
+What does a well-designed event look like? It has a unique event ID, so consumers can detect duplicates. A type, in the past tense, like “message sent”. A schema version, so the format can evolve safely. And the time it occurred.
 
 ```{ .js }
 {

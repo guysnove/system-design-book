@@ -13,9 +13,9 @@ lesson: 3
 
 How do you replace the running version with the new one? The simplest way, recreate, stops everything old and starts everything new. It causes downtime, so it is rarely acceptable for user-facing systems. A rolling update replaces servers a few at a time. While it runs, old and new versions serve traffic together. It is cheap, and the default in [Kubernetes](../../glossary.md#kubernetes){.term}.
 
-<div class="slide wide"><table><thead><tr><th scope="col">Strategy</th><th scope="col">How</th><th scope="col">Rollback</th><th scope="col">Cost</th></tr></thead><tbody><tr><td>Recreate</td><td>Stop all old, start all new</td><td>Redeploy old (slow)</td><td>Downtime!</td></tr><tr><td>Rolling</td><td>Replace servers a few ata time</td><td>Roll back gradually</td><td>Cheap</td></tr><tr><td>Blue-green</td><td>Full new copy; switch traffic at once</td><td>Switch back: seconds</td><td>2× capacity briefly</td></tr><tr><td>Canary</td><td>Send 1-5% of traffic to new; watch; grow</td><td>Route 0% to new</td><td>Needs good metrics</td></tr></tbody></table></div>
+<div class="slide wide"><table><thead><tr><th scope="col">Strategy</th><th scope="col">How</th><th scope="col">Rollback</th><th scope="col">Cost</th></tr></thead><tbody><tr><td>Recreate</td><td>Stop all old, start all new</td><td>Redeploy old (slow)</td><td>Downtime!</td></tr><tr><td>Rolling</td><td>Replace servers a few at a time</td><td>Roll back gradually</td><td>Cheap</td></tr><tr><td>Blue-green</td><td>Full new copy; switch traffic at once</td><td>Switch back: seconds</td><td>2× capacity briefly</td></tr><tr><td>Canary</td><td>Send 1-5% of traffic to new; watch; grow</td><td>Route 0% to new</td><td>Needs good metrics</td></tr></tbody></table></div>
 
-Rolling back means rolling again in reverse. Blue green and canary deployments are safer. Let’s look at each closely.
+Rolling back means rolling again in reverse. Blue-green and canary deployments are safer. Let’s look at each closely.
 
 ### A rolling update, in numbers { #s24 data-t=1150 }
 
@@ -29,7 +29,7 @@ Every change must be compatible with its neighbor version, especially database a
 
 ### Blue-green deployment { #s25 data-t=1204 }
 
-In a blue green deployment, there are two complete environments. Blue runs the current version, 1.42, and serves all users. The new version, 1.43, is deployed to green, which is idle. The team tests green thoroughly, with real infrastructure, while users notice nothing. Then the router switches all traffic from blue to green, at once.
+In a blue-green deployment, there are two complete environments. Blue runs the current version, 1.42, and serves all users. The new version, 1.43, is deployed to green, which is idle. The team tests green thoroughly, with real infrastructure, while users notice nothing. Then the router switches all traffic from blue to green, at once.
 
 <figure markdown="span">![Blue-green deployment. The router sends 100% of users to blue, version 1.42. Green, version 1.43, is installed and tested, but gets 0%. Both use the same database. To release, the router switches to green. To go back, it switches to blue.](../../assets/fig/17-25.webp){ width=1280 height=496 loading=lazy }</figure>
 
@@ -41,7 +41,7 @@ A canary release is named after the canaries miners once carried underground: if
 
 <figure markdown="span">![Canary release. The router sends 95% of users to the stable version 1.42, and 5% to the new version 1.43. The errors and the speed of both versions are compared.](../../assets/fig/17-26.webp){ width=1280 height=494 loading=lazy }</figure>
 
-The system compares the canary’s metrics with the stable version’s: error rate, latency, and business signals like messages sent. If the canary is healthy, its share grows: 5%, then 25, then 50, then 100. If it looks worse, traffic to it drops to zero, and only 5% of users were briefly affected.
+The system compares the canary’s metrics with the stable version’s: error rate, latency, and business signals like messages sent. If the canary is healthy, its share grows: 5%, then 25%, then 50%, then 100%. If it looks worse, traffic to it drops to zero, and only 5% of users were briefly affected.
 
 Canary releases test with real users and real data, which no staging environment can fully copy.
 
@@ -68,7 +68,7 @@ def judge(base, canary, max_ratio=2.0, max_p99_increase=0.20):
 # v1.44 (bug)   errors  1898/60000 = 3.16%  baseline 0.18%  p99 201 vs 172 ms -> ROLLBACK: error rate
 ```
 
-Version 1.43 has an error rate of 0.25%, against a baseline of 0.22, and slightly higher latency, within limits: promote. Version 1.44 has a bug: 3.16% errors, more than ten times the baseline: automatic rollback. No human had to be awake. Tools like Argo Rollouts, Flagger, and Spinnaker do exactly this in production.
+Version 1.43 has an error rate of 0.25%, against a baseline of 0.22%, and slightly higher latency, within limits: promote. Version 1.44 has a bug: 3.16% errors, more than ten times the baseline: automatic rollback. No human had to be awake. Tools like Argo Rollouts, Flagger, and Spinnaker do exactly this in production.
 
 {{simulation}}
 

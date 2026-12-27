@@ -17,7 +17,7 @@ Dashboards should help a tired engineer at three in the morning. Put the user-fa
 
 <div class="slide"><ol><li>Top row: user-facing SLIs — success rate, p99 latency, traffic</li><li>Then each dependency: RED per service, USE per resource</li><li>Show deploys and flag changes as vertical lines on every graph</li><li>Same layout for every service (RED template)</li><li>Fewer, clearer graphs — a dashboard nobody understands is noise</li></ol></div>
 
-Draw deployments and feature flag changes as vertical lines on every graph. The most common cause of an incident is a recent change, and this makes it visible instantly. Use the same layout for every service, so engineers know where to look. And prefer fewer, clearer graphs. A dashboard with 80 unlabelled lines is not observability; it is noise.
+Draw deployments and feature flag changes as vertical lines on every graph. The most common cause of an incident is a recent change, and this makes it visible instantly. Use the same layout for every service, so engineers know where to look. And prefer fewer, clearer graphs. A dashboard with 80 unlabeled lines is not observability; it is noise.
 
 ### The error budget panel { #s28 data-t=1388 }
 
@@ -100,7 +100,7 @@ First steps:
 Owner: chat team · Last reviewed: 2026-10-12
 ```
 
-Two: break errors down by region, zone, and version, to see if the problem is isolated. Three: check the dependencies. Four: if it’s still unclear after 15 minutes, escalate. It names an owner, and the date it was last reviewed. A good runbook turns a three a.m. panic into a checklist.
+Two: break errors down by region, zone, and version, to see if the problem is isolated. Three: check the dependencies. Four: if it’s still unclear after 15 minutes, escalate. It names an owner, and the date it was last reviewed. A good runbook turns a 3 a.m. panic into a checklist.
 
 ### Quick check
 

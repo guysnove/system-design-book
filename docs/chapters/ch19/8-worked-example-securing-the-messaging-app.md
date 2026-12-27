@@ -11,7 +11,7 @@ lesson: 8
 
 ### The task: securing the messaging app: threat model summary { #s49 data-t=2587 }
 
-Our demonstration secures the messaging app. We start with a threat model, walking STRIDE across the design. Accounts face spoofing through stolen passwords and credential stuffing: critical. Messages face information disclosure, through access control bugs like our hook, and insider access: critical. Media uploads face malicious files, and server-side request forgery through link previews: high.
+The worked example secures the messaging app. We start with a threat model, walking STRIDE across the design. Accounts face spoofing through stolen passwords and credential stuffing: critical. Messages face information disclosure, through access control bugs like the one in our opening story, and insider access: critical. Media uploads face malicious files, and server-side request forgery through link previews: high.
 
 <div class="slide"><table><thead><tr><th scope="col">Asset</th><th scope="col">Main threats (STRIDE)</th><th scope="col">Priority</th></tr></thead><tbody><tr><td>Accounts</td><td>Spoofing via stolen passwords, credential stuffing</td><td>Critical</td></tr><tr><td>Messages</td><td>Information disclosure (IDOR), insider access</td><td>Critical</td></tr><tr><td>Media uploads</td><td>Malicious files, SSRF via link previews</td><td>High</td></tr><tr><td>Service availability</td><td>DDoS on login and send endpoints</td><td>High</td></tr><tr><td>Admin tools</td><td>Elevation of privilege</td><td>Critical</td></tr></tbody></table></div>
 
@@ -43,7 +43,7 @@ Per IP address: 20 attempts per minute, generous enough for offices and mobile c
 
 ### Step 3: Every API request, checked twice { #s53 data-t=2789 }
 
-Step three: every API request is checked twice. The gateway handles authentication. It verifies the token’s signature, its issuer, that it was issued for this API, its expiry, and accepts only the expected signature algorithm, never none. The chat service handles authorization, through one shared policy function: can this user read this chat? It checks membership, using a cache that is invalidated when someone leaves a group.
+Step three: every API request is checked twice. The gateway handles authentication. It verifies the token’s signature, its issuer, that it was issued for this API, its expiry, and accepts only the expected signature algorithm, never `none`. The chat service handles authorization, through one shared policy function, which answers “Can this user read this chat?” It checks membership, using a cache that is invalidated when someone leaves a group.
 
 ```{ .python }
 # Gateway: authentication
@@ -65,13 +65,13 @@ And the CI pipeline from [Chapter 17](../ch17/index.md) runs a test for every en
 
 Step four: media and link previews. Uploads use pre-signed URLs limited to one key, a maximum size of 25 megabytes, and image or video types only. Uploaded files are scanned for malware, and images are re-encoded, which removes hidden payloads and location data at the same time.
 
-<div class="slide"><ol><li>Uploads: pre-signed URLs (Ch 16) limited to one key, 25 MB, image/video types only</li><li>Scan uploads for malware; re-encode images (strips hidden payloads and location data)</li><li>Serve media from a separate domain (no cookies) with Content-Type set by us</li><li>Link previews: isolated fetcher, public IPs only, metadata service v2, 3 s timeout, 1MB max</li></ol></div>
+<div class="slide"><ol><li>Uploads: pre-signed URLs (Ch 16) limited to one key, 25 MB, image/video types only</li><li>Scan uploads for malware; re-encode images (strips hidden payloads and location data)</li><li>Serve media from a separate domain (no cookies) with Content-Type set by us</li><li>Link previews: isolated fetcher, public IPs only, metadata service v2, 3 s timeout, 1 MB max</li></ol></div>
 
 Media is served from a separate domain that has no cookies, with the content type set by us, so a malicious file cannot run as a web page on our main domain. And link previews run in an isolated fetcher, which may only reach public addresses, uses the token-protected metadata service, and has a three-second timeout and a one megabyte limit. The SSRF path is closed.
 
 ### Step 4b: Should our app use end-to-end encryption? { #s55 data-t=2893 }
 
-Step four b: should our app use end-to-end encryption? If our servers are breached, server-readable messages are exposed, while with end-to-end encryption only metadata leaks, such as who talked to whom, and when. But server-side search and backups become much harder. Spam and abuse handling must rely on user reports and metadata, not content scanning.
+Should our app use end-to-end encryption? If our servers are breached, server-readable messages are exposed, while with end-to-end encryption only metadata leaks, such as who talked to whom, and when. But server-side search and backups become much harder. Spam and abuse handling must rely on user reports and metadata, not content scanning.
 
 <div class="slide"><table><thead><tr><th scope="col">Consideration</th><th scope="col">Server-readable (TLS)</th><th scope="col">End-to-end encrypted</th></tr></thead><tbody><tr><td>Breach of our servers</td><td>Messages exposed</td><td>Only metadata exposed</td></tr><tr><td>Server-side search, backups</td><td>Easy</td><td>On-device only / user-held keys</td></tr><tr><td>Spam and abuse handling</td><td>Scan content</td><td>User reports + metadata signals</td></tr><tr><td>Multi-device</td><td>Simple</td><td>Key sync per device (harder)</td></tr></tbody></table></div>
 

@@ -11,7 +11,7 @@ lesson: 6
 
 ### The task: deploying the messaging app: requirements { #s48 data-t=2581 }
 
-Our practical demonstration: deploying the messaging app to the cloud. Requirements: 2 million daily users, mostly in Europe. Peak traffic of 8,000 requests per second at nine in the evening, falling to 1,000 at four in the morning. 40 terabytes of photos and videos, growing 3 terabytes a month, with 60 terabytes downloaded monthly. 99.95% availability, surviving a zone failure.
+This chapter’s worked example: deploying the messaging app to the cloud. Requirements: 2 million daily users, mostly in Europe. Peak traffic of 8,000 requests per second at nine in the evening, falling to 1,000 at four in the morning. 40 terabytes of photos and videos, growing 3 terabytes a month, with 60 terabytes downloaded monthly. 99.95% availability, surviving a zone failure.
 
 <div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Number / constraint</th></tr></thead><tbody><tr><td>Users</td><td>2 million daily, mostly in Europe</td></tr><tr><td>Peak traffic</td><td>8,000 requests/s at 21:00; 1,000 at 04:00</td></tr><tr><td>Media</td><td>40 TB stored, growing 3 TB/month; 60 TB/month downloaded</td></tr><tr><td>Availability</td><td>99.95%; survive a zone failure</td></tr><tr><td>Data protection</td><td>EU personal data stays in the EU</td></tr><tr><td>Budget</td><td>Under $8,000/month</td></tr></tbody></table></div>
 
@@ -23,13 +23,13 @@ Step one: the architecture, in the Frankfurt region to satisfy the data protecti
 
 <figure markdown="span">![The chat app in the cloud. Users in the EU get photos and videos from a CDN, which gets missing files from object storage. When a file is uploaded there, resize functions run. All other requests go to a load balancer over three zones, then to the chat containers. They use Redis, a managed Postgres in several zones, and a queue for push notifications.](../../assets/fig/16-49.webp){ width=1280 height=598 loading=lazy }</figure>
 
-Messages live in a managed Postgres database, with multi AZ enabled, so a synchronous standby waits in another zone. Photos and videos go to object storage in the same region, served to users through a content delivery network. Uploads trigger serverless resize functions. And push notifications are sent through a managed queue. Each choice is managed, so a small team can run it.
+Messages live in a managed Postgres database, with the multi-AZ setting on, so a synchronous standby waits in another zone. Photos and videos go to object storage in the same region, served to users through a content delivery network. Uploads trigger serverless resize functions. And push notifications are sent through a managed queue. Each choice is managed, so a small team can run it.
 
 ### Step 1b: The network plan { #s50 data-t=2689 }
 
 Here is the network plan, in a VPC of 10.0.0.0/16. Three public subnets, one per zone, hold only the load balancer and the NAT gateways. Three private app subnets hold the chat containers, and three private data subnets hold Postgres and Redis.
 
-<div class="slide wide"><table><thead><tr><th scope="col">Subnet</th><th scope="col">Zone A</th><th scope="col">Zone B</th><th scope="col">Zone C</th><th scope="col">Contains</th></tr></thead><tbody><tr><td>Public</td><td>10.0.1.0/24</td><td>10.0.2.0/24</td><td>10.0.3.0/24</td><td>Load balancer, NAT gateways</td></tr><tr><td>Private app</td><td>10.0.11+0/24</td><td>10.0.12.0/24</td><td>10.0.13.0/24</td><td>Chat API containers</td></tr><tr><td>Private data</td><td>10.0.21.0/24</td><td>10.0.22.0/24</td><td>10.0.23.0/24</td><td>Postgres, Redis</td></tr></tbody></table></div>
+<div class="slide wide"><table><thead><tr><th scope="col">Subnet</th><th scope="col">Zone A</th><th scope="col">Zone B</th><th scope="col">Zone C</th><th scope="col">Contains</th></tr></thead><tbody><tr><td>Public</td><td>10.0.1.0/24</td><td>10.0.2.0/24</td><td>10.0.3.0/24</td><td>Load balancer, NAT gateways</td></tr><tr><td>Private app</td><td>10.0.11.0/24</td><td>10.0.12.0/24</td><td>10.0.13.0/24</td><td>Chat API containers</td></tr><tr><td>Private data</td><td>10.0.21.0/24</td><td>10.0.22.0/24</td><td>10.0.23.0/24</td><td>Postgres, Redis</td></tr></tbody></table></div>
 
 Security groups allow the internet to reach only the load balancer, the load balancer to reach only the app, and the app to reach only the data. Every zone has the same layout, so losing one zone loses one third, never a whole layer.
 
@@ -43,11 +43,11 @@ At night, 1,000 requests per second need one, but we keep a minimum of three, on
 
 ### Step 3: Uploading a photo the cloud way { #s52 data-t=2786 }
 
-Step three: uploading a photo, the cloud way. The phone tells the chat API it wants to upload a three megabyte photo. The API returns a pre-signed URL, valid for five minutes, for one specific key. The phone uploads the photo directly to object storage. The photo never passes through our containers, saving their bandwidth and CPU.
+Step three: uploading a photo, the cloud way. The phone tells the chat API it wants to upload a 3-megabyte photo. The API returns a pre-signed URL, valid for five minutes, for one specific key. The phone uploads the photo directly to object storage. The photo never passes through our containers, saving their bandwidth and CPU.
 
 <figure markdown="span">![Uploading a photo directly. The phone tells the chat API that it wants to upload 3 MB. The API gives it a special address that works for 5 minutes. The phone sends the photo straight to object storage. That starts a resize function, which saves 3 sizes and removes the location data. Then the phone sends the message with the key of the photo.](../../assets/fig/16-52.webp){ width=1280 height=444 loading=lazy }</figure>
 
-Storage emits an object created event, which triggers the resize function. It saves three sizes, and strips location data for privacy, as in [Chapter 15](../ch15/index.md)’s pipeline. Then the phone sends the chat message, containing just the photo’s key. Downloads later come from the content delivery network, not from our servers.
+Storage emits an “object created” event, which triggers the resize function. It saves three sizes, and strips location data for privacy, as in [Chapter 15](../ch15/index.md)’s pipeline. Then the phone sends the chat message, containing just the photo’s key. Downloads later come from the content delivery network, not from our servers.
 
 ### Step 4: The monthly cost estimate (runnable, illustrative prices) { #s53 data-t=2838 }
 

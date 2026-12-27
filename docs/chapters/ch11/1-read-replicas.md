@@ -53,7 +53,7 @@ And reads that must reflect the user’s own recent changes, the read-your-write
 
 Replication lag is the delay between a write on the primary and its appearance on a replica. Normally, it is tens of milliseconds, invisible to users. But imagine a heavy batch job that writes 5 gigabytes in two minutes. Replicas fall behind, and lag grows to 45 seconds.
 
-<div class="slide sums"><p class="soft">Normal lag: tens of milliseconds</p><p>Heavy batch job writes 5 GB in 2 minutes → replicas apply slower → lag 45s</p><p>A user who changed their email sees the old one for 45 s on a replica</p><p>A report reading ‘today’s orders’ from a replica misses the last 45 s</p><p class="key">Monitor lag · remove lagging replicas from rotation (&gt; 5 s) · throttle bulk writes</p></div>
+<div class="slide sums"><p class="soft">Normal lag: tens of milliseconds</p><p>Heavy batch job writes 5 GB in 2 minutes → replicas apply slower → lag 45 s</p><p>A user who changed their email sees the old one for 45 s on a replica</p><p>A report reading ‘today’s orders’ from a replica misses the last 45 s</p><p class="key">Monitor lag · remove lagging replicas from rotation (&gt; 5 s) · throttle bulk writes</p></div>
 
 Now a user who just changed their email sees the old one if their read hits a replica, and a report about today’s orders silently misses the last 45 seconds. The defenses: monitor lag constantly, and alert on it. Automatically take a replica out of the read pool if it falls more than a few seconds behind.
 

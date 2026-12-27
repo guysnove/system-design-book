@@ -51,7 +51,7 @@ Before going further, let’s be honest about what sharding takes away. A single
 
 <div class="slide"><p class="intro">Things one database gave you for free:</p><ol><li>JOINs across shards — now the application’s job</li><li>Transactions across shards — now 2PC or sagas</li><li>UNIQUE constraints across shards (e.g. email) — need a global index</li><li>Auto-increment IDs — every shard would issue ‘1, 2, 3…’</li><li>Simple schema changes and backups — now ×N, coordinated</li></ol></div>
 
-Unique constraints: a single database guarantees unique emails, but each shard only sees its own rows, so global uniqueness needs a global index. Auto-increment IDs: every shard would hand out one, two, three, producing duplicates. And operations: every schema change, backup, and upgrade now happens across many databases, and must be coordinated. These costs are why teams postpone sharding until they truly need it.
+Unique constraints: a single database guarantees unique emails, but each shard only sees its own rows, so global uniqueness needs a global index. Auto-increment IDs: every shard would hand out 1, 2, 3, producing duplicates. And operations: every schema change, backup, and upgrade now happens across many databases, and must be coordinated. These costs are why teams postpone sharding until they truly need it.
 
 ### Generating unique IDs across many machines { #s13 data-t=689 }
 
@@ -85,7 +85,7 @@ Hash partitioning computes a hash of the key and uses it to pick a shard. Hashes
 
 Directory partitioning keeps a lookup table saying which shard holds each key, or each group of keys. It is very flexible, and individual keys can be moved, but the directory becomes a critical component that must be fast and highly available.
 
-And geographic partitioning, as in [Chapter 10](../ch10/index.md)’s demo, places users’ data in their home region, for [latency](../../glossary.md#latency){.term} and for data residency laws. Real systems often combine these.
+And geographic partitioning, as in [Chapter 10](../ch10/index.md)’s worked example, places users’ data in their home region, for [latency](../../glossary.md#latency){.term} and for data residency laws. Real systems often combine these.
 
 ### Why sequential keys create hot spots in range sharding { #s15 data-t=857 }
 
@@ -109,7 +109,7 @@ Sometimes the shard key is decided by law, not performance. Privacy and data pro
 
 <figure markdown="span">![A directory knows the home region of each user. It points to a shard group for the EU, in Frankfurt and Paris, and a shard group for Africa, in Johannesburg and Lagos. So the personal data of EU users stays in the EU.](../../assets/fig/11-17.webp){ width=1137 height=679 loading=lazy }</figure>
 
-European users’ personal data lives only in European data centers, and African users’ in African ones. This is geographic partitioning, combining the directory and geographic strategies we saw earlier. It also gives users low latency, as in [Chapter 10](../ch10/index.md)’s demo.
+European users’ personal data lives only in European data centers, and African users’ in African ones. This is geographic partitioning, combining the directory and geographic strategies we saw earlier. It also gives users low latency, as in [Chapter 10](../ch10/index.md)’s worked example.
 
 The hard parts are cross-region features, like a European messaging an African user, and users who move countries, which require a careful, audited migration of their data.
 

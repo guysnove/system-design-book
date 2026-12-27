@@ -11,7 +11,7 @@ lesson: 2
 
 ### Technique 1: short polling { #s8 data-t=352 }
 
-Technique one: short polling. The phone asks: any messages since number 41? The server answers immediately: nothing. The phone waits two seconds, and asks again. Eventually, the answer contains message 42, which may have arrived up to two seconds earlier. Short polling is very simple, works everywhere, and uses ordinary HTTP.
+Technique one: short polling. The phone asks: “Any messages since number 41?” The server answers immediately: “Nothing.” The phone waits two seconds, and asks again. Eventually, the answer contains message 42, which may have arrived up to two seconds earlier. Short polling is very simple, works everywhere, and uses ordinary HTTP.
 
 <figure markdown="span">![Polling. The phone asks for messages after number 41, and gets nothing. It waits 2 seconds and asks again: nothing. After 2 more seconds it asks again and gets message 42, which may have arrived up to 2 seconds ago.](../../assets/fig/20-08.webp){ width=1280 height=496 loading=lazy }</figure>
 
@@ -21,7 +21,7 @@ But it wastes most requests, and adds delay equal to the polling interval. It is
 
 Let’s calculate what polling really costs. 10 million users polling every two seconds is 5 million requests per second. If each request takes about a millisecond of CPU, for TLS, [authentication](../../glossary.md#authentication){.term}, and a database lookup, that is about 5,000 processor cores kept busy. Yet if each user receives about one message a minute, only around 170,000 of those answers are useful.
 
-<div class="slide sums"><p class="soft">10 M users poll every 2s → 5M requests/s</p><p>Each request ~1 ms of CPU (TLS, auth, DB lookup) → 5,000 CPU cores busy</p><p>Useful answers: ~170,000/s (one message per user per minute) → 97% wasted</p><p>Average added delay: half the interval = 1s</p><p class="key">Persistent connections: work happens only when there is news</p></div>
+<div class="slide sums"><p class="soft">10 M users poll every 2 s → 5M requests/s</p><p>Each request ~1 ms of CPU (TLS, auth, DB lookup) → 5,000 CPU cores busy</p><p>Useful answers: ~170,000/s (one message per user per minute) → 97% wasted</p><p>Average added delay: half the interval = 1 s</p><p class="key">Persistent connections: work happens only when there is news</p></div>
 
 97% of the work is wasted. And messages still wait, on average, half the interval: one second. With persistent connections, the server does work only when there is actually news. That difference is why every large chat system uses push.
 
@@ -35,7 +35,7 @@ Messages now arrive almost instantly, and there are far fewer wasted requests. L
 
 ### Technique 3: server-sent events (SSE) { #s11 data-t=496 }
 
-Technique three: server-sent events, or SSE. The browser makes one ordinary HTTP request, and the server never finishes its response. Instead, it keeps the connection open, and writes a small event whenever there is news: a goal, a score change, a new headline. The browser’s built-in EventSource interface even reconnects automatically, and tells the server the last event it received.
+Technique three: server-sent events, or SSE. The browser makes one ordinary HTTP request, and the server never finishes its response. Instead, it keeps the connection open, and writes a small event whenever there is news: a goal, a score change, a new headline. The browser’s built-in `EventSource` interface even reconnects automatically, and tells the server the last event it received.
 
 <figure markdown="span">![Server-sent events. The browser opens one connection to the scores, and the server keeps its response open. Each time something happens, for example a goal, the server sends another piece of data through it.](../../assets/fig/20-11.webp){ width=1161 height=196 loading=lazy }</figure>
 
@@ -51,7 +51,7 @@ That is 99% fewer messages, and the user sees exactly the same thing. Send the l
 
 ### Technique 4: WebSockets { #s13 data-t=595 }
 
-Technique four: WebSockets. The connection starts as an ordinary HTTP request, with a header asking to upgrade to the WebSocket protocol. The server agrees, with status 101, switching protocols. From then on, the same TCP connection carries small messages, called frames, in both directions, at any time. The phone sends hi Bruno, and receives an acknowledgement.
+Technique four: WebSockets. The connection starts as an ordinary HTTP request, with a header asking to upgrade to the WebSocket protocol. The server agrees, with status 101, “switching protocols”. From then on, the same TCP connection carries small messages, called frames, in both directions, at any time. The phone sends “hi Bruno”, and receives an acknowledgment.
 
 <figure markdown="span">![A WebSocket. The phone asks to upgrade the connection, and the server agrees: 101 Switching Protocols. After that, both sides send small frames at any time: the phone sends hi Bruno, and the server sends a confirmation, a message from Bruno, and that Bruno is typing. Ping and pong keep the connection alive.](../../assets/fig/20-13.webp){ width=1280 height=496 loading=lazy }</figure>
 
@@ -59,7 +59,7 @@ The server pushes a message from Bruno, then a typing indicator, all on the same
 
 ### What travels over the socket: a small protocol { #s14 data-t=650 }
 
-WebSockets carry raw frames, so you design a small protocol on top. Each frame has a type. Send carries a client ID, the chat, and the text. Ack returns the server’s [sequence number](../../glossary.md#sequence-number){.term}. Msg pushes a new message. Recv acknowledges receipt up to a sequence number. Typing is ephemeral.
+WebSockets carry raw frames, so you design a small protocol on top. Each frame has a type. `send` carries a client ID, the chat, and the text. `ack` returns the server’s [sequence number](../../glossary.md#sequence-number){.term}. `msg` pushes a new message. `recv` acknowledges receipt up to a sequence number. `typing` is ephemeral.
 
 ```{ .text }
 → {"t":"send",   "cid":"c-881", "chat":7, "text":"hi Bruno!"}
@@ -73,7 +73,7 @@ WebSockets carry raw frames, so you design a small protocol on top. Each frame h
 # binary format like protobuf) when traffic is large.
 ```
 
-And resume, sent after a reconnect, lists the last sequence number seen in each chat. Version this protocol from the start, because old app versions will stay in use for years. And when traffic is large, compress it, or use a compact binary format like protocol buffers instead of JSON.
+And `resume`, sent after a reconnect, lists the last sequence number seen in each chat. Version this protocol from the start, because old app versions will stay in use for years. And when traffic is large, compress it, or use a compact binary format like protocol buffers instead of JSON.
 
 At 500,000 deliveries per second, saving a hundred bytes per message saves about 50 megabytes per second.
 
@@ -81,7 +81,7 @@ At 500,000 deliveries per second, saving a hundred bytes per message saves about
 
 Here is the comparison. Short polling: simple, but latency up to the interval, and a request every few seconds even when idle. Good for slowly changing status. Long polling: low latency, one waiting request per client, and a good fallback when nothing else works. Server-sent events: low latency, server to client only, over plain HTTP. Great for scores, feeds, and streaming.
 
-<div class="slide wide"><table><thead><tr><th scope="col">Technique</th><th scope="col">Direction</th><th scope="col">Latency</th><th scope="col">Cost per idle client</th><th scope="col">Best for</th></tr></thead><tbody><tr><td>Short polling</td><td>client asks</td><td>≤ interval</td><td>Requests every Ns</td><td>Slow-changing status</td></tr><tr><td>Long polling</td><td>client asks, server waits</td><td>Low</td><td>One waiting request</td><td>Fallback, simple setups</td></tr><tr><td>Server-sent events</td><td>server → client</td><td>Low</td><td>One open response</td><td>Scores, feeds, AI streaming</td></tr><tr><td>WebSockets</td><td>both ways</td><td>Lowest</td><td>One open connection</td><td>Chat, collaboration, games</td></tr></tbody></table></div>
+<div class="slide wide"><table><thead><tr><th scope="col">Technique</th><th scope="col">Direction</th><th scope="col">Latency</th><th scope="col">Cost per idle client</th><th scope="col">Best for</th></tr></thead><tbody><tr><td>Short polling</td><td>client asks</td><td>≤ interval</td><td>Requests every N s</td><td>Slow-changing status</td></tr><tr><td>Long polling</td><td>client asks, server waits</td><td>Low</td><td>One waiting request</td><td>Fallback, simple setups</td></tr><tr><td>Server-sent events</td><td>server → client</td><td>Low</td><td>One open response</td><td>Scores, feeds, AI streaming</td></tr><tr><td>WebSockets</td><td>both ways</td><td>Lowest</td><td>One open connection</td><td>Chat, collaboration, games</td></tr></tbody></table></div>
 
 WebSockets: the lowest latency, both directions, one open connection per client. Best for chat, collaboration, and games. Libraries like Socket.IO and SignalR start with WebSockets, and fall back to long polling automatically when a network blocks them.
 
@@ -97,7 +97,7 @@ That makes gRPC streaming a good fit inside the backend, for example between gat
 
 ### A real WebSocket chat (runnable) { #s17 data-t=798 }
 
-Here is a real WebSocket chat server, a small runnable Python program using the websockets library. It keeps a dictionary called online, mapping each user to their open connection. When a user connects, the first frame says who they are; in a real system, that would be a verified token.
+Here is a real WebSocket chat server, a small runnable Python program using the `websockets` library. It keeps a dictionary called `online`, mapping each user to their open connection. When a user connects, the first frame says who they are; in a real system, that would be a verified token.
 
 ```{ .python }
 online = {}                                   # user -> open connection
@@ -116,13 +116,13 @@ async def handler(ws):
 # bruno: got 'hi Bruno!' from ada in 0.5 ms (pushed, no polling)
 ```
 
-For every message, if the recipient is connected, the server pushes it to them immediately, and sends an acknowledgement back to the sender. The real output, with two clients, Ada and Bruno, on one machine: Ada receives Bruno’s message in 0.7 milliseconds, pushed by the server, with no polling. Each sender gets an acknowledgement. Notice the online dictionary.
+For every message, if the recipient is connected, the server pushes it to them immediately, and sends an acknowledgment back to the sender. The real output, with two clients, Ada and Bruno, on one machine: Ada receives Bruno’s message in 0.7 milliseconds, pushed by the server, with no polling. Each sender gets an acknowledgment. Notice the `online` dictionary.
 
 It lives in this one server’s memory. That works for one server. With 100 servers, Ada and Bruno will be connected to different machines. Solving that is the heart of real-time system design.
 
 ### Securing a WebSocket connection { #s18 data-t=863 }
 
-Security from [Chapter 19](../ch19/index.md) applies to long-lived connections too. Authenticate during the upgrade request, using a token, and reject unauthenticated connections before accepting them. Check the origin header, so other websites cannot open sockets using your user’s cookies.
+Security from [Chapter 19](../ch19/index.md) applies to long-lived connections too. Authenticate during the upgrade request, using a token, and reject unauthenticated connections before accepting them. Check the `Origin` header, so other websites cannot open sockets using your user’s cookies.
 
 <div class="slide"><p class="intro">Chapter 19, applied to long-lived connections:</p><ol><li>Authenticate during the upgrade (token), reject before accepting</li><li>Check Origin to block other websites opening sockets as your user</li><li>Re-check authorization on every message (membership can change mid-connection)</li><li>Tokens expire: refresh over the socket or reconnect; close sockets on logout/ban</li></ol></div>
 

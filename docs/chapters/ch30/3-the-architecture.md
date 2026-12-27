@@ -51,15 +51,15 @@ When the recipient is offline. The chat service finds no connection for Bruno in
 
 <figure markdown="span">![Bruno is offline. The registry says that he is not connected. The message event is already in Kafka. The notification service reads it, and his phone shows: new message from Ada. He opens the app, which connects and says that it has chat 7 up to 1041. The chat service sends everything from 1042.](../../assets/fig/30-24.webp){ width=1280 height=445 loading=lazy }</figure>
 
-When Bruno opens the app, it connects, and resumes from sequence 1041 in chat seven, receiving everything since. The push was only a nudge; the messages store was the reliable path, exactly as [Chapter 20](../ch20/index.md) taught.
+When Bruno opens the app, it connects, and resumes from sequence 1041 in chat 7, receiving everything since. The push was only a nudge; the messages store was the reliable path, exactly as [Chapter 20](../ch20/index.md) taught.
 
 ### Presence: online and “last seen” { #s25 data-t=1139 }
 
-Presence, meaning online and last seen, should be cheap, approximate, and private. Online simply means you have a live connection in the registry, refreshed by heartbeats. Last seen is stored to the minute, and updated at most once a minute, so millions of tiny changes don’t flood the system.
+Presence, meaning “online” and “last seen”, should be cheap, approximate, and private. “Online” simply means you have a live connection in the registry, refreshed by heartbeats. “Last seen” is stored to the minute, and updated at most once a minute, so millions of tiny changes don’t flood the system.
 
 <div class="slide"><p class="intro">Cheap, approximate, and private:</p><ol><li>Online = has a live connection in the registry (heartbeat refreshes TTL)</li><li>‘Last seen’ stored coarsely (to the minute), updated at most once a minute</li><li>Pushed only to open chats, not to every contact</li><li>Privacy setting: hide last seen; then you can’t see others’ either</li></ol></div>
 
-Presence changes are pushed only to chats that are currently open on someone’s screen, not to every contact, which cuts traffic enormously. And there’s a privacy setting: hide your last seen, and in return you can’t see others’. Presence is a great example of choosing good enough over perfectly exact.
+Presence changes are pushed only to chats that are currently open on someone’s screen, not to every contact, which cuts traffic enormously. And there’s a privacy setting: hide your last seen, and in return you can’t see others’. Presence is a great example of choosing “good enough” over “perfectly exact”.
 
 ### Quick check
 

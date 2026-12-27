@@ -13,7 +13,7 @@ lesson: 5
 
 ### Leader election: choosing one in charge { #s33 data-t=1689 }
 
-A long-lived version of a lock is leader election. Instead of locking each job, the group chooses one node as leader, and the leader does the special work: running scheduled jobs, accepting database writes, or assigning tasks. The leader sends heartbeats, small I am alive messages, to the followers several times per second. If the leader crashes, heartbeats stop.
+A long-lived version of a lock is leader election. Instead of locking each job, the group chooses one node as leader, and the leader does the special work: running scheduled jobs, accepting database writes, or assigning tasks. The leader sends heartbeats, small “I am alive” messages, to the followers several times per second. If the leader crashes, heartbeats stop.
 
 <figure markdown="span">![A leader does the job and sends heartbeats to three followers. The leader fails, and the heartbeats stop. So the followers know that they must choose a new leader.](../../assets/fig/14-33.webp){ width=1280 height=727 loading=lazy }</figure>
 
@@ -27,7 +27,7 @@ Consensus means getting several machines to agree on one value, such as who the 
 
 <div class="slide"><p class="intro">Several nodes must agree on one value (who leads, the next log entry) such that:</p><ol><li>Agreement: no two nodes decide differently</li><li>Validity: the decided value was actually proposed</li><li>Termination: they eventually decide, if a majority is up</li><li>Tolerates f crashed nodes with 2f + 1 nodes (3 → 1 failure, 5 → 2)</li></ol></div>
 
-And termination: as long as a majority is working, they eventually decide. Consensus works with majorities, as we saw with [quorums](../../glossary.md#quorum){.term}. With two f plus one nodes, it tolerates f crashes. Three nodes survive one failure. Five nodes survive two. That is why coordination clusters almost always have three or five members.
+And termination: as long as a majority is working, they eventually decide. Consensus works with majorities, as we saw with [quorums](../../glossary.md#quorum){.term}. With 2f + 1 nodes, it tolerates f crashes. Three nodes survive one failure. Five nodes survive two. That is why coordination clusters almost always have three or five members.
 
 The two famous algorithms are Paxos, from 1989, known for being hard to understand, and Raft, from 2014, designed specifically to be understandable. Let’s learn Raft.
 
@@ -37,11 +37,11 @@ In Raft, every node is in one of three roles. A follower is passive: it answers 
 
 <div class="slide"><table><thead><tr><th scope="col">Role</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>Follower</td><td>Passive: answers the leader and candidates; waits for heartbeats</td></tr><tr><td>Candidate</td><td>A follower whose timer ran out: asks everyone for votes</td></tr><tr><td>Leader</td><td>Handles all client requests; replicates the log; sends heartbeats</td></tr><tr><td>Term</td><td>A numbered period of time; at most ONE leader per term; higher term always wins</td></tr></tbody></table></div>
 
-Time is divided into terms, numbered one, two, three, and so on. Each term has at most one leader. Whenever a node sees a higher term number than its own, it updates its term and steps down to follower. Terms are the fencing tokens of Raft: an old leader from term six can never overrule term seven.
+Time is divided into terms, numbered 1, 2, 3, and so on. Each term has at most one leader. Whenever a node sees a higher term number than its own, it updates its term and steps down to follower. Terms are the fencing tokens of Raft: an old leader from term 6 can never overrule term 7.
 
 ### A Raft election: simulated { #s36 data-t=1865 }
 
-Here is an election from our small simulation. The leader, node one, in term six, has crashed. Each follower waits a random election timeout, here between 150 and 300 milliseconds. Node four’s timer runs out first, at 176 milliseconds. It becomes a candidate for term seven, votes for itself, and asks the others. It receives four votes out of five.
+Here is an election from our small simulation. The leader, node 1, in term 6, has crashed. Each follower waits a random election timeout, here between 150 and 300 milliseconds. Node 4’s timer runs out first, at 176 milliseconds. It becomes a candidate for term 7, votes for itself, and asks the others. It receives four votes out of five.
 
 ```{ .text }
 # leader N1 (term 6) has crashed; followers wait a RANDOM time
@@ -54,13 +54,13 @@ N4 is LEADER for term 7; sends heartbeats every 50 ms
 #        whose log is at least as up to date as yours
 ```
 
-The majority is three, so node four becomes leader for term seven, and immediately sends heartbeats, which reset everyone else’s timers before they can start competing elections. Two rules make this safe. Each node votes only once per term, so two candidates can never both get a majority.
+The majority is three, so node 4 becomes leader for term 7, and immediately sends heartbeats, which reset everyone else’s timers before they can start competing elections. Two rules make this safe. Each node votes only once per term, so two candidates can never both get a majority.
 
 And a node only votes for a candidate whose log is at least as up to date as its own, so a new leader never forgets committed data. The random timeouts are a clever trick: they make it unlikely that two nodes become candidates at the same moment and split the vote.
 
 ### Raft log replication { #s37 data-t=1936 }
 
-Once there is a leader, Raft keeps a replicated log: an ordered list of commands that every node applies in the same order. A client asks the leader to set x to five. The leader appends this as entry number nine in its log. It sends the entry to the followers.
+Once there is a leader, Raft keeps a replicated log: an ordered list of commands that every node applies in the same order. A client asks the leader to set `x` to 5. The leader appends this as entry number nine in its log. It sends the entry to the followers.
 
 <figure markdown="span">![One change with Raft. The client asks the leader to set x to 5. The leader writes it as entry 9 in its log, and sends it to two followers. Follower 1 confirms. Now 2 of 3 nodes have it, a majority, so it is committed, and the client hears: done. With the next heartbeat, follower 2 learns it too.](../../assets/fig/14-37.webp){ width=1280 height=556 loading=lazy }</figure>
 
@@ -70,11 +70,11 @@ The other followers learn the commit with the next heartbeat. Because every node
 
 ### Raft during a network split { #s38 data-t=1999 }
 
-What happens to Raft when the network splits? Suppose five nodes are cut into two groups: the old leader, N one, with N two on one side, and three nodes on the other. The three-node side has a majority, so N three wins an election for term eight, and keeps serving.
+What happens to Raft when the network splits? Suppose five nodes are cut into two groups: the old leader, N1, with N2 on one side, and three nodes on the other. The three-node side has a majority, so N3 wins an election for term 8, and keeps serving.
 
 <figure markdown="span">![A network split with five nodes. On one side are N1, the old leader of term 7, and N2: only two nodes, so they cannot commit anything. On the other side are N3, N4 and N5: a majority. They choose N3 as the leader for term 8 and continue to work.](../../assets/fig/14-38.webp){ width=1280 height=705 loading=lazy }</figure>
 
-The old leader on the two-node side still believes it leads term seven, but it can never commit anything, because it can only reach two of five nodes, not a majority. Clients there get errors or timeouts. When the network heals, N one sees term eight, steps down, and copies the new leader’s log. No split brain, and no conflicting data: the majority rule makes it impossible.
+The old leader on the two-node side still believes it leads term 7, but it can never commit anything, because it can only reach two of five nodes, not a majority. Clients there get errors or timeouts. When the network heals, N1 sees term 8, steps down, and copies the new leader’s log. No split brain, and no conflicting data: the majority rule makes it impossible.
 
 ### Coordination services you can use { #s39 data-t=2049 }
 
@@ -86,7 +86,7 @@ And distributed databases like CockroachDB, Google Spanner, and TiDB use consens
 
 ### Leader election with etcd: in a few lines { #s40 data-t=2102 }
 
-Using a coordination service, leader election takes just a few lines. This sketch uses etcd’s Python client. We create a lease that expires in 15 seconds. Then we run a transaction: if the key /leader/sweeper does not exist yet, create it with our name, attached to our lease. That is a compare and set again, now stored on a Raft cluster.
+Using a coordination service, leader election takes just a few lines. This sketch uses etcd’s Python client. We create a lease that expires in 15 seconds. Then we run a transaction: if the key `/leader/sweeper` does not exist yet, create it with our name, attached to our lease. That is a compare-and-set again, now stored on a Raft cluster.
 
 ```{ .python }
 import etcd3
@@ -108,13 +108,13 @@ If we won, we do the work and keep refreshing the lease. If we crash, the lease 
 
 ### Why you cannot trust clocks for ordering { #s41 data-t=2155 }
 
-One more trap. It is tempting to order events by timestamp: whichever write has the later time wins. But server clocks disagree by milliseconds or more, and time synchronization can even move a clock backwards. So last write wins by timestamp can silently throw away the newer write.
+One more trap. It is tempting to order events by timestamp: whichever write has the later time wins. But server clocks disagree by milliseconds or more, and time synchronization can even move a clock backwards. So “last write wins” by timestamp can silently throw away the newer write.
 
 <div class="slide sides"><div><b>Clocks drift and jump</b><ul><li>Server clocks differ by milliseconds; NTP corrections can move them backwards</li><li>‘Last write wins’ by timestamp can silently drop the newer write</li></ul></div><div><b>Use logical order instead</b><ul><li>Counters, versions, terms, log positions</li><li>Lamport clocks: if A caused B, then A’s number &lt; B’s number</li></ul></div></div>
 
 Distributed systems use logical order instead: counters, version numbers, terms, and log positions, which only ever increase. A classic idea is the Lamport clock: each node keeps a counter, and every message carries it, so that if event A caused event B, A’s number is always smaller.
 
-Google Spanner goes further, using atomic clocks and GPS in its data centres to bound clock error. Most of us use logical numbers.
+Google Spanner goes further, using atomic clocks and GPS in its data centers to bound clock error. Most of us use logical numbers.
 
 ### The limits: what no algorithm can do { #s42 data-t=2213 }
 

@@ -12,7 +12,7 @@ lesson: quiz
 ## What to remember
 
 1. An API is a contract, covering operations, requests, responses, and errors, and it should be designed before the code.
-2. In REST, use nouns for paths, and the correct method and status code. Know which methods are safe and idempotent, and use idempotency keys to make posts safe to retry.
+2. In REST, use nouns for paths, and the correct method and status code. Know which methods are safe and idempotent, and use idempotency keys to make `POST` safe to retry.
 3. Protect and evolve APIs with gateways, authentication and authorization on every request, rate limits, and changes that do not break existing clients.
 
 !!! warning "People often say"
@@ -25,17 +25,17 @@ lesson: quiz
 
 Try to answer in your own words before you open each answer.
 
-??? question "After a timeout, which methods can a client safely retry: get, post, put, or delete? And why?"
+??? question "After a timeout, which methods can a client safely retry: `GET`, `POST`, `PUT`, or `DELETE`? And why?"
 
-    Get, put, and delete are idempotent: repeating them has the same effect as doing them once. Post is not, unless it carries an idempotency key.
+    `GET`, `PUT`, and `DELETE` are idempotent: repeating them has the same effect as doing them once. `POST` is not, unless it carries an idempotency key.
 
 ??? question "A logged-in user requests an order that belongs to someone else. Which status code should the API return?"
 
-    403, forbidden. The user is authenticated, so it is not 401, but they are not authorized. Some APIs return 404 instead, to avoid revealing that the order exists.
+    403, “forbidden”. The user is authenticated, so it is not 401, but they are not authorized. Some APIs return 404 instead, to avoid revealing that the order exists.
 
-??? question "You rename a response field from price to unit price. Is that breaking or non-breaking? What should you do instead?"
+??? question "You rename a response field from `price` to `unit_price`. Is that breaking or non-breaking? What should you do instead?"
 
-    It is breaking, because old clients still read price. Add unit price while keeping price, which is non-breaking, or introduce a version 2.
+    It is breaking, because old clients still read `price`. Add `unit_price` while keeping `price`, which is non-breaking, or introduce a version 2.
 
 ## Check yourself
 

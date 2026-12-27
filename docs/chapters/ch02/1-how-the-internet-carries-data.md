@@ -19,7 +19,7 @@ Each step reads the address, and passes the letter one hop closer. Nobody plans 
 
 ### A network of networks { #s4 data-t=180 }
 
-The word internet literally means between networks. Alice’s phone first joins a small network: her home Wi-Fi, run by a little box called a router. That home router is connected to the network of her internet service provider, or ISP. That is the company she pays for internet access.
+The word “internet” literally means “between networks”. Alice’s phone first joins a small network: her home Wi-Fi, run by a little box called a router. That home router is connected to the network of her internet service provider, or ISP. That is the company she pays for internet access.
 
 <figure markdown="span">![The path of a message through three kinds of networks. In the home network: Alice’s phone, then the Wi-Fi router. In the provider networks: Alice’s internet provider, then the backbone links between providers. In the data center: its network, then the chat server.](../../assets/fig/02-04.webp){ width=1280 height=406 loading=lazy }</figure>
 
@@ -57,7 +57,7 @@ Routers constantly share information with their neighbors about which destinatio
 
 You can actually watch these hops yourself. A tool called traceroute, or tracert on Windows, sends test packets and reports every router they pass through, with the round trip time to each one. Here is an illustrative example of what the output might look like for Alice. The first hop is her own Wi-Fi router, just 2 milliseconds away.
 
-<div class="slide"><table><thead><tr><th scope="col">Hop</th><th scope="col">Where (illustrative)</th><th scope="col">Round trip</th></tr></thead><tbody><tr><td>1</td><td>Home Wi-Fi router</td><td>2ms</td></tr><tr><td>2</td><td>Alice’s ISP, local exchange</td><td>9ms</td></tr><tr><td>3</td><td>ISP core network</td><td>14 ms</td></tr><tr><td>4</td><td>Undersea cable landing station</td><td>38 ms</td></tr><tr><td>5</td><td>Backbone provider in Europe</td><td>71ms</td></tr><tr><td>6</td><td>Data center edge router</td><td>74 ms</td></tr><tr><td>7</td><td>Chat server 203.0.113.7</td><td>75 ms</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Hop</th><th scope="col">Where (illustrative)</th><th scope="col">Round trip</th></tr></thead><tbody><tr><td>1</td><td>Home Wi-Fi router</td><td>2 ms</td></tr><tr><td>2</td><td>Alice’s ISP, local exchange</td><td>9 ms</td></tr><tr><td>3</td><td>ISP core network</td><td>14 ms</td></tr><tr><td>4</td><td>Undersea cable landing station</td><td>38 ms</td></tr><tr><td>5</td><td>Backbone provider in Europe</td><td>71 ms</td></tr><tr><td>6</td><td>Data center edge router</td><td>74 ms</td></tr><tr><td>7</td><td>Chat server 203.0.113.7</td><td>75 ms</td></tr></tbody></table></div>
 
 Then her provider’s local exchange. Notice the big jump at the undersea cable: crossing an ocean adds tens of milliseconds, because of pure distance. After that, the remaining hops inside the destination network add very little. This is the shape you will see again and again: the total delay is dominated by physical distance, not by the number of routers. Keep this table in mind for our latency calculation later.
 
@@ -69,7 +69,7 @@ Every envelope needs an address. On the internet, that address is an [IP address
 
 Today there are far more devices than that. So a newer format, IPv6, uses 128-bit addresses, written in hexadecimal. That is enough for every device we could ever build, many times over. Two more facts. First, your home router usually has one public address, and shares it among all your devices using a technique called network address translation.
 
-That is why a phone at home is easy to reach out from, but hard to reach into, which will matter in our WhatsApp demonstration. Second, IP itself only promises best effort. Packets can be lost, duplicated, or arrive out of order. Fixing that is the job of the next layer up.
+That is why a phone at home is easy to reach out from, but hard to reach into, which will matter in our WhatsApp example. Second, IP itself only promises best effort. Packets can be lost, duplicated, or arrive out of order. Fixing that is the job of the next layer up.
 
 ### Private and public addresses (NAT) { #s10 data-t=536 }
 
@@ -97,7 +97,7 @@ So most lookups are answered instantly from a cache, and the full search is rare
 
 ### Common DNS record types { #s12 data-t=715 }
 
-DNS stores several kinds of records. The most important is the A record, which maps a name to an IPv4 address. Its sibling, the quad A record, maps a name to an IPv6 address. A CNAME record says: this name is just an alias for another name. Look that one up instead.
+DNS stores several kinds of records. The most important is the A record, which maps a name to an IPv4 address. Its sibling, the AAAA record (say “quad A”), maps a name to an IPv6 address. A CNAME record says: “This name is just an alias for another name. Look that one up instead.”
 
 <div class="slide"><table><thead><tr><th scope="col">Record</th><th scope="col">Maps</th><th scope="col">Example</th></tr></thead><tbody><tr><td>A</td><td>name → IPv4 address</td><td>chat.example.com → 203.0.113.7</td></tr><tr><td>AAAA</td><td>name → IPv6 address</td><td>chat.example.com → 2001:db8::7</td></tr><tr><td>CNAME</td><td>name → another name (alias)</td><td>www.example.com → example.com</td></tr><tr><td>MX</td><td>domain → its mail servers</td><td>example.com → mail.example.com</td></tr><tr><td>NS</td><td>domain → its name servers</td><td>example.com → ns1.example.com</td></tr></tbody></table></div>
 

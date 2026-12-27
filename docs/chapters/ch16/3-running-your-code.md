@@ -33,7 +33,7 @@ Containers are lighter. A virtual machine is a whole computer, including its own
 
 <div class="slide sides"><div><b>Virtual machine</b><small>A whole computer, including its own OS</small><ul><li>Gigabytes in size</li><li>Boots in tens of seconds to minutes</li><li>Strong isolation</li></ul></div><div><b>Container</b><small>Just your app + its libraries, sharing the host’s OS kernel</small><ul><li>Megabytes in size</li><li>Starts in about a second</li><li>Same image runs on a laptop and in production</li><li>Lighter isolation (often run inside VMs)</li></ul></div></div>
 
-And the same container image runs identically on a developer’s laptop and in production, which removes the classic excuse: but it works on my machine. Docker made containers popular. Isolation is lighter than with virtual machines, so in the cloud, containers usually run inside virtual machines.
+And the same container image runs identically on a developer’s laptop and in production, which removes the classic excuse, “But it works on my machine.” Docker made containers popular. Isolation is lighter than with virtual machines, so in the cloud, containers usually run inside virtual machines.
 
 ### A container image, defined in a Dockerfile { #s22 data-t=1194 }
 
@@ -53,11 +53,11 @@ CMD ["gunicorn", "-b", "0.0.0.0:8080", "chat.app:app"]
 # $ docker run -p 8080:8080 chat-api:1.42
 ```
 
-Docker build turns this recipe into an image, here about 120 megabytes, tagged with a version: chat API 1.42. That exact image is tested, and then the same image runs in staging and production. If version 1.43 has a bug, you simply run 1.42 again.
+`docker build` turns this recipe into an image, here about 120 megabytes, tagged with a version: `chat-api:1.42`. That exact image is tested, and then the same image runs in staging and production. If version 1.43 has a bug, you simply run 1.42 again.
 
 ### Kubernetes in one picture { #s23 data-t=1243 }
 
-Kubernetes runs containers across a cluster of machines, called nodes. You tell its control plane the desired state, for example: I want six copies of the chat API. Kubernetes schedules them as pods onto nodes with free capacity. The control plane’s state is stored in etcd, which, as we learned in [Chapter 14](../ch14/index.md), uses Raft.
+Kubernetes runs containers across a cluster of machines, called nodes. You tell its control plane the desired state, for example: “I want six copies of the chat API.” Kubernetes schedules them as pods onto nodes with free capacity. The control plane’s state is stored in etcd, which, as we learned in [Chapter 14](../ch14/index.md), uses Raft.
 
 <figure markdown="span">![Kubernetes. The control plane knows the wish: six copies of chat-api. It places them as pods on three nodes, two on each, next to other pods such as auth and search. If a node dies, its pods are created again on other nodes.](../../assets/fig/16-23.webp){ width=1271 height=773 loading=lazy }</figure>
 
@@ -67,7 +67,7 @@ Managed Kubernetes, such as Amazon EKS, Google GKE, and Azure AKS, runs the cont
 
 ### Desired state in Kubernetes { #s24 data-t=1301 }
 
-In Kubernetes, desired state is written in a YAML file. This one declares a deployment called chat API, and says: I want six replicas, six copies. Each copy runs the image chat API version 1.42, requests two CPUs and 4 gigabytes of memory, which helps the scheduler find space, and has a readiness probe: Kubernetes sends traffic only to copies whose /ready endpoint answers, the deep [health check](../../glossary.md#health-check){.term} from [Chapter 13](../ch13/index.md).
+In Kubernetes, desired state is written in a YAML file. This one declares a deployment called `chat-api`, and says: “I want six replicas”, which means six copies. Each copy runs the image `chat-api:1.42`, requests two CPUs and 4 gigabytes of memory, which helps the scheduler find space, and has a readiness probe: Kubernetes sends traffic only to copies whose `/ready` endpoint answers, the deep [health check](../../glossary.md#health-check){.term} from [Chapter 13](../ch13/index.md).
 
 ```{ .yaml }
 apiVersion: apps/v1
@@ -90,7 +90,7 @@ To deploy a new version, change one line, the image tag, and Kubernetes replaces
 
 Serverless functions charge per request and per unit of compute time. Imagine an image resize function that runs for 300 milliseconds, with one gigabyte of memory, 2 million times a month. That is 600,000 gigabyte-seconds. At a typical price of about 1.7 thousandths of a cent per gigabyte-second, plus a small per-request charge, it costs roughly ten dollars a month.
 
-<div class="slide sums"><p class="soft">Image-resize function: 300 ms, 1GB memory, 2 million runs/month</p><p>Compute: 2,000,000 × 0.3 s × 1GB = 600,000 GB-seconds</p><p>✗ ~$0.0000167 per GB-s ≈ $10 · + requests ≈ $0.40 → ≈ $10/month</p><p class="key">Zero traffic → $0 · 1,000 at once → 1,000 copies</p><p class="soft">Limits: cold starts (100 ms—seconds), max run time (e.g. 15 min), stateless</p></div>
+<div class="slide sums"><p class="soft">Image-resize function: 300 ms, 1 GB memory, 2 million runs/month</p><p>Compute: 2,000,000 × 0.3 s × 1 GB = 600,000 GB-seconds</p><p>× ~$0.0000167 per GB-s ≈ $10 · + requests ≈ $0.40 → ≈ $10/month</p><p class="key">Zero traffic → $0 · 1,000 at once → 1,000 copies</p><p class="soft">Limits: cold starts (100 ms to seconds), max run time (e.g. 15 min), stateless</p></div>
 
 These are illustrative numbers; always check current prices. With no traffic, it costs nothing. With a thousand uploads at once, a thousand copies run in parallel. You never think about servers. The limits: when a function hasn’t run recently, the first request suffers a cold start, from about a hundred milliseconds to a few seconds.
 
@@ -118,7 +118,7 @@ Autoscaling is not instant, and that matters. Metrics are typically collected ev
 
 <div class="slide sums"><p class="soft">Metric collected every 60 s; alarm needs 2 data points → ~2 min</p><p>New VM boots + app starts + health checks pass → ~3 min (containers: ~30 s)</p><p>Total reaction ≈ 5 min for VMs, ≈ 2.5 min for containers</p><p class="key">A sudden ×3 spike must be absorbed by headroom for those minutes</p><p class="key">So: target 60% not 90%, keep warm minimums, pre-scale for known events</p></div>
 
-So the total reaction is roughly five minutes for virtual machines, or two and a half for containers. During those minutes, a sudden spike must be absorbed by headroom: the spare capacity you already have. That is why the target is 60% CPU, not 90. And for known events, like a product launch or a television advert, scale up in advance.
+So the total reaction is roughly five minutes for virtual machines, or two and a half for containers. During those minutes, a sudden spike must be absorbed by headroom: the spare capacity you already have. That is why the target is 60% CPU, not 90%. And for known events, like a product launch or a television advert, scale up in advance.
 
 ### Quick check
 

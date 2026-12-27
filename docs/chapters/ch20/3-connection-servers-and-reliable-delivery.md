@@ -15,7 +15,7 @@ lesson: 3
 
 This brings a big change from earlier chapters. Normal API servers are stateless: any server can answer any request, each request lasts milliseconds, and we can restart or add servers freely. Real-time connection servers are stateful. Ada’s open connection lives on one specific server, for minutes or hours. To reach Ada, you must reach that server.
 
-<div class="slide sides"><div><b>Normal API servers (Ch 5)</b><small>Stateless</small><ul><li>Any server can answer any request</li><li>Request lasts milliseconds</li><li>Restart or add servers freely</li></ul></div><div><b>Connection servers</b><small>Stateful</small><ul><li>A user’s connection lives on ONE server</li><li>Connection lasts minutes to hours</li><li>Restarting a server disconnects its users</li></ul></div></div>
+<div class="slide sides"><div><b>Normal API servers (Ch 3)</b><small>Stateless</small><ul><li>Any server can answer any request</li><li>Request lasts milliseconds</li><li>Restart or add servers freely</li></ul></div><div><b>Connection servers</b><small>Stateful</small><ul><li>A user’s connection lives on ONE server</li><li>Connection lasts minutes to hours</li><li>Restarting a server disconnects its users</li></ul></div></div>
 
 And restarting that server disconnects everyone on it. So good designs keep connection servers as thin as possible: they hold connections and pass messages, while business logic and data stay in stateless services behind them.
 
@@ -33,7 +33,7 @@ What exactly does the session registry store? For each user, their active connec
 
 <div class="slide"><table><thead><tr><th scope="col">Key</th><th scope="col">Value</th><th scope="col">Expiry</th></tr></thead><tbody><tr><td>session:bruno</td><td>{phone: gw-12/conn-8812, laptop: gw-3/conn-201}</td><td>70 s, refreshed by heartbeat</td></tr><tr><td>gw:12:conns</td><td>set of connections on gateway 12</td><td>cleared when gateway leaves</td></tr><tr><td>chat:7:online</td><td>{bruno, chen, dara}</td><td>derived; for presence counts</td></tr></tbody></table></div>
 
-Each gateway also lists its own connections, so if a gateway dies, its entries can be cleared at once. And derived data, like who is online in chat seven, supports presence counts. The registry is a cache of fast-changing truth. If it’s ever wrong, the system must recover gracefully, falling back to storage and push notifications.
+Each gateway also lists its own connections, so if a gateway dies, its entries can be cleared at once. And derived data, like who is online in chat 7, supports presence counts. The registry is a cache of fast-changing truth. If it’s ever wrong, the system must recover gracefully, falling back to storage and push notifications.
 
 ### Two ways to route to the right gateway { #s22 data-t=1056 }
 
@@ -41,11 +41,11 @@ There are two common ways to route a message to the right gateway. The first: lo
 
 <div class="slide sides"><div><b>Registry + direct send</b><small>Look up user → gateway, then send to that gateway</small><ul><li>Precise: only the right gateway gets it</li><li>Registry must be kept accurate (heartbeats, TTLs)</li><li>Common for 1-to-1 and small groups</li></ul></div><div><b>Pub/sub channels</b><small>Gateways subscribe to channels for their users</small><ul><li>Publish to ‘user:bruno’ or ‘chat:7’</li><li>Broker (Redis pub/sub, NATS, Kafka) fans out</li><li>Natural for big groups and broadcasts</li></ul></div></div>
 
-Each gateway subscribes to channels for the users, or chats, connected to it. The chat service publishes to the channel user:bruno, or chat:7, and a broker, like Redis pub/sub or NATS, delivers it to whichever gateways subscribed. This suits large groups and broadcasts naturally. Many systems combine both.
+Each gateway subscribes to channels for the users, or chats, connected to it. The chat service publishes to the channel `user:bruno`, or `chat:7`, and a broker, like Redis pub/sub or NATS, delivers it to whichever gateways subscribed. This suits large groups and broadcasts naturally. Many systems combine both.
 
 ### Turning database changes into live updates { #s23 data-t=1106 }
 
-Where do live updates come from? Often from data changes. Change data capture, which we study in [Chapter 23](../ch23/index.md), reads the database’s own change log, so every update to the orders table becomes an event, without changing application code. Events flow onto the bus, and gateways push them to the right customer: order 981 is out for delivery.
+Where do live updates come from? Often from data changes. Change data capture, which we study in [Chapter 23](../ch23/index.md), reads the database’s own change log, so every update to the orders table becomes an event, without changing application code. Events flow onto the bus, and gateways push them to the right customer: “Order 981 is out for delivery.”
 
 <figure markdown="span">![A change in the orders database reaches a phone. A change data capture worker reads the database log, and publishes an event: order 981 is out for delivery. The gateways push it to the customer’s phone.](../../assets/fig/20-23.webp){ width=1280 height=160 loading=lazy }</figure>
 
@@ -53,13 +53,13 @@ The event-driven architecture of [Chapter 15](../ch15/index.md), and the real-ti
 
 ## Reliable delivery
 
-### Sent, delivered, read: acknowledgements { #s24 data-t=1146 }
+### Sent, delivered, read: acknowledgments { #s24 data-t=1146 }
 
-How do the familiar ticks in messaging apps work? They are acknowledgements. Ada sends a message, with a client-generated ID, c881, which acts as an idempotency key, so a retry never creates a duplicate. The server stores it as message 1042, and acknowledges: Ada sees one tick, sent.
+How do the familiar ticks in messaging apps work? They are acknowledgments. Ada sends a message, with a client-generated ID, c881, which acts as an idempotency key, so a retry never creates a duplicate. The server stores it as message 1042, and acknowledges: Ada sees one tick, sent.
 
 <figure markdown="span">![Confirmations for one message. Ada sends it, and the server stores it as number 1042: one check mark. The server pushes it to Bruno, whose phone confirms: two check marks. When Bruno reads it, his phone reports: read up to 1042. Ada sees blue check marks.](../../assets/fig/20-24.webp){ width=1280 height=496 loading=lazy }</figure>
 
-The server pushes message 1042 to Bruno’s device, which acknowledges receipt. The server tells Ada: two ticks, delivered. When Bruno opens the chat, his app reports read up to 1042, and Ada’s ticks turn blue. Each tick is a separate acknowledgement in a chain. Without acknowledgements, the sender can never know whether a message really arrived.
+The server pushes message 1042 to Bruno’s device, which acknowledges receipt. The server tells Ada: two ticks, delivered. When Bruno opens the chat, his app reports read up to 1042, and Ada’s ticks turn blue. Each tick is a separate acknowledgment in a chain. Without acknowledgments, the sender can never know whether a message really arrived.
 
 ### One user, several devices { #s25 data-t=1198 }
 
@@ -85,7 +85,7 @@ Good real-time apps are also offline-first. When Bruno types messages in a tunne
 
 <div class="slide"><ol><li>Messages typed offline go into a local outbox on the phone, shown with a clock icon</li><li>On reconnect: send each with its client ID; server dedupes; ticks update</li><li>Local database caches chats → app opens instantly, even offline</li><li>Sync = ‘resume’ from last sequence per chat</li></ol></div>
 
-The phone also keeps a local database of recent chats, so the app opens instantly, even without a network. Then it syncs with resume from the last sequence number in each chat. Real-time and offline are two sides of the same design.
+The phone also keeps a local database of recent chats, so the app opens instantly, even without a network. Then it syncs with `resume` from the last sequence number in each chat. Real-time and offline are two sides of the same design.
 
 ### Quick check
 

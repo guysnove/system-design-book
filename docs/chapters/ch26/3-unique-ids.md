@@ -11,7 +11,7 @@ lesson: 3
 
 ### Unique IDs: the options { #s33 data-t=1494 }
 
-Design three: generating unique IDs across many machines, which we touched on in [Chapter 11](../ch11/index.md). The options. A database auto-increment hands out one, two, three: simple, but every server depends on one database, a bottleneck and single point of failure.
+Design three: generating unique IDs across many machines, which we touched on in [Chapter 11](../ch11/index.md). The options. A database auto-increment hands out 1, 2, 3: simple, but every server depends on one database, a bottleneck and single point of failure.
 
 <div class="slide"><table><thead><tr><th scope="col">Option</th><th scope="col">How</th><th scope="col">Problem / benefit</th></tr></thead><tbody><tr><td>Database auto-increment</td><td>One DB hands out 1, 2, 3…</td><td>Single bottleneck and point of failure</td></tr><tr><td>UUID v4</td><td>128 random bits</td><td>No coordination · not sortable · large indexes</td></tr><tr><td>Ticket servers / ranges</td><td>Each server reserves a block (1-1,000, …)</td><td>Few coordination calls · gaps</td></tr><tr><td>UUID v7</td><td>Timestamp + random, 128 bits (standard 2024)</td><td>Sortable, no coordination · still 128 bits</td></tr><tr><td>Snowflake-style (64 bits)</td><td>Time + machine ID + sequence</td><td>Sortable, compact, fast · needs machine IDs + sane clocks</td></tr></tbody></table></div>
 
@@ -21,7 +21,7 @@ UUID version 7, standardized in 2024, puts a timestamp first, so it’s sortable
 
 ### Range allocation, step by step { #s34 data-t=1559 }
 
-Range allocation in detail. Order server one atomically advances a counter in a range table by a thousand, receiving IDs 1 million and one to 1,001,000. Server two does the same, and gets the next thousand. Each server then hands out IDs from memory, with no network calls, until its range runs out.
+Range allocation in detail. Order server one atomically advances a counter in a range table by a thousand, receiving IDs 1,000,001 to 1,001,000. Server two does the same, and gets the next thousand. Each server then hands out IDs from memory, with no network calls, until its range runs out.
 
 <figure markdown="span">![Handing out ranges of IDs. Order server 1 takes 1,000 numbers from a range table: 1,000,001 to 1,001,000. Order server 2 takes the next 1,000. Then each server gives out its IDs from memory, without network calls. If a server crashes, its unused numbers are skipped, and it takes a new range when it starts again.](../../assets/fig/26-34.webp){ width=1280 height=389 loading=lazy }</figure>
 
@@ -53,7 +53,7 @@ With time-ordered IDs, new inserts land near the end of the index, where recent 
 
 ### Generating Snowflake-style IDs (runnable) { #s38 data-t=1753 }
 
-Here is the generator, runnable. If we’re still in the same millisecond, increment the sequence; otherwise reset it to zero. If the clock has moved backwards, refuse, rather than risk a duplicate. Then shift the pieces into place: time, machine, and sequence. The real output: machine seven generates two IDs in the same millisecond, differing only in the sequence.
+Here is the generator, runnable. If we’re still in the same millisecond, increment the sequence; otherwise reset it to zero. If the clock has moved backwards, refuse, rather than risk a duplicate. Then shift the pieces into place: time, machine, and sequence. The real output: machine 7 generates two IDs in the same millisecond, differing only in the sequence.
 
 ```{ .python }
 def next(self, now_ms):
@@ -71,7 +71,7 @@ def next(self, now_ms):
 # sorted by time: True | years until 41 bits run out: 69.7
 ```
 
-Machine eight, in the same millisecond, produces a different ID because its machine bits differ. And machine seven’s next ID, 1 millisecond later, is larger. The IDs are unique, sorted by time, and fit in a normal 64-bit database column. No network call at all.
+Machine 8, in the same millisecond, produces a different ID because its machine bits differ. And machine 7’s next ID, 1 millisecond later, is larger. The IDs are unique, sorted by time, and fit in a normal 64-bit database column. No network call at all.
 
 ### ID generation: a library or a service? { #s39 data-t=1805 }
 

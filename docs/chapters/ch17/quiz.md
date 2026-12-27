@@ -13,7 +13,7 @@ lesson: quiz
 
 1. Small, frequent changes are safer than big, rare ones: less risk per release, obvious causes, and fast fixes.
 2. Continuous integration merges and tests constantly, and continuous delivery builds one artifact, once, and promotes it through environments.
-3. Release gradually, with canaries, blue green deployments, and feature flags; change databases with expand and contract; and measure delivery with the DORA metrics.
+3. Release gradually, with canaries, blue-green deployments, and feature flags; change databases with expand and contract; and measure delivery with the DORA metrics.
 
 !!! warning "People often say"
 

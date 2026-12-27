@@ -27,15 +27,15 @@ And spam reports per million messages, alerting at three times the weekly baseli
 
 ### An on-call night, step by step { #s46 data-t=2115 }
 
-Here’s what an on-call night might look like. At 2:14, the engineer is paged: the delivery latency budget is burning 16 times too fast. The dashboard shows one gateway pool saturated, right after a deployment. So the first move is the boring, safe one: roll back through the pipeline, as [Chapter 17](../ch17/index.md) taught. Users are told on the status page.
+Here’s what an on-call night might look like. At 02:14, the engineer is paged: the delivery latency budget is burning 16 times too fast. The dashboard shows one gateway pool saturated, right after a deployment. So the first move is the boring, safe one: roll back through the pipeline, as [Chapter 17](../ch17/index.md) taught. Users are told on the status page.
 
 <figure markdown="span">![A night alert. At 02:14 the engineer on call gets a page: messages are delivered too slowly. The dashboard shows that one group of gateways is full since the last release. The engineer rolls the release back, and the status page tells: delays for some users in the EU, solved. At 02:31 everything is normal. The next day the team writes a review without blame.](../../assets/fig/30-46.webp){ width=1280 height=444 loading=lazy }</figure>
 
-By 2:31, the burn rate is normal. The next day, the team writes a blameless postmortem: what happened, why the canary didn’t catch it, and which fixes will prevent it. Mitigate first, understand second, and always learn.
+By 02:31, the burn rate is normal. The next day, the team writes a blameless postmortem: what happened, why the canary didn’t catch it, and which fixes will prevent it. Mitigate first, understand second, and always learn.
 
 ### Relay: how changes ship { #s47 data-t=2159 }
 
-How changes ship, from Chapters 16, 17, and 28. Every service starts from the platform template. Continuous integration runs the tests in minutes, builds the image once, and runs contract tests between services. Continuous delivery releases through canaries, 1%, then ten, then everyone, rolling back automatically when the error budget starts burning fast. Gateways are deployed by draining.
+How changes ship, from Chapters 16, 17, and 28. Every service starts from the platform template. Continuous integration runs the tests in minutes, builds the image once, and runs contract tests between services. Continuous delivery releases through canaries, 1%, then 10%, then everyone, rolling back automatically when the error budget starts burning fast. Gateways are deployed by draining.
 
 <div class="slide"><ol><li>Monorepo or service repos from the platform template (Ch 28)</li><li>CI: tests in minutes; image built once; contract tests between services</li><li>CD: canary 1% → 10% → 100% with automatic rollback on SLO burn (Ch 17)</li><li>Gateways: drained deploys; DB: expand/contract migrations</li><li>Infrastructure as code; separate accounts per environment (Ch 16)</li></ol></div>
 
@@ -57,7 +57,7 @@ New models go through shadow mode, a 5% canary, then everyone, with thresholds k
 
 ### From commit to production { #s50 data-t=2284 }
 
-From commit to production. Unit and contract tests take six minutes, and must all pass. The image is built, scanned for vulnerabilities, and signed. Then staging runs end-to-end journeys: send a message, receive it, reconnect, catch up. Then a canary at one, ten, and 50% over about 90 minutes, compared automatically against the baseline objectives.
+From commit to production. Unit and contract tests take six minutes, and must all pass. The image is built, scanned for vulnerabilities, and signed. Then staging runs end-to-end journeys: send a message, receive it, reconnect, catch up. Then a canary at 1%, 10%, and 50% over about 90 minutes, compared automatically against the baseline objectives.
 
 <div class="slide"><table><thead><tr><th scope="col">Stage</th><th scope="col">Time</th><th scope="col">Gate</th></tr></thead><tbody><tr><td>Unit + contract tests</td><td>6 min</td><td>All pass</td></tr><tr><td>Build image, scan, sign</td><td>4 min</td><td>No critical vulnerabilities</td></tr><tr><td>Staging + end-to-end tests</td><td>15 min</td><td>Send/receive journeys pass</td></tr><tr><td>Canary 1% → 10% → 50%</td><td>90 min</td><td>SLO metrics vs baseline</td></tr><tr><td>100%</td><td></td><td>Feature flags for risky features</td></tr></tbody></table></div>
 

@@ -13,13 +13,13 @@ lesson: quiz
 
 1. Push, don’t poll. Use server-sent events for one-way streams, WebSockets for two-way communication, and long polling as a fallback.
 2. Use thin, stateful gateways, route messages with a registry or publish-subscribe, keep business logic in stateless services, and always store before delivering.
-3. Acknowledgements, per-chat sequence numbers, resync on reconnect, backpressure, and drained deployments are what make real-time systems reliable, not just fast.
+3. Acknowledgments, per-chat sequence numbers, resync on reconnect, backpressure, and drained deployments are what make real-time systems reliable, not just fast.
 
 !!! warning "People often say"
 
     **“With WebSockets, messages are delivered reliably.”**
 
-    A WebSocket is only a fast pipe, and on mobile networks it breaks constantly. Reliability comes from storing messages first, acknowledgements, sequence numbers, and resynchronizing after every reconnect.
+    A WebSocket is only a fast pipe, and on mobile networks it breaks constantly. Reliability comes from storing messages first, acknowledgments, sequence numbers, and resynchronizing after every reconnect.
 
 ## Think it through
 

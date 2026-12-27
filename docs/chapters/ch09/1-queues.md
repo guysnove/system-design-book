@@ -25,13 +25,13 @@ We introduced this distinction in [Chapter 5](../ch05/index.md). In synchronous 
 
 <div class="slide sides"><div><b>Synchronous</b><small>Caller waits for the result</small><ul><li>Simple to write and reason about</li><li>Caller knows the outcome immediately</li><li>Slow step → slow response</li><li>Downstream failure → caller fails</li></ul></div><div><b>Asynchronous</b><small>Caller hands off work and moves on</small><ul><li>Fast response; work happens later</li><li>Downstream can be slow or briefly down</li><li>Absorbs traffic spikes</li><li>Harder: eventual results, retries, monitoring</li></ul></div></div>
 
-In asynchronous processing, the caller hands the work to someone else, through a queue, and moves on. The response is fast. Downstream services can be slow, or briefly down, and nothing is lost, because messages wait. Spikes are absorbed, like tickets on the rail. The cost is real: results arrive later, so the user interface must show states like processing.
+In asynchronous processing, the caller hands the work to someone else, through a queue, and moves on. The response is fast. Downstream services can be slow, or briefly down, and nothing is lost, because messages wait. Spikes are absorbed, like tickets on the rail. The cost is real: results arrive later, so the user interface must show states like “processing”.
 
 Failures happen out of sight, so we need retries and monitoring. And reasoning about the system becomes harder. The rule from [Chapter 5](../ch05/index.md) still holds: do synchronously only what the caller needs before it can continue, and do everything else asynchronously.
 
 ### Which steps of checkout must be synchronous? { #s5 data-t=236 }
 
-Let’s apply the rule to checkout, step by step. Validating the cart and reserving stock: the shopper must not be told confirmed for something we cannot sell, so synchronous. Charging the card: we must know it was paid, so synchronous. The receipt email: a minute later is perfectly fine, so asynchronous. Analytics: asynchronous.
+Let’s apply the rule to checkout, step by step. Validating the cart and reserving stock: the shopper must not be told “confirmed” for something we cannot sell, so synchronous. Charging the card: we must know it was paid, so synchronous. The receipt email: a minute later is perfectly fine, so asynchronous. Analytics: asynchronous.
 
 <div class="slide"><table><thead><tr><th scope="col">Step</th><th scope="col">Does the shopper need it before ‘confirmed’?</th><th scope="col">Choice</th></tr></thead><tbody><tr><td>Validate cart, reserve stock</td><td>Yes — can’t confirm what we can’t sell</td><td>Synchronous</td></tr><tr><td>Charge the card</td><td>Yes — must know it was paid</td><td>Synchronous</td></tr><tr><td>Send receipt email</td><td>No — a minute later is fine</td><td>Asynchronous</td></tr><tr><td>Update analytics</td><td>No</td><td>Asynchronous</td></tr><tr><td>Notify the warehouse to pack</td><td>No — but must never be lost</td><td>Asynchronous, durable</td></tr></tbody></table></div>
 
@@ -51,9 +51,9 @@ Here is the vocabulary. A producer is any program that creates messages. A consu
 
 <figure markdown="span">![A producer publishes a message to a message broker, which stores it and delivers it to a consumer. The consumer processes the message and sends back a confirmation. An example message: OrderPlaced, order 7731, total 50.](../../assets/fig/09-07.webp){ width=1280 height=307 loading=lazy }</figure>
 
-The producer and consumer never talk directly, and do not even need to be running at the same time. A message is a small piece of data, very often JSON, describing something: here, order placed, with the order ID and total.
+The producer and consumer never talk directly, and do not even need to be running at the same time. A message is a small piece of data, very often JSON, describing something: here, “order placed”, with the order ID and total.
 
-After a consumer finishes processing a message, it sends an acknowledgment, often shortened to ack, telling the broker: done, you may delete it. If the consumer crashes before acknowledging, the broker gives the message to another consumer. That simple rule, deliver until acknowledged, is the foundation of reliable messaging.
+After a consumer finishes processing a message, it sends an acknowledgment, often shortened to ack, telling the broker: “Done, you may delete it.” If the consumer crashes before acknowledging, the broker gives the message to another consumer. That simple rule, deliver until acknowledged, is the foundation of reliable messaging.
 
 ### Anatomy of a message { #s8 data-t=398 }
 
@@ -84,7 +84,7 @@ This is called the competing consumers pattern, and it is how background work sc
 
 ### Competing consumers: scaling the work { #s10 data-t=510 }
 
-Here is competing consumers in action. Two workers take jobs from the warehouse jobs queue. Each job goes to exactly one worker. During a sale, the backlog grows to 12,000 jobs. So we add a third worker, or the autoscaler does, using queue length as its metric, exactly as [Chapter 8](../ch08/index.md) suggested. The backlog starts shrinking. Nothing about the producer changed.
+Here is competing consumers in action. Two workers take jobs from the `warehouse-jobs` queue. Each job goes to exactly one worker. During a sale, the backlog grows to 12,000 jobs. So we add a third worker, or the autoscaler does, using queue length as its metric, exactly as [Chapter 8](../ch08/index.md) suggested. The backlog starts shrinking. Nothing about the producer changed.
 
 <figure markdown="span">![The order service puts jobs in one queue, which has 12,000 jobs waiting. Three workers take jobs from it, and worker 3 was added to finish faster. Each job goes to only one worker.](../../assets/fig/09-10.webp){ width=1280 height=603 loading=lazy }</figure>
 

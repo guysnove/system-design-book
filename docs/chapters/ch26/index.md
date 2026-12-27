@@ -29,7 +29,7 @@ By the end of this chapter, you will be able to design all five, and explain eve
 - Design a reliable notification service, and a distributed job scheduler.
 - Identify the failure modes and trade-offs of each design.
 
-Each design takes about ten minutes.
+Each design has its own page, so you can take them one at a time.
 
 ### Words you will meet in this chapter { #s3 data-t=135 }
 
@@ -43,7 +43,7 @@ A provider is an outside company that delivers push notifications, emails, or te
 
 We’ll use the same method for every design. One: requirements, functional and non-functional, as in [Chapter 1](../ch01/index.md). Two: rough estimates, as in [Chapter 4](../ch04/index.md). Three: the API clients will call, as in [Chapter 5](../ch05/index.md). Four: the data model, what we store and where, from [Chapter 6](../ch06/index.md). Five: an architecture for the main flow.
 
-<div class="slide"><table><thead><tr><th scope="col">Step</th><th scope="col">Question</th><th scope="col">From chapter</th></tr></thead><tbody><tr><td>1. Requirements</td><td>What must it do? How fast, how reliable, at what scale?</td><td>1</td></tr><tr><td>2. Estimates</td><td>Requests/s, storage, bandwidth — roughly</td><td>4</td></tr><tr><td>3. API</td><td>What do clients call?</td><td>3</td></tr><tr><td>4. Data model</td><td>What do we store, and where?</td><td>6</td></tr><tr><td>5. Architecture</td><td>Boxes and arrows for the main flow</td><td>5–9</td></tr><tr><td>6. Deep dives</td><td>The hard parts: scale, failures, trade-offs</td><td>10-14</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Step</th><th scope="col">Question</th><th scope="col">From chapter</th></tr></thead><tbody><tr><td>1. Requirements</td><td>What must it do? How fast, how reliable, at what scale?</td><td>1</td></tr><tr><td>2. Estimates</td><td>Requests/s, storage, bandwidth — roughly</td><td>4</td></tr><tr><td>3. API</td><td>What do clients call?</td><td>5</td></tr><tr><td>4. Data model</td><td>What do we store, and where?</td><td>6</td></tr><tr><td>5. Architecture</td><td>Boxes and arrows for the main flow</td><td>5–9</td></tr><tr><td>6. Deep dives</td><td>The hard parts: scale, failures, trade-offs</td><td>10-14</td></tr></tbody></table></div>
 
 And six: deep dives into the hard parts, scale, failures, and trade-offs. This same structure is what interviewers expect, as we’ll see in [Chapter 29](../ch29/index.md).
 

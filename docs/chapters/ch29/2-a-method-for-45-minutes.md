@@ -11,7 +11,7 @@ lesson: 2
 
 ### A 45-minute framework { #s9 data-t=409 }
 
-Here’s a 45-minute framework, the same method we used in [Chapter 26](../ch26/index.md). Minutes zero to five: clarify the requirements, functional and non-functional, and write them down. Five to ten: estimate, just the few numbers that will drive the design. 10 to 15: the API and the data model: three to five endpoints, and the main entities and their keys.
+Here’s a 45-minute framework, the same method we used in [Chapter 26](../ch26/index.md). Minutes zero to five: clarify the requirements, functional and non-functional, and write them down. Five to ten: estimate, just the few numbers that will drive the design. Ten to 15: the API and the data model: three to five endpoints, and the main entities and their keys.
 
 <div class="slide"><table><thead><tr><th scope="col">Minutes</th><th scope="col">Step</th><th scope="col">Output</th></tr></thead><tbody><tr><td>0-5</td><td>1. Clarify requirements</td><td>Functional + non-functional, written down</td></tr><tr><td>5-10</td><td>2. Estimate</td><td>QPS, storage, bandwidth — a few numbers that matter</td></tr><tr><td>10-15</td><td>3. API + data model</td><td>3-5 endpoints; main entities and keys</td></tr><tr><td>15-25</td><td>4. High-level design</td><td>Boxes and arrows for the core flow</td></tr><tr><td>25-40</td><td>5. Deep dives</td><td>2-3 hard parts: scale, consistency, failures</td></tr><tr><td>40-45</td><td>6. Wrap-up</td><td>Bottlenecks, trade-offs, what you’d do next</td></tr></tbody></table></div>
 
@@ -27,11 +27,11 @@ For a 60-minute interview, the same steps stretch. Seven minutes to clarify, wit
 
 ### Step 1: clarifying questions that matter { #s11 data-t=500 }
 
-Step one: clarifying questions that actually change the design. Users and scale: how many daily users, and is it read-heavy or write-heavy? Core features: which two or three are in scope today? A chat app with voice calls is a different interview. Quality bars: what’s the latency target, can data be slightly stale, and can we ever lose data? These map directly to Chapters 4, 10, and 13.
+Step one: clarifying questions that actually change the design. Users and scale: “How many daily users? Is it read-heavy or write-heavy?” Core features: which two or three are in scope today? A chat app with voice calls is a different interview. Quality bars: what’s the latency target, can data be slightly stale, and can we ever lose data? These map directly to Chapters 4, 10, and 13.
 
 <div class="slide"><ol><li>Users and scale: ‘How many daily users? Read-heavy or write-heavy?’</li><li>Core features: ‘Which 2-3 features are in scope today?’</li><li>Quality bars: ‘Latency target? Can data be slightly stale? Can we ever lose data?’</li><li>Constraints: ‘Mobile? Global? Any existing systems or compliance needs?’</li><li>Then: write the list, and confirm — ‘Shall I proceed with these?’</li></ol></div>
 
-Constraints: mobile clients? Global users? Existing systems, or compliance requirements? Then write the list where the interviewer can see it, and confirm: shall I proceed with these? If the interviewer says you decide, state reasonable assumptions aloud. Making assumptions explicit is itself a strong signal.
+Constraints: mobile clients? Global users? Existing systems, or compliance requirements? Then write the list where the interviewer can see it, and confirm: “Shall I proceed with these?” If the interviewer says “You decide”, state reasonable assumptions aloud. Making assumptions explicit is itself a strong signal.
 
 ### Step 2: estimates: only the numbers that matter { #s12 data-t=556 }
 
@@ -39,7 +39,7 @@ Step two: estimates, as in [Chapter 4](../ch04/index.md). Aim for decisions, not
 
 <div class="slide"><p class="intro">Aim for decisions, not precision:</p><ol><li>Requests per second (average and peak) → how many servers, need caching?</li><li>Storage per year → one database or sharding?</li><li>Bandwidth → CDN needed?</li><li>Round aggressively: 86,400 s/day ≈ 100,000; say ‘about’</li><li>Say what the number MEANS: ‘40 GB/day → ~15 TB/year → we’ll need to shard’</li></ol></div>
 
-Round aggressively: 86,400 seconds per day is about a hundred thousand. And always say what the number means: 40 gigabytes a day is about 15 terabytes a year, so we’ll need to shard the messages. A number without a conclusion is wasted time.
+Round aggressively: 86,400 seconds per day is about a hundred thousand. And always say what the number means: “40 gigabytes a day is about 15 terabytes a year, so we’ll need to shard the messages.” A number without a conclusion is wasted time.
 
 ### An estimate, spoken aloud { #s13 data-t=603 }
 

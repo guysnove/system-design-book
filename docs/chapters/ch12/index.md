@@ -27,6 +27,6 @@ Deploying happens once a week, nervously, on Tuesday night. A memory leak in the
 - Apply the supporting patterns: gateways, discovery, [sagas](../../glossary.md#saga){.term}, [circuit breakers](../../glossary.md#circuit-breaker){.term}, and distributed tracing.
 - Judge the operational cost, and recognize when microservices are the wrong choice.
 
-Our demonstration converts the monolithic shop into independently deployable services, step by step.
+The worked example converts the monolithic shop into independently deployable services, step by step.
 
 {{lessons}}

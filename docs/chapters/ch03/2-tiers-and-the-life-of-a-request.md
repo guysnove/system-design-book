@@ -55,11 +55,11 @@ Over the next six chapters, you will learn each of these building blocks in dept
 
 ### The request-response lifecycle { #s13 data-t=713 }
 
-Let’s put it together and follow one request through its full life. First, the browser does what we learned in [Chapter 2](../ch02/index.md): a [DNS](../../glossary.md#dns){.term} lookup, then [TCP](../../glossary.md#tcp){.term} and TLS handshakes, usually reusing an open connection. Then it sends: get /products/42. The web server decrypts the request, reads the path, and decides where it goes.
+Let’s put it together and follow one request through its full life. First, the browser does what we learned in [Chapter 2](../ch02/index.md): a [DNS](../../glossary.md#dns){.term} lookup, then [TCP](../../glossary.md#tcp){.term} and TLS handshakes, usually reusing an open connection. Then it sends `GET /products/42`. The web server decrypts the request, reads the path, and decides where it goes.
 
 <figure markdown="span">![One request, step by step. The browser connects and asks for GET /products/42. The web server decrypts it and forwards it to the app server. The app server checks who asks, and reads the product from the database: desk lamp, 25 dollars, stock 3. It builds the answer. The answer goes back through the web server to the browser, which shows the page.](../../assets/fig/03-13.webp){ width=1280 height=568 loading=lazy }</figure>
 
-Paths under products go to the application server, so it forwards the request. The application code runs. First, who is this user? Is the request well-formed? Never skip this step. Then it asks the database for product 42, and gets back a row: desk lamp, 25 dollars, three in stock.
+Paths that start with `/products` go to the application server, so it forwards the request. The application code runs. First, it checks: Who is this user? Is the request well-formed? Never skip this step. Then it asks the database for product 42, and gets back a row: desk lamp, 25 dollars, three in stock.
 
 The application turns that data into a response, either a JSON document for an app, or an HTML page for a browser, and returns it with status 200. The web server compresses and encrypts the response and sends it back, and the browser draws the page. On a healthy system, this whole journey takes tens to a few hundred milliseconds.
 
@@ -67,7 +67,7 @@ Every arrow on this diagram is a place where time is spent and something can fai
 
 ### A tiny application server in Python { #s14 data-t=800 }
 
-Here is that lifecycle in a tiny program, using only Python’s standard library. A dictionary called products stands in for the database. The Shop class handles get requests. It takes the last part of the path, so /products/42 becomes 42, and looks up the product. If it exists, the status is 200. If not, 404.
+Here is that lifecycle in a tiny program, using only Python’s standard library. A dictionary called `products` stands in for the database. The `Shop` class handles `GET` requests. It takes the last part of the path, so `/products/42` becomes 42, and looks up the product. If it exists, the status is 200. If not, 404.
 
 ```{ .python }
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -94,7 +94,7 @@ except Exception as e: print(e)
 HTTP Error 404: Not Found
 ```
 
-Then it sends a header saying the body is JSON, and writes the body. These two lines start the server on port 8080, listening in the background. Finally, we act as a client. Requesting product 42 returns the lamp as JSON. Requesting product seven returns the error 404, not found.
+Then it sends a header saying the body is JSON, and writes the body. The next two lines start the server on port 8080, listening in the background. Finally, we act as a client. Requesting product 42 returns the lamp as JSON. Requesting product 7 returns the error 404, “not found”.
 
 Real frameworks like FastAPI, Django, or Spring do the same thing with more features: routing, validation, security, and database access. But underneath, it is always this: read the request, do the work, write the response.
 

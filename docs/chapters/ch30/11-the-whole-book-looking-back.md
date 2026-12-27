@@ -11,9 +11,9 @@ lesson: 11
 
 ### The whole book on one page (1/2) { #s68 data-t=3154 }
 
-Let’s look back at the whole book. Chapters one to four: thinking in systems, network basics, API design, and estimating scale. Chapters five to nine: scaling out, choosing databases, caching, load balancing, and queues and events. Chapters 10 to 12: replication and consistency, partitioning, and microservices. Chapters 13 to 15: reliability engineering, concurrency and coordination, and architectural patterns. Every one of them appeared in this chapter’s design.
+Let’s look back at the whole book. Chapters one to four: thinking in systems, network basics, clients and servers, and estimating scale. Chapters five to nine: designing APIs, choosing databases, caching, load balancing, and queues and events. Chapters 10 to 12: replication and consistency, partitioning, and microservices. Chapters 13 to 15: reliability engineering, concurrency and coordination, and architectural patterns. Every one of them appeared in this chapter’s design.
 
-<div class="slide"><table><thead><tr><th scope="col">Chapters</th><th scope="col">You learned to…</th></tr></thead><tbody><tr><td>1-4</td><td>Think in systems; network basics; design APIs; estimate scale</td></tr><tr><td>5-9</td><td>Scale out; choose databases; cache; load-balance; use queues and events</td></tr><tr><td>10-12</td><td>Replicate and reach consistency; partition data; split into services</td></tr><tr><td>13-15</td><td>Engineer reliability; coordinate concurrency; apply architecture patterns</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Chapters</th><th scope="col">You learned to…</th></tr></thead><tbody><tr><td>1-4</td><td>Think in systems; network basics; clients and servers; estimate scale</td></tr><tr><td>5-9</td><td>Design APIs; choose databases; cache; load-balance; use queues and events</td></tr><tr><td>10-12</td><td>Replicate and reach consistency; partition data; split into services</td></tr><tr><td>13-15</td><td>Engineer reliability; coordinate concurrency; apply architecture patterns</td></tr></tbody></table></div>
 
 ### The whole book on one page (2/2) { #s69 data-t=3192 }
 
@@ -25,7 +25,7 @@ Chapters 16 to 19: the cloud, continuous delivery, observability, and security. 
 
 And here’s every chapter, inside Relay. The gateways, presence, and receipts came from Chapters 2, 8, 14, and 20. The chat service and messages store from Chapters 5, 6, 10, 11, 13, 15, 27, and 28. Events, push, and notifications from 9, 15, and 26. The media pipeline and CDN from 16 and 21. Safety, spam, and analytics from 22 to 24.
 
-<div class="slide"><table><thead><tr><th scope="col">Relay component</th><th scope="col">Chapters it came from</th></tr></thead><tbody><tr><td>Gateways, presence, receipts</td><td>2,8, 14, 20</td></tr><tr><td>Chat service + messages store</td><td>3, 6, 10, 11, 13, 15, 27, 28</td></tr><tr><td>Events, push, notifications</td><td>9, 15, 26</td></tr><tr><td>Media pipeline + CDN</td><td>16, 21</td></tr><tr><td>Safety, spam, analytics</td><td>22, 23, 24</td></tr><tr><td>Operations: SLOs, CI/CD, telemetry, security, cost</td><td>1, 4, 5, 7, 12, 13, 16, 17, 18, 19</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Relay component</th><th scope="col">Chapters it came from</th></tr></thead><tbody><tr><td>Gateways, presence, receipts</td><td>2, 8, 14, 20</td></tr><tr><td>Chat service + messages store</td><td>5, 6, 10, 11, 13, 15, 27, 28</td></tr><tr><td>Events, push, notifications</td><td>9, 15, 26</td></tr><tr><td>Media pipeline + CDN</td><td>16, 21</td></tr><tr><td>Safety, spam, analytics</td><td>22, 23, 24</td></tr><tr><td>Operations: SLOs, CI/CD, telemetry, security, cost</td><td>1, 3, 4, 7, 12, 13, 16, 17, 18, 19</td></tr></tbody></table></div>
 
 And operations, objectives, delivery, telemetry, security, and cost, from almost every remaining chapter. Nothing in this book was decoration; all of it ended up in one real design.
 
@@ -47,7 +47,7 @@ Measure everything: objectives, telemetry, and load tests. Ship small, safe, fre
 
 ### Where to go next { #s73 data-t=3364 }
 
-Where to go next. Build: implement two or three designs from this book for real, as in Chapters 26 to 28. Read: company engineering blogs, and classic papers like Dynamo, Bigtable, Raft, and MapReduce, which you can now understand. For deeper theory, Martin Kleppmann’s book Designing Data-Intensive Applications is an excellent next step. Practice with mock interviews and design reviews at work.
+Where to go next. Build: implement two or three designs from this book for real, as in Chapters 26 to 28. Read: company engineering blogs, and classic papers like Dynamo, Bigtable, Raft, and MapReduce, which you can now understand. For deeper theory, Martin Kleppmann’s book *Designing Data-Intensive Applications* is an excellent next step. Practice with mock interviews and design reviews at work.
 
 <div class="slide"><ol><li>Build: implement 2-3 designs from this book for real (Ch 26-28)</li><li>Read: company engineering blogs and classic papers (Dynamo, Bigtable, Raft, MapReduce)</li><li>Book: ‘Designing Data-Intensive Applications’ (Kleppmann) for deeper theory</li><li>Practice: mock interviews; design reviews at work</li><li>Teach: explaining a design is the best test of understanding</li></ol></div>
 

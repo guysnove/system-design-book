@@ -59,9 +59,9 @@ In the 1990s, engineers at Sun Microsystems, notably Peter Deutsch, listed the f
 
 <div class="slide"><table><thead><tr><th scope="col">Programmers often assume…</th><th scope="col">Reality</th></tr></thead><tbody><tr><td>The network is reliable</td><td>Messages are lost, duplicated, delayed</td></tr><tr><td>Latency is zero</td><td>Every call costs milliseconds, sometimes seconds</td></tr><tr><td>Bandwidth is infinite</td><td>Big transfers take real time</td></tr><tr><td>The network is secure</td><td>Assume someone is listening (Chapter 19)</td></tr><tr><td>Topology doesn’t change</td><td>Servers come and go constantly</td></tr><tr><td>There is one administrator</td><td>Many teams, many providers</td></tr><tr><td>Transport cost is zero</td><td>Data transfer costs money, especially between regions</td></tr><tr><td>The network is homogeneous</td><td>Mixed hardware, software, and versions</td></tr></tbody></table></div>
 
-Every one of these is false, and we have already met each reality in this book. The topology does not change, but servers come and go every minute with [autoscaling](../../glossary.md#autoscaling){.term}. There is one administrator, but there are many teams and providers. Transport cost is zero, but cloud providers charge for data crossing regions.
+Every one of these is false, and we have already met each reality in this book. “The topology does not change”, but servers come and go every minute with [autoscaling](../../glossary.md#autoscaling){.term}. “There is one administrator”, but there are many teams and providers. “Transport cost is zero”, but cloud providers charge for data crossing regions.
 
-And the network is homogeneous, but it is a mix of hardware and versions. A good habit: whenever you draw an arrow between two machines, run through this list and ask which fallacy could hurt you.
+And “the network is homogeneous”, but it is a mix of hardware and versions. A good habit: whenever you draw an arrow between two machines, run through this list and ask which fallacy could hurt you.
 
 ### Quick check
 

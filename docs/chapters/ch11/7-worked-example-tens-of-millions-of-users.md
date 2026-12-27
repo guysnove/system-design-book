@@ -11,9 +11,9 @@ lesson: 7
 
 ### The task: scaling a user database to tens of millions { #s47 data-t=2682 }
 
-Now our practical demonstration. We run the user database for a growing consumer app: profiles, login credentials, settings, and an activity log. In year one, 2 million users, 4,000 reads per second at peak, 300 writes, and 40 gigabytes. One PostgreSQL server handles this easily.
+This is the worked example of this chapter. We run the user database for a growing consumer app: profiles, login credentials, settings, and an activity log. In year one, 2 million users, 4,000 reads per second at peak, 300 writes, and 40 gigabytes. One PostgreSQL server handles this easily.
 
-<div class="slide wide"><table><thead><tr><th scope="col">Year</th><th scope="col">Users</th><th scope="col">Peak reads/s</th><th scope="col">Peak writes/s</th><th scope="col">Data</th></tr></thead><tbody><tr><td>1</td><td>2 million</td><td>4,000</td><td>300</td><td>40 GB</td></tr><tr><td>2</td><td>10 million</td><td>20,000</td><td>1,500</td><td>200 GB</td></tr><tr><td>3</td><td>40 million</td><td>80,000</td><td>6,000</td><td>1TB</td></tr><tr><td>4</td><td>80 million</td><td>160,000</td><td>12,000</td><td>2 TB + growing activity data</td></tr></tbody></table></div>
+<div class="slide wide"><table><thead><tr><th scope="col">Year</th><th scope="col">Users</th><th scope="col">Peak reads/s</th><th scope="col">Peak writes/s</th><th scope="col">Data</th></tr></thead><tbody><tr><td>1</td><td>2 million</td><td>4,000</td><td>300</td><td>40 GB</td></tr><tr><td>2</td><td>10 million</td><td>20,000</td><td>1,500</td><td>200 GB</td></tr><tr><td>3</td><td>40 million</td><td>80,000</td><td>6,000</td><td>1 TB</td></tr><tr><td>4</td><td>80 million</td><td>160,000</td><td>12,000</td><td>2 TB + growing activity data</td></tr></tbody></table></div>
 
 But the forecast, built with [Chapter 4](../ch04/index.md)’s methods, shows 40 million users in year three, 80,000 reads per second and 6,000 writes, and 80 million users in year four. We will walk up the ladder, stage by stage, and at each stage ask: what is the bottleneck, which move fixes it, and what does it cost?
 
@@ -82,17 +82,17 @@ Large migrations are done this way, carefully and reversibly, often over weeks. 
 
 ### Stage 3c: Changing the schema on 1,024 shards { #s54 data-t=3069 }
 
-Remember expand and contract from [Chapter 6](../ch06/index.md)? With 1,024 shards, it becomes essential. First expand: a migration tool adds the nullable time zone column to every shard, recording which shards are done, so it can resume after any failure. Then deploy code that uses the column when present, and falls back to a default when it is not.
+Remember expand and contract from [Chapter 6](../ch06/index.md)? With 1,024 shards, it becomes essential. First expand: a migration tool adds the nullable `timezone` column to every shard, recording which shards are done, so it can resume after any failure. Then deploy code that uses the column when present, and falls back to a default when it is not.
 
 <div class="slide"><p class="intro">Adding a ‘timezone’ column to users, everywhere:</p><ol><li>Expand: ADD COLUMN timezone (nullable) on every shard — a tool runs it, resumable</li><li>Deploy code that reads timezone if present, defaults if not</li><li>Backfill each shard in small batches; track progress per shard</li><li>Contract: when all 1,024 shards are done, enforce NOT NULL</li></ol></div>
 
-Backfill each shard in small batches, tracking progress per shard. Only when all 1,024 report complete, contract: enforce not null. At no point does the application depend on every shard being in the same state at the same moment. That property, tolerating mixed states during a change, is essential in any distributed system.
+Backfill each shard in small batches, tracking progress per shard. Only when all 1,024 report complete, contract: enforce `NOT NULL`. At no point does the application depend on every shard being in the same state at the same moment. That property, tolerating mixed states during a change, is essential in any distributed system.
 
 ### Stage 4: Growing again is now routine { #s55 data-t=3123 }
 
 Stage four shows why we chose logical shards. Growth continues, and four servers are no longer enough. We add four more. Each old server hands half of its logical shards, 128, to a new server. In total, half of the data moves, which is unavoidable, since the new servers must hold half the data. But it moves in 1,000 small, independent pieces.
 
-<div class="slide sums"><p class="soft">1,024 logical shards on 4 servers → 256 each</p><p>Add servers E-H: move 128 logical shards from each old server to the new ones</p><p>Data moved = half of all data, in small independent pieces</p><p class="key">Each logical shard ≈ 2 TB ÷ 1,024 ≈ 2 GB → each move takes minutes</p><p class="soft">No re-hashing of keys; the router’s map changes one shard at atime</p></div>
+<div class="slide sums"><p class="soft">1,024 logical shards on 4 servers → 256 each</p><p>Add servers E-H: move 128 logical shards from each old server to the new ones</p><p>Data moved = half of all data, in small independent pieces</p><p class="key">Each logical shard ≈ 2 TB ÷ 1,024 ≈ 2 GB → each move takes minutes</p><p class="soft">No re-hashing of keys; the router’s map changes one shard at a time</p></div>
 
 With about 2 terabytes of user data, each logical shard is around 2 gigabytes, so each move takes minutes, and can be paused, verified, and retried. No key is re-hashed. The router’s map simply updates one logical shard at a time. What was a frightening migration in stage three has become a routine operation. Designing for growth on day one pays for itself many times over.
 

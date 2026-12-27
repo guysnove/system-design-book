@@ -8,7 +8,7 @@ chapter: 21
 
 {{chapter_header}}
 
-Images and video make up most of the bytes travelling across the internet. Delivering them quickly, to millions of people, on every kind of device and network, without an enormous bill, is its own branch of system design. In fact, any video you watch online is a good example of everything in this chapter.
+Images and video make up most of the bytes traveling across the internet. Delivering them quickly, to millions of people, on every kind of device and network, without an enormous bill, is its own branch of system design. In fact, any video you watch online is a good example of everything in this chapter.
 { .lead }
 
 ### Launch day for a video lesson { #s1 data-t=31 }
@@ -29,7 +29,7 @@ By the end of this chapter, you will know how [content delivery networks](../../
 - Design a complete video pipeline: upload, [transcoding](../../glossary.md#transcoding){.term}, packaging, and [adaptive bitrate streaming](../../glossary.md#adaptive-bitrate){.term}.
 - Estimate bandwidth costs, and measure what viewers actually experience.
 
-Our demonstration designs a video lesson platform, like the ones that deliver online courses.
+The worked example designs a video lesson platform, like the ones that deliver online courses.
 
 ### Words you will meet in this chapter { #s3 data-t=145 }
 

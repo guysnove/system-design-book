@@ -9,9 +9,9 @@ lesson: 5
 
 {{where}}
 
-### Practical demonstration { #s24 data-t=1436 }
+### The task { #s24 data-t=1436 }
 
-Now, our practical demonstration. We will follow a shopper buying the desk lamp, through a three-tier, stateless shop, and look closely at every decision.
+This is the worked example of this chapter. We will follow a shopper buying the desk lamp, through a three-tier, stateless shop, and look closely at every decision.
 
 <div class="slide sums"><p>Following a purchase through an online shop</p><p class="soft">Product page → cart → checkout → payment → order</p></div>
 
@@ -33,7 +33,7 @@ Reading is safe to repeat, and it is the same for everyone, which makes it a per
 
 ### Step 3: Adding to the cart { #s27 data-t=1542 }
 
-Step three. The shopper taps add to cart. The browser sends a post request with the product ID, and a token that identifies the user. The application checks the token, checks that product 42 exists, and saves a row in the cart items table. It does not trust a price sent from the browser.
+Step three. The shopper taps “Add to cart”. The browser sends a `POST` request with the product ID, and a token that identifies the user. The application checks the token, checks that product 42 exists, and saves a row in the `cart_items` table. It does not trust a price sent from the browser.
 
 <figure markdown="span">![A browser with the token of user 981 adds to the cart through app server 1, which inserts a row in the database. Later it views the cart through app server 2, which reads the same row. It works on both servers, because the cart is in the shared database.](../../assets/fig/03-27.webp){ width=1280 height=412 loading=lazy }</figure>
 
@@ -41,13 +41,13 @@ It will read the price from the database itself. A moment later, the shopper vie
 
 ### Step 4: Checkout { #s28 data-t=1590 }
 
-Step four, checkout, the most important request in the shop. The application reads the cart, and the current prices, from the database. Next it reserves the stock, changing three to two, but only if the stock is still greater than zero.
+Step four, checkout, the most important request in the shop. The application reads the cart, and the current prices, from the database. Next it reserves the stock, changing 3 to 2, but only if the stock is still greater than zero.
 
 <figure markdown="span">![Checkout, step by step. The browser sends POST /checkout to the shop application. The application reads the cart and current prices, and reserves the stock, 3 to 2, if there is still some. It asks the payment provider to charge 25 dollars, with a unique request ID. The provider approves. The application saves the order as paid and answers: order 7731 created.](../../assets/fig/03-28.webp){ width=1280 height=496 loading=lazy }</figure>
 
 The database does this check and the change as one indivisible step, so two shoppers can never both take the last lamp. [Chapter 6](../ch06/index.md) explains these transactions, and [Chapter 14](../ch14/index.md) explores this race in detail. Then the application asks the payment provider to charge 25 dollars.
 
-It includes a unique request ID, so that if the request is ever retried, the provider will not charge twice. The provider approves. Finally the application records the order as paid, and responds: 201, created, order number 7731. Notice the order of operations was chosen carefully: reserve, then charge, then confirm. Each step depends on the previous one succeeding.
+It includes a unique request ID, so that if the request is ever retried, the provider will not charge twice. The provider approves. Finally the application records the order as paid, and responds with status 201, “created”, and order number 7731. Notice the order of operations was chosen carefully: reserve, then charge, then confirm. Each step depends on the previous one succeeding.
 
 ### After checkout: don’t make the shopper wait { #s29 data-t=1661 }
 
@@ -55,7 +55,7 @@ After the order is paid, the shop also sends a receipt by email. If the applicat
 
 <figure markdown="span">![After an order, the shop application has two ways to send the receipt. It can call the slow email service and make the shopper wait 1 to 3 seconds, and if email is down, checkout fails. Or it can put a job in a queue and answer at once, and a background worker sends the email later.](../../assets/fig/03-29.webp){ width=1280 height=435 loading=lazy }</figure>
 
-The better design: the application writes a small note, send receipt for order 7731, into a job queue, and replies to the shopper immediately. A separate background worker picks up the note and sends the email, retrying if the email service is temporarily down. Notice the dashed arrow: this is asynchronous communication.
+The better design: the application writes a small note, “send receipt for order 7731”, into a job queue, and replies to the shopper immediately. A separate background worker picks up the note and sends the email, retrying if the email service is temporarily down. Notice the dashed arrow: this is asynchronous communication.
 
 The rule is: only do inside the request what the user must wait for. Everything else can happen afterwards. [Chapter 9](../ch09/index.md) is entirely about this idea.
 
@@ -71,11 +71,11 @@ If the charge did happen, it completes the order. Designing these unhappy paths 
 
 ### The order’s life as a set of states { #s31 data-t=1784 }
 
-To handle failures cleanly, the shop stores each order’s status explicitly in the database. An order starts as created. After the stock is held, it becomes stock reserved. After the payment provider confirms, it becomes paid. Then shipped, and finally delivered. Or, if payment fails or times out without a charge, cancelled, with the stock released.
+To handle failures cleanly, the shop stores each order’s status explicitly in the database. An order starts as `CREATED`. After the stock is held, it becomes `STOCK_RESERVED`. After the payment provider confirms, it becomes `PAID`. Then `SHIPPED`, and finally `DELIVERED`. Or, if payment fails or times out without a charge, `CANCELLED`, with the stock released.
 
 <div class="slide"><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Next possible states</th></tr></thead><tbody><tr><td>CREATED</td><td>Checkout started, nothing reserved yet</td><td>STOCK_RESERVED · CANCELLED</td></tr><tr><td>STOCK_RESERVED</td><td>Lamp held for this shopper</td><td>PAID · CANCELLED</td></tr><tr><td>PAID</td><td>Money confirmed by the provider</td><td>SHIPPED · REFUNDED</td></tr><tr><td>SHIPPED</td><td>Handed to the courier</td><td>DELIVERED</td></tr><tr><td>CANCELLED</td><td>Stock released, no charge</td><td>— (final)</td></tr></tbody></table></div>
 
-Writing down the allowed states and transitions like this is called a state machine, and it is a powerful design tool. If a server crashes halfway through checkout, a background job can find orders stuck in stock reserved for too long, check with the payment provider, and move them forward or cancel them. Nothing is left in an unknown condition.
+Writing down the allowed states and transitions like this is called a state machine, and it is a powerful design tool. If a server crashes halfway through checkout, a background job can find orders stuck in `STOCK_RESERVED` for too long, check with the payment provider, and move them forward or cancel them. Nothing is left in an unknown condition.
 
 ### Step 6: Evaluating the design { #s32 data-t=1837 }
 

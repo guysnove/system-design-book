@@ -13,9 +13,9 @@ lesson: 5
 
 Deep dive one: ordering and reliability, likely the interviewer’s first question. Order: each chat’s [sequence numbers](../../glossary.md#sequence-number){.term} are assigned by a single owner, the leader for that chat’s shard, so there are no conflicts. No duplicates: the client ID is an idempotency key, enforced by a unique constraint. No loss: store before acknowledging, with replication to at least one standby.
 
-<div class="slide"><table><thead><tr><th scope="col">Concern</th><th scope="col">Design</th><th scope="col">Chapter</th></tr></thead><tbody><tr><td>Ordering</td><td>Per-chat sequence assigned by one owner (chat’s shard leader)</td><td>10, 14</td></tr><tr><td>No duplicates</td><td>client_id = idempotency key; UNIQUE(chat_id, client_id)</td><td>13</td></tr><tr><td>No loss</td><td>Store before ack; replicas (sync to 1 standby)</td><td>10, 13</td></tr><tr><td>Offline / reconnect</td><td>resume from last_seq per chat</td><td>20</td></tr><tr><td>Receipts</td><td>Acks → delivered; last-read_seq → read (batched)</td><td>20</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Concern</th><th scope="col">Design</th><th scope="col">Chapter</th></tr></thead><tbody><tr><td>Ordering</td><td>Per-chat sequence assigned by one owner (chat’s shard leader)</td><td>10, 14</td></tr><tr><td>No duplicates</td><td>client_id = idempotency key; UNIQUE(chat_id, client_id)</td><td>13</td></tr><tr><td>No loss</td><td>Store before ack; replicas (sync to 1 standby)</td><td>10, 13</td></tr><tr><td>Offline / reconnect</td><td>resume from last_seq per chat</td><td>20</td></tr><tr><td>Receipts</td><td>Acks → delivered; last_read_seq → read (batched)</td><td>20</td></tr></tbody></table></div>
 
-Offline and reconnects: clients resume from their last sequence per chat. And receipts: delivery acknowledgements produce delivered, and the last read sequence, batched, produces read. Each line points to a chapter: in an interview, that’s what technical depth sounds like.
+Offline and reconnects: clients resume from their last sequence per chat. And receipts: delivery acknowledgments produce “delivered”, and the last read sequence, batched, produces “read”. Each line points to a chapter: in an interview, that’s what technical depth sounds like.
 
 ### Chat app: deep dive 2: storage choice { #s30 data-t=1370 }
 
@@ -39,7 +39,7 @@ Deep dive three: failures, a senior signal. A gateway crashes: clients reconnect
 
 <div class="slide"><table><thead><tr><th scope="col">Failure</th><th scope="col">Behavior</th></tr></thead><tbody><tr><td>Gateway crashes</td><td>Clients reconnect with jitter to other gateways; resume; nothing lost</td></tr><tr><td>Chat service instance dies</td><td>Stateless — LB routes to others; client retries with same client_id</td></tr><tr><td>Shard leader fails</td><td>Replica promoted (fencing/term); brief write errors; retries succeed</td></tr><tr><td>Region outage</td><td>Clients reconnect to another region; chats’ home region fails over</td></tr><tr><td>Huge group message storm</td><td>Group fan-out via pub/sub per gateway; backpressure on slow clients</td></tr></tbody></table></div>
 
-A shard leader fails: a replica is promoted, with terms preventing split brain; writes fail briefly, and retries succeed. A region fails: clients reconnect to another region, and each chat’s home region fails over. And a huge group message storm uses publish-subscribe per gateway, with backpressure for slow clients, from [Chapter 20](../ch20/index.md). Reliability isn’t a box; it’s a list of answered what-ifs.
+A shard leader fails: a replica is promoted, with terms preventing split brain; writes fail briefly, and retries succeed. A region fails: clients reconnect to another region, and each chat’s home region fails over. And a huge group message storm uses publish-subscribe per gateway, with backpressure for slow clients, from [Chapter 20](../ch20/index.md). Reliability isn’t a box; it’s a list of answered “what ifs”.
 
 ### Chat app: deep dive 4: groups of 500 { #s33 data-t=1530 }
 
@@ -47,13 +47,13 @@ Deep dive four, if time allows: groups of up to 500. Fanning out per recipient m
 
 <div class="slide sides"><div><b>Fan-out per recipient</b><ul><li>Look up 500 members’ gateways; send 500 copies</li><li>Simple; fine for small groups</li><li>Costly for busy large groups</li></ul></div><div><b>Fan-out per gateway (pub/sub)</b><ul><li>Publish once to ‘chat:7’</li><li>Each subscribed gateway delivers to its local members</li><li>~150 gateways max per message, not 500 sends</li></ul></div></div>
 
-Fanning out per gateway with publish-subscribe means publishing once to chat seven’s channel; each gateway with members of that chat receives one copy, and delivers locally. At most our 150 gateways receive it, regardless of group size. Mentioning both, with a size threshold, shows exactly the trade-off thinking interviewers look for.
+Fanning out per gateway with publish-subscribe means publishing once to the channel of the chat, such as `chat:7`; each gateway with members of that chat receives one copy, and delivers locally. At most our 150 gateways receive it, regardless of group size. Mentioning both, with a size threshold, shows exactly the trade-off thinking interviewers look for.
 
 ### Chat app: deep dive 5: presence and multi-device { #s34 data-t=1575 }
 
 Deep dive five: presence and multiple devices. Presence uses heartbeats every 30 seconds, and a 70-second expiry in Redis, sending updates only for chats on screen, to avoid the presence storm from [Chapter 20](../ch20/index.md). Last seen is written on disconnect, or when the expiry fires, filtered by privacy settings.
 
-<div class="slide"><ol><li>Presence: heartbeat every 30s, TTL 70 s in Redis; send only for chats on screen (Ch 20)</li><li>Last seen: write on disconnect or TTL expiry; privacy settings filter per viewer</li><li>Multi-device: registry lists all devices; each tracks its own last_seq</li><li>Read state syncs across a user’s devices as events</li></ol></div>
+<div class="slide"><ol><li>Presence: heartbeat every 30 s, TTL 70 s in Redis; send only for chats on screen (Ch 20)</li><li>Last seen: write on disconnect or TTL expiry; privacy settings filter per viewer</li><li>Multi-device: registry lists all devices; each tracks its own last_seq</li><li>Read state syncs across a user’s devices as events</li></ol></div>
 
 For multiple devices, the registry lists all of a user’s connections, and each device tracks its own last sequence for resuming. Read positions sync across a user’s devices as events. Short answers like these, given confidently, show you’ve thought beyond the happy path.
 
@@ -67,15 +67,15 @@ In an interview, two sentences like this cover a feature that would otherwise ea
 
 ### Chat app: Step 6: wrap-up (what a strong ending sounds like) { #s36 data-t=1663 }
 
-Step six: the wrap-up. A strong ending sounds like this. The riskiest parts are the gateway fleet and hot group chats; I’d load-test those first. I chose availability for sending and strong ordering per chat, while read receipts are eventually consistent. Next steps would be end-to-end encryption, media through pre-signed uploads and a CDN, and on-device search.
+Step six: the wrap-up. A strong ending sounds like this: “The riskiest parts are the gateway fleet and hot group chats; I’d load-test those first. I chose availability for sending and strong ordering per chat, while read receipts are eventually consistent. Next steps would be end-to-end encryption, media through pre-signed uploads and a CDN, and on-device search.
 
 <div class="slide"><ol><li>‘The riskiest parts are the gateway fleet and hot group chats — I’d load-test those first.’</li><li>‘I chose availability for sending, strong per-chat ordering; read receipts are eventually consistent.’</li><li>‘Next: end-to-end encryption, media via pre-signed uploads + CDN, search on-device.’</li><li>‘I’d measure delivery p99, connection success, and acked-message durability as SLIs.’</li></ol></div>
 
-And I’d measure delivery p99, connection success, and acknowledged-message durability as indicators. In under a minute, it shows priorities, trade-offs, and operability.
+And I’d measure delivery p99, connection success, and acknowledged-message durability as indicators.” In under a minute, it shows priorities, trade-offs, and operability.
 
 ### Chat app: the interviewer’s twist: “now make it global” { #s37 data-t=1706 }
 
-A common twist: now make it global. Put gateways in several regions, so users connect to the nearest, for fast handshakes. Each chat gets a home region, which assigns its sequence numbers, keeping ordering simple. Messages between regions travel over a cross-region bus, adding perhaps 80 to 150 milliseconds. Data residency rules may require choosing a home region based on users’ countries.
+A common twist: “Now make it global.” Put gateways in several regions, so users connect to the nearest, for fast handshakes. Each chat gets a home region, which assigns its sequence numbers, keeping ordering simple. Messages between regions travel over a cross-region bus, adding perhaps 80 to 150 milliseconds. Data residency rules may require choosing a home region based on users’ countries.
 
 <div class="slide"><table><thead><tr><th scope="col">Concern</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Latency for distant users</td><td>Gateways in several regions; users connect to the nearest (Ch 16, 20)</td></tr><tr><td>Where a chat lives</td><td>Each chat has a home region that assigns sequences</td></tr><tr><td>Cross-region delivery</td><td>Forward over a cross-region bus (~80-150 ms extra)</td></tr><tr><td>Data residency</td><td>Home region chosen per user’s country where required (Ch 19)</td></tr><tr><td>Region failure</td><td>Promote another region as home for affected chats</td></tr></tbody></table></div>
 

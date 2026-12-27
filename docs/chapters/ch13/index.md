@@ -13,7 +13,7 @@ Throughout this book, we kept asking: what happens when this fails? In this chap
 
 ### Two ways to lose a customer’s money { #s1 data-t=26 }
 
-A customer pays 120 dollars of rent through an app. The payment server sends the charge to the bank, and at that exact moment, the server crashes. The customer’s screen shows an error. They tap pay again. Now there are two ways to fail them. If the first charge went through, they may be charged twice, 240 dollars.
+A customer pays 120 dollars of rent through an app. The payment server sends the charge to the bank, and at that exact moment, the server crashes. The customer’s screen shows an error. They tap “Pay” again. Now there are two ways to fail them. If the first charge went through, they may be charged twice, 240 dollars.
 
 <figure markdown="span">![A customer pays 120 dollars of rent. The payment server crashes in the middle, while it asks the bank for the charge.](../../assets/fig/13-01.webp){ width=1280 height=168 loading=lazy }</figure>
 
@@ -25,7 +25,7 @@ Before we start, why does reliability deserve a whole chapter? Because downtime 
 
 <div class="slide sides"><div><b>Cost of downtime</b><ul><li>A large online shop can lose thousands of dollars per minute</li><li>Lost trust lasts longer than the outage</li></ul></div><div><b>Failure is normal at scale</b><ul><li>10,000 disks with a 2% yearly failure rate → about 4 die every week</li><li>Networks drop packets, deploys go wrong, zones lose power</li></ul></div></div>
 
-Imagine 10,000 disks, each with a 2% chance of failing in a year. That is 200 failures a year, about four every single week. Add network glitches, bad deployments, and power cuts, and you see that something, somewhere, is always broken. So the question is never how do we avoid all failures. It is: how do we keep serving users while parts are failing?
+Imagine 10,000 disks, each with a 2% chance of failing in a year. That is 200 failures a year, about four every single week. Add network glitches, bad deployments, and power cuts, and you see that something, somewhere, is always broken. So the question is never “How do we avoid all failures?” It is: “How do we keep serving users while parts are failing?”
 
 ## By the end of this chapter you can
 
@@ -35,7 +35,7 @@ Imagine 10,000 disks, each with a 2% chance of failing in a year. That is 200 fa
 - Apply the resilience toolkit: timeouts, retries with [exponential backoff](../../glossary.md#backoff){.term}, [circuit breakers](../../glossary.md#circuit-breaker){.term}, and [graceful degradation](../../glossary.md#graceful-degradation){.term}.
 - Explain chaos engineering: breaking things on purpose to prove the system survives.
 
-Our demonstration designs a payment processing system that tolerates server failures.
+The worked example designs a payment processing system that tolerates server failures.
 
 ### Words you will meet in this chapter { #s4 data-t=177 }
 

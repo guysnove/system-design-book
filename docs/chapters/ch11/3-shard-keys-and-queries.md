@@ -15,13 +15,13 @@ The shard key is the most important decision in sharding, and it is very hard to
 
 <div class="slide"><table><thead><tr><th scope="col">Candidate key</th><th scope="col">Verdict</th><th scope="col">Why</th></tr></thead><tbody><tr><td>user_id</td><td>✓ good</td><td>High cardinality; most queries are ‘for this user’</td></tr><tr><td>country</td><td>✗ bad</td><td>Few values; one big country = one huge shard</td></tr><tr><td>created_at (date)</td><td>✗ bad</td><td>All of today’s writes hit one shard</td></tr><tr><td>order_id (for orders)</td><td>~ depends</td><td>Even spread, but ‘my orders’ hits every shard</td></tr><tr><td>customer_id (for orders)</td><td>✓ often best</td><td>‘My orders’ on one shard; even spread</td></tr></tbody></table></div>
 
-A creation date fails badly: all of today’s writes land on today’s shard, while the others sit idle. Third, and most important, it matches the most common queries, so they touch only one shard. For orders, sharding by order ID spreads data evenly, but the frequent query, show my orders, must ask every shard.
+A creation date fails badly: all of today’s writes land on today’s shard, while the others sit idle. Third, and most important, it matches the most common queries, so they touch only one shard. For orders, sharding by order ID spreads data evenly, but the frequent query “show my orders” must ask every shard.
 
 Sharding by customer ID keeps all of a customer’s orders together, so that query hits exactly one shard. Rule: choose the key that most of your important queries include.
 
 ### Keep related data together { #s19 data-t=1083 }
 
-A powerful trick is to shard several related tables by the same key, so that everything belonging to one user lands on the same shard: their user row, their orders, their addresses. Now, the queries that matter most, show my orders with their addresses, can still use ordinary joins, and a change touching only one user’s data is an ordinary, single-shard transaction.
+A powerful trick is to shard several related tables by the same key, so that everything belonging to one user lands on the same shard: their user row, their orders, their addresses. Now, the queries that matter most, like “show my orders with their addresses”, can still use ordinary joins, and a change touching only one user’s data is an ordinary, single-shard transaction.
 
 <figure markdown="span">![The user row, the orders and the addresses of user 981 are all on shard 12. So a JOIN or a transaction for this user needs only one shard.](../../assets/fig/11-19.webp){ width=1280 height=561 loading=lazy }</figure>
 

@@ -13,9 +13,9 @@ For 24 chapters, we built a toolbox: caching, queues, replication, partitioning,
 
 ### Two ways to tell the same story { #s1 data-t=36 }
 
-Before we begin, a warning. The internet is full of system design case studies that sound confident: Netflix uses a thousand microservices, so we should too. They often mix real facts with guesses, give numbers without dates or sources, and copy each other’s mistakes. We’ll do it the engineer’s way.
+Before we begin, a warning. The internet is full of system design case studies that sound confident: “Netflix uses a thousand microservices, so we should too.” They often mix real facts with guesses, give numbers without dates or sources, and copy each other’s mistakes. We’ll do it the engineer’s way.
 
-<div class="slide sides"><div><b>✗ The internet version</b><ul><li>‘Netflix uses 1,000 microservices, so should we’</li><li>Numbers with no date or source</li><li>Guesses presented as facts</li></ul></div><div><b>✓ The engineer’s version</b><ul><li>‘Netflix wrote in 2016 that it completed its move to AWS’</li><li>Dated, sourced, and limited to what was published</li><li>Our own design ideas clearly labelled as hypotheses</li></ul></div></div>
+<div class="slide sides"><div><b>✗ The internet version</b><ul><li>‘Netflix uses 1,000 microservices, so should we’</li><li>Numbers with no date or source</li><li>Guesses presented as facts</li></ul></div><div><b>✓ The engineer’s version</b><ul><li>‘Netflix wrote in 2016 that it completed its move to AWS’</li><li>Dated, sourced, and limited to what was published</li><li>Our own design ideas clearly labeled as hypotheses</li></ul></div></div>
 
 When we state a fact, it comes from something the company itself published, such as an engineering blog, a paper, or a conference talk, and we say roughly when. Companies change constantly, so a 2014 fact may not be true today.
 
@@ -29,13 +29,13 @@ And when we sketch how a part might work, we label it clearly as our [hypothesis
 - Recognize the patterns that keep recurring across very different products.
 - Avoid copying solutions that only make sense at another company’s scale.
 
-Each case study takes about 11 minutes.
+Each case study has its own page, so you can read them in any order.
 
 ### How we’ll study each system { #s3 data-t=128 }
 
-We’ll study each system in five steps. First, the product: what must it do, for whom, and at what scale? Second, documented facts, things the company itself published, labelled “documented”. Third, a hypothesis: how the core flow might work, using our toolbox, labelled hypothesis. Fourth, a deep dive into the one hard problem that shaped the design.
+We’ll study each system in five steps. First, the product: what must it do, for whom, and at what scale? Second, documented facts, things the company itself published, labeled “documented”. Third, a hypothesis: how the core flow might work, using our toolbox, labeled hypothesis. Fourth, a deep dive into the one hard problem that shaped the design.
 
-<div class="slide"><table><thead><tr><th scope="col">Step</th><th scope="col">Question</th></tr></thead><tbody><tr><td>1. The product</td><td>What must it do, for whom, at what scale?</td></tr><tr><td>2. Documented</td><td>What has the company itself published? (labelled DOCUMENTED)</td></tr><tr><td>3. Hypothesis</td><td>How might the core flow work? (labelled HYPOTHESIS)</td></tr><tr><td>4+ Deep dive</td><td>The one hard problem that shaped the design</td></tr><tr><td>5. Lessons</td><td>What should — and shouldn’t — we copy?</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Step</th><th scope="col">Question</th></tr></thead><tbody><tr><td>1. The product</td><td>What must it do, for whom, at what scale?</td></tr><tr><td>2. Documented</td><td>What has the company itself published? (labeled DOCUMENTED)</td></tr><tr><td>3. Hypothesis</td><td>How might the core flow work? (labeled HYPOTHESIS)</td></tr><tr><td>4+ Deep dive</td><td>The one hard problem that shaped the design</td></tr><tr><td>5. Lessons</td><td>What should — and shouldn’t — we copy?</td></tr></tbody></table></div>
 
 And fifth, the lessons: what we should copy, and what we shouldn’t. This is also a great structure for the interviews of [Chapter 29](../ch29/index.md).
 
@@ -43,7 +43,7 @@ And fifth, the lessons: what we should copy, and what we shouldn’t. This is al
 
 ### Words you will meet in this chapter { #s4 data-t=165 }
 
-A few words for this chapter. A case study is a close look at one real system, and the reasons behind it. Documented means published by the company itself, in a blog, paper, or talk, with a date. Hypothesis means our own reasonable design, not a claim about their actual code.
+A few words for this chapter. A case study is a close look at one real system, and the reasons behind it. “Documented” means published by the company itself, in a blog, paper, or talk, with a date. “Hypothesis” means our own reasonable design, not a claim about their actual code.
 
 <div class="slide"><table><thead><tr><th scope="col">Word</th><th scope="col">Plain meaning</th></tr></thead><tbody><tr><td>Case study</td><td>A close look at one real system and the reasons behind it</td></tr><tr><td>DOCUMENTED</td><td>Published by the company itself (blog, paper, talk) — with a date</td></tr><tr><td>HYPOTHESIS</td><td>Our own reasonable design, not a claim about their code</td></tr><tr><td>Control plane / data plane</td><td>Small smart requests / the bulk bytes</td></tr><tr><td>Blast radius</td><td>How much breaks when one part fails</td></tr></tbody></table></div>
 

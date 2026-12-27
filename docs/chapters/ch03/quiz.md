@@ -43,4 +43,4 @@ Try to answer in your own words before you open each answer.
 
 ## Practice
 
-Design a restaurant table booking website. Draw the three tiers. Decide where the state lives, and name the tables. Follow one booking request step by step. And think about this: what happens if two people try to book the last table at eight pm at the same moment?
+Design a restaurant table booking website. Draw the three tiers. Decide where the state lives, and name the tables. Follow one booking request step by step. And think about this: what happens if two people try to book the last table at 8 p.m. at the same moment?

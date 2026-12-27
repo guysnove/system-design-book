@@ -11,7 +11,7 @@ lesson: 7
 
 ### The task: a digital wallet that explains every cent: requirements { #s45 data-t=2343 }
 
-Our demonstration: a digital wallet that can explain every cent. Requirements: show the balance and recent transactions instantly, which suggests a read model. Never lose or alter a transaction, with a full audit trail, which suggests event sourcing for the ledger. No overdrafts, so the balance must never go below zero, enforced on the command side.
+This chapter’s worked example: a digital wallet that can explain every cent. Requirements: show the balance and recent transactions instantly, which suggests a read model. Never lose or alter a transaction, with a full audit trail, which suggests event sourcing for the ledger. No overdrafts, so the balance must never go below zero, enforced on the command side.
 
 <div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Implication</th></tr></thead><tbody><tr><td>Show balance and recent transactions instantly</td><td>Fast reads: read model</td></tr><tr><td>Never lose or alter a transaction; full audit</td><td>Event sourcing for the ledger</td></tr><tr><td>No overdrafts: balance must never go below 0</td><td>Rules enforced on the command side</td></tr><tr><td>Notify, detect fraud, report monthly spending</td><td>Event-driven consumers</td></tr><tr><td>Business rules tested without infrastructure</td><td>Hexagonal core</td></tr></tbody></table></div>
 
@@ -23,23 +23,23 @@ Step one: the architecture. The wallet app talks to an API. Commands, like depos
 
 <figure markdown="span">![The wallet system. The wallet app talks to the API. Commands go to the wallet core, which has only rules, and adds events to an event store that can only grow. Those events go to a topic with three readers: fraud detection, notifications, and projectors that update the read models. Queries from the API go to the read models.](../../assets/fig/15-46.webp){ width=1280 height=542 loading=lazy }</figure>
 
-New events are published on a wallet events topic, using the [outbox pattern](../../glossary.md#outbox){.term} from [Chapter 9](../ch09/index.md), so none are lost. Projectors build read models: the current balance, the transaction history, and monthly spending. Queries from the app read only these: CQRS. And other services subscribe to the same events: fraud detection, and notifications.
+New events are published on a `wallet-events` topic, using the [outbox pattern](../../glossary.md#outbox){.term} from [Chapter 9](../ch09/index.md), so none are lost. Projectors build read models: the current balance, the transaction history, and monthly spending. Queries from the app read only these: CQRS. And other services subscribe to the same events: fraud detection, and notifications.
 
 Adding a new feature, like a savings goal tracker, means adding one more subscriber. Four patterns, each in its place: hexagonal, event sourcing, CQRS, and event-driven.
 
 ### Step 2: A withdrawal, end to end { #s47 data-t=2457 }
 
-Step two: a withdrawal, end to end. The app sends withdraw 30 dollars, with an idempotency key. The core loads Ada’s events, starting from the latest snapshot, and computes the balance: 150. It checks the rule: 150 minus 30 is not below zero. Allowed. It appends a withdrawn event, but only if the account’s version is still 41, the version it loaded.
+Step two: a withdrawal, end to end. The app sends “withdraw 30 dollars”, with an idempotency key. The core loads Ada’s events, starting from the latest snapshot, and computes the balance: 150. It checks the rule: 150 minus 30 is not below zero. Allowed. It appends a “withdrawn” event, but only if the account’s version is still 41, the version it loaded.
 
 <figure markdown="span">![Withdrawing 30 dollars. The wallet core loads Ada’s events and finds a balance of 150. The rule allows it, because 150 minus 30 is not below zero. It adds a Withdrawn event, only if no one else changed the account in between, and answers: new balance 120. Then the projector updates the balance and history, and Ada gets the message: you sent 30 dollars.](../../assets/fig/15-47.webp){ width=1280 height=496 loading=lazy }</figure>
 
 That is optimistic concurrency from [Chapter 14](../ch14/index.md): if two withdrawals race, only one append succeeds, and the other is retried with fresh data, so the no-overdraft rule can never be bypassed. The app gets the new balance right in the response, avoiding the lag problem.
 
-Then, asynchronously, the projector updates the balance and history read models, and notifications sends: you sent 30 dollars. The command was fast, and everything else happened in the background.
+Then, asynchronously, the projector updates the balance and history read models, and notifications sends “You sent 30 dollars.” The command was fast, and everything else happened in the background.
 
 ### Testing the wallet core: no database needed { #s48 data-t=2522 }
 
-Here is how the team tests the wallet core, without any database. The first test creates the core with an in-memory event store, deposits 100, and checks that withdrawing 130 raises insufficient funds, and that no event was appended. The second test checks the race from [Chapter 14](../ch14/index.md): two withdrawals of 80 from 100, both loaded at version 2.
+Here is how the team tests the wallet core, without any database. The first test creates the core with an in-memory event store, deposits 100, and checks that withdrawing 130 raises an “insufficient funds” error, and that no event was appended. The second test checks the race from [Chapter 14](../ch14/index.md): two withdrawals of 80 from 100, both loaded at version 2.
 
 ```{ .python }
 def test_no_overdraft():
@@ -76,7 +76,7 @@ When it is ready, queries switch to the new read model, and the old one is delet
 
 ### Step 4b: Adding a feature without touching the core { #s51 data-t=2666 }
 
-And adding features becomes easy. The product team wants savings goals: save 500 dollars for a holiday. A new savings goals service subscribes to the wallet events, deposits and withdrawals, and maintains its own goal progress read model.
+And adding features becomes easy. The product team wants savings goals, like “save 500 dollars for a holiday”. A new savings goals service subscribes to the wallet events, deposits and withdrawals, and maintains its own goal progress read model.
 
 <figure markdown="span">![A new savings goals service subscribes to the wallet events, deposits and withdrawals, and keeps the progress toward each goal. It also reads 2 years of old events, so every user sees real progress on the first day.](../../assets/fig/15-51.webp){ width=1280 height=492 loading=lazy }</figure>
 

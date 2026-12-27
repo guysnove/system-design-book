@@ -76,7 +76,7 @@ Consequences:
     GDPR handled with per-user encryption keys
 ```
 
-And the consequences, good and bad: complete history and rebuildable reports, but team training, [eventual consistency](../../glossary.md#eventual-consistency){.term}, and a plan for privacy laws. A year later, when a new engineer asks why is this so complicated, the answer is written down, with the reasons. If the context changes, a new record replaces the old one.
+And the consequences, good and bad: complete history and rebuildable reports, but team training, [eventual consistency](../../glossary.md#eventual-consistency){.term}, and a plan for privacy laws. A year later, when a new engineer asks “Why is this so complicated?”, the answer is written down, with the reasons. If the context changes, a new record replaces the old one.
 
 ### Quick check
 

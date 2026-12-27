@@ -13,7 +13,7 @@ So far we have studied building blocks: databases, [caches](../../glossary.md#ca
 
 ### Where did the money go? { #s1 data-t=29 }
 
-A customer calls a digital wallet company, upset. Yesterday my balance was 120 dollars. Today it is 70. Where did 50 dollars go? The support engineer opens the database. It has one row for the customer, with one number: balance, 70. That is all. The database stores only the current state. Every update overwrote the previous number.
+A customer calls a digital wallet company, upset: “Yesterday my balance was 120 dollars. Today it is 70. Where did 50 dollars go?” The support engineer opens the database. It has one row for the customer, with one number: the balance, 70. That is all. The database stores only the current state. Every update overwrote the previous number.
 
 <figure markdown="span">![A customer asks why the balance is not 120 any more, as yesterday. The wallet service asks the database, which knows only the balance now: 70. It cannot say why.](../../assets/fig/15-01.webp){ width=1280 height=192 loading=lazy }</figure>
 
@@ -29,7 +29,7 @@ By the end of this chapter, you will know architectural patterns, including even
 - Explain event sourcing and CQRS, two powerful patterns, and, just as important, when not to use them.
 - Recognize other common patterns, such as pipes and filters, and the microkernel.
 
-Our demonstration designs a digital wallet that can explain every cent.
+The worked example designs a digital wallet that can explain every cent.
 
 ### Words you will meet in this chapter { #s3 data-t=139 }
 

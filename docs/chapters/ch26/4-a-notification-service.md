@@ -19,7 +19,7 @@ User preferences: people opt out per channel and type, set quiet hours, and have
 
 ### Notification service: architecture { #s44 data-t=2010 }
 
-The architecture. Other services call the notification API with an event, like order 981 shipped, and an idempotency key. The API checks the user’s preferences and quiet hours, picks the channels, and renders the right template in the user’s language.
+The architecture. Other services call the notification API with an event, like “order 981 shipped”, and an idempotency key. The API checks the user’s preferences and quiet hours, picks the channels, and renders the right template in the user’s language.
 
 <figure markdown="span">![The notification service. Other services report events, such as order 981 shipped, to the notification API. It checks them, and reads the user’s preferences and the templates. Security and order messages go to a high-priority queue, and marketing goes to a bulk queue. Workers for push, email and SMS take from both, and call the outside providers.](../../assets/fig/26-44.webp){ width=1280 height=521 loading=lazy }</figure>
 
@@ -44,7 +44,7 @@ And the notifications table records every notification, with a unique idempotenc
 
 ### Notification service: templates and languages { #s46 data-t=2117 }
 
-Templates make notifications consistent and translatable. Each message type has a template per language and channel. Here, the order shipped push notification in European Portuguese, with placeholders for the order ID and the estimated date. Rendering fills the placeholders, and formats dates the way each locale expects: 5/11 in Portugal, but 11/5 in the United States.
+Templates make notifications consistent and translatable. Each message type has a template per language and channel. Here is the “order shipped” push notification in European Portuguese, with placeholders for the order ID and the estimated date. Rendering fills the placeholders, and formats dates the way each locale expects: 5/11 in Portugal, but 11/5 in the United States.
 
 ```{ .python }
 templates['order_shipped']['pt-PT']['push'] = {
@@ -61,7 +61,7 @@ If a translation is missing, fall back to English, and log it so translators can
 
 ### Notification service: one notification, safely { #s47 data-t=2162 }
 
-One notification, safely. The orders service asks to notify user 42 that order 981 shipped, with the idempotency key order 981 shipped. The API hasn’t seen that key, so it records it, checks preferences, push is allowed, and enqueues the job.
+One notification, safely. The orders service asks to notify user 42 that order 981 shipped, with the idempotency key `order-981-shipped`. The API hasn’t seen that key, so it records it, checks preferences, push is allowed, and enqueues the job.
 
 <figure markdown="span">![One notification, and a retry. The orders service asks to tell user 42 that the order was shipped, with a key. The API has not seen the key, so it saves it, checks the preferences, and puts the message in the queue. The orders service asks again with the same key, and hears: already accepted. A push worker sends the message to the phone. Invalid device tokens are removed.](../../assets/fig/26-47.webp){ width=1280 height=498 loading=lazy }</figure>
 
@@ -93,7 +93,7 @@ And the campaign is spread across the hour, respecting each user’s time zone a
 
 ### Digests: many events, one notification { #s51 data-t=2356 }
 
-Digests turn many events into one notification. When the comments service reports a new comment on a post, the notification API buffers it for the user, with a ten-minute window. More comments arrive, and join the same buffer. When the window closes, the buffer holds five events, and the user receives one notification: five new comments on your post.
+Digests turn many events into one notification. When the comments service reports a new comment on a post, the notification API buffers it for the user, with a ten-minute window. More comments arrive, and join the same buffer. When the window closes, the buffer holds five events, and the user receives one notification: “5 new comments on your post”.
 
 <figure markdown="span">![Five comments, one message. Each new comment on post 7 is reported to the notification API. It collects them for user 42 for 10 minutes. When the time is over, the user gets one message: 5 new comments on your post.](../../assets/fig/26-51.webp){ width=1280 height=389 loading=lazy }</figure>
 
@@ -101,7 +101,7 @@ It’s the windowing of [Chapter 23](../ch23/index.md), used for kindness. Pick 
 
 ### Notification service: deep dive: don’t annoy people { #s52 data-t=2396 }
 
-A deep dive into something technical teams often forget: not annoying people. Set frequency caps, for example at most three marketing notifications per user per day. Collapse and digest: five new comments, as one notification, instead of five.
+A deep dive into something technical teams often forget: not annoying people. Set frequency caps, for example at most three marketing notifications per user per day. Collapse and digest: “5 new comments”, as one notification, instead of five.
 
 <div class="slide"><ol><li>Frequency caps: e.g. max 3 marketing notifications per user per day</li><li>Collapse and digest: ‘5 new comments’ instead of 5 notifications</li><li>Track opens and opt-outs per type: a rising opt-out rate is an alarm</li><li>Unsubscribe in one tap (and legally required for marketing email in many places)</li></ol></div>
 
@@ -119,7 +119,7 @@ And items are deleted after a retention period, say 90 days, the data minimizati
 
 How do we measure the notification service? Accepted to sent latency, the time spent in our own queues: for high priority, p99 under five seconds. Provider delivery rate: the share accepted by Apple, Google, or the SMS provider; a sudden drop usually means a provider problem. Open rate per notification type tells us whether people find it useful.
 
-<div class="slide"><table><thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Watch for</th></tr></thead><tbody><tr><td>Accepted → sent latency</td><td>Time in our queues</td><td>High-priority p99 &lt;5s</td></tr><tr><td>Provider delivery rate</td><td>% accepted by APNs/FCM/SMS</td><td>Drops = provider issue</td></tr><tr><td>Open rate per type</td><td>Did people find it useful?</td><td>Falling = annoying</td></tr><tr><td>Opt-out rate per type</td><td>Did it make people leave?</td><td>Rising = stop sending</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Watch for</th></tr></thead><tbody><tr><td>Accepted → sent latency</td><td>Time in our queues</td><td>High-priority p99 &lt; 5 s</td></tr><tr><td>Provider delivery rate</td><td>% accepted by APNs/FCM/SMS</td><td>Drops = provider issue</td></tr><tr><td>Open rate per type</td><td>Did people find it useful?</td><td>Falling = annoying</td></tr><tr><td>Opt-out rate per type</td><td>Did it make people leave?</td><td>Rising = stop sending</td></tr></tbody></table></div>
 
 And opt-out rate per type tells us whether it’s driving people away. Technical health and user health, side by side, the observability of [Chapter 18](../ch18/index.md) applied to communication.
 

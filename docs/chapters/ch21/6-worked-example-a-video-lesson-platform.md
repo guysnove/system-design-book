@@ -11,9 +11,9 @@ lesson: 6
 
 ### The task: a video lesson platform: requirements { #s38 data-t=2045 }
 
-Our demonstration: a video lesson platform, like the ones that deliver online courses. 1 million daily learners worldwide, many on mobile. A catalogue of 20,000 lessons of 30 to 60 minutes, with 200 new ones each week. Videos must start in under two seconds, with rebuffering below half a percent, and subtitles.
+This chapter’s worked example: a video lesson platform, like the ones that deliver online courses. 1 million daily learners worldwide, many on mobile. A catalog of 20,000 lessons of 30 to 60 minutes, with 200 new ones each week. Videos must start in under two seconds, with rebuffering below half a percent, and subtitles.
 
-<div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Target</th></tr></thead><tbody><tr><td>Learners</td><td>1 million daily, worldwide, many on mobile</td></tr><tr><td>Catalogue</td><td>20,000 lessons, 30-60 min each; 200 new per week</td></tr><tr><td>Experience</td><td>Start &lt; 2 s, rebuffering &lt; 0.5%, subtitles</td></tr><tr><td>Paid lessons</td><td>Links must not be shareable</td></tr><tr><td>Publishing</td><td>New lesson playable within 30 min of upload</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Target</th></tr></thead><tbody><tr><td>Learners</td><td>1 million daily, worldwide, many on mobile</td></tr><tr><td>Catalog</td><td>20,000 lessons, 30-60 min each; 200 new per week</td></tr><tr><td>Experience</td><td>Start &lt; 2 s, rebuffering &lt; 0.5%, subtitles</td></tr><tr><td>Paid lessons</td><td>Links must not be shareable</td></tr><tr><td>Publishing</td><td>New lesson playable within 30 min of upload</td></tr></tbody></table></div>
 
 Paid lessons must not be shareable by copying a link. And a newly uploaded lesson must be playable within 30 minutes.
 
@@ -67,7 +67,7 @@ And origin egress, around 5,000, falls further as the shield raises the hit rati
 
 ### Step 6: The platform’s QoE dashboard { #s45 data-t=2390 }
 
-Step six: the platform’s quality of experience dashboard. Start time at the ninetieth percentile: 1.4 seconds, alerting above two and a half. Rebuffering: 0.31%, alerting above 0.8. CDN hit ratio for segments: 98.7%. Playback failures: 0.22%, paging someone above 1%.
+Step six: the platform’s quality of experience dashboard. Start time at the 90th percentile: 1.4 seconds, alerting above two and a half. Rebuffering: 0.31%, alerting above 0.8. CDN hit ratio for segments: 98.7%. Playback failures: 0.22%, paging someone above 1%.
 
 <div class="slide"><table><thead><tr><th scope="col">Panel</th><th scope="col">Today</th><th scope="col">Alert if</th></tr></thead><tbody><tr><td>Start time p90</td><td>1.4 s</td><td>&gt; 2.5 s for 15 min</td></tr><tr><td>Rebuffering ratio</td><td>0.31%</td><td>&gt; 0.8% for 15 min</td></tr><tr><td>CDN hit ratio (segments)</td><td>98.7%</td><td>&lt; 95%</td></tr><tr><td>Playback failures</td><td>0.22%</td><td>&gt; 1% (page)</td></tr><tr><td>Split by: country · ISP · device · CDN</td><td></td><td>Regional anomalies</td></tr></tbody></table></div>
 

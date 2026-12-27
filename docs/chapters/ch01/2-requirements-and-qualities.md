@@ -19,7 +19,7 @@ Users can sign in. A simple test: if you can describe it as a button or an actio
 
 And engineers should be able to update it without breaking it. Here is the key insight. Two systems can have exactly the same features, and yet need completely different designs, because their non-functional requirements differ. A chat app for ten classmates and a chat app for a hundred million people do the same thing. They are not built the same way.
 
-In the next few minutes, we will look at four of the most important non-functional qualities: scalability, reliability, [availability](../../glossary.md#availability){.term}, and maintainability.
+Next, we will look at four of the most important non-functional qualities: scalability, reliability, [availability](../../glossary.md#availability){.term}, and maintainability.
 
 ### Scalability { #s12 data-t=716 }
 
@@ -53,7 +53,7 @@ And in practice, each extra nine costs a lot more money and effort, because you 
 
 ### Available is not the same as reliable { #s15 data-t=946 }
 
-Students often confuse availability and reliability, so let’s separate them with two broken examples. On the left: a system that is available but not reliable. It is always up. It answers every request instantly. But one message in a thousand silently disappears. It is there, but you cannot trust it. On the right: a system that is reliable but not very available.
+Students often confuse availability and reliability, so let’s separate them with two broken examples. The first is a system that is available but not reliable. It is always up. It answers every request instantly. But one message in a thousand silently disappears. It is there, but you cannot trust it. The second is a system that is reliable but not very available.
 
 <div class="slide sides"><div><b>Available, but not reliable</b><small>It answers… with the wrong result</small><ul><li>App opens instantly</li><li>But some messages silently vanish</li><li>Users stop trusting it</li></ul></div><div><b>Reliable, but not available</b><small>Always correct… when it is up</small><ul><li>Every message is correct</li><li>But the service is down for hours</li><li>Users cannot use it at all</li></ul></div></div>
 
@@ -73,13 +73,13 @@ If every cable is labeled and neatly organized, an electrician fixes a problem i
 
 Now that we have the vocabulary, let’s learn to draw. Architecture diagrams are the main way engineers communicate designs. Throughout this book, every diagram uses the same shapes and colors, so you can read them at a glance. A blue rounded box is a client: anything the user touches, like a phone app or a browser.
 
-<figure markdown="span">![The shapes used in this book. Boxes with a colored edge: client is blue, server is green, cache is red, load balancer is teal, message queue is purple. A cylinder is a database. A solid arrow is a call that waits for the answer. A dashed arrow is a message that does not wait. An orange dot is a request that is travelling.](../../assets/fig/01-17.webp){ width=1280 height=569 loading=lazy }</figure>
+<figure markdown="span">![The shapes used in this book. Boxes with a colored edge: client is blue, server is green, cache is red, load balancer is teal, message queue is purple. A cylinder is a database. A solid arrow is a call that waits for the answer. A dashed arrow is a message that does not wait. An orange dot is a request that is traveling.](../../assets/fig/01-17.webp){ width=1280 height=569 loading=lazy }</figure>
 
 A green box is a server, running our application code. And an orange cylinder is a database. In later chapters, you will meet more shapes. A red box for a cache, which is fast temporary storage. A teal box for a load balancer, which shares traffic between servers.
 
 And a purple box for a message queue, which holds work to be done later. Arrows show who talks to whom. A solid arrow is a synchronous call: the sender waits for an answer, like a phone call. A dashed arrow is asynchronous: the sender drops off a message and moves on, like leaving a voicemail.
 
-And a moving dot shows a request travelling right now. Three rules for good diagrams. Label every box with what it does. Make arrows show the direction of the request. And never draw everything at once. Start simple and add detail as you explain it, exactly as we do in this book.
+And an orange dot shows a request that is traveling right now. Three rules for good diagrams. Label every box with what it does. Make arrows show the direction of the request. And never draw everything at once. Start simple and add detail as you explain it, exactly as we do in this book.
 
 ### Every decision is a trade-off { #s18 data-t=1146 }
 
@@ -91,7 +91,7 @@ Many servers handle more users, but add coordination, complexity, and new ways t
 
 We will study this carefully when we reach caching, and again with distributed databases. And shipping fast versus building for the future. A startup that spends a year designing for a hundred million users may run out of money before it gets its first thousand.
 
-So when someone asks, what is the best database, or what is the best architecture, the honest answer is: it depends. But it depends is only the start of an answer. A good engineer always continues: it depends on these requirements, and here is the trade-off I would choose, and why.
+So when someone asks “What is the best database?” or “What is the best architecture?”, the honest answer is: it depends. But “it depends” is only the start of an answer. A good engineer always continues: “It depends on these requirements, and here is the trade-off I would choose, and why.”
 
 ### Quick check
 

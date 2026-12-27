@@ -25,9 +25,9 @@ lesson: quiz
 
 Try to answer in your own words before you open each answer.
 
-??? question "The profile query, a user’s newest posts, is slow, and explain shows a full scan of the posts table. What do you add?"
+??? question "The profile query, a user’s newest posts, is slow, and `EXPLAIN` shows a full scan of the posts table. What do you add?"
 
-    A composite index on posts, user ID first, then created at descending: the equality column first, then the sort column.
+    A composite index on `posts`, `user_id` first, then `created_at` descending: the equality column first, then the sort column.
 
 ??? question "Why increase the like count with `like_count = like_count + 1` inside a transaction, rather than reading it into the app, adding one, and writing it back?"
 
@@ -43,4 +43,4 @@ Try to answer in your own words before you open each answer.
 
 ## Practice
 
-Design the database for an online course platform with students, courses, lessons, enrollments, and quiz attempts. Write the create table statements, the three most important queries, and the indexes they need. Then try it for real in SQLite with Python, and use explain query plan to confirm your indexes are used.
+Design the database for an online course platform with students, courses, lessons, enrollments, and quiz attempts. Write the `CREATE TABLE` statements, the three most important queries, and the indexes they need. Then try it for real in SQLite with Python, and use `EXPLAIN QUERY PLAN` to confirm your indexes are used.

@@ -44,7 +44,7 @@ def sim(a, b):   # cosine similarity of the two lessons' audiences
 # recommend for dara: [(1.41, 'load-balancing')]
 ```
 
-Lessons most similar to indexes are SQL joins and query plans, then sharding: a database cluster emerged purely from behavior, without anyone labelling topics. For Ada, who completed joins, indexes, and query plans, the top recommendation is transactions, then sharding. For Dara, who studies caching and [CDNs](../../glossary.md#cdn){.term}, it’s load balancing.
+Lessons most similar to indexes are SQL joins and query plans, then sharding: a database cluster emerged purely from behavior, without anyone labeling topics. For Ada, who completed joins, indexes, and query plans, the top recommendation is transactions, then sharding. For Dara, who studies caching and [CDNs](../../glossary.md#cdn){.term}, it’s load balancing.
 
 Item similarities can be computed offline, for example nightly, and stored; recommending is then just a fast lookup and sum.
 
@@ -54,7 +54,7 @@ Item-to-item similarity works well, but larger systems often learn taste as vect
 
 <figure markdown="span">![A large table with learners and lessons is mostly empty. It is split into two smaller sets of numbers: one row for each learner, such as Ada, 0.9 databases, and one for each lesson, such as Indexes, 0.95 databases. Multiplying the two predicts how interesting a lesson is for Ada.](../../assets/fig/22-36.webp){ width=1280 height=540 loading=lazy }</figure>
 
-Matrix factorization learns a short vector for every learner and every lesson, so that multiplying a learner’s vector with a lesson’s vector, a dot product, predicts interest. The dimensions often end up meaning something, like how much about databases, without anyone defining them. The Netflix Prize competition, around 2008, made this approach famous.
+Matrix factorization learns a short vector for every learner and every lesson, so that multiplying a learner’s vector with a lesson’s vector, a dot product, predicts interest. The dimensions often end up meaning something, like “how much about databases”, without anyone defining them. The Netflix Prize competition, around 2008, made this approach famous.
 
 Modern systems learn similar embeddings with neural networks, and use them for candidate generation via nearest neighbor search.
 
@@ -70,7 +70,7 @@ YouTube described this design in a well-known 2016 paper. Search engines use the
 
 ### Features a ranking model might use { #s38 data-t=1877 }
 
-What does the ranking model look at? Learner features: level, language, goals, recent topics, and time since the last visit. Lesson features: topic, length, completion rate, rating, age, and instructor. Cross features describe the pair: how similar this chapter is to what the learner completed, whether it’s in the same course, and their embedding distance.
+What does the ranking model look at? Learner features: level, language, goals, recent topics, and time since the last visit. Lesson features: topic, length, completion rate, rating, age, and instructor. Cross features describe the pair: how similar this lesson is to what the learner completed, whether it’s in the same course, and their embedding distance.
 
 <div class="slide"><table><thead><tr><th scope="col">Group</th><th scope="col">Examples</th></tr></thead><tbody><tr><td>Learner</td><td>Level, language, goals, recent topics, time since last visit</td></tr><tr><td>Lesson</td><td>Topic, length, completion rate, rating, age, instructor</td></tr><tr><td>Learner × lesson</td><td>Similarity to completed lessons, same course, embedding distance</td></tr><tr><td>Context</td><td>Device, time of day, page (home vs after a lesson)</td></tr></tbody></table></div>
 

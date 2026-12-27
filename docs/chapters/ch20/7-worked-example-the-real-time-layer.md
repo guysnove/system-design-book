@@ -11,7 +11,7 @@ lesson: 7
 
 ### The task: the real-time layer for the messaging app: requirements { #s49 data-t=2374 }
 
-Our demonstration: the real-time layer for the messaging app. 10 million concurrent connections at peak. Delivery to an online recipient in the same region within 300 milliseconds at p99. Messages must never be lost or duplicated, and must stay in order within each chat. Presence and typing are best effort, at most five seconds stale. And the team deploys daily, without users noticing. Different data, different guarantees.
+This chapter’s worked example: the real-time layer for the messaging app. 10 million concurrent connections at peak. Delivery to an online recipient in the same region within 300 milliseconds at p99. Messages must never be lost or duplicated, and must stay in order within each chat. Presence and typing are best effort, at most five seconds stale. And the team deploys daily, without users noticing. Different data, different guarantees.
 
 <div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Target</th></tr></thead><tbody><tr><td>Concurrent connections at peak</td><td>10 million</td></tr><tr><td>Message delivery latency (online recipient, same region)</td><td>p99 &lt; 300 ms</td></tr><tr><td>Messages</td><td>Never lost, never duplicated, in order per chat</td></tr><tr><td>Presence and typing</td><td>Best effort, ≤ 5 s stale</td></tr><tr><td>Deploys</td><td>Daily, without user-visible disruption</td></tr></tbody></table></div>
 
@@ -45,7 +45,7 @@ The chat service writes each message to a partition chosen by chat ID, which ass
 
 ### Step 3: Ada sends to a group of 6 { #s52 data-t=2518 }
 
-Step three: Ada sends a message to a group of six. Her gateway forwards it to the chat service, which checks that she is a member, and stores it as message 1042 in chat seven. Only after storing does Ada get her acknowledgement: one tick.
+Step three: Ada sends a message to a group of six. Her gateway forwards it to the chat service, which checks that she is a member, and stores it as message 1042 in chat 7. Only after storing does Ada get her acknowledgment: one tick.
 
 <figure markdown="span">![Ada sends a message to a group. It goes through gateway 7 to the chat service, which checks her membership, stores it as number 1042, and confirms. The registry says where the 5 other members are: 3 are online, on gateways 3 and 12, and 2 are offline. The message goes to the 3 phones. The other 2 get push notifications.](../../assets/fig/20-52.webp){ width=1280 height=556 loading=lazy }</figure>
 
@@ -55,23 +55,23 @@ Measured end to end, the delivery to online members typically takes a few tens o
 
 ### Step 3b: Presence and typing decisions { #s53 data-t=2564 }
 
-Step three b: presence and typing decisions, written down. Heartbeats every 30 seconds, with a 70-second presence expiry. Presence is sent only for chats on screen, and groups larger than 50 show counts instead of individual dots. Typing is throttled to once every three seconds, never stored, and sent only to members with the chat open.
+Here are the presence and typing decisions, written down. Heartbeats every 30 seconds, with a 70-second presence expiry. Presence is sent only for chats on screen, and groups larger than 50 show counts instead of individual dots. Typing is throttled to once every three seconds, never stored, and sent only to members with the chat open.
 
-<div class="slide"><table><thead><tr><th scope="col">Feature</th><th scope="col">Decision</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Heartbeat</td><td>Every 30s; presence TTL 70s</td><td>Battery vs freshness</td></tr><tr><td>Presence fan-out</td><td>Only for chats on screen; counts for groups &gt; 50</td><td>Avoid 230k events/s</td></tr><tr><td>Typing</td><td>Throttled 1 per 3 s, not stored, open-chat members only</td><td>Ephemeral, cheap</td></tr><tr><td>Read receipts</td><td>Batched every 3 s; groups &gt; 100 show counts on demand</td><td>Avoid million-update storms</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Feature</th><th scope="col">Decision</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Heartbeat</td><td>Every 30 s; presence TTL 70 s</td><td>Battery vs freshness</td></tr><tr><td>Presence fan-out</td><td>Only for chats on screen; counts for groups &gt; 50</td><td>Avoid 230k events/s</td></tr><tr><td>Typing</td><td>Throttled 1 per 3 s, not stored, open-chat members only</td><td>Ephemeral, cheap</td></tr><tr><td>Read receipts</td><td>Batched every 3 s; groups &gt; 100 show counts on demand</td><td>Avoid million-update storms</td></tr></tbody></table></div>
 
 Read receipts are batched every three seconds, and groups over a hundred show counts on demand. Each decision cites the calculation behind it.
 
 ### Step 4: What happens when things fail { #s54 data-t=2601 }
 
-Step four: failures. If a gateway crashes, its clients reconnect to other gateways, with jitter, and resync from their last sequence number. Users see a brief connecting message. If a registry entry is stale, delivery to the wrong gateway fails, so the chat service refreshes the lookup, or falls back to a push notification.
+Step four: failures. If a gateway crashes, its clients reconnect to other gateways, with jitter, and resync from their last sequence number. Users see a brief “connecting…” message. If a registry entry is stale, delivery to the wrong gateway fails, so the chat service refreshes the lookup, or falls back to a push notification.
 
 <div class="slide"><table><thead><tr><th scope="col">Failure</th><th scope="col">What happens</th><th scope="col">User sees</th></tr></thead><tbody><tr><td>Gateway crashes</td><td>Clients reconnect (jitter) to others; resync after last #</td><td>Brief ‘connecting…’</td></tr><tr><td>Registry entry stale</td><td>Delivery to wrong gateway fails → refresh lookup / push fallback</td><td>Nothing (slight delay)</td></tr><tr><td>Recipient’s ack lost</td><td>Message re-sent; client drops duplicate by #</td><td>Nothing</td></tr><tr><td>Zone outage</td><td>1/3 of gateways gone; others absorb with headroom</td><td>Reconnect within a minute</td></tr></tbody></table></div>
 
-If a recipient’s acknowledgement is lost, the message is sent again, and the client drops the duplicate by its sequence number. And if a whole zone fails, a third of the gateways disappear, and the headroom we planned absorbs their clients within a minute. Because the database is the source of truth, no failure loses a message.
+If a recipient’s acknowledgment is lost, the message is sent again, and the client drops the duplicate by its sequence number. And if a whole zone fails, a third of the gateways disappear, and the headroom we planned absorbs their clients within a minute. Because the database is the source of truth, no failure loses a message.
 
 ### Step 4b: A daily gateway deploy { #s55 data-t=2651 }
 
-Step four b: the daily deployment. The pipeline tells the load balancer to stop sending new connections to gateway 12. Gateway 12 sends its clients a frame: reconnect after a random delay of up to 60 seconds. Clients spread their reconnections, about 3,300 per second, onto other gateways.
+Now the daily deployment. The pipeline tells the load balancer to stop sending new connections to gateway 12. Gateway 12 sends its clients a frame that says “reconnect after a random delay of up to 60 seconds”. Clients spread their reconnections, about 3,300 per second, onto other gateways.
 
 <figure markdown="span">![Updating gateway 12 without trouble. The load balancer stops sending new connections to it. The gateway tells its 200,000 clients to reconnect after a random time between 0 and 60 seconds, so about 3,300 per second move to other gateways. After 90 seconds it is stopped and replaced. Then the next ones follow, 5 at a time.](../../assets/fig/20-55.webp){ width=1280 height=445 loading=lazy }</figure>
 
@@ -79,7 +79,7 @@ After 90 seconds, the old gateway is stopped and replaced with the new version, 
 
 ### Step 5: Measuring the real-time layer { #s56 data-t=2699 }
 
-Step five: we measure the real-time layer with the tools from [Chapter 18](../ch18/index.md). Delivery latency, from the server receiving a message to the recipient’s acknowledgement: p99 under 300 milliseconds. Connection success rate: 99.9%. Message durability: every acknowledged message must later be readable, checked by continuously sampling.
+Step five: we measure the real-time layer with the tools from [Chapter 18](../ch18/index.md). Delivery latency, from the server receiving a message to the recipient’s acknowledgment: p99 under 300 milliseconds. Connection success rate: 99.9%. Message durability: every acknowledged message must later be readable, checked by continuously sampling.
 
 <div class="slide"><table><thead><tr><th scope="col">SLI</th><th scope="col">Measured how</th><th scope="col">SLO</th></tr></thead><tbody><tr><td>Delivery latency</td><td>Server receive → recipient ack, per message</td><td>p99 &lt; 300 ms</td></tr><tr><td>Connection success</td><td>% of connection attempts that succeed</td><td>99.9%</td></tr><tr><td>Message durability</td><td>Acked messages later readable (audit sample)</td><td>100%</td></tr><tr><td>Gateway saturation</td><td>Connections, buffer memory, CPU per gateway</td><td>&lt; 70% (alert)</td></tr></tbody></table></div>
 

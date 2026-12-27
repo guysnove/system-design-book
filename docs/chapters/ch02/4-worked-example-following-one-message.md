@@ -11,7 +11,7 @@ lesson: 4
 
 ## Worked example
 
-### Practical demonstration { #s28 data-t=1994 }
+### The task { #s28 data-t=1994 }
 
 Now let’s use everything together. We will follow one message in a WhatsApp-style messaging app, step by step. An important note: WhatsApp publicly documents some things, such as end-to-end encryption and the meaning of its check marks, but not every detail of its servers.
 
@@ -31,7 +31,7 @@ So the phone keeps one long-lived connection, like a WebSocket, and the server c
 
 ### Step 2: Encrypting on the phone { #s30 data-t=2090 }
 
-Step two. Alice types, are you free tonight, and taps send. Before anything leaves her phone, the app encrypts the message so that only Bob’s phone can decrypt it. WhatsApp states that it uses end-to-end encryption based on the Signal protocol. This is different from TLS. TLS protects each hop: phone to server, and server to phone.
+Step two. Alice types “are you free tonight?” and taps Send. Before anything leaves her phone, the app encrypts the message so that only Bob’s phone can decrypt it. WhatsApp states that it uses end-to-end encryption based on the Signal protocol. This is different from TLS. TLS protects each hop: phone to server, and server to phone.
 
 <figure markdown="span">![Alice’s phone encrypts a message for Bob. It goes through a TLS tunnel to the chat server, which sees only scrambled bytes, and through a second TLS tunnel to Bob’s phone. Only Bob can decrypt it. So there are two locks: end-to-end encryption inside, and TLS around each hop.](../../assets/fig/02-30.webp){ width=1280 height=403 loading=lazy }</figure>
 
@@ -49,7 +49,7 @@ At every hop, a router reads only the destination IP address and picks the next 
 
 ### Step 4: The server’s job { #s32 data-t=2200 }
 
-Step four. The server first stores the message safely, then acknowledges it to Alice. According to WhatsApp’s help pages, one gray check mark means the message was sent. Notice the save-then-confirm rule from [Chapter 1](../ch01/index.md). Next, the server asks: is Bob connected right now? If his phone holds an open connection, the server simply pushes the message down it. No polling needed.
+Step four. The server first stores the message safely, then acknowledges it to Alice. According to WhatsApp’s help pages, one gray check mark means the message was sent. Notice the save-then-confirm rule from [Chapter 1](../ch01/index.md). Next, the server checks whether Bob is connected right now. If his phone holds an open connection, the server simply pushes the message down it. No polling needed.
 
 <figure markdown="span">![Alice’s phone sends to the chat server, and the server confirms with one check mark. The server stores the message in the message store. If Bob is connected, it pushes the message to his phone. If not, the message waits, and a push notification wakes his phone.](../../assets/fig/02-32.webp){ width=1280 height=472 loading=lazy }</figure>
 
@@ -59,7 +59,7 @@ Real systems have many chat servers, so first they must find which one holds Bob
 
 ### Step 5: Delivery and read receipts { #s33 data-t=2266 }
 
-Step five. Bob’s phone receives the message and decrypts it with a key that never left his device. The message appears on his screen. His app then sends a small message back: delivered. The server forwards it to Alice, and her single check mark becomes two.
+Step five. Bob’s phone receives the message and decrypts it with a key that never left his device. The message appears on his screen. His app then sends a small message back: “delivered”. The server forwards it to Alice, and her single check mark becomes two.
 
 <figure markdown="span">![How the check marks appear. Alice’s phone sends an encrypted message to the chat server, which answers that it is stored: one check mark. The server pushes the message to Bob’s phone, which decrypts it and sends a delivered receipt: two check marks. When Bob opens the chat, a read receipt comes back: two blue check marks.](../../assets/fig/02-33.webp){ width=1280 height=562 loading=lazy }</figure>
 
@@ -71,13 +71,13 @@ The whole journey, from Alice tapping send to Bob’s phone buzzing, can take we
 
 Let’s estimate the timing, using the latency ideas from earlier. Assume Alice is 40 milliseconds one way from the server, and Bob is 30. Both phones already have open connections, so DNS, TCP, and TLS are not on the critical path. Alice’s message reaches the server in 40 milliseconds. Storing it takes, say, five. Pushing it to Bob takes 30.
 
-<div class="slide sums"><p class="soft">Assume: Alice → server 40 ms one way · server → Bob 30 ms one way</p><p class="soft">Connections already open, so no DNS, TCP, or TLS on the critical path</p><p>Alice → server: 40 ms</p><p>Server stores the message: ~5 ms</p><p>Server → Bob (push): 30 ms</p><p class="key">Message on Bob’s screen ≈ 40 + 5 + 30 = 75 ms</p><p class="key">Delivered receipt back to Alice: 30 + 40 = 70 ms more → ✓✓ after ≈ 145 ms</p><p class="soft">If Bob were offline: push notification + reconnect + TLS → often 1s or more</p></div>
+<div class="slide sums"><p class="soft">Assume: Alice → server 40 ms one way · server → Bob 30 ms one way</p><p class="soft">Connections already open, so no DNS, TCP, or TLS on the critical path</p><p>Alice → server: 40 ms</p><p>Server stores the message: ~5 ms</p><p>Server → Bob (push): 30 ms</p><p class="key">Message on Bob’s screen ≈ 40 + 5 + 30 = 75 ms</p><p class="key">Delivered receipt back to Alice: 30 + 40 = 70 ms more → ✓✓ after ≈ 145 ms</p><p class="soft">If Bob were offline: push notification + reconnect + TLS → often 1 s or more</p></div>
 
 So the message appears on Bob’s screen after about 75 milliseconds. Faster than a blink. Bob’s delivered receipt travels the reverse path, 30 plus 40 milliseconds, so Alice sees two check marks after roughly 145 milliseconds. But if Bob had been offline, the delay would include waking his phone through a push service, reconnecting, and fresh handshakes, often a second or more. Open connections are what make messaging feel instant.
 
 ### What can go wrong on the network? { #s35 data-t=2384 }
 
-As always, let’s ask what can fail. If a single packet is lost, the transport layer resends it. The app never notices. If Alice walks into a tunnel and the connection drops, the message stays marked as not sent on her phone. When she reconnects, the app retries.
+As always, let’s ask what can fail. If a single packet is lost, the transport layer resends it. The app never notices. If Alice walks into a tunnel and the connection drops, the message stays marked as “not sent” on her phone. When she reconnects, the app retries.
 
 <figure markdown="span">![Alice’s phone enters a tunnel and loses its connection to the chat server. A lost packet is sent again by TCP or QUIC. If the connection drops, the app reconnects and sends the unsent messages again. Message IDs catch duplicates. QUIC can keep a connection when the phone changes from Wi-Fi to mobile data.](../../assets/fig/02-35.webp){ width=1280 height=444 loading=lazy }</figure>
 

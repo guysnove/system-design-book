@@ -13,17 +13,17 @@ Many engineering jobs, especially senior and lead roles, include a system design
 
 ### Two candidates, same question: “Design a chat app” { #s1 data-t=35 }
 
-Two candidates get the same question: design a chat app. Candidate A starts drawing within ten seconds: Kafka, Cassandra, Kubernetes, microservices. They never ask how many users there are, or what features matter. They run out of time before discussing a single trade-off. The interviewer’s note: knows buzzwords. Candidate B asks four questions first: one-to-one and groups? How many users? Must messages survive while a phone is offline? They draw a simple design, then scale only the parts that need it, and keep saying: I’d choose this, because.
+Two candidates get the same question: “Design a chat app.” Candidate A starts drawing within ten seconds: Kafka, Cassandra, Kubernetes, microservices. They never ask how many users there are, or what features matter. They run out of time before discussing a single trade-off. The interviewer’s note: “Knows buzzwords.” Candidate B asks four questions first, such as “One-to-one and groups?”, “How many users?” and “Must messages survive while a phone is offline?” They draw a simple design, then scale only the parts that need it, and keep saying “I’d choose this, because…”
 
 <div class="slide sides"><div><b>Candidate A</b><small>Starts drawing in 10 seconds</small><ul><li>‘Kafka, Cassandra, Kubernetes, microservices…’</li><li>Never asks how many users</li><li>Runs out of time before any trade-off</li><li>Interviewer: ‘knows buzzwords’</li></ul></div><div><b>Candidate B</b><small>Asks 4 questions first</small><ul><li>‘1:1 and groups? How many users? Must messages survive offline?’</li><li>Simple design first, then scales the hot spots</li><li>Names trade-offs: ‘I’d choose X because…’</li><li>Interviewer: ‘I’d trust them with our system’</li></ul></div></div>
 
-The interviewer’s note: I’d trust them with our system. Same knowledge, different process. By the end of this chapter, you’ll have candidate B’s process, practiced on two complete examples.
+The interviewer’s note: “I’d trust them with our system.” Same knowledge, different process. By the end of this chapter, you’ll have candidate B’s process, practiced on two complete examples.
 
 ## By the end of this chapter you can
 
 - Explain what interviewers actually evaluate, which is not what most candidates think.
 - Run a time-boxed framework for a 45 to 60-minute interview.
-- Communicate trade-offs clearly, and handle what if questions calmly.
+- Communicate trade-offs clearly, and handle “what if” questions calmly.
 - Work through two classic questions end to end: design a chat app, and design a news feed.
 - Prepare effectively, and avoid the most common mistakes.
 
@@ -37,9 +37,9 @@ A signal is evidence the interviewer records about one of your skills. And [fan-
 
 ### An analogy: an architect meeting a client { #s4 data-t=171 }
 
-An analogy: an architect meeting a client to design a house. A good architect listens first: how many people live here? Does anyone work from home? A bad one starts drawing their favourite house. Then they sketch a rough plan the client can react to, and add detail where the client cares most.
+An analogy: an architect meeting a client to design a house. A good architect listens first: “How many people live here? Does anyone work from home?” A bad one starts drawing their favorite house. Then they sketch a rough plan the client can react to, and add detail where the client cares most.
 
-<div class="slide sides"><div><b>Listen first</b><ul><li>‘How many people live here? Do you work from home?’</li><li>Not ‘let me draw my favourite house’</li></ul></div><div><b>Sketch, then refine</b><ul><li>A rough floor plan the client can react to</li><li>Details where the client cares most</li></ul></div><div><b>Explain the trade-offs</b><ul><li>‘An open kitchen is bright, but noisier’</li><li>The client decides with you</li></ul></div></div>
+<div class="slide sides"><div><b>Listen first</b><ul><li>‘How many people live here? Do you work from home?’</li><li>Not ‘let me draw my favorite house’</li></ul></div><div><b>Sketch, then refine</b><ul><li>A rough floor plan the client can react to</li><li>Details where the client cares most</li></ul></div><div><b>Explain the trade-offs</b><ul><li>‘An open kitchen is bright, but noisier’</li><li>The client decides with you</li></ul></div></div>
 
 And they explain trade-offs: an open kitchen is bright, but noisier. The client decides with them. A system design interview is exactly this meeting, with the interviewer as your client.
 

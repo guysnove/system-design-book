@@ -15,7 +15,7 @@ Design two: a rate limiter, which we first met in [Chapter 13](../ch13/index.md)
 
 <div class="slide"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Limits per key</td><td>Per user: 100 requests/min · per IP: 1,000/min · login: 5/15 min</td></tr><tr><td>Allow short bursts</td><td>A page load fires 20 requests at once — that’s fine</td></tr><tr><td>Fast</td><td>&lt; 1-2 ms added per request</td></tr><tr><td>Shared across servers</td><td>50 API servers must enforce ONE limit per user</td></tr><tr><td>Clear responses</td><td>429 Too Many Requests + Retry-After + limit headers</td></tr><tr><td>If the limiter fails</td><td>Fail open (usually) — don’t take the API down</td></tr></tbody></table></div>
 
-Short bursts must be allowed: loading one page may fire 20 requests at once, and that’s normal. Checking must add only a millisecond or two. The limit must be shared across all 50 API servers: a user can’t get 50 times their limit by spreading requests. Rejected requests get a clear 429 response, with retry after.
+Short bursts must be allowed: loading one page may fire 20 requests at once, and that’s normal. Checking must add only a millisecond or two. The limit must be shared across all 50 API servers: a user can’t get 50 times their limit by spreading requests. Rejected requests get a clear 429 response, with a `Retry-After` header.
 
 And if the limiter itself fails, it should usually fail open, allowing requests, rather than taking the whole API down, except for security-critical limits like login.
 
@@ -92,7 +92,7 @@ return 1                                               -- allow
 # Redis runs the whole script without interleaving → no race between gateways
 ```
 
-Because Redis executes the whole script without interleaving other commands, two gateways can never both see 99 and both allow request 100. It’s compare and set from [Chapter 14](../ch14/index.md), inside the data store. Token buckets and sliding windows are implemented the same way, just with a few more lines.
+Because Redis executes the whole script without interleaving other commands, two gateways can never both see 99 and both allow request 100. It’s compare-and-set from [Chapter 14](../ch14/index.md), inside the data store. Token buckets and sliding windows are implemented the same way, just with a few more lines.
 
 ### Rate limiter: deep dive: exact global vs fast local { #s27 data-t=1253 }
 
@@ -112,7 +112,7 @@ When latency rises, a sign of overload, the limit drops, from 120 to 80, sheddin
 
 ### Rate limiter: telling clients what happened { #s29 data-t=1346 }
 
-Tell clients clearly what happened. Return 429, too many requests, with retry after 12 seconds, and headers describing the limit, how many requests remain, and when it resets. Many APIs use headers like these, and a standard for them is being developed. The body explains it in plain language.
+Tell clients clearly what happened. Return 429, “too many requests”, with `Retry-After: 12`, which means 12 seconds, and headers describing the limit, how many requests remain, and when it resets. Many APIs use headers like these, and a standard for them is being developed. The body explains it in plain language.
 
 ```{ .text }
 HTTP/1.1 429 Too Many Requests
@@ -125,7 +125,7 @@ RateLimit-Reset: 12
 # Well-behaved clients wait Retry-After (+ jitter, Ch 13), never hammer
 ```
 
-Well-behaved clients wait for the retry after time, plus a little random jitter, from [Chapter 13](../ch13/index.md), rather than retrying immediately and making things worse. Good rate limiting is half server design, and half a clear contract with clients.
+Well-behaved clients wait for the `Retry-After` time, plus a little random jitter, from [Chapter 13](../ch13/index.md), rather than retrying immediately and making things worse. Good rate limiting is half server design, and half a clear contract with clients.
 
 ### Rate limits as a product: plans and quotas { #s30 data-t=1390 }
 
@@ -137,7 +137,7 @@ Enterprise customers get custom limits, and alerts at 80% of their quota, so nob
 
 ### Operating a rate limiter { #s31 data-t=1437 }
 
-Operating a rate limiter. Watch 429s per key and per rule: a big customer suddenly being blocked means a support ticket, or a misconfigured rule, is coming. Watch the limiter’s own latency, and Redis’s health, because the limiter is now on the critical path of every request. Count fail-open events: how often were we unprotected? And introduce new rules in shadow mode first, logging would have blocked, without blocking, just like shadow deployments of models in [Chapter 24](../ch24/index.md). A rate limit that’s too strict is an outage you caused yourself.
+Operating a rate limiter. Watch 429s per key and per rule: a big customer suddenly being blocked means a support ticket, or a misconfigured rule, is coming. Watch the limiter’s own latency, and Redis’s health, because the limiter is now on the critical path of every request. Count fail-open events: how often were we unprotected? And introduce new rules in shadow mode first, logging “would have blocked”, without blocking, just like shadow deployments of models in [Chapter 24](../ch24/index.md). A rate limit that’s too strict is an outage you caused yourself.
 
 <div class="slide"><table><thead><tr><th scope="col">Watch</th><th scope="col">Why</th></tr></thead><tbody><tr><td>429s per key and per rule</td><td>A big customer suddenly blocked = support ticket incoming</td></tr><tr><td>Limiter latency and Redis health</td><td>The limiter is now on every request’s critical path</td></tr><tr><td>Fail-open events</td><td>How often were we unprotected?</td></tr><tr><td>Shadow mode for new rules</td><td>Log ‘would have blocked’ before enforcing</td></tr></tbody></table></div>
 

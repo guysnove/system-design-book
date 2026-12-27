@@ -41,23 +41,23 @@ They do not share memory, but they share the database, the [cache](../../glossar
 
 ### A race condition, step by step { #s7 data-t=338 }
 
-Let’s slow the race down. Request A reads the stock: one. Before A writes anything, request B also reads the stock: one. Each one decides independently: one is more than zero, so sell. Each computes one minus one, zero. A writes zero. B writes zero. The database says zero, as if one lamp were sold, but two customers were charged.
+Let’s slow the race down. Request A reads the stock: 1. Before A writes anything, request B also reads the stock: 1. Each one decides independently: 1 is more than 0, so sell. Each computes 1 − 1 = 0. A writes 0. B writes 0. The database says 0, as if one lamp were sold, but two customers were charged.
 
 <figure markdown="span">![A race condition. Request A reads stock 1, and request B also reads stock 1. Both decide to sell, and both write stock 0. Two lamps are sold, but the stock went down by only one.](../../assets/fig/14-07.webp){ width=1280 height=503 loading=lazy }</figure>
 
-One sale simply vanished. This is called a lost update. The pattern behind it is called check then act: we check a condition, then act on it, but the world changed between the check and the act.
+One sale simply vanished. This is called a lost update. The pattern behind it is called “check then act”: we check a condition, then act on it, but the world changed between the check and the act.
 
 ### Race conditions in the wild { #s8 data-t=383 }
 
-Race conditions appear everywhere. Two withdrawals from one bank account both see 100 dollars, and both withdraw 80, leaving minus 60. Two people sign up with the same username at the same moment: both checks say available, and the system creates duplicate accounts. A like counter updated by many servers: two read 41 and both write 42, so one like is lost.
+Race conditions appear everywhere. Two withdrawals from one bank account both see 100 dollars, and both withdraw 80, leaving minus 60. Two people sign up with the same username at the same moment: both checks say “available”, and the system creates duplicate accounts. A like counter updated by many servers: two read 41 and both write 42, so one like is lost.
 
 <div class="slide"><table><thead><tr><th scope="col">Situation</th><th scope="col">What goes wrong</th></tr></thead><tbody><tr><td>Two withdrawals from one bank account</td><td>Both see $100, both withdraw $80 → balance -$60</td></tr><tr><td>Two users pick the same username</td><td>Both checks say ‘available’ → duplicate accounts</td></tr><tr><td>Like counter updated by many servers</td><td>Read 41, write 42 · read 41, write 42 → one like lost</td></tr><tr><td>Coupon ‘one use per customer’</td><td>Two fast clicks → used twice</td></tr><tr><td>Cache refill after expiry (Ch 7)</td><td>1,000 requests all rebuild the same value</td></tr></tbody></table></div>
 
-A one use per customer coupon is used twice by two fast clicks. And when a popular cache entry expires, a thousand requests all rebuild it at once, the [stampede](../../glossary.md#stampede){.term} from [Chapter 7](../ch07/index.md). Each has the same shape: check, then act, with a gap in between.
+A “one use per customer” coupon is used twice by two fast clicks. And when a popular cache entry expires, a thousand requests all rebuild it at once, the [stampede](../../glossary.md#stampede){.term} from [Chapter 7](../ch07/index.md). Each has the same shape: check, then act, with a gap in between.
 
-### Seeing it happen (runnable) Python { #s9 data-t=434 }
+### Seeing it happen in runnable Python { #s9 data-t=434 }
 
-Here is the race in a tiny Python program. The buy function checks the stock, does some other work, which we imitate with a 10-millisecond sleep, and then subtracts one and records the sale. Two threads call buy at the same time, for Ada and for Bruno.
+Here is the race in a tiny Python program. The `buy` function checks the stock, does some other work, which we imitate with a 10-millisecond sleep, and then subtracts one and records the sale. Two threads call `buy` at the same time, for Ada and for Bruno.
 
 ```{ .python }
 stock = 1; sold = []
@@ -84,7 +84,7 @@ Two key words. A critical section is a piece of code that touches shared data an
 
 <div class="slide"><ol><li>Critical section: code that touches shared data and must not be interleaved</li><li>Atomic: happens completely, or not at all — nobody sees the middle</li><li>Goal: make check + act ONE atomic step</li><li>Tools: locks · atomic operations · transactions · conditional writes</li></ol></div>
 
-The word comes from the Greek for indivisible. So our goal is to make check and act one atomic step. We have four families of tools: locks, atomic operations, database transactions, and conditional writes. We will look at each, starting with the simplest: the lock.
+The word comes from the Greek for “indivisible”. So our goal is to make check and act one atomic step. We have four families of tools: locks, atomic operations, database transactions, and conditional writes. We will look at each, starting with the simplest: the lock.
 
 ### Quick check
 

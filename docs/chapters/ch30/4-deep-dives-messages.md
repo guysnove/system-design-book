@@ -11,17 +11,17 @@ lesson: 4
 
 ### Deep dive A: one message, end to end { #s26 data-t=1182 }
 
-Deep dive A: one message, end to end. Ada’s phone sends hi to chat seven, with client ID c91. Gateway 12 forwards it with Ada’s verified identity. The chat service checks membership, takes the next sequence, and inserts the message and an outbox row in one transaction. Ada receives the acknowledgement, sequence 1042, in around 15 milliseconds: one tick.
+Deep dive A: one message, end to end. Ada’s phone sends “hi” to chat 7, with client ID `c91`. Gateway 12 forwards it with Ada’s verified identity. The chat service checks membership, takes the next sequence, and inserts the message and an outbox row in one transaction. Ada receives the acknowledgment, sequence 1042, in around 15 milliseconds: one tick.
 
 <figure markdown="span">![A message from Ada to Bruno. Her phone sends hi for chat 7 to gateway 12, which passes it to the chat service. The service checks her membership, gives the message the next number, and stores it with an outbox row in one transaction. Ada gets the confirmation for 1042 after about 15 ms. The registry says that Bruno is on gateway 31, so the message goes there, and his phone confirms. The outbox sends the event to Kafka for safety checks and push.](../../assets/fig/30-26.webp){ width=1280 height=503 loading=lazy }</figure>
 
-The registry says Bruno is on gateway 31, which delivers the message; Bruno’s phone acknowledges, and Ada sees two ticks. Meanwhile, the outbox relay publishes message sent, which the safety models, push notifications, and analytics consume, without slowing the sender down. Chapters 5, 6, 9, 13, 14, and 20, in one sequence diagram.
+The registry says Bruno is on gateway 31, which delivers the message; Bruno’s phone acknowledges, and Ada sees two ticks. Meanwhile, the outbox relay publishes “message sent”, which the safety models, push notifications, and analytics consume, without slowing the sender down. Chapters 5, 6, 9, 13, 14, and 20, in one sequence diagram.
 
 ### Deep dive: what Relay caches { #s27 data-t=1239 }
 
 Deep dive: what Relay caches, from [Chapter 7](../ch07/index.md). Membership, per user and chat, in Redis for 30 seconds, but deleted immediately when someone joins or leaves, because stale membership is a security bug. The most recent 50 messages of active chats, as a Redis list per chat, appended on each new message and trimmed.
 
-<div class="slide"><table><thead><tr><th scope="col">Cached item</th><th scope="col">Where</th><th scope="col">invalidation</th></tr></thead><tbody><tr><td>Membership (user, chat)</td><td>Redis, TTL 30s</td><td>Delete on join/leave (security!)</td></tr><tr><td>Recent 50 messages of active chats</td><td>Redis list per chat</td><td>Append on new message; trim</td></tr><tr><td>User profiles / names</td><td>Redis + app memory</td><td>TTL 5 min; versioned avatar URLs</td></tr><tr><td>Media</td><td>CDN</td><td>Immutable, content-addressed URLs</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Cached item</th><th scope="col">Where</th><th scope="col">Invalidation</th></tr></thead><tbody><tr><td>Membership (user, chat)</td><td>Redis, TTL 30 s</td><td>Delete on join/leave (security!)</td></tr><tr><td>Recent 50 messages of active chats</td><td>Redis list per chat</td><td>Append on new message; trim</td></tr><tr><td>User profiles / names</td><td>Redis + app memory</td><td>TTL 5 min; versioned avatar URLs</td></tr><tr><td>Media</td><td>CDN</td><td>Immutable, content-addressed URLs</td></tr></tbody></table></div>
 
 User profiles and names, cached for five minutes, with versioned avatar addresses. And media in the CDN, with immutable, content-addressed URLs that never need invalidation. Each cache states its invalidation rule; a cache without one is a future bug.
 
@@ -35,11 +35,11 @@ Catching up after being offline: resume from the last sequence per chat, per dev
 
 ### Deep dive: receipts and read state { #s29 data-t=1335 }
 
-Deep dive: receipts and read state. Delivery acknowledgements from devices are batched per chat about every second, and the sender sees two ticks. Read state is simply the last read sequence for each user and chat, updated when the chat is viewed.
+Deep dive: receipts and read state. Delivery acknowledgments from devices are batched per chat about every second, and the sender sees two ticks. Read state is simply the last read sequence for each user and chat, updated when the chat is viewed.
 
 <div class="slide"><ol><li>Delivered: device acks → batched per chat every ~1 s → sender sees ✓✓</li><li>Read: last_read_seq per (user, chat), updated when the chat is viewed</li><li>Groups &gt; 100: no per-person receipts pushed; ‘read by N’ on demand (Ch 20)</li><li>Read state syncs to the user’s other devices as events</li></ol></div>
 
-For groups over a hundred, per-person receipts aren’t pushed to everyone; read by N is computed on demand, avoiding the million-update storm from [Chapter 20](../ch20/index.md). And read state syncs to the user’s other devices as events, so the unread badge clears everywhere.
+For groups over a hundred, per-person receipts aren’t pushed to everyone; “read by N” is computed on demand, avoiding the million-update storm from [Chapter 20](../ch20/index.md). And read state syncs to the user’s other devices as events, so the unread badge clears everywhere.
 
 ### Deep dive: up to four devices per user { #s30 data-t=1371 }
 
@@ -47,11 +47,11 @@ Deep dive: up to four devices per user. Each device registers with its own ID, k
 
 <div class="slide"><table><thead><tr><th scope="col">Concern</th><th scope="col">Design</th></tr></thead><tbody><tr><td>Registration</td><td>Each device has an ID, keys, push token; max 4 (Ch 19 device list)</td></tr><tr><td>Delivery</td><td>Registry lists all connections; each device acks separately</td></tr><tr><td>Catch-up</td><td>Each device resumes from its own last seq per chat</td></tr><tr><td>Logout / lost phone</td><td>Revoke that device’s tokens; close its sockets (Ch 19)</td></tr></tbody></table></div>
 
-And logging out a lost phone revokes that device’s tokens and closes its sockets immediately, the log out of all devices design from [Chapter 19](../ch19/index.md).
+And logging out a lost phone revokes that device’s tokens and closes its sockets immediately, the “log out of all devices” design from [Chapter 19](../ch19/index.md).
 
 ### Deep dive: notifications that respect people { #s31 data-t=1408 }
 
-Deep dive: notifications that respect people. Collapse notifications per chat, showing a count like five new messages, so a busy group doesn’t create a storm. Muted chats only update the badge, with no sound. And if one of the user’s devices is active right now, skip the push, so they aren’t alerted twice.
+Deep dive: notifications that respect people. Collapse notifications per chat, showing a count like “5 new messages”, so a busy group doesn’t create a storm. Muted chats only update the badge, with no sound. And if one of the user’s devices is active right now, skip the push, so they aren’t alerted twice.
 
 <div class="slide"><table><thead><tr><th scope="col">Rule</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Collapse per chat; show count (‘5 new messages’)</td><td>No notification storms</td></tr><tr><td>Muted chats: badge only, no sound</td><td>User control</td></tr><tr><td>Skip push if a device is active right now</td><td>Avoid double alerts</td></tr><tr><td>Preview text optional (privacy setting)</td><td>Lock-screen privacy</td></tr><tr><td>Retry via fallback provider; give up after 24 h</td><td>Messages store is the real source</td></tr></tbody></table></div>
 

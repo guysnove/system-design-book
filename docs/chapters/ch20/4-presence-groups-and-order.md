@@ -17,7 +17,7 @@ Presence shows who is online. The simplest reliable design uses heartbeats and e
 
 <figure markdown="span">![Showing who is online. Bruno’s phone sends a ping to the gateway every 30 seconds. The gateway renews the entry, Bruno is online, for 70 seconds. If no ping comes for 70 seconds, the entry ends, and others see: last seen 21:04.](../../assets/fig/20-28.webp){ width=1280 height=357 loading=lazy }</figure>
 
-After 70 seconds, the key expires automatically, and Bruno is shown as last seen at four minutes past nine. The expiry is longer than two heartbeat intervals, so one lost heartbeat doesn’t make users flicker between online and offline. A clean disconnect can update presence immediately.
+After 70 seconds, the key expires automatically, and Bruno is shown as “last seen at 21:04”. The expiry is longer than two heartbeat intervals, so one lost heartbeat doesn’t make users flicker between online and offline. A clean disconnect can update presence immediately.
 
 ### The hidden cost of presence { #s29 data-t=1397 }
 
@@ -29,7 +29,7 @@ Better designs send presence only for the chats currently on screen, fetch it wh
 
 ### Typing indicators: ephemeral by design { #s30 data-t=1447 }
 
-Typing indicators are a good example of ephemeral data: useful for a few seconds, then worthless. The app sends a typing signal at most once every three seconds while the user is pressing keys, a technique called throttling. The receiver shows Ada is typing for about five seconds, unless refreshed.
+Typing indicators are a good example of ephemeral data: useful for a few seconds, then worthless. The app sends a typing signal at most once every three seconds while the user is pressing keys, a technique called throttling. The receiver shows “Ada is typing” for about five seconds, unless refreshed.
 
 <div class="slide"><ol><li>Send ‘typing’ at most once every 3 s while keys are pressed (throttle)</li><li>Receiver shows it for ~5 s unless refreshed</li><li>Never stored in the database; fire-and-forget; dropping one is fine</li><li>Only to members who have the chat open</li></ol></div>
 
@@ -37,7 +37,7 @@ Typing signals are never stored in the database, never acknowledged, and if one 
 
 ### Read receipts in big groups { #s31 data-t=1494 }
 
-Read receipts reveal the same hidden cost as presence. In a group of a thousand members, one message eventually generates a thousand read events. Pushing each read event to every member means a million updates, for a single message. So large groups store read positions, and show a count, read by 312, only when someone opens the message details.
+Read receipts reveal the same hidden cost as presence. In a group of a thousand members, one message eventually generates a thousand read events. Pushing each read event to every member means a million updates, for a single message. So large groups store read positions, and show a count, “read by 312”, only when someone opens the message details.
 
 <div class="slide sums"><p class="soft">Group of 1,000 members; 1 message → 1,000 ‘read’ events</p><p>Push each read event to all members: 1,000 × 1,000 = 1,000,000 updates per message!</p><p class="key">Instead: store read positions; show ‘read by 312’ when someone asks</p><p class="key">Batch: send read positions at most every few seconds</p></div>
 
@@ -57,13 +57,13 @@ For huge groups or broadcast channels, with a hundred thousand members or more, 
 
 Ordering matters in conversation. Messages can arrive out of order, because of different network paths, retries, and multiple servers. The solution: the server assigns each message a sequence number per chat, and clients display messages in sequence order. Don’t use device clocks to order messages; as [Chapter 14](../ch14/index.md) taught, clocks disagree.
 
-<div class="slide"><table><thead><tr><th scope="col">Problem</th><th scope="col">Cause</th><th scope="col">Solution</th></tr></thead><tbody><tr><td>Messages appear out of order</td><td>Different paths, retries, multiple servers</td><td>Server assigns a sequence number per chat</td></tr><tr><td>Two messages at the ‘same’ time</td><td>Clocks differ between devices (Ch 14)</td><td>Order by server sequence, not device clock</td></tr><tr><td>Gaps after reconnect</td><td>Missed pushes</td><td>‘Give me everything after #N’</td></tr><tr><td>Duplicates after retry</td><td>Lost acknowledgement</td><td>Client message ID = idempotency key</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">Problem</th><th scope="col">Cause</th><th scope="col">Solution</th></tr></thead><tbody><tr><td>Messages appear out of order</td><td>Different paths, retries, multiple servers</td><td>Server assigns a sequence number per chat</td></tr><tr><td>Two messages at the ‘same’ time</td><td>Clocks differ between devices (Ch 14)</td><td>Order by server sequence, not device clock</td></tr><tr><td>Gaps after reconnect</td><td>Missed pushes</td><td>‘Give me everything after #N’</td></tr><tr><td>Duplicates after retry</td><td>Lost acknowledgment</td><td>Client message ID = idempotency key</td></tr></tbody></table></div>
 
-Gaps after a reconnection are filled by asking for everything after the last sequence number seen. And duplicates, caused by a retry after a lost acknowledgement, are removed using the client’s message ID as an idempotency key. Per-chat sequence numbers also tie into partitioning: putting each chat’s messages on one partition, as with Kafka in [Chapter 9](../ch09/index.md), keeps assigning them cheap.
+Gaps after a reconnection are filled by asking for everything after the last sequence number seen. And duplicates, caused by a retry after a lost acknowledgment, are removed using the client’s message ID as an idempotency key. Per-chat sequence numbers also tie into partitioning: putting each chat’s messages on one partition, as with Kafka in [Chapter 9](../ch09/index.md), keeps assigning them cheap.
 
 ### “Exactly once” is an illusion we build { #s34 data-t=1634 }
 
-People often ask for exactly-once delivery. Over unreliable networks, it doesn’t exist. Fire and forget gives at most once, and may lose messages. Retrying until acknowledged gives at least once, and may duplicate them, because an acknowledgement can be lost.
+People often ask for exactly-once delivery. Over unreliable networks, it doesn’t exist. Fire and forget gives at most once, and may lose messages. Retrying until acknowledged gives at least once, and may duplicate them, because an acknowledgment can be lost.
 
 <div class="slide sides"><div><b>What the network gives</b><ul><li>At most once (fire-and-forget) — may lose</li><li>At least once (retry until acked) — may duplicate</li><li>Exactly-once delivery is impossible over unreliable links</li></ul></div><div><b>What we build</b><small>Exactly-once EFFECT</small><ul><li>At-least-once delivery (retries)</li><li>+ idempotent handling (client IDs, sequence numbers)</li><li>= each message shown exactly once</li></ul></div></div>
 

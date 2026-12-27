@@ -15,7 +15,7 @@ Models degrade because the world changes, called drift. Data drift means the inp
 
 <div class="slide sides"><div><b>Data drift</b><ul><li>Inputs change: new slang, a new language, new app version</li><li>Detect: compare feature distributions with training</li></ul></div><div><b>Concept drift</b><ul><li>The meaning changes: spammers adopt new tactics</li><li>Detect: quality on fresh labels (reports, reviews)</li></ul></div><div><b>Prediction drift</b><ul><li>Share flagged jumps from 4% to 11% overnight</li><li>Fast warning signal — investigate before acting</li></ul></div></div>
 
-Detect it by measuring quality on fresh labels, from user reports and human reviews. Prediction drift, the share of messages flagged suddenly jumping from 4% to 11 overnight, is the fastest warning signal. It might be a spam wave, or a broken feature. Investigate before trusting it. Our opening story had all three, and no monitoring.
+Detect it by measuring quality on fresh labels, from user reports and human reviews. Prediction drift, the share of messages flagged suddenly jumping from 4% to 11% overnight, is the fastest warning signal. It might be a spam wave, or a broken feature. Investigate before trusting it. Our opening story had all three, and no monitoring.
 
 ### Models change the data they learn from { #s26 data-t=1320 }
 
@@ -23,7 +23,7 @@ Models also change the data they learn from, the feedback loop from [Chapter 22]
 
 <div class="slide"><ol><li>Hidden spam is rarely reported → future training data has fewer spam examples of that kind</li><li>Fix: keep a small random ‘holdout’ that bypasses the model, to measure true rates</li><li>Spammers adapt to the model (adversarial drift)</li><li>Fix: frequent retraining + rules for fast response + human investigation</li></ol></div>
 
-The fix: keep a small random holdout of traffic, perhaps 1%, that bypasses the model and is reviewed, to measure true spam rates. And spammers actively adapt to the model, called adversarial drift. The response combines frequent retraining, quick hand-written rules for emergencies, and human investigators who understand attackers’ tactics. In adversarial domains, machine learning is never set and forget.
+The fix: keep a small random holdout of traffic, perhaps 1%, that bypasses the model and is reviewed, to measure true spam rates. And spammers actively adapt to the model, called adversarial drift. The response combines frequent retraining, quick hand-written rules for emergencies, and human investigators who understand attackers’ tactics. In adversarial domains, machine learning is never “set and forget”.
 
 ### What to monitor for a production model { #s27 data-t=1369 }
 

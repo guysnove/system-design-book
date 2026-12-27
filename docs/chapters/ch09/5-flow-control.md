@@ -31,7 +31,7 @@ Acceptable for analytics, maybe not for order confirmations. And if arrivals nev
 
 ### The dual-write problem and the outbox pattern { #s36 data-t=2018 }
 
-Here is a subtle problem that bites almost every event-driven system. The order service must do two things: save the order in its database, and publish order placed to the broker. If it saves, then crashes before publishing, the order exists but nobody hears about it.
+Here is a subtle problem that bites almost every event-driven system. The order service must do two things: save the order in its database, and publish “order placed” to the broker. If it saves, then crashes before publishing, the order exists but nobody hears about it.
 
 <figure markdown="span">![The outbox pattern. In one transaction, the order service saves order 7731 and also a row in an outbox table: both or neither. A separate relay reads new outbox rows, publishes OrderPlaced to the broker, and marks the row as sent.](../../assets/fig/09-36.webp){ width=1280 height=497 loading=lazy }</figure>
 

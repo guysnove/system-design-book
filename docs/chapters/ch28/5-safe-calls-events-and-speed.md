@@ -29,7 +29,7 @@ And a connection pool limited to 50, acting as a bulkhead. The rule: one shared,
 
 ### Publishing events safely: the outbox in code { #s35 data-t=1680 }
 
-Our architecture said the chat service publishes events. In code, we use the outbox pattern from [Chapter 9](../ch09/index.md). The Postgres adapter inserts the message and an outbox row, message sent, keyed by chat, in one transaction. Both rows are saved, or neither: we can never store a message and lose its event.
+Our architecture said the chat service publishes events. In code, we use the outbox pattern from [Chapter 9](../ch09/index.md). The Postgres adapter inserts the message and an outbox row, “message sent”, keyed by chat, in one transaction. Both rows are saved, or neither: we can never store a message and lose its event.
 
 ```{ .python }
 def append(self, chat_id, sender, text, client_id):
@@ -66,7 +66,7 @@ For each event, it notifies members, idempotently by chat and sequence, then com
 
 ### Common performance traps in service code { #s37 data-t=1777 }
 
-A few performance traps appear in nearly every codebase. The N plus one query: load 50 messages, then run a separate query for each sender’s name, 51 database round trips, about a hundred milliseconds, where one query with a join, or one batched lookup by IDs, takes two.
+A few performance traps appear in nearly every codebase. The N + 1 query: load 50 messages, then run a separate query for each sender’s name, 51 database round trips, about a hundred milliseconds, where one query with a join, or one batched lookup by IDs, takes two.
 
 <div class="slide sides"><div><b>The N+1 query</b><ul><li>Load 50 messages, then 50 queries for each sender’s name</li><li>51 round trips ≈ 51 × 2 ms = 100 ms</li><li>Fix: one query with a JOIN, or batch by IDs</li></ul></div><div><b>Other usual suspects</b><ul><li>New DB connection per request → use a pool (Ch 6)</li><li>Unbounded queries → always LIMIT + cursor</li><li>Serializing huge objects → return only needed fields</li></ul></div></div>
 
@@ -74,7 +74,7 @@ Other usual suspects: opening a new database connection per request, instead of 
 
 ### Caching as a decorator around a port { #s38 data-t=1827 }
 
-Caching fits neatly as a decorator around a port, from [Chapter 27](../ch27/index.md). Cached membership wraps any message store. It checks a cache key for this chat and user; on a hit, it answers immediately; on a miss, it asks the real store, and caches the answer for 30 seconds: the cache-aside pattern of [Chapter 7](../ch07/index.md).
+Caching fits neatly as a decorator around a port, from [Chapter 27](../ch27/index.md). `CachedMembership` wraps any message store. It checks a cache key for this chat and user; on a hit, it answers immediately; on a miss, it asks the real store, and caches the answer for 30 seconds: the cache-aside pattern of [Chapter 7](../ch07/index.md).
 
 ```{ .python }
 class CachedMembership:                              # wraps any MessageStore
@@ -94,13 +94,13 @@ When someone leaves or is removed from a chat, the key is deleted, so access is 
 
 Give important endpoints a latency budget, like the spam check in [Chapter 24](../ch24/index.md). Sending a message targets a p99 of 120 milliseconds. The gateway’s authentication and rate limit get 10 milliseconds; the cached membership check, two; the insert of the message and outbox row in one transaction, 15. Serialization and network, ten.
 
-<div class="slide"><table><thead><tr><th scope="col">POST /messages (p99 target 120 ms)</th><th scope="col">Budget</th></tr></thead><tbody><tr><td>Gateway: auth + rate limit</td><td>10 ms</td></tr><tr><td>Membership check (cached)</td><td>2ms</td></tr><tr><td>Insert message + outbox (one transaction)</td><td>15 ms</td></tr><tr><td>Serialization + network</td><td>10 ms</td></tr><tr><td>Headroom for tail latency</td><td>~80 ms</td></tr></tbody></table></div>
+<div class="slide"><table><thead><tr><th scope="col">POST /messages (p99 target 120 ms)</th><th scope="col">Budget</th></tr></thead><tbody><tr><td>Gateway: auth + rate limit</td><td>10 ms</td></tr><tr><td>Membership check (cached)</td><td>2 ms</td></tr><tr><td>Insert message + outbox (one transaction)</td><td>15 ms</td></tr><tr><td>Serialization + network</td><td>10 ms</td></tr><tr><td>Headroom for tail latency</td><td>~80 ms</td></tr></tbody></table></div>
 
 That leaves about 80 milliseconds of headroom for tail latency, garbage collection, and busy moments. When someone proposes adding a synchronous call to another service in this path, the budget makes the cost visible, and often pushes the work into an asynchronous consumer instead.
 
 ### Where security lives in the code { #s40 data-t=1922 }
 
-Where does security live in this code? Authentication happens at the gateway or in middleware: verify the token, and pass the user ID inward, from [Chapter 19](../ch19/index.md). [Authorization](../../glossary.md#authorization){.term} lives in the domain: the membership check is inside the chat service’s send method, so every entry point, HTTP, a queue consumer, or an admin script, gets it automatically.
+Where does security live in this code? Authentication happens at the gateway or in middleware: verify the token, and pass the user ID inward, from [Chapter 19](../ch19/index.md). [Authorization](../../glossary.md#authorization){.term} lives in the domain: the membership check is inside the chat service’s `send` method, so every entry point, HTTP, a queue consumer, or an admin script, gets it automatically.
 
 <div class="slide"><table><thead><tr><th scope="col">Concern</th><th scope="col">Layer</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Authentication</td><td>Gateway / middleware</td><td>Verify token; pass user ID to the service (Ch 19)</td></tr><tr><td>Authorization</td><td>Domain</td><td>is_member() check inside ChatService.send</td></tr><tr><td>Input validation</td><td>API models</td><td>text ≤ 4,096 chars; reject unknown fields</td></tr><tr><td>Injection safety</td><td>Adapters</td><td>Parameterized SQL only</td></tr><tr><td>Secrets</td><td>Config</td><td>From the secrets manager at startup</td></tr></tbody></table></div>
 

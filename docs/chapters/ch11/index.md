@@ -27,6 +27,6 @@ What now? This is one of the most important, and most feared, moments in a syste
 - Keep data correct when one business operation spans several machines, with [two-phase commit](../../glossary.md#two-phase-commit){.term} and the [saga](../../glossary.md#saga){.term} pattern.
 - Compare modern distributed databases.
 
-Our demonstration scales a user database from one machine to tens of millions of users.
+The worked example scales a user database from one machine to tens of millions of users.
 
 {{lessons}}

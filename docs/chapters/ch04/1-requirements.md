@@ -21,7 +21,7 @@ The goal is the right order of magnitude: is it ten, a thousand, or a million? T
 
 ### Requirements, made measurable { #s4 data-t=176 }
 
-In [Chapter 1](../ch01/index.md), we separated [functional requirements](../../glossary.md#functional-req){.term}, what the system does, from [non-functional requirements](../../glossary.md#nonfunctional-req){.term}, how well it does it. Now we add a rule: non-functional requirements must be measurable. Look at the vague versions on the left. It should be fast. It must always be up. You cannot design for these, and you cannot test them. On the right are measurable versions.
+In [Chapter 1](../ch01/index.md), we separated [functional requirements](../../glossary.md#functional-req){.term}, what the system does, from [non-functional requirements](../../glossary.md#nonfunctional-req){.term}, how well it does it. Now we add a rule: non-functional requirements must be measurable. Look at the vague versions first: “It should be fast.” “It must always be up.” You cannot design for these, and you cannot test them. Now compare the measurable versions.
 
 <div class="slide sides"><div><b>Vague</b><small>Can’t design or test against these</small><ul><li>“It should be fast”</li><li>“It must always be up”</li><li>“It should handle lots of users”</li><li>“Data must be safe”</li></ul></div><div><b>Measurable</b><small>Numbers you can design and test against</small><ul><li>95% of messages delivered within 500 ms</li><li>99.95% monthly availability</li><li>1M daily users, 5× peak, 2× growth per year</li><li>No accepted message lost; 3 copies; backups kept 30 days</li></ul></div></div>
 
@@ -29,7 +29,7 @@ In [Chapter 1](../ch01/index.md), we separated [functional requirements](../../g
 
 ### Writing functional requirements: user stories { #s5 data-t=236 }
 
-How do teams write functional requirements in practice? A popular format is the user story. It has three parts: as a certain kind of user, I want some capability, so that I get some benefit. As a user, I want to send a text message to a contact, so that I can talk to them without calling. The so that part matters.
+How do teams write functional requirements in practice? A popular format is the user story. It has three parts: “As a certain kind of user, I want some capability, so that I get some benefit.” For example: “As a user, I want to send a text message to a contact, so that I can talk to them without calling.” The “so that” part matters.
 
 <div class="slide sides"><div><b>User story</b><ul><li>As a user, I want to send a text message to a contact, so that I can talk to them without calling.</li></ul></div><div><b>Acceptance criteria — how we know it is done</b><ul><li>The message appears in the recipient’s chat within 1 s if they are online</li><li>If they are offline, it is delivered when they reconnect</li><li>The sender sees ✓ when stored, ✓✓ when delivered</li><li>Messages longer than 4,096 characters are rejected with a clear error</li></ul></div></div>
 
@@ -85,7 +85,7 @@ A design that is technically brilliant but breaks the budget, the deadline, or t
 
 Constraints are limits we must design within, whether we like them or not. Technical constraints come from what already exists: the company’s chosen cloud, an old billing system we must connect to, or mobile apps already installed on phones that cannot be updated instantly. Organizational constraints come from the people.
 
-<div class="slide sides"><div><b>Technical</b><small>What already exists</small><ul><li>Must use the company’s cloud provider</li><li>Must connect to an old billing system</li><li>Mobile apps already shipped (old versions in use)</li></ul></div><div><b>Organizational</b><small>Who builds and runs it</small><ul><li>Team of 4, all Know Python + PostgreSQL</li><li>No one on call at night (yet)</li><li>Security team must approve new tools</li></ul></div><div><b>External</b><small>What the world imposes</small><ul><li>Data residency and privacy laws</li><li>Partner API limits: 100 calls/s</li><li>App store rules, payment industry rules</li></ul></div></div>
+<div class="slide sides"><div><b>Technical</b><small>What already exists</small><ul><li>Must use the company’s cloud provider</li><li>Must connect to an old billing system</li><li>Mobile apps already shipped (old versions in use)</li></ul></div><div><b>Organizational</b><small>Who builds and runs it</small><ul><li>Team of 4, all know Python + PostgreSQL</li><li>No one on call at night (yet)</li><li>Security team must approve new tools</li></ul></div><div><b>External</b><small>What the world imposes</small><ul><li>Data residency and privacy laws</li><li>Partner API limits: 100 calls/s</li><li>App store rules, payment industry rules</li></ul></div></div>
 
 A team of four Python developers should probably not build the system in a language none of them know. If nobody is on call at night, the design must recover from failures automatically. External constraints come from the outside world: laws, a partner’s API that only allows 100 calls per second, or industry rules. Write constraints down next to the requirements.
 

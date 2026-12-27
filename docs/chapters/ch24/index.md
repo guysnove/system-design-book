@@ -29,7 +29,7 @@ By the end of this chapter, you will be able to design that system: from data to
 - Design applications built on large language models: tokens, latency, cost, prompts, and [retrieval-augmented generation](../../glossary.md#rag){.term}, called RAG.
 - Add guardrails, evaluation, and human oversight.
 
-Our demonstrations include a spam classifier and a course assistant, both with runnable code.
+The runnable examples include a spam classifier and the retrieval step of a course assistant.
 
 ### Words you will meet in this chapter { #s3 data-t=139 }
 

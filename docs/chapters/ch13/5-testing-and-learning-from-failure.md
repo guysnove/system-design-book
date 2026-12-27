@@ -17,7 +17,7 @@ How do we know all these defenses actually work? Not by hoping. Chaos engineerin
 
 <figure markdown="span">![Chaos engineering as a circle of four steps. 1. A hypothesis: losing a zone does not hurt checkout. 2. Cause the failure in a small part. 3. Watch checkout success and latency. 4. Learn and fix. Then repeat.](../../assets/fig/13-41.webp){ width=1280 height=498 loading=lazy }</figure>
 
-Every experiment starts with a hypothesis: losing a zone does not hurt checkout. Then inject the failure, starting small: a few servers, a small fraction of traffic, in staging first, with a quick way to stop. Watch the indicators that matter: checkout success and latency. Then learn. Perhaps failover took four minutes, not one, because a DNS TTL was too long.
+Every experiment starts with a hypothesis: “Losing a zone does not hurt checkout.” Then inject the failure, starting small: a few servers, a small fraction of traffic, in staging first, with a quick way to stop. Watch the indicators that matter: checkout success and latency. Then learn. Perhaps failover took four minutes, not one, because a DNS TTL was too long.
 
 Fix it, and repeat. Teams also run game days: planned exercises where the team practices responding to a simulated disaster together. Every weakness found this way is one that customers never experience. Chaos engineering is only responsible when the system already has monitoring and the ability to stop the experiment instantly.
 

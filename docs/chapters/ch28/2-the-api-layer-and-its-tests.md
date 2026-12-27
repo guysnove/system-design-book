@@ -25,11 +25,11 @@ def send(chat_id: str, body: SendBody, x_user: str = Header(), idempotency_key: 
     return {"seq": m.seq, "text": m.text}
 ```
 
-It maps domain errors to HTTP: not a member becomes 404, chat not found, not 403, so outsiders can’t discover which chats exist, the lesson of [Chapter 19](../ch19/index.md). Invalid message becomes 422. And success returns 201 with the sequence number. The handler is thin: about ten lines, with no business rules inside.
+It maps domain errors to HTTP: `NotAMember` becomes 404, “chat not found”, not 403, so outsiders can’t discover which chats exist, the lesson of [Chapter 19](../ch19/index.md). `InvalidMessage` becomes 422. And success returns 201 with the sequence number. The handler is thin: about ten lines, with no business rules inside.
 
 ### API models are not domain models { #s16 data-t=775 }
 
-An important separation: the domain model is not the API model. The domain message has a chat ID, sequence, sender, text, and client ID, shaped by business rules, and it changes when the rules change. The API models, sometimes called data transfer objects, are shaped by the contract: send body takes only text, and message out returns sequence, text, and edited at.
+An important separation: the domain model is not the API model. The domain message has a chat ID, sequence, sender, text, and client ID, shaped by business rules, and it changes when the rules change. The API models, sometimes called data transfer objects, are shaped by the contract: `SendBody` takes only the text, and `MessageOut` returns the sequence, the text, and the time of the last edit.
 
 <div class="slide sides"><div><b>Domain model</b><small>Message(chat_id, seq, sender, text, client_id)</small><ul><li>Shaped by business rules</li><li>Changes when rules change</li><li>Never sent directly over the wire</li></ul></div><div><b>API models (DTOs)</b><small>SendBody(text) · MessageOut(seq, text, edited_at)</small><ul><li>Shaped by the contract</li><li>Changes only with versioning</li><li>Hide internal fields (client_id, flags)</li></ul></div></div>
 
@@ -37,7 +37,7 @@ They change only through versioning, and they hide internal fields. If you retur
 
 ### A consistent error format { #s17 data-t=825 }
 
-Errors should look the same everywhere. A widely used standard, problem details for HTTP APIs, defined in RFC 9457, uses a type link to documentation, a short title, the status, and a human-readable detail: messages can be at most 4,096 characters; this one has 5,120.
+Errors should look the same everywhere. A widely used standard, problem details for HTTP APIs, defined in RFC 9457, uses a `type` link to documentation, a short title, the status, and a human-readable detail: “Messages can be at most 4,096 characters; this one has 5,120.”
 
 ```{ .text }
 HTTP/1.1 422 Unprocessable Content
@@ -55,7 +55,7 @@ Adding the trace ID lets a support engineer jump straight to the trace and logs 
 
 ### Cursor pagination in the handler { #s18 data-t=872 }
 
-Pagination, from [Chapter 5](../ch05/index.md), in real code. The history handler takes an after cursor and a limit; the domain caps the limit at a hundred, so no client can request a million rows. The response includes the items, and next after, the last sequence returned, which the client sends back for the next page.
+Pagination, from [Chapter 5](../ch05/index.md), in real code. The history handler takes an `after` cursor and a limit; the domain caps the limit at a hundred, so no client can request a million rows. The response includes the items, and `next_after`, the last sequence returned, which the client sends back for the next page.
 
 ```{ .python }
 @app.get("/chats/{chat_id}/messages")
@@ -75,7 +75,7 @@ In the Postgres adapter, the query reads messages where the chat matches and the
 
 ### Tests at the API boundary (runnable) { #s19 data-t=920 }
 
-And tests, at the API boundary, using FastAPI’s test client, with the in-memory adapter. Ada sends hi Bruno with extra spaces: 201, sequence one, trimmed text, and Bruno can read it. Sending twice with the same idempotency key returns the same message. Eve, not a member, gets 404. A message longer than the configured maximum gets 422.
+And tests, at the API boundary, using FastAPI’s test client, with the in-memory adapter. Ada sends “hi Bruno” with extra spaces: 201, sequence 1, trimmed text, and Bruno can read it. Sending twice with the same idempotency key returns the same message. Eve, not a member, gets 404. A message longer than the configured maximum gets 422.
 
 ```{ .python }
 def test_send_and_read():
@@ -93,7 +93,7 @@ $ pytest -q
 5 passed in 0.30s
 ```
 
-And the health endpoint says OK. The real result: five passed in 0.3 seconds, with no database, no network, and no Docker. Tests this fast run on every save and every commit. The architecture made testing cheap, which is exactly what [Chapter 15](../ch15/index.md) promised.
+And the health endpoint says “ok”. The real result: five passed in 0.3 seconds, with no database, no network, and no Docker. Tests this fast run on every save and every commit. The architecture made testing cheap, which is exactly what [Chapter 15](../ch15/index.md) promised.
 
 {{simulation}}
 

@@ -27,7 +27,7 @@ Fine-tuning changes the model’s weights by training it further on your example
 
 ### The retrieval step, on this book’s own text (runnable) { #s46 data-t=2285 }
 
-Here is the retrieval step, run on this book’s own text from the first chapters. Each script is split into chunks of 120 words, overlapping by 20, so an idea that crosses a boundary isn’t cut in half. For simplicity, this demo uses TF-IDF vectors; a production system would use an embedding model and hybrid search. The real output: 298 chunks indexed.
+Here is the retrieval step, run on this book’s own text from the first chapters. Each chapter’s text is split into chunks of 120 words, overlapping by 20, so an idea that crosses a boundary isn’t cut in half. For simplicity, this program uses TF-IDF vectors; a production system would use an embedding model and hybrid search. The real output: 298 chunks indexed.
 
 ```{ .python }
 for f in course_scripts:                         # Chapter_0X_Script.md
@@ -63,11 +63,11 @@ Invented answers, hallucinations, can’t be eliminated completely, but they can
 
 <div class="slide"><ol><li>Ground: answer only from retrieved sources; require citations</li><li>Verify: check each claim is supported by a cited chunk (another model or rules)</li><li>Abstain: ‘I couldn’t find this in the course’ is a good answer</li><li>Show sources to users so they can check</li></ol></div>
 
-Make abstaining acceptable: I couldn’t find this in the course is a good answer, far better than a confident invention. And show the sources to users, so they can check for themselves. Trust comes from being checkable.
+Make abstaining acceptable: “I couldn’t find this in the course” is a good answer, far better than a confident invention. And show the sources to users, so they can check for themselves. Trust comes from being checkable.
 
 ### Tool use and agents, briefly { #s49 data-t=2442 }
 
-Models can also use tools. The app describes available tools, such as get progress for a user, and the model can respond with a request to call one. The application, not the model, performs the call. Crucially, the app calls our own API with the user’s own permissions, so the model can never see more than the user could.
+Models can also use tools. The app describes available tools, such as “get progress” for a user, and the model can respond with a request to call one. The application, not the model, performs the call. Crucially, the app calls our own API with the user’s own permissions, so the model can never see more than the user could.
 
 <figure markdown="span">![A model uses a tool. The learner asks: which lessons did I not finish? The app sends the question to the language model, with a list of tools. The model asks for the tool get_progress. The app calls our API, with the permissions of this user, and gets 3 unfinished lessons. It gives the result to the model, which answers: you have 3 unfinished.](../../assets/fig/24-49.webp){ width=1280 height=496 loading=lazy }</figure>
 

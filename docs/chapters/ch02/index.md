@@ -8,7 +8,7 @@ chapter: 2
 
 {{chapter_header}}
 
-In [Chapter 1](../ch01/index.md), we designed a small messaging app. We drew an arrow from Alice’s phone to our server, and we said, the request goes there. In this chapter, we open up that arrow.
+In [Chapter 1](../ch01/index.md), we designed a small messaging app. We drew an arrow from Alice’s phone to our server, and we said, “the request goes there.” In this chapter, we open up that arrow.
 { .lead }
 
 ### What is inside the arrow? { #s1 data-t=20 }
@@ -17,7 +17,7 @@ Alice is in Lagos. The chat server she talks to might be in a data center thousa
 
 <figure markdown="span">![An arrow goes from Alice’s phone into a box with a question mark, and on to a chat server on another continent.](../../assets/fig/02-01.webp){ width=1280 height=172 loading=lazy }</figure>
 
-And yet, when she taps send, her message arrives in a fraction of a second, unchanged, and unreadable to anyone along the way. How does her phone find the right computer among billions? How does the message cross dozens of other people’s machines safely? And why does a video call feel different from loading a web page? By the end of this chapter, you will be able to answer all three.
+And yet, when she taps Send, her message arrives in a fraction of a second, unchanged, and unreadable to anyone along the way. How does her phone find the right computer among billions? How does the message cross dozens of other people’s machines safely? And why does a video call feel different from loading a web page? By the end of this chapter, you will be able to answer all three.
 
 ## By the end of this chapter you can
 

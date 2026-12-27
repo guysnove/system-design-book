@@ -43,7 +43,7 @@ Actions are graded: reversible rate limits first, warning labels, and a review q
 
 ### Deep dive: search in v2 { #s35 data-t=1599 }
 
-Deep dive: search, planned for version 2, from [Chapter 22](../ch22/index.md). An indexer consumes message events, and builds inverted indexes partitioned by user ID, because a user only ever searches their own chats. When Ada searches for dinner, only her partition is queried, filtered to chats she’s still a member of. Partitioning by user keeps queries small and private.
+Deep dive: search, planned for version 2, from [Chapter 22](../ch22/index.md). An indexer consumes message events, and builds inverted indexes partitioned by user ID, because a user only ever searches their own chats. When Ada searches for “dinner”, only her partition is queried, filtered to chats she’s still a member of. Partitioning by user keeps queries small and private.
 
 <figure markdown="span">![Search in Relay. Message events go to an indexer, which adds the words to a search index, divided by user. When a user searches for dinner, the search looks only at the chats of this user.](../../assets/fig/30-35.webp){ width=1280 height=640 loading=lazy }</figure>
 

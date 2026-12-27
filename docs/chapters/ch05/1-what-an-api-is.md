@@ -29,7 +29,7 @@ And because every request passes through the API, it is the natural place to che
 
 ### APIs you already use every day { #s5 data-t=244 }
 
-You use APIs many times a day without noticing. A weather app usually does not own weather stations. It calls a weather data provider’s API. A food delivery app shows a map by calling a maps provider’s API. Log in with Google calls Google’s identity API. Paying in a shop calls a payment provider.
+You use APIs many times a day without noticing. A weather app usually does not own weather stations. It calls a weather data provider’s API. A food delivery app shows a map by calling a maps provider’s API. “Log in with Google” calls Google’s identity API. Paying in a shop calls a payment provider.
 
 <div class="slide"><table><thead><tr><th scope="col">You do this…</th><th scope="col">Behind the scenes, an API call to…</th></tr></thead><tbody><tr><td>Check the weather in an app</td><td>A weather data provider’s forecast API</td></tr><tr><td>See a map inside a delivery app</td><td>A maps provider’s API</td></tr><tr><td>Tap ‘Log in with Google’</td><td>Google’s OAuth / identity API</td></tr><tr><td>Pay in an online shop</td><td>A payment provider’s charge API</td></tr><tr><td>Ask an AI assistant inside an app</td><td>An AI model provider’s API</td></tr></tbody></table></div>
 
@@ -39,7 +39,7 @@ The flip side is dependency: if one of those APIs is slow or down, your app is a
 
 ### An API contract has four parts { #s6 data-t=304 }
 
-Every API operation is described by four things. First, the operation: what can be done. Create an order. Second, the request: what exactly the caller must send. Here, a post to /v1/orders, with a JSON body containing the product ID and quantity. Third, the response: what comes back on success. Status 201, created, with the new order’s ID and status.
+Every API operation is described by four things. First, the operation: what can be done. Create an order. Second, the request: what exactly the caller must send. Here, a `POST` to `/v1/orders`, with a JSON body containing the product ID and quantity. Third, the response: what comes back on success. Status 201, “created”, with the new order’s ID and status.
 
 ```{ .text title="1. Operation — what can be done" }
 Create an order
@@ -60,13 +60,13 @@ POST /v1/orders
 409 Conflict     { "error": "out of stock" }
 ```
 
-And fourth, the one beginners forget: errors. What can go wrong, and exactly how is it reported? A quantity of zero gives 400, bad request. No stock gives 409, conflict. Callers write code for the error cases too, so errors are part of the contract.
+And fourth, the one beginners forget: errors. What can go wrong, and exactly how is it reported? A quantity of zero gives 400, “bad request”. No stock gives 409, “conflict”. Callers write code for the error cases too, so errors are part of the contract.
 
 Teams usually write these contracts down in a standard format, such as the OpenAPI specification, which can generate documentation and test tools automatically.
 
 ### Writing the contract down: OpenAPI { #s7 data-t=371 }
 
-Contracts should be written down precisely, not just described in a chat message. The most widely used format for REST APIs is the OpenAPI specification, written in a simple text format called YAML. This excerpt says: there is a path /v1/orders. It accepts post, with a summary.
+Contracts should be written down precisely, not just described in a chat message. The most widely used format for REST APIs is the OpenAPI specification, written in a simple text format called YAML. This excerpt says: there is a path `/v1/orders`. It accepts `POST`, with a summary.
 
 ```{ .yaml title="openapi.yaml (excerpt)" }
 paths:
@@ -82,13 +82,13 @@ paths:
         '409': { description: Out of stock }
 ```
 
-The request body is JSON, matching a schema called new order, defined elsewhere in the file. And it may respond 201, order created, or 409, out of stock. Why bother? Because tools can read this file. They generate interactive documentation, where developers try calls in a browser. They generate client code for mobile apps.
+The request body is JSON, matching a schema called `NewOrder`, defined elsewhere in the file. And it may respond 201, “order created”, or 409, “out of stock”. Why bother? Because tools can read this file. They generate interactive documentation, where developers try calls in a browser. They generate client code for mobile apps.
 
 They check, automatically, that the server’s real responses match the contract. Some teams write this file first, review it with the mobile and partner teams, and only then write the server. That approach is called design first, or contract first, and it catches mistakes when they are cheapest to fix.
 
 ### JSON: the common data format { #s8 data-t=444 }
 
-Most web APIs send data as JSON, which stands for JavaScript Object Notation. Despite the name, every programming language can read and write it. JSON has only a few building blocks. Numbers, like the order ID. Strings, in double quotes, like paid. True and false. Null, meaning no value.
+Most web APIs send data as JSON, which stands for JavaScript Object Notation. Despite the name, every programming language can read and write it. JSON has only a few building blocks. Numbers, like the order ID. Strings, in double quotes, like `"PAID"`. `true` and `false`. `null`, meaning no value.
 
 ```{ .text title="A JSON document" }
 {
@@ -102,7 +102,7 @@ Most web APIs send data as JSON, which stands for JavaScript Object Notation. De
 }
 ```
 
-And two ways to combine them: lists, in square brackets, and objects, in curly braces, which are sets of named fields. Here, items is a list containing one object, with a product ID and a quantity. That is all. JSON is human-readable, which makes debugging easy: you can look at a request and understand it.
+And two ways to combine them: lists, in square brackets, and objects, in curly braces, which are sets of named fields. Here, `items` is a list containing one object, with a product ID and a quantity. That is all. JSON is human-readable, which makes debugging easy: you can look at a request and understand it.
 
 The cost is size and speed: text is bigger and slower to process than compact binary formats, which is exactly the [trade-off](../../glossary.md#tradeoff){.term} gRPC makes differently, as we will see.
 

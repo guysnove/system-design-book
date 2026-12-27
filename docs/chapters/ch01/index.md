@@ -13,7 +13,7 @@ Welcome to [System](../../glossary.md#system){.term} Design, from Zero to Advanc
 
 ### A question to start with { #s1 data-t=26 }
 
-Let’s begin with a question. Imagine Alice opens a messaging app on her phone. She types, hi Bob, are you free tonight? And she taps send. Less than a second later, Bob’s phone buzzes, on the other side of the city. Or maybe on the other side of the world. So what happened in between? Where did the message go? Who stored it? And how did Bob’s phone know it had arrived? Now make the question harder.
+Let’s begin with a question. Imagine Alice opens a messaging app on her phone. She types “hi Bob, are you free tonight?” and taps Send. Less than a second later, Bob’s phone buzzes, on the other side of the city. Or maybe on the other side of the world. So what happened in between? Where did the message go? Who stored it? And how did Bob’s phone know it had arrived? Now let’s make the question harder.
 
 <figure markdown="span">![Alice’s phone sends a message into a box with a question mark, and the message comes out at Bob’s phone.](../../assets/fig/01-01.webp){ width=1280 height=203 loading=lazy }</figure>
 
@@ -29,9 +29,9 @@ What if it is not one Alice, but 1 million people, all sending messages at the s
 
 ### The thread through this book { #s3 data-t=116 }
 
-Before we start, here is how the book fits together. Throughout these 30 lessons, we will keep coming back to one example: a messaging app. In this chapter, we will design its simplest possible version: a phone, a [server](../../glossary.md#server){.term}, and a [database](../../glossary.md#database){.term}. In later chapters, we will improve it step by step.
+Before we start, here is how the book fits together. Throughout these 30 chapters, we will keep coming back to one example: a messaging app. In this chapter, we will design its simplest possible version: a phone, a [server](../../glossary.md#server){.term}, and a [database](../../glossary.md#database){.term}. In later chapters, we will improve it step by step.
 
-<div class="slide"><p class="intro">One app, growing chapter by chapter:</p><ol><li>Chapter — a basic messaging app: phone, server, database</li><li>Chapters 2-9 — networking, APIs, storage, caching, load balancing, queues</li><li>Chapters 10-19 — distributed systems, reliability, cloud, security</li><li>Chapter 20 — real-time messaging</li><li>Chapter 30 — the complete, production-style design</li></ol></div>
+<div class="slide"><p class="intro">One app, growing chapter by chapter:</p><ol><li>Chapter 1 — a basic messaging app: phone, server, database</li><li>Chapters 2-9 — networking, APIs, storage, caching, load balancing, queues</li><li>Chapters 10-19 — distributed systems, reliability, cloud, security</li><li>Chapter 20 — real-time messaging</li><li>Chapter 30 — the complete, production-style design</li></ol></div>
 
 We will learn how messages travel, how to store billions of them, and how to keep the app fast and running when computers fail. Real-time delivery comes in [Chapter 20](../ch20/index.md). And in the final chapter, we will put every piece together into one complete design. So the small app in this chapter is the seed. You will see it grow.
 

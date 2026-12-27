@@ -50,13 +50,13 @@ chat_service/
   Dockerfile · pyproject.toml · README.md · docs/adr/ · runbook.md
 ```
 
-And main.py is the composition root from [Chapter 27](../ch27/index.md), the one place that wires everything together. Beside the code: tests, database migrations, a Dockerfile, the project’s dependency file, a README, architecture decision records, and a runbook. A newcomer can open this folder and see the architecture. That’s the goal: the structure tells the design’s story.
+And `main.py` is the composition root from [Chapter 27](../ch27/index.md), the one place that wires everything together. Beside the code: tests, database migrations, a Dockerfile, the project’s dependency file, a README, architecture decision records, and a runbook. A newcomer can open this folder and see the architecture. That’s the goal: the structure tells the design’s story.
 
 ### Start from a service template (the paved road, chapter 17) { #s8 data-t=386 }
 
 Organizations with many services rarely start from an empty folder. A platform team provides a service template, the paved road from [Chapter 17](../ch17/index.md). One command generates this folder layout, with a hello world domain, adapter, and test, plus a Dockerfile, a pipeline, health probes, and telemetry middleware.
 
-<div class="slide"><p class="intro">'new-service chat generates:</p><ol><li>This folder layout, with a hello-world domain, adapter, and test</li><li>Dockerfile, CI pipeline, health probes, telemetry middleware</li><li>Logging format, metrics names, tracing — consistent across 50 services</li><li>Teams spend day one on the domain, not on plumbing</li></ol></div>
+<div class="slide"><p class="intro">‘new-service chat’ generates:</p><ol><li>This folder layout, with a hello-world domain, adapter, and test</li><li>Dockerfile, CI pipeline, health probes, telemetry middleware</li><li>Logging format, metrics names, tracing — consistent across 50 services</li><li>Teams spend day one on the domain, not on plumbing</li></ol></div>
 
 Logging formats, metric names, and tracing are consistent across 50 services, so dashboards and alerts work everywhere immediately. Teams spend their first day on the domain, the part that’s actually unique, rather than on plumbing.
 
@@ -93,7 +93,7 @@ Agreeing on the contract first lets the mobile team, the web team, and the backe
 
 ### Evolving the contract without breaking clients { #s11 data-t=532 }
 
-Contracts must evolve without breaking clients, especially mobile apps that stay in use for years, as [Chapter 17](../ch17/index.md) warned. Additive changes are safe: adding an optional edited at field, which old clients simply ignore. Renaming text to body would break every existing client.
+Contracts must evolve without breaking clients, especially mobile apps that stay in use for years, as [Chapter 17](../ch17/index.md) warned. Additive changes are safe: adding an optional `edited_at` field, which old clients simply ignore. Renaming `text` to `body` would break every existing client.
 
 ```{ .python }
 # ✓ Additive change (safe): new optional field
@@ -109,11 +109,11 @@ app.include_router(v2_router, prefix="/v2")   # remove v1 after clients migrate
 # Contract tests in CI fail if a change breaks the published OpenAPI
 ```
 
-So a breaking change goes into a new version, served alongside the old one, /v1 and /v2, as in [Chapter 5](../ch05/index.md), and the old version is removed only after clients have moved. Contract tests in the pipeline compare each change with the published OpenAPI description, and fail the build if it would break consumers.
+So a breaking change goes into a new version, served alongside the old one, `/v1` and `/v2`, as in [Chapter 5](../ch05/index.md), and the old version is removed only after clients have moved. Contract tests in the pipeline compare each change with the published OpenAPI description, and fail the build if it would break consumers.
 
 ### The domain core: rules and ports { #s12 data-t=582 }
 
-Now the domain core, from our runnable demo. The message store port declares what the core needs: append a message, read messages after a sequence number, and check membership. No mention of Postgres.
+Now the domain core, from our runnable program. The `MessageStore` port declares what the core needs: append a message, read messages after a sequence number, and check membership. No mention of Postgres.
 
 ```{ .python }
 class MessageStore(Protocol):                       # PORT
@@ -129,7 +129,7 @@ class ChatService:                                  # CORE: rules only
         return self.store.append(chat_id, sender, text, client_id)
 ```
 
-The chat service contains the rules: the sender must be a member, otherwise raise not a member; the text is trimmed, and must be neither empty nor too long, otherwise raise invalid message; then append it. Notice the domain raises domain errors, not HTTP errors. Deciding that not a member becomes a 404 is the API layer’s job. Each layer speaks its own language.
+The chat service contains the rules: the sender must be a member, otherwise raise `NotAMember`; the text is trimmed, and must be neither empty nor too long, otherwise raise `InvalidMessage`; then append it. Notice the domain raises domain errors, not HTTP errors. Deciding that `NotAMember` becomes a 404 is the API layer’s job. Each layer speaks its own language.
 
 ### An adapter: idempotency in the store { #s13 data-t=630 }
 
@@ -153,7 +153,7 @@ The Postgres adapter implements the same behavior with database tools: a unique 
 
 ### One test suite for every adapter { #s14 data-t=682 }
 
-How do we make sure both adapters really behave the same? One test suite, run against every adapter. A parameterized fixture provides the in-memory store, or the Postgres store, running in a container. Every test then runs twice: sequences increase one, two, three; appending with the same client ID is idempotent; history returns in order.
+How do we make sure both adapters really behave the same? One test suite, run against every adapter. A parameterized fixture provides the in-memory store, or the Postgres store, running in a container. Every test then runs twice: sequences increase 1, 2, 3; appending with the same client ID is idempotent; history returns in order.
 
 ```{ .python }
 @pytest.fixture(params=["memory", "postgres"])

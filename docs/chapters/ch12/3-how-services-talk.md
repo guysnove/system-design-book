@@ -19,7 +19,7 @@ And asynchronous request-reply for long-running work, from [Chapter 9](../ch09/i
 
 ### Ask: does the caller really need to wait? { #s22 data-t=1163 }
 
-A practical habit for microservices: for every synchronous call, ask whether the caller really needs to wait. Teams often start by having orders call loyalty to add points, call analytics, and call email. Each call adds latency and another way for checkout to fail. Async-first: orders publishes one event, order confirmed, and loyalty, analytics, and email subscribe.
+A practical habit for microservices: for every synchronous call, ask whether the caller really needs to wait. Teams often start by having orders call loyalty to add points, call analytics, and call email. Each call adds latency and another way for checkout to fail. Async-first: orders publishes one event, “order confirmed”, and loyalty, analytics, and email subscribe.
 
 <div class="slide sides"><div><b>Synchronous habit</b><ul><li>Orders calls Loyalty to add points</li><li>Orders calls Analytics to record the sale</li><li>Orders calls Email to send a receipt</li><li>Any slow one slows checkout</li></ul></div><div><b>Async-first</b><ul><li>Orders publishes OrderConfirmed</li><li>Loyalty, Analytics, Email subscribe</li><li>Checkout depends only on what it truly needs</li><li>New listeners need no change to Orders</li></ul></div></div>
 
@@ -39,11 +39,11 @@ So keep synchronous chains short, use asynchronous events where possible, cache,
 
 ### Chatty vs chunky APIs { #s24 data-t=1274 }
 
-Remember the N plus one problem from [Chapter 6](../ch06/index.md)? It reappears between services, only worse, because every call crosses the network. Fetching 50 orders, then 50 product lookups one by one, is 51 calls. At 5 milliseconds each, over a quarter of a second.
+Remember the N + 1 problem from [Chapter 6](../ch06/index.md)? It reappears between services, only worse, because every call crosses the network. Fetching 50 orders, then 50 product lookups one by one, is 51 calls. At 5 milliseconds each, over a quarter of a second.
 
 <div class="slide sides"><div><b>Chatty (N + 1 across the network)</b><ul><li>GET /orders → 50 order IDs</li><li>then GET /products/{id} × 50</li><li>51 network calls ≈ 51 × 5 ms = 255 ms</li></ul></div><div><b>Chunky (batch)</b><ul><li>GET /orders → 50 orders</li><li>GET /products?ids=1,2,…,50</li><li>2 network calls ≈ 10 ms</li></ul></div></div>
 
-Design APIs to be chunky: provide batch endpoints, such as get products with a list of IDs, so the same work takes two calls and about 10 milliseconds. When services constantly need many small calls to each other, it is often a sign that the boundary is in the wrong place, or that a local copy of the data would serve better.
+Design APIs to be chunky: provide batch endpoints, such as `GET /products` with a list of IDs, so the same work takes two calls and about 10 milliseconds. When services constantly need many small calls to each other, it is often a sign that the boundary is in the wrong place, or that a local copy of the data would serve better.
 
 ### The API gateway in a microservice system { #s25 data-t=1321 }
 
@@ -67,7 +67,7 @@ Timeouts, retries, circuit breakers, encryption, and tracing are needed in every
 
 <figure markdown="span">![A service mesh. Orders does not call payments directly. It talks to its own small proxy, a sidecar, which sends the call, encrypted and traced, to the sidecar next to payments, and that one passes it on. A control plane gives all sidecars their rules.](../../assets/fig/12-27.webp){ width=1280 height=540 loading=lazy }</figure>
 
-The service sends its calls to its local sidecar, which handles discovery, mutual TLS encryption, retries, timeouts, and metrics, and forwards to the destination’s sidecar. A central control plane configures all the sidecars with policies, such as: payments calls time out after four seconds. Istio and Linkerd are well-known meshes. The benefit is consistency across every service and language.
+The service sends its calls to its local sidecar, which handles discovery, mutual TLS encryption, retries, timeouts, and metrics, and forwards to the destination’s sidecar. A central control plane configures all the sidecars with policies, such as “calls to payments time out after four seconds”. Istio and Linkerd are well-known meshes. The benefit is consistency across every service and language.
 
 The cost is another complex layer to run, extra latency for each hop, and more things to debug. Small systems rarely need one.
 
@@ -75,9 +75,9 @@ The cost is another complex layer to run, extra latency for each hop, and more t
 
 With a database per service, placing an order is no longer one transaction. It is a saga, from [Chapter 11](../ch11/index.md). The orders service creates a pending order and an outbox event in one local transaction. Inventory reserves stock and replies.
 
-<figure markdown="span">![A saga between services. Orders creates a pending order, and asks inventory to reserve stock, which works. It asks payments to charge, which fails. So orders asks inventory to release the stock, and marks the order as cancelled.](../../assets/fig/12-28.webp){ width=1280 height=496 loading=lazy }</figure>
+<figure markdown="span">![A saga between services. Orders creates a pending order, and asks inventory to reserve stock, which works. It asks payments to charge, which fails. So orders asks inventory to release the stock, and marks the order as canceled.](../../assets/fig/12-28.webp){ width=1280 height=496 loading=lazy }</figure>
 
-Orders asks payments to charge, and here payment fails, so orders runs the compensation: inventory releases the stock, and the order is cancelled. Every saga step must be safe to repeat, or idempotent. But not every step can be undone, so plan three kinds of steps:
+Orders asks payments to charge, and here payment fails, so orders runs the compensation: inventory releases the stock, and the order is canceled. Every saga step must be safe to repeat, or idempotent. But not every step can be undone, so plan three kinds of steps:
 
 - **Steps you can undo**, such as reserving stock. Each needs a compensation, and they come first.
 - **The point of no return**, such as charging the card in a shop that never cancels after payment. Once it succeeds, the saga must go forward.
@@ -87,7 +87,7 @@ If you find that a feature needs a saga across five services just to save one fo
 
 ### Idempotency between services { #s29 data-t=1514 }
 
-Every rule about [idempotency](../../glossary.md#idempotency){.term} from Chapters 5 and 9 applies between our own services too. Orders calls payments with an idempotency key derived from the order: order 7731, charge. If the call times out and orders retries, or a saga step is replayed, payments recognizes the key and returns the stored result, instead of charging twice.
+Every rule about [idempotency](../../glossary.md#idempotency){.term} from Chapters 5 and 9 applies between our own services too. Orders calls payments with an idempotency key derived from the order number and the action, “charge”. If the call times out and orders retries, or a saga step is replayed, payments recognizes the key and returns the stored result, instead of charging twice.
 
 ```{ .text title="Orders → Payments (with a key)" }
 POST /internal/v1/charges

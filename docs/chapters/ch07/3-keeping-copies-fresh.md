@@ -71,19 +71,19 @@ Real caches implement the same idea with efficient structures, so every operatio
 
 ### Cache invalidation: keeping copies honest { #s24 data-t=1332 }
 
-There is a famous saying in computing, usually attributed to the engineer Phil Karlton: there are only two hard things in computer science, cache invalidation and naming things. Invalidation means removing or updating a cached copy when the original changes. There are three main approaches. First, simply let copies expire with a TTL.
+There is a famous saying in computing, usually attributed to the engineer Phil Karlton: “There are only two hard things in computer science: cache invalidation and naming things.” Invalidation means removing or updating a cached copy when the original changes. There are three main approaches. First, simply let copies expire with a TTL.
 
-<div class="slide sides"><div><b>Expire (TTL)</b><small>Wait for the copy to time out</small><ul><li>Simplest; nothing to coordinate</li><li>Data can be stale for up to one THe</li></ul></div><div><b>Delete on write</b><small>When data changes, delete the key</small><ul><li>UPDATE database → DEL product:42</li><li>Next read reloads fresh data</li><li>The most common approach</li></ul></div><div><b>Versioned keys</b><small>Change the key, not the value</small><ul><li>product:42:v8 instead of v7</li><li>Old copies are simply never read again</li><li>Great for CDNs and static files</li></ul></div></div>
+<div class="slide sides"><div><b>Expire (TTL)</b><small>Wait for the copy to time out</small><ul><li>Simplest; nothing to coordinate</li><li>Data can be stale for up to one TTL</li></ul></div><div><b>Delete on write</b><small>When data changes, delete the key</small><ul><li>UPDATE database → DEL product:42</li><li>Next read reloads fresh data</li><li>The most common approach</li></ul></div><div><b>Versioned keys</b><small>Change the key, not the value</small><ul><li>product:42:v8 instead of v7</li><li>Old copies are simply never read again</li><li>Great for CDNs and static files</li></ul></div></div>
 
 Nothing to coordinate, but data may be stale for up to one TTL. Second, delete on write. When the application updates the price in the database, it also deletes the cache key. The next read misses, and loads the fresh value. This is the most common approach. Notice we delete rather than update the cached value.
 
-Deleting is simpler and avoids some race conditions. Third, versioned keys. Instead of changing a cached value, change the key itself: product 42 version 8. Old copies are never read again, and simply expire. This is the same idea as fingerprinted file names for images.
+Deleting is simpler and avoids some race conditions. Third, versioned keys. Instead of changing a cached value, change the key itself: `product:42:v8`. Old copies are never read again, and simply expire. This is the same idea as fingerprinted file names for images.
 
 Most systems combine these: delete on write for speed of freshness, plus a TTL as a safety net in case a delete is ever missed.
 
 ### A consistency trap: the stale-write race { #s25 data-t=1416 }
 
-Even delete on write has a subtle trap. Watch two requests interleave. A reader misses the cache, and reads the price from the database: 25 dollars. But before it writes that to the cache, it pauses, maybe for a garbage collection. Meanwhile, a writer updates the price to 20 dollars, and deletes the cache key. So far, so good.
+Even delete on write has a subtle trap. Follow two requests that happen at the same time. A reader misses the cache, and reads the price from the database: 25 dollars. But before it writes that to the cache, it pauses, maybe for a garbage collection. Meanwhile, a writer updates the price to 20 dollars, and deletes the cache key. So far, so good.
 
 <figure markdown="span">![A race that leaves an old price in the cache. A reader misses in the cache and reads the old price, 25 dollars, from the database. Then a writer changes the price to 20 and deletes the cached copy. After that, the reader saves its old 25 in the cache. The wrong price is shown until the copy expires.](../../assets/fig/07-25.webp){ width=1280 height=445 loading=lazy }</figure>
 

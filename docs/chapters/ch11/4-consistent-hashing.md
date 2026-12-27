@@ -49,7 +49,7 @@ If node A fails, B and C still hold K, and reads and writes continue with the [q
 
 ### Measuring it: modulo vs consistent hashing { #s27 data-t=1499 }
 
-Let’s measure it. We hash 100,000 user keys. The naive method takes the hash modulo the number of servers. The ring class places each node at 100 positions, its virtual nodes, sorted around the ring. To find a key’s node, it uses binary search, bisect, to find the first point clockwise from the key’s hash, wrapping around at the end.
+Let’s measure it. We hash 100,000 user keys. The naive method takes the hash modulo the number of servers. The `Ring` class places each node at 100 positions, its virtual nodes, sorted around the ring. To find a key’s node, it uses binary search, `bisect`, to find the first point clockwise from the key’s hash, wrapping around at the end.
 
 ```{ .python }
 import bisect, hashlib
@@ -104,7 +104,7 @@ Even with perfect hashing, a single key can be too popular. A celebrity posts, a
 
 <figure markdown="span">![The followers of a celebrity send 50,000 reads per second to shard 7, which holds the celebrity’s posts and is overloaded. The fixes: cache the posts, copy the hot key, or split it into ten parts.](../../assets/fig/11-30.webp){ width=1280 height=466 loading=lazy }</figure>
 
-Or, for writes, split the hot key artificially: instead of one counter for a viral post’s likes, keep ten counters, keyed post:42:0 to post:42:9, pick one at random for each like, and add them up when reading. This trick is called key salting. It spreads the load across shards, at the cost of slightly more work when reading.
+Or, for writes, split the hot key artificially: instead of one counter for a viral post’s likes, keep ten counters, keyed `post:42:0` to `post:42:9`, pick one at random for each like, and add them up when reading. This trick is called key salting. It spreads the load across shards, at the cost of slightly more work when reading.
 
 ### Quick check
 

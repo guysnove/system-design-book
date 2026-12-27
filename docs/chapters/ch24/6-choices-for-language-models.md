@@ -11,7 +11,7 @@ lesson: 6
 
 ### Model routing: the right model for each request { #s37 data-t=1871 }
 
-Not every request needs the biggest model. A router, which can be simple rules or a small classifier, estimates difficulty. Perhaps 80% of questions are simple, like what is a load balancer, and go to a small, fast model that’s roughly ten times cheaper. The hard or ambiguous 20% go to a large model.
+Not every request needs the biggest model. A router, which can be simple rules or a small classifier, estimates difficulty. Perhaps 80% of questions are simple, like “What is a load balancer?”, and go to a small, fast model that’s roughly ten times cheaper. The hard or ambiguous 20% go to a large model.
 
 <figure markdown="span">![A router looks at how hard a question is. About 80% are simple and go to a small model, which is fast and about 10 times cheaper. The 20% that are hard or unclear go to a large model.](../../assets/fig/24-37.webp){ width=1280 height=544 loading=lazy }</figure>
 
@@ -35,7 +35,7 @@ Self-hosting an open-weight model gives full control of data and versions. But c
 
 ### Inside LLM serving { #s40 data-t=2009 }
 
-If you self-host, LLM servers behave differently from normal APIs. Each request holds GPU memory for its context, called the KV cache, for as long as it is generating. Servers like v LLM use continuous batching: new requests join the running batch at the next token, rather than waiting for the batch to finish, which greatly improves throughput.
+If you self-host, LLM servers behave differently from normal APIs. Each request holds GPU memory for its context, called the KV cache, for as long as it is generating. Servers like vLLM use continuous batching: new requests join the running batch at the next token, rather than waiting for the batch to finish, which greatly improves throughput.
 
 <div class="slide"><p class="intro">Why LLM servers behave differently from normal APIs:</p><ol><li>Each request holds GPU memory for its context (the KV cache) while generating</li><li>Continuous batching: add new requests to the running batch token by token</li><li>Long prompts cost memory and time-to-first-token; long answers cost throughput</li><li>Capacity is measured in tokens/s per GPU, not requests/s</li></ol></div>
 
@@ -67,7 +67,7 @@ Then the sources, retrieved for this question, and finally the user’s question
 
 ### Structured outputs: letting code use the answer { #s43 data-t=2141 }
 
-When other code must use the model’s answer, ask for structured output. Here, the model classifies a support message, answering only with JSON that matches a schema: a category from a fixed list, an urgent flag, and a short summary. Many providers can enforce a schema directly. The answer, category billing, urgent, charged twice for March, can now route the ticket automatically.
+When other code must use the model’s answer, ask for structured output. Here, the model classifies a support message, answering only with JSON that matches a schema: a category from a fixed list, an `urgent` flag, and a short summary. Many providers can enforce a schema directly. The answer, a `billing` ticket, urgent, about being charged twice for March, can now route the ticket automatically.
 
 ```{ .text }
 Classify the support message. Respond ONLY with JSON matching:
@@ -80,7 +80,7 @@ Classify the support message. Respond ONLY with JSON matching:
 # Validate against the schema; on failure: retry once, then fall back to 'other' + human
 ```
 
-But always validate it against the schema, as with any input crossing a trust boundary, from [Chapter 19](../ch19/index.md). On failure, retry once, then fall back safely, to other, with a human review.
+But always validate it against the schema, as with any input crossing a trust boundary, from [Chapter 19](../ch19/index.md). On failure, retry once, then fall back safely, to `other`, with a human review.
 
 ### Quick check
 
