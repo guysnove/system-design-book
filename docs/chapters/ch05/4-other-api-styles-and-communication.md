@@ -15,7 +15,21 @@ lesson: 4
 
 REST is not the only style. Consider a phone screen showing an order: its status, each item’s name and price, and the courier tracking link. With REST, the app might need several calls: one for the order, one per product, one for the courier. That is called under-fetching. And each call may return many fields the screen does not need.
 
-<figure markdown="span">![Code: GraphQL: the client chooses the fields](../../assets/fig/05-22.webp){ width=1280 height=476 loading=lazy }</figure>
+```{ .text title="One request: POST /graphql" }
+query {
+  order(id: 7731) {
+    status
+    items { quantity product { name price } }
+    courier { trackingUrl }
+  }
+}
+```
+
+```{ .text title="Response: exactly the requested shape" }
+{ "data": { "order": { "status": "PAID",
+  "items": [ { "quantity": 1, "product": { "name": "Desk lamp", "price": 25 } } ],
+  "courier": { "trackingUrl": "https://…" } } } }
+```
 
 That is over-fetching, which wastes mobile data. GraphQL, created at Facebook and now open source, takes a different approach. There is usually a single endpoint. The client sends a query describing exactly the shape of data it wants: the order’s status, the items with quantity, product name and price, and the courier’s tracking URL.
 
@@ -27,7 +41,18 @@ And the server must be careful not to run one database query per item, a perform
 
 Inside a company, services call each other millions of times per minute, and speed and strictness matter more than human readability. That is where gRPC shines. You first write a contract in a file using a language called Protocol Buffers. This one defines an inventory service with a reserve method, its request message, and its reply.
 
-<figure markdown="span">![Code: gRPC: contracts and speed between services](../../assets/fig/05-23.webp){ width=1280 height=394 loading=lazy }</figure>
+```{ .text title="Contract: inventory.proto" }
+service Inventory {
+  rpc Reserve (ReserveRequest) returns (ReserveReply);
+}
+message ReserveRequest { int64 product_id = 1; int32 quantity = 2; }
+message ReserveReply   { bool ok = 1; int32 remaining = 2; }
+```
+
+```{ .python title="Calling it from Python (generated code)" }
+reply = inventory.Reserve(ReserveRequest(product_id=42, quantity=1))
+if reply.ok: print('reserved, remaining:', reply.remaining)
+```
 
 Tools then generate code for many languages from that file. Calling another service looks almost like calling a local function. Messages are sent in a compact binary format, over HTTP/2, so they are smaller and faster to process than JSON.
 

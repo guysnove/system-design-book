@@ -23,7 +23,17 @@ The cost: queries that joined tables now living in different databases no longer
 
 Partitioning also happens inside a single database. PostgreSQL, for example, can split one logical table into many physical partitions. Here, an activity table is partitioned by month: each month’s rows live in their own physical table. Two big benefits. A query for the last seven days only reads the newest partitions, skipping the rest automatically, which is called partition pruning.
 
-<figure markdown="span">![Code: Partitioning inside one database: by time](../../assets/fig/11-10.webp){ width=1280 height=367 loading=lazy }</figure>
+```{ .sql title="PostgreSQL declarative partitioning" }
+CREATE TABLE activity (user_id BIGINT, at TIMESTAMPTZ, action TEXT)
+  PARTITION BY RANGE (at);
+CREATE TABLE activity_2026_11 PARTITION OF activity
+  FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+```
+
+```{ .text title="Why" }
+Queries for 'last 7 days' read only the recent partitions (partition pruning)
+Deleting a month = DROP TABLE activity_2025_11 — instant, no huge DELETE
+```
 
 And deleting old data becomes instant: dropping last year’s November partition is one quick command, instead of a huge delete that would churn the database for hours. Time-based partitioning like this is the standard way to manage logs, events, and metrics, and it is not sharding: it is still one database server.
 
@@ -47,7 +57,19 @@ Unique constraints: a single database guarantees unique emails, but each shard o
 
 How do many machines create unique IDs without asking each other? The simplest answer is a random UUID: 128 bits long, of which 122 are random. The chance of two machines generating the same one is astronomically small, so no coordination is needed. The downside: random IDs scatter new rows all over a B-tree index, which slows inserts, and they say nothing about order.
 
-<figure markdown="span">![Code: Generating unique IDs across many machines](../../assets/fig/11-13.webp){ width=1280 height=432 loading=lazy }</figure>
+```{ .text title="Random UUID (version 4)" }
+3f2a9c1e-7b4d-4e8a-9c2f-1a5b6c7d8e9f
++ no coordination at all   − 128 bits, random order → poor index locality
+```
+
+```{ .text title="Time-ordered ID (Snowflake-style, 64 bits)" }
+| 41 bits: milliseconds since epoch | 10 bits: machine ID | 12 bits: sequence |
++ sortable by time, compact, ~4,096 IDs per ms per machine   − needs unique machine IDs, sane clocks
+```
+
+```{ .text title="Also common" }
+UUID version 7 (time-ordered UUIDs) · ULIDs · ranges of IDs handed out by a central allocator
+```
 
 A popular alternative, made famous by Twitter’s Snowflake system, packs 64 bits: 41 bits of milliseconds since a chosen starting date, ten bits identifying the machine, and 12 bits of sequence within that millisecond. IDs sort roughly by creation time, fit in a normal 64-bit integer, and each machine can generate about 4,000 per millisecond.
 

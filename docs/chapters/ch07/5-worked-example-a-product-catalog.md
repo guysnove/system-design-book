@@ -37,7 +37,27 @@ The service queries PostgreSQL, stores the result with a one hour TTL plus jitte
 
 Here is how the catalog service’s code looks with a real Redis client library, redis-py. Notice the socket timeout of 50 milliseconds: a slow or dead cache must never freeze our requests. get product builds a versioned key, and asks Redis. On a hit, it decodes the JSON and returns.
 
-<figure markdown="span">![Code: Step 2b: The real cache-aside code (redis-py)](../../assets/fig/07-39.webp){ width=1280 height=587 loading=lazy }</figure>
+```{ .python }
+import json, random, redis
+r = redis.Redis(host="cache.internal", port=6379, socket_timeout=0.05)
+
+def get_product(pid):
+    key = f"product:{pid}:v1"
+    try:
+        cached = r.get(key)
+        if cached is not None:
+            return json.loads(cached)                     # hit
+    except redis.RedisError:
+        pass                                              # cache down: fall back
+    product = db.fetch_product(pid)                        # miss: source of truth
+    if product is None:
+        r.set(key, json.dumps(None), ex=30)                # negative cache
+        return None
+    ttl = int(3600 * random.uniform(0.9, 1.1))            # 1 h ± 10% jitter
+    try: r.set(key, json.dumps(product), ex=ttl)
+    except redis.RedisError: pass
+    return product
+```
 
 If Redis raises an error, we catch it and carry on to the database. The cache is an accelerator, not a dependency for correctness. On a miss, we read from the database, the source of truth. Products that do not exist are cached as none for 30 seconds. Real products are cached for an hour, with 10% random jitter.
 

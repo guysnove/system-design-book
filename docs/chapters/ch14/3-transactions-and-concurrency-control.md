@@ -25,7 +25,7 @@ It prevents everything, but it is slower, and transactions are aborted more ofte
 
 Here is the classic example of write skew. A hospital rule says at least one doctor must be on call. Tonight, Alice and Bob are both on call. Both feel unwell, and at the same moment, each asks to go off call. Alice’s transaction counts doctors on call: two, so removing Alice is fine.
 
-<figure markdown="span">![Code: Write skew: a sneaky anomaly](../../assets/fig/14-21.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>Rule: at least one doctor on call</b><ul><li>Alice and Bob are both on call tonight</li><li>Each feels unwell and asks to go off call at the same moment</li></ul></div><div><b>What happens under snapshot isolation</b><ul><li>Alice’s transaction: ‘2 on call → OK, remove Alice’</li><li>Bob’s transaction: ‘2 on call → OK, remove Bob’ → nobody on call!</li></ul></div></div>
 
 Bob’s transaction, running at the same time on its own snapshot, also counts two, and removes Bob. Each transaction changed a different row, so nothing looks like a conflict. But together they broke the rule: nobody is on call. The fixes are serializable isolation, or explicitly locking the rows you read with select for update.
 
@@ -45,7 +45,16 @@ This is best when conflicts are rare, like two people editing the same profile, 
 
 Here is optimistic locking with a version column, from a small runnable program using SQLite. Every row has a version number. The update sets the new stock, adds one to the version, but only where the version is still the one I read. The real output: Ada and Bruno both read stock one, version 7.
 
-<figure markdown="span">![Code: Optimistic locking with a version column (runnable)](../../assets/fig/14-23.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .sql }
+UPDATE items SET stock = ?, version = version + 1
+WHERE id = 1 AND version = ?        -- the version I read
+
+# Output:
+# Ada and Bruno both read: (1, 7)       stock 1, version 7
+# Ada: SUCCESS                          version 7 → 8
+# Bruno: CONFLICT -> re-read and retry  version is 8, not 7
+# Bruno re-reads: (0, 8) -> sold out, no purchase
+```
 
 Ada writes first: her update matches version 7, succeeds, and the version becomes eight. Bruno’s update says where version equals seven, but it is now eight, so zero rows are affected: a conflict. Bruno re-reads, sees stock zero, and the shop says sold out. No locks were held, nobody waited, and the lamp was sold exactly once.
 

@@ -13,7 +13,7 @@ lesson: 7
 
 Collaborative filtering has a famous weakness: the cold start problem. A new user has no history. The fixes: ask two or three interest questions at signup, show what’s popular in their country and language, and learn quickly from their first clicks.
 
-<figure markdown="span">![Code: The cold-start problem](../../assets/fig/22-39.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>New user</b><ul><li>No history yet</li><li>Ask 2–3 interest questions at signup; use popular-in-your-country; learn fast from first clicks</li></ul></div><div><b>New item</b><ul><li>Nobody has watched it yet</li><li>Content-based features + embeddings; give it a small, controlled share of exposure</li></ul></div></div>
 
 A new lesson has no viewers yet, so behavior-based methods ignore it, and it never gets the views it needs to be recommended. A vicious circle. The fixes: use content features and text embeddings, which exist from day one, and deliberately give new items a small, controlled share of exposure, a technique called exploration, so the system can learn whether they’re good.
 

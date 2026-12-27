@@ -21,6 +21,7 @@ This free interactive book teaches system design from zero. You follow one messa
 - **Try** the simulation in each chapter. Break things, because that is where the ideas become clear.
 - **Check yourself** with the question at the end of a lesson, and the quiz at the end of a chapter. If you miss one, [your review](review.md) tells you what to read again.
 - **Choose your own path.** The [learning graph](learning-graph.md) shows what to learn before each idea.
+- **Try the code.** Select the copy button at the top right of a code box. When a green “Output” box follows, you can run the code yourself with [Python](https://www.python.org/downloads/). Other code boxes are parts of bigger programs: read them to see the idea.
 - **Stuck?** Look at the [common questions](questions.md).
 - **Select a word with dots under it** to see what it means.
 

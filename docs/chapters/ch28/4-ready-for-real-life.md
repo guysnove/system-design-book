@@ -13,7 +13,18 @@ lesson: 4
 
 Observability is built in from the first commit, not added after the first outage. A small middleware wraps every request: it measures the duration, and increments a request counter labelled by route template and status. Note: the route template, like /chats/{chat_id}/messages, never the actual chat ID, to avoid the cardinality problem of [Chapter 18](../ch18/index.md).
 
-<figure markdown="span">![Code: Telemetry from the first commit](../../assets/fig/28-29.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .python }
+@app.middleware("http")
+async def telemetry(request, call_next):
+    t0 = time.perf_counter()
+    response = await call_next(request)
+    ms = (time.perf_counter() - t0) * 1000
+    REQUESTS.labels(route=request.scope.get('route').path, status=response.status_code).inc()
+    LATENCY.labels(route=...).observe(ms)
+    log.info("request", route=..., status=response.status_code, ms=round(ms, 1),
+             version=settings.version, trace_id=current_trace_id())   # one wide line (Ch 18)
+    return response
+```
 
 It records latency in a histogram, and writes one wide, structured log line per request, with route, status, duration, version, and trace ID. OpenTelemetry libraries can add tracing automatically. A dozen lines here make the golden signals of [Chapter 18](../ch18/index.md) available for every endpoint, forever.
 
@@ -29,7 +40,16 @@ Don’t log inside tight loops, which drives up the costs we calculated in [Chap
 
 Automatic tracing covers HTTP and database calls. Add a few business-level spans yourself, with the attributes that matter. Here, the chat send span records the chat’s size, the attribute that would have solved [Chapter 18](../ch18/index.md)’s slow messages mystery in minutes, and the message length. When a send is rejected, the span records why.
 
-<figure markdown="span">![Code: Adding a business-level span](../../assets/fig/28-31.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .python }
+def send(self, chat_id, sender, text, client_id):
+    with tracer.start_as_current_span("chat.send") as span:
+        span.set_attribute("chat.size", self.store.member_count(chat_id))   # Ch 18 lesson
+        span.set_attribute("message.length", len(text))
+        ...
+        if not self.store.is_member(chat_id, sender):
+            span.set_attribute("rejected", "not_member")
+            raise NotAMember()
+```
 
 Now, when someone asks why are sends slow for big groups, or why are messages being rejected, the answer is a query, not a code investigation.
 

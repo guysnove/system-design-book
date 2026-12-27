@@ -21,7 +21,7 @@ Objects are the actual things built from the blueprint, called instances: the fa
 
 An analogy: a restaurant team. Everyone has a clear role: the chef cooks, the waiter serves, and the cashier takes payment. One job each. They interact through simple requests. The waiter says table four, one soup, and never tells the chef how to cook it. That’s an interface, with encapsulation: how the soup is made is the chef’s business.
 
-<figure markdown="span">![Code: An analogy: a restaurant kitchen team](../../assets/fig/27-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Clear roles</b><ul><li>Chef cooks, waiter serves, cashier takes payment</li><li>Each has one job (single responsibility)</li></ul></div><div><b>Simple requests between roles</b><ul><li>Waiter: ‘table 4, one soup’ — doesn’t tell the chef how to cook</li><li>Interfaces + encapsulation</li></ul></div><div><b>Replaceable people</b><ul><li>Any trained waiter can take the shift</li><li>Polymorphism: same role, different person</li></ul></div></div>
 
 And people are replaceable: any trained waiter can take the evening shift, because the role defines what’s expected. That’s polymorphism. A well-designed program is a well-run kitchen.
 
@@ -45,7 +45,19 @@ Inheritance lets a class reuse and extend another: an admin user is a user with 
 
 Encapsulation in code. The chat keeps its members in an internal set; the underscore tells other programmers: internal, don’t touch. The only way to add a member is the add member method, which checks that the person adding is an admin, and that the group isn’t full, before adding, and records an event.
 
-<figure markdown="span">![Code: Encapsulation in code](../../assets/fig/27-08.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+class Chat:
+    MAX_MEMBERS = 1024
+    def __init__(self): self._members = set()        # '_' = internal, don't touch
+
+    def add_member(self, user, added_by):
+        if added_by not in self._admins: raise PermissionError("admins only")
+        if len(self._members) >= self.MAX_MEMBERS: raise ValueError("group full")
+        self._members.add(user)
+        self._events.append(MemberAdded(user, added_by))   # every change is recorded
+
+    def members(self): return frozenset(self._members)    # read-only view
+```
 
 Reading members returns a frozen, read-only view, so no caller can sneak in an extra member. All the rules about membership live in one place, so they can’t be forgotten in some other part of the code.
 
@@ -69,7 +81,23 @@ The telling style asks the object to do the job: chat.add member. The chat appli
 
 Here’s how polymorphism fixes the growing function. Before: one function with an if for every channel. Every new channel means editing this function, and risking all the others. After: an abstract class, Notifier, declares one method, send. Each channel is its own small class implementing it: push notifier, email notifier.
 
-<figure markdown="span">![Code: Polymorphism replaces the giant if/elif](../../assets/fig/27-11.webp){ width=1280 height=425 loading=lazy }</figure>
+```{ .python }
+# ✗ Before: every new channel edits this function
+def send(channel, user, text):
+    if channel == 'push':   ...   # APNs/FCM code
+    elif channel == 'email': ...   # SMTP code
+    elif channel == 'sms':   ...   # SMS provider code
+
+# ✓ After: each channel is its own class with the same interface
+class Notifier(ABC):
+    @abstractmethod
+    def send(self, user, text): ...
+class PushNotifier(Notifier):
+    def send(self, user, text): ...
+class EmailNotifier(Notifier):
+    def send(self, user, text): ...
+for n in user.notifiers: n.send(user, text)     # adding WhatsApp = one new class
+```
 
 The calling code simply loops over the user’s notifiers and calls send, without knowing which kinds they are. Adding a WhatsApp channel means writing one new class, and touching nothing else. Small classes, each easy to test, instead of one fragile function.
 
@@ -95,7 +123,19 @@ Parts can be swapped, even while the program runs, and combined freely. Inherita
 
 Composition in code. A chat receives three parts: an encryption policy, a retention policy, and a notification policy. The family chat is end-to-end encrypted, kept forever, and notifies on everything. The work chat uses server-side encryption, deletes after 90 days, and notifies only on mentions. And muting the work chat until tomorrow morning just swaps one part, while the program runs.
 
-<figure markdown="span">![Code: Composition in code](../../assets/fig/27-14.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+class Chat:
+    def __init__(self, encryption: EncryptionPolicy, retention: RetentionPolicy,
+                 notify: NotificationPolicy):
+        self.encryption, self.retention, self.notify = encryption, retention, notify
+
+family = Chat(EndToEnd(), KeepForever(), NotifyAll())
+work   = Chat(ServerSide(), DeleteAfter(days=90), MentionsOnly())
+work.notify = Muted(until='2026-11-04T08:00')     # swap one part at runtime
+
+# 3 policies × 3 options each = 27 combinations, with 9 small classes
+# Inheritance would need up to 27 subclasses
+```
 
 Three policies with three options each give 27 combinations from nine small classes. With inheritance, you’d need up to 27 subclasses.
 

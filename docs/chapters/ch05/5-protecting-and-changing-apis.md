@@ -63,7 +63,18 @@ And OAuth 2 is the standard behind buttons like, log in with Google, and behind 
 
 Credentials should carry only the permissions they need. This principle is called least privilege. A common way to express it is with scopes attached to a key or token. A partner selling our products needs to read the catalog, nothing else, so its key has only the products read scope. The warehouse system can read orders and update inventory.
 
-<figure markdown="span">![Code: Least privilege: scopes](../../assets/fig/05-34.webp){ width=1280 height=405 loading=lazy }</figure>
+```{ .text title="Partner key — read-only catalog" }
+scopes: products:read
+```
+
+```{ .text title="Warehouse system" }
+scopes: orders:read  inventory:write
+```
+
+```{ .text title="Request outside its scope" }
+POST /v1/orders  with partner key
+← 403 Forbidden  { "error": { "code": "INSUFFICIENT_SCOPE" } }
+```
 
 If the partner’s key is ever used to create an order, the API refuses with 403, insufficient scope. Now, if that key is stolen, the damage is limited to reading the public catalog. Always ask: if this credential leaked tomorrow, what could an attacker do? Then shrink the answer.
 

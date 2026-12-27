@@ -21,7 +21,7 @@ The C4 model, by Simon Brown, describes exactly this zooming: from the system co
 
 An analogy: constructing a building. The architect’s drawing shows rooms, walls, and how people move through them. That’s our system design. The builder’s plans add wiring, plumbing, materials, and building codes: details the drawing never shows, but the building can’t stand without. That’s modules, contracts, configuration, and migrations. And before anyone moves in, there’s an inspection: fire exits, smoke detectors, certificates.
 
-<figure markdown="span">![Code: An analogy: from architect’s drawing to building](../../assets/fig/28-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>The architect’s drawing</b><ul><li>Rooms, walls, how people move</li><li>= the system design</li></ul></div><div><b>The builder’s plans</b><ul><li>Wiring, plumbing, materials, building codes</li><li>= modules, contracts, config, migrations</li></ul></div><div><b>The inspection</b><ul><li>Fire exits, smoke detectors, certificates</li><li>= tests, health checks, telemetry, runbooks</li></ul></div></div>
 
 That’s tests, health checks, telemetry, and runbooks. This chapter is about the builder’s plans and the inspection.
 
@@ -37,7 +37,18 @@ Level three, components: the major parts inside one container, like the API, the
 
 Here’s a project structure that mirrors the hexagonal architecture of [Chapter 15](../ch15/index.md). The domain folder holds the business rules and the ports, the interfaces the core needs, with no HTTP and no SQL. The adapters folder holds implementations: an in-memory store, a Postgres store, and a Kafka event publisher. The API folder holds routes and request models. Configuration has its own module.
 
-<figure markdown="span">![Code: A project structure that mirrors the architecture](../../assets/fig/28-07.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .text }
+chat_service/
+  app/
+    domain/        model.py      ← rules + PORTS (no HTTP, no SQL)      Ch 15
+    adapters/      memory_store.py, postgres_store.py, kafka_events.py
+    api/           http.py       ← routes, request/response models    Ch 5
+    config.py                    ← settings from environment          Ch 17
+    main.py                      ← composition root: wires it all     Ch 27
+  tests/           unit + API tests
+  migrations/      0001_create_messages.sql …
+  Dockerfile · pyproject.toml · README.md · docs/adr/ · runbook.md
+```
 
 And main.py is the composition root from [Chapter 27](../ch27/index.md), the one place that wires everything together. Beside the code: tests, database migrations, a Dockerfile, the project’s dependency file, a README, architecture decision records, and a runbook. A newcomer can open this folder and see the architecture. That’s the goal: the structure tells the design’s story.
 
@@ -61,7 +72,20 @@ Update deliberately: tools like Dependabot or Renovate open update pull requests
 
 Before writing code, write the contract: an OpenAPI description of the endpoints, as in [Chapter 5](../ch05/index.md). Posting a message requires the user and an idempotency key, takes text of at most 4,096 characters, and returns 201 with the [sequence number](../../glossary.md#sequence-number){.term}.
 
-<figure markdown="span">![Code: Contract first: the API before the code](../../assets/fig/28-10.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .text }
+paths:
+  /chats/{chat_id}/messages:
+    post:
+      parameters: [ X-User (header), Idempotency-Key (header, required) ]
+      requestBody: { text: string, maxLength 4096 }
+      responses:
+        '201': { seq: integer, text: string }
+        '404': chat not found (or you're not a member)
+        '422': empty or too long
+    get:
+      parameters: [ after (cursor), limit ≤ 100 ]
+      responses: { '200': { items: [...], next_after: integer } }
+```
 
 It documents every error: 404 if the chat doesn’t exist or you’re not a member, and 422 for empty or overly long text. Getting history takes a cursor and a limit of at most a hundred, and returns items plus the next cursor, the pagination of [Chapter 5](../ch05/index.md).
 
@@ -71,7 +95,19 @@ Agreeing on the contract first lets the mobile team, the web team, and the backe
 
 Contracts must evolve without breaking clients, especially mobile apps that stay in use for years, as [Chapter 17](../ch17/index.md) warned. Additive changes are safe: adding an optional edited at field, which old clients simply ignore. Renaming text to body would break every existing client.
 
-<figure markdown="span">![Code: Evolving the contract without breaking clients](../../assets/fig/28-11.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+# ✓ Additive change (safe): new optional field
+class MessageOut(BaseModel):
+    seq: int; text: str
+    edited_at: datetime | None = None          # old clients ignore it
+
+# ✗ Breaking change: rename 'text' → 'body'
+# → new version alongside the old one (Ch 5):
+app.include_router(v1_router, prefix="/v1")
+app.include_router(v2_router, prefix="/v2")   # remove v1 after clients migrate
+
+# Contract tests in CI fail if a change breaks the published OpenAPI
+```
 
 So a breaking change goes into a new version, served alongside the old one, /v1 and /v2, as in [Chapter 5](../ch05/index.md), and the old version is removed only after clients have moved. Contract tests in the pipeline compare each change with the published OpenAPI description, and fail the build if it would break consumers.
 
@@ -79,7 +115,19 @@ So a breaking change goes into a new version, served alongside the old one, /v1 
 
 Now the domain core, from our runnable demo. The message store port declares what the core needs: append a message, read messages after a sequence number, and check membership. No mention of Postgres.
 
-<figure markdown="span">![Code: The domain core: rules and ports](../../assets/fig/28-12.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+class MessageStore(Protocol):                       # PORT
+    def append(self, chat_id, sender, text, client_id) -> Message: ...
+    def after(self, chat_id, seq, limit) -> list[Message]: ...
+    def is_member(self, chat_id, user) -> bool: ...
+
+class ChatService:                                  # CORE: rules only
+    def send(self, chat_id, sender, text, client_id) -> Message:
+        if not self.store.is_member(chat_id, sender): raise NotAMember()
+        text = text.strip()
+        if not text or len(text) > self.max_len: raise InvalidMessage("empty or too long")
+        return self.store.append(chat_id, sender, text, client_id)
+```
 
 The chat service contains the rules: the sender must be a member, otherwise raise not a member; the text is trimmed, and must be neither empty nor too long, otherwise raise invalid message; then append it. Notice the domain raises domain errors, not HTTP errors. Deciding that not a member becomes a 404 is the API layer’s job. Each layer speaks its own language.
 
@@ -87,7 +135,19 @@ The chat service contains the rules: the sender must be a member, otherwise rais
 
 An adapter implements the port. The in-memory store, used for tests and local development, makes appending idempotent: if this chat has already seen this client ID, it returns the original message instead of creating a duplicate, the retry safety of Chapters 13 and 20. Otherwise, it assigns the next sequence number and stores it.
 
-<figure markdown="span">![Code: An adapter: idempotency in the store](../../assets/fig/28-13.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+class InMemoryStore:                                # ADAPTER (tests / local dev)
+    def append(self, chat_id, sender, text, client_id):
+        if (chat_id, client_id) in self.by_client:   # retry → same result
+            return self.by_client[(chat_id, client_id)]
+        log = self.msgs.setdefault(chat_id, [])
+        m = Message(chat_id, len(log) + 1, sender, text, client_id)
+        log.append(m); self.by_client[(chat_id, client_id)] = m
+        return m
+
+# Postgres adapter: same behavior with
+#   UNIQUE (chat_id, client_id) + INSERT … ON CONFLICT DO NOTHING RETURNING …
+```
 
 The Postgres adapter implements the same behavior with database tools: a unique constraint on chat and client ID, and an insert that does nothing on conflict. Both adapters must pass the same tests, a shared test suite that every implementation of a port must pass, which keeps them truly interchangeable.
 
@@ -95,7 +155,17 @@ The Postgres adapter implements the same behavior with database tools: a unique 
 
 How do we make sure both adapters really behave the same? One test suite, run against every adapter. A parameterized fixture provides the in-memory store, or the Postgres store, running in a container. Every test then runs twice: sequences increase one, two, three; appending with the same client ID is idempotent; history returns in order.
 
-<figure markdown="span">![Code: One test suite for every adapter](../../assets/fig/28-14.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+@pytest.fixture(params=["memory", "postgres"])
+def store(request, pg):
+    return InMemoryStore(MEMBERS) if request.param == "memory" else PostgresStore(pg, MEMBERS)
+
+def test_append_assigns_increasing_seq(store):
+    assert [store.append('c7', 'ada', t, f'k{t}').seq for t in 'abc'] == [1, 2, 3]
+def test_append_is_idempotent(store):
+    assert store.append('c7', 'ada', 'x', 'k1') == store.append('c7', 'ada', 'x', 'k1')
+def test_after_returns_in_order(store): ...
+```
 
 If the Postgres adapter passes the same tests as the in-memory one, the fast in-memory unit tests can be trusted. These are often called contract tests for ports.
 

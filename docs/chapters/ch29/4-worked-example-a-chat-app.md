@@ -37,7 +37,17 @@ And 450,000 deliveries per second: fan-out work dominates, so the design must op
 
 Step three: the API and data model. Real-time traffic uses [WebSocket](../../glossary.md#websocket){.term} frames, from [Chapter 20](../ch20/index.md): send, with a client ID and the chat; an acknowledgement with the assigned sequence; pushed messages; receipts; and resume after reconnecting. Ordinary REST endpoints create chats and page through history.
 
-<figure markdown="span">![Code: Chat app: Step 3: API and data model](../../assets/fig/29-26.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .text }
+WebSocket frames (Ch 20):
+  send {client_id, chat_id, text} → ack {client_id, seq}
+  msg  {chat_id, seq, sender, text}    recv {chat_id, upto_seq}
+  resume {chat_id: last_seq, …}
+REST: POST /chats · GET /chats/{id}/messages?after=seq&limit=50
+
+messages(chat_id, seq, sender, body, client_id, ts)   PK (chat_id, seq)   ← shard by chat_id
+chats(chat_id, type, members…) · memberships(user_id, chat_id, role, last_read_seq)
+sessions (Redis): user → [gateway, connection] with TTL
+```
 
 The messages table is keyed by chat and sequence, and sharded by chat ID, so a chat’s history lives together and ordering is simple. Memberships store each user’s role and last read sequence, for receipts. And a session registry in Redis maps users to their gateway connections, with expiry. Five minutes, and the core is defined.
 

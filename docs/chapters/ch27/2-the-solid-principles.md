@@ -29,7 +29,16 @@ High cohesion means everything about one concern lives together: all membership 
 
 The Law of Demeter, a guideline from the 1980s, says: talk only to your immediate neighbors. This line reaches through a ticket, to its spot, to its floor, to the lot, to its pricing, to get a price. It depends on the internal structure of four other objects, so any reorganization breaks it.
 
-<figure markdown="span">![Code: The Law of Demeter: talk to your neighbors](../../assets/fig/27-17.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .python }
+# ✗ A chain of strangers: reaches through 4 objects' internals
+fee = ticket.spot.floor.lot.pricing.price(minutes)
+
+# ✓ Ask your direct collaborator
+fee = lot.fee_for(ticket, now)
+
+# Rule of thumb: a method should call methods on itself, its parameters,
+# objects it creates, and its own fields — not on their fields' fields
+```
 
 Instead, ask your direct collaborator: lot.fee for this ticket, now. The rule of thumb: a method calls methods on itself, its parameters, objects it creates, and its own fields, but not on their fields’ fields. Long chains of dots are a warning sign of high coupling.
 
@@ -53,7 +62,20 @@ A practical habit is the rule of three: the first time, just write it; the secon
 
 Open closed: the parking lot uses a pricing strategy abstraction. When the business invents weekend flat pricing, we add one new class, and the parking lot code isn’t modified at all. Closed for modification means the tested code stays untouched; open for extension means new behavior plugs in. Liskov substitution, with a classic violation.
 
-<figure markdown="span">![Code: O and L: extend safely](../../assets/fig/27-20.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+# O: open/closed — new pricing without editing ParkingLot
+class PricingStrategy(ABC):
+    def price(self, minutes): ...
+class HourlyPricing(PricingStrategy): ...
+class WeekendFlatPricing(PricingStrategy): ...      # added later, nothing else touched
+
+# L: Liskov — a classic violation
+class Rectangle:
+    def set_width(self, w): ...
+class Square(Rectangle):
+    def set_width(self, w): self.w = self.h = w      # surprise! height changed too
+# code written for Rectangle now behaves wrongly with a Square
+```
 
 A square is a rectangle, mathematically, so it’s tempting to make square a subclass of rectangle. But setting a square’s width must also change its height. Code written for rectangles, which sets the width and expects the height to stay the same, now silently computes wrong areas. If a subclass can’t honor its parent’s promises, it shouldn’t be a subclass. Is a in everyday language doesn’t always mean is a in code.
 
@@ -69,7 +91,17 @@ Instead, it receives a message store abstraction through its constructor. Produc
 
 With dependencies passed in, where do the concrete classes get created? In one place, often called the composition root, run at startup. It creates the Postgres store, the decorated push notifier, and the system clock, and hands them to the chat service. Notice that even the clock is injected.
 
-<figure markdown="span">![Code: Dependency injection: wiring it together](../../assets/fig/27-22.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+# composition root: the ONE place that knows concrete classes
+def build_app(config):
+    store    = PostgresStore(config.db_url)
+    notifier = Retry(Logging(PushNotifier(config.apns_key)))
+    clock    = SystemClock()
+    return ChatService(store=store, notifier=notifier, clock=clock)
+
+# in tests:
+svc = ChatService(store=InMemoryStore(), notifier=FakeNotifier(), clock=FixedClock(T0))
+```
 
 In tests, the same chat service receives an in-memory store, a fake notifier that just records what it would have sent, and a fixed clock, so time-based rules, like the first hour free, can be tested exactly. Injecting time is one of the most useful testing tricks there is.
 

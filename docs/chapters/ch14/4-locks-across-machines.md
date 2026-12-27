@@ -45,7 +45,19 @@ It still believes it holds the lock, because it never noticed the pause, and it 
 
 The fix is a fencing token. Every time the lock service grants the lock, it also hands out a number that always increases: 33, then 34, and so on. Every write to storage carries the token. The storage remembers the highest token it has seen, and rejects any write with a smaller one. Here is the real output of our small program.
 
-<figure markdown="span">![Code: Fencing tokens (runnable)](../../assets/fig/14-30.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+class Storage:
+    def write(self, who, token, value):
+        if token < self.highest:
+            return f"{who} (token {token}): REJECTED, already saw {self.highest}"
+        self.highest = token; self.data.append(value)
+
+# Output:
+# Worker A (token 33): accepted
+# ... Worker A pauses 40 s (garbage collection); its lease expires ...
+# Worker B (token 34): accepted
+# Worker A (token 33): REJECTED, already saw 34
+```
 
 Worker A writes with token 33: accepted. A pauses, and its lease expires. Worker B gets the lock with token 34, and writes: accepted. Then A wakes up and writes with token 33: rejected, because the storage already saw 34. The stale worker is fenced off. We met this idea as terms in [Chapter 10](../ch10/index.md), and it appears again in Raft.
 

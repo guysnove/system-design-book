@@ -29,7 +29,7 @@ And what hurts most, a lost message or a one-second delay? A lost message. It mu
 
 Who actually uses Relay? Ada, 34, lives in family groups, shares lots of photos, and switches between her phone and laptop, so multi-device sync matters. Bruno, 19, has dozens of chats and sends voice notes, often on a weak mobile network, so reconnection and small payloads matter.
 
-<figure markdown="span">![Code: Who uses Relay?](../../assets/fig/30-08.webp){ width=1280 height=590 loading=lazy }</figure>
+<div class="slide sides"><div><b>Ada, 34</b><ul><li>Family groups, many photos</li><li>Switches between her phone and laptop → multi-device sync</li></ul></div><div><b>Bruno, 19</b><ul><li>Dozens of chats, voice notes</li><li>Often on a weak mobile network → reconnection, small payloads</li></ul></div><div><b>Carla, 52</b><ul><li>Mostly one-to-one chats</li><li>An old phone → a light client that just works</li></ul></div><div><b>Support agent</b><ul><li>Reviews spam reports</li><li>Needs good tools, but no open access to messages</li></ul></div></div>
 
 Carla, 52, mostly chats one-to-one on an old phone; Relay must just work, with a light client. And a support agent reviews spam reports, needing good tools, but not open access to people’s messages. Each persona turns into concrete requirements, and helps us decide what matters most.
 

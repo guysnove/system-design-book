@@ -31,7 +31,14 @@ Those providers have their own rate limits, outages, and costs, so workers retry
 
 The data model. Preferences record, per user, which types and channels are enabled: marketing by text message, off. Quiet hours store a time zone and a window. Devices hold push tokens per platform. Templates store each message type, per language and channel, with versions.
 
-<figure markdown="span">![Code: Notification service: data model](../../assets/fig/26-45.webp){ width=1280 height=234 loading=lazy }</figure>
+```{ .text }
+preferences(user_id, type, channel, enabled)       -- ('marketing', 'sms', false)
+quiet_hours(user_id, tz, start, end)               -- Europe/Lisbon 22:00–08:00
+devices(user_id, platform, token, last_seen)       -- push tokens
+templates(type, locale, channel, version, body)    -- 'order_shipped', 'pt-PT', 'push'
+notifications(id, idempotency_key UNIQUE, user_id, type, channel,
+              status, provider_msg_id, created_at, sent_at, opened_at)
+```
 
 And the notifications table records every notification, with a unique idempotency key, its status, the provider’s message ID for tracking, and timestamps for sent and opened. That one unique constraint, again, is what prevents duplicates when callers retry.
 
@@ -39,7 +46,16 @@ And the notifications table records every notification, with a unique idempotenc
 
 Templates make notifications consistent and translatable. Each message type has a template per language and channel. Here, the order shipped push notification in European Portuguese, with placeholders for the order ID and the estimated date. Rendering fills the placeholders, and formats dates the way each locale expects: 5/11 in Portugal, but 11/5 in the United States.
 
-<figure markdown="span">![Code: Notification service: templates and languages](../../assets/fig/26-46.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .python }
+templates['order_shipped']['pt-PT']['push'] = {
+  'title': 'A sua encomenda foi enviada',
+  'body':  'Pedido {order_id} chega {eta_date:short}.'
+}
+render('order_shipped', locale=user.locale, channel='push',
+       vars={'order_id': 'ORD-7KQ4', 'eta_date': date(2026, 11, 5)})
+# → 'Pedido ORD-7KQ4 chega 05/11.'   (dates formatted per locale)
+# Missing translation → fall back to 'en', and log it
+```
 
 If a translation is missing, fall back to English, and log it so translators can fix it. Product teams can then change wording without engineers deploying code.
 

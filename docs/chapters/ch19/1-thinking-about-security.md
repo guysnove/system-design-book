@@ -13,7 +13,7 @@ lesson: 1
 
 Security protects three things, remembered as the CIA triad. Confidentiality: only the right people can read the data. Our opening story was a confidentiality breach: someone read other people’s messages. Integrity: nobody can change data without permission. An attacker changing a payment from ten dollars to 10,000 is an integrity breach. Availability: the system works when legitimate users need it.
 
-<figure markdown="span">![Code: The CIA triad: what security protects](../../assets/fig/19-04.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Confidentiality</b><ul><li>Only the right people can READ it</li><li>Breach: someone reads another person’s messages</li></ul></div><div><b>Integrity</b><ul><li>Nobody can CHANGE it without permission</li><li>Breach: someone edits a payment amount</li></ul></div><div><b>Availability</b><ul><li>It WORKS when legitimate users need it</li><li>Breach: a flood of traffic takes the service down</li></ul></div></div>
 
 An attacker flooding the service with traffic, so real users cannot connect, is an availability attack. Every security decision protects at least one of these three. When you design, ask for each piece of data: who may read it, who may change it, and what happens if it becomes unavailable?
 
@@ -21,7 +21,7 @@ An attacker flooding the service with traffic, so real users cannot connect, is 
 
 An analogy: securing a bank branch. At the door, staff check identity: authentication. Cameras record who came in and when: audit logs. Inside, keys open only specific rooms. A teller cannot open the vault. That is authorization, with least privilege. Money sits in a vault with time locks, and travels in armored trucks: encryption at rest and in transit.
 
-<figure markdown="span">![Code: An analogy: securing a bank branch](../../assets/fig/19-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>ID at the door</b><ul><li>Authentication: prove who you are</li><li>Cameras record who came in (audit logs)</li></ul></div><div><b>Keys to specific rooms</b><ul><li>Authorization: a teller can’t open the vault</li><li>Least privilege</li></ul></div><div><b>Vault, time locks, armored trucks</b><ul><li>Encryption at rest and in transit</li><li>Several layers: defense in depth</li></ul></div></div>
 
 And no single layer is trusted alone. If the door guard is fooled, the vault still holds. Software security follows exactly the same logic.
 

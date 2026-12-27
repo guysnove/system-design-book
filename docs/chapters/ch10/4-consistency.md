@@ -41,7 +41,29 @@ A simple fix: always route a given user’s reads to the same replica, for examp
 
 Leaderless systems control consistency with quorums. Let’s simulate it. Three replicas hold one record, each with a version number. The write function applies a new value to only w replicas, imitating the moment before the others catch up. The read function asks r random replicas, and returns the value with the highest version among the answers.
 
-<figure markdown="span">![Code: Quorums: simulating replicas in Python](../../assets/fig/10-29.webp){ width=1280 height=580 loading=lazy }</figure>
+```{ .python }
+import random
+replicas = [{"value": "v1", "version": 1} for _ in range(3)]   # 3 copies of one record
+def write(value, version, w):
+    """Send the write to all replicas; only w of them have applied it so far."""
+    targets = random.sample(range(3), 3)
+    for i in targets[:w]: replicas[i] = {"value": value, "version": version}
+    return targets[w:]                                        # replicas still lagging
+def read(r):
+    """Ask r random replicas, return the newest version seen."""
+    answers = [replicas[i] for i in random.sample(range(3), r)]
+    return max(answers, key=lambda a: a["version"])["value"]
+lagging = write("v2", 2, w=1)                                 # W=1: only one copy updated
+print("W=1, R=1 reads:", [read(1) for _ in range(6)])
+for i in lagging: replicas[i] = {"value": "v2", "version": 2}   # replication catches up
+lagging = write("v3", 3, w=2)                                 # W=2 (majority)
+print("W=2, R=2 reads:", [read(2) for _ in range(6)])         # W + R > N → always overlap
+```
+
+```{ .text .output title="Output" }
+W=1, R=1 reads: ['v2', 'v2', 'v2', 'v2', 'v1', 'v1']
+W=2, R=2 reads: ['v3', 'v3', 'v3', 'v3', 'v3', 'v3']
+```
 
 First, we write v2 to just one replica, and read from just one replica, six times. The real output: four reads return v2, but two return the stale v1. With W = 1 and R = 1, we read whichever copy we happen to hit.
 

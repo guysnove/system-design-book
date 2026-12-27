@@ -15,7 +15,20 @@ lesson: 5
 
 Clicking through a web console to build infrastructure is slow, error-prone, and impossible to review. The professional approach is infrastructure as code: describe your infrastructure in text files, kept in version control, like application code. Here is Terraform, a popular tool. This block declares a storage bucket called chat media prod.
 
-<figure markdown="span">![Code: Infrastructure as code (Terraform)](../../assets/fig/16-37.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .hcl }
+resource "aws_s3_bucket" "media" {
+  bucket = "chat-media-prod"
+}
+resource "aws_db_instance" "chat" {
+  engine              = "postgres"
+  instance_class      = "db.r6g.large"
+  multi_az            = true          # standby in another zone
+  backup_retention_period = 14         # days
+  publicly_accessible = false
+}
+# $ terraform plan   → shows exactly what will change
+# $ terraform apply  → makes reality match the code
+```
 
 This block declares a Postgres database: its size, multi AZ true, which keeps a standby in another zone, 14 days of backups, and not publicly accessible. Every important setting is visible, and reviewable by a colleague. Terraform plan shows exactly what would change, before anything happens. Terraform apply makes reality match the code.
 

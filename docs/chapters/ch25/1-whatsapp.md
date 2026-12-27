@@ -29,7 +29,7 @@ If around 500 million phones are connected at peak, and each server holds 1 to 2
 
 What has WhatsApp documented? Its early engineers described building the server in Erlang, a language created at Ericsson for telephone switches, which handles huge numbers of lightweight concurrent processes. In a 2012 blog post, they reported more than 2 million simultaneous connections on a single server, the connection-per-server lever we discussed in [Chapter 20](../ch20/index.md).
 
-<figure markdown="span">![Code: WhatsApp: documented](../../assets/fig/25-08.webp){ width=1280 height=428 loading=lazy }</figure>
+<div class="slide sides"><div><b>Erlang on FreeBSD (WhatsApp engineering, 2012–2014)</b><ul><li>Server built in Erlang, a language designed for telecom switches</li><li>Blog (2012): over 2 million connections on a single server</li></ul></div><div><b>A small team (Sequoia Capital, investor, 2014)</b><ul><li>32 engineers when acquired by Facebook in 2014</li><li>More than 450 million monthly users at the time</li></ul></div><div><b>End-to-end encryption (WhatsApp white paper, 2016)</b><ul><li>Signal protocol for all messages and calls</li><li>Servers relay ciphertext they cannot read</li></ul></div></div>
 
 When Facebook acquired WhatsApp in 2014, it had 32 engineers for more than 450 million monthly users, according to its investor Sequoia Capital. Simplicity was a deliberate strategy. And in 2016, WhatsApp published a white paper describing end-to-end encryption for all messages and calls, using the Signal protocol.
 

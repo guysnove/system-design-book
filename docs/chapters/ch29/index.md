@@ -39,7 +39,7 @@ A signal is evidence the interviewer records about one of your skills. And [fan-
 
 An analogy: an architect meeting a client to design a house. A good architect listens first: how many people live here? Does anyone work from home? A bad one starts drawing their favourite house. Then they sketch a rough plan the client can react to, and add detail where the client cares most.
 
-<figure markdown="span">![Code: An analogy: an architect meeting a client](../../assets/fig/29-04.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Listen first</b><ul><li>‘How many people live here? Do you work from home?’</li><li>Not ‘let me draw my favourite house’</li></ul></div><div><b>Sketch, then refine</b><ul><li>A rough floor plan the client can react to</li><li>Details where the client cares most</li></ul></div><div><b>Explain the trade-offs</b><ul><li>‘An open kitchen is bright, but noisier’</li><li>The client decides with you</li></ul></div></div>
 
 And they explain trade-offs: an open kitchen is bright, but noisier. The client decides with them. A system design interview is exactly this meeting, with the interviewer as your client.
 

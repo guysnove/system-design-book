@@ -13,7 +13,7 @@ lesson: 2
 
 Now ranking: which matching document is best? Classic text relevance uses three ideas. Term frequency: if a word appears several times in a document, the document is probably about it. But with diminishing returns: ten mentions is not ten times better than one. Inverse document frequency: rare words are more informative.
 
-<figure markdown="span">![Code: Relevance: which match is best?](../../assets/fig/22-12.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Term frequency</b><ul><li>A word appearing several times in a document suggests it’s about that</li><li>…with diminishing returns: 10 mentions isn’t 10× better</li></ul></div><div><b>Inverse document frequency</b><ul><li>Rare words are more informative than common ones</li><li>‘sharding’ in 3 docs beats ‘database’ in 5,000</li></ul></div><div><b>Length normalization</b><ul><li>A match in a short title means more than in a long essay</li><li>Shorter fields get a boost</li></ul></div></div>
 
 A query for database sharding should care much more about sharding, found in three documents, than database, found in 5,000. And length normalization: a match in a short title means more than the same word somewhere in a long essay. The popular formula combining all three is BM25, the default in Elasticsearch and OpenSearch, and the one our demo uses.
 
@@ -21,7 +21,19 @@ A query for database sharding should care much more about sharding, found in thr
 
 Here is BM25, from our runnable demo. For each query term, count how many documents contain it, and compute the inverse document frequency: rare terms get a bigger weight.
 
-<figure markdown="span">![Code: BM25 in a few lines (runnable)](../../assets/fig/22-13.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+def bm25(query):
+    scores = Counter()
+    for t in tok(query):
+        df = len(index.get(t, {}))                      # how many docs contain t
+        if not df: continue
+        idf = math.log(1 + (N - df + 0.5) / (df + 0.5))  # rare terms weigh more
+        for d, tf in index[t].items():
+            scores[d] += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * lengths[d] / avgdl))
+    return scores.most_common(3)
+
+# k1 = 1.2 (how fast term frequency saturates) · b = 0.75 (length normalization)
+```
 
 Then, for every document in that term’s postings list, add a score combining the weight, the term frequency, which saturates as it grows, controlled by k one, and the document’s length compared to the average, controlled by b. The top scores are the results.
 
@@ -41,7 +53,16 @@ Personalization uses the learner’s level, language, and history: a beginner se
 
 Here is how signals combine in a real query, in the Elasticsearch query language. The main query matches sql join across fields: a title match counts three times, the description once, and the transcript half. Filters keep only published English lessons; they narrow results without changing scores.
 
-<figure markdown="span">![Code: Combining signals in a real query](../../assets/fig/22-15.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .json }
+{ "query": { "function_score": {
+    "query": { "bool": {
+      "must":   { "multi_match": { "query": "sql join",
+                   "fields": ["title^3", "description", "transcript^0.5"] } },
+      "filter": [ { "term": { "published": true } }, { "term": { "lang": "en" } } ] } },
+    "functions": [
+      { "field_value_factor": { "field": "completion_rate", "modifier": "sqrt" } },
+      { "gauss": { "published_at": { "scale": "180d" } } } ] } } }
+```
 
 Then function score adjusts each score: multiply by the square root of the completion rate, so good lessons rise, gently; and apply a gaussian decay on the publication date, so older lessons lose a little weight over about six months. Every weight here is a design decision to test, not a fact.
 

@@ -23,7 +23,7 @@ Releases became slow, rare, and scary. This is sometimes called the wall of conf
 
 DevOps is the answer: a combination of culture and practices that brings development and operations together. First, culture. The phrase you build it, you run it, from Amazon, means the team that writes a service also operates it, and shares the on-call duty. Suddenly, developers care a great deal about logs, alerts, and safe deployments. Second, automation.
 
-<figure markdown="span">![Code: DevOps: one team, shared responsibility](../../assets/fig/17-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Culture</b><ul><li>‘You build it, you run it’ — developers share on-call</li><li>Blameless learning from incidents (Ch 13)</li></ul></div><div><b>Automation</b><ul><li>Build, test, deploy, and infrastructure (Ch 16) as code</li><li>Machines do the repetitive, error-prone steps</li></ul></div><div><b>Measurement and flow</b><ul><li>Small changes flowing continuously</li><li>Measure speed AND stability, improve both</li></ul></div></div>
 
 Building, testing, deploying, and creating infrastructure are all done by machines, from code. Humans are bad at following forty-step checklists at two in the morning. Machines are excellent at it. Third, measurement and flow: small changes flowing continuously to users, and measuring both speed and stability, to improve both. DevOps is not a job title or a tool. It is a way of working.
 
@@ -31,7 +31,7 @@ Building, testing, deploying, and creating infrastructure are all done by machin
 
 An analogy from manufacturing. Old car factories built cars, and inspected them at the end. Defects were found after a thousand cars were finished, which meant expensive rework and late delivery. Toyota’s famous production system changed this: quality is checked at every station, and any worker can stop the whole line when they see a defect.
 
-<figure markdown="span">![Code: An analogy: the car factory](../../assets/fig/17-06.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>Before: build, then inspect at the end</b><ul><li>Defects found after 1,000 cars are built</li><li>Expensive rework, late delivery</li></ul></div><div><b>After: check at every station</b><ul><li>Any worker can stop the line when they see a defect</li><li>Small problems fixed immediately, cheaply</li></ul></div></div>
 
 Small problems are fixed immediately, while they are cheap. DevOps borrows exactly this idea. Every change is checked automatically at each stage of the pipeline, and a red build stops the line until it is fixed.
 
@@ -107,7 +107,19 @@ And contract tests, which check that a service’s API still matches what its co
 
 What does a unit test look like? Here are two, for the chat service from [Chapter 15](../ch15/index.md). The first creates the service with an in-memory store, and checks that sending a message of only spaces raises an error. The second sends hi surrounded by spaces, and checks that the stored text is trimmed.
 
-<figure markdown="span">![Code: What a unit test looks like](../../assets/fig/17-15.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+def test_rejects_empty_message():
+    svc = ChatService(InMemoryStore())
+    with pytest.raises(ValueError):
+        svc.send(chat="c1", sender="ada", text="   ")
+
+def test_trims_spaces():
+    store = InMemoryStore(); svc = ChatService(store)
+    svc.send(chat="c1", sender="ada", text="  hi  ")
+    assert store.history("c1")[0]["text"] == "hi"
+
+# $ pytest -q   →   2 passed in 0.01s
+```
 
 Each test arranges a situation, acts, and checks the result. Both run in about one hundredth of a second. Thousands of these, running on every change, are the foundation of safe, frequent delivery.
 

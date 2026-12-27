@@ -31,7 +31,7 @@ Severity three: a minor feature is degraded, and a workaround exists, so it can 
 
 In larger incidents, people take roles, borrowed from emergency services. The incident commander coordinates, makes decisions, and keeps a timeline. Importantly, the commander does not debug; they keep the big picture. Fixers investigate and apply mitigations, announcing what they are about to do, so two people don’t roll back and deploy at the same moment.
 
-<figure markdown="span">![Code: Incident roles and communication](../../assets/fig/18-37.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Incident commander</b><ul><li>Coordinates, decides, keeps the timeline</li><li>Does NOT debug — keeps the big picture</li></ul></div><div><b>Operations / fixers</b><ul><li>Investigate and apply mitigations</li><li>Say what they’re doing before doing it</li></ul></div><div><b>Communications</b><ul><li>Status page + support team every 30 min</li><li>‘We’re investigating slow message sending’</li></ul></div></div>
 
 And a communications lead updates the status page and the support team regularly, perhaps every 30 minutes, in plain language: we are investigating slow message sending. Users forgive outages more easily than silence.
 
@@ -39,7 +39,15 @@ And a communications lead updates the status page and the support team regularly
 
 Here is a good status page update. At ten past nine: investigating. Some users may see slow message sending, especially in large group chats. Messages are not lost. That last sentence matters: it answers users’ biggest fear. At 20 past nine: identified, the fix is applied, and we are monitoring.
 
-<figure markdown="span">![Code: A good status page update](../../assets/fig/18-38.webp){ width=1280 height=262 loading=lazy }</figure>
+```{ .text }
+21:10  Investigating — Some users may see slow message sending,
+       especially in large group chats. Messages are not lost.
+21:20  Identified — We found the cause and applied a fix. Sending
+       speed is back to normal. We are monitoring.
+22:05  Resolved — Message sending was slow between 20:41 and 21:15
+       for users in groups with more than 500 members. No messages
+       were lost. We've added safeguards to prevent this happening again.
+```
 
 And at five past ten: resolved, with the exact time range, who was affected, reassurance that no messages were lost, and a promise of safeguards. Plain language, no blame, no jargon.
 
@@ -49,7 +57,7 @@ And at five past ten: resolved, with the exact time range, who was affected, rea
 
 Beyond the three pillars, three more signals are valuable. Continuous profiling records which functions use the CPU and memory, all the time, in production, at low cost. It answers questions like: why did CPU rise 20% after this release? Perhaps JSON encoding now uses 30% of it.
 
-<figure markdown="span">![Code: More signals: profiles, real users, events](../../assets/fig/18-39.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Continuous profiling</b><ul><li>Which functions use the CPU and memory, all the time, in production</li><li>‘JSON encoding uses 30% of CPU’</li></ul></div><div><b>Real user monitoring</b><ul><li>Timings measured in users’ browsers and phones</li><li>The latency users actually feel, including the network</li></ul></div><div><b>Change events</b><ul><li>Deploys, flag flips, config and infra changes</li><li>The first suspects in most incidents</li></ul></div></div>
 
 Real user monitoring measures timings inside users’ browsers and phones: the latency users actually feel, including their mobile network, which server metrics never see. And change events: every deployment, feature flag flip, configuration change, and infrastructure change, recorded with a timestamp and an author. They are the first suspects in most incidents.
 

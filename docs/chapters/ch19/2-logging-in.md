@@ -29,7 +29,22 @@ With encryption, the key is the real secret, so key management matters most. And
 
 Never store passwords. Store a hash: a one-way fingerprint, from which the password cannot be recovered. But not just any hash. This runnable program uses scrypt, a [password hashing](../../glossary.md#password-hash){.term} function. Each user gets a random salt, 16 random bytes, mixed into the hash. And scrypt is deliberately slow, and uses a lot of memory.
 
-<figure markdown="span">![Code: Storing passwords safely (runnable)](../../assets/fig/19-14.webp){ width=1280 height=452 loading=lazy }</figure>
+```{ .python }
+def hash_password(pw):
+    salt = os.urandom(16)                               # random per user
+    h = hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1)   # slow on purpose
+    return salt.hex() + "$" + h.hex()
+def verify(pw, stored):
+    salt, h = stored.split("$")
+    calc = hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1)
+    return hmac.compare_digest(calc.hex(), h)          # constant-time comparison
+
+# Output:
+# same password, two hashes differ (salt): f36945ed9f...  78130adfe5...
+# verify right password: True      verify wrong password: False
+# one scrypt hash takes ~37 ms -> an attacker gets ~27 guesses/s per core
+# plain SHA-256 for comparison:  ~1,699,767 guesses/s per core
+```
 
 To verify a login, we hash the attempt with the same salt, and compare, using a constant-time comparison, so attackers cannot learn anything from how long the comparison takes. The real output: the same password hashed twice gives two different results, because of the salt, so attackers cannot use pre-computed tables. The right password verifies, and the wrong one doesn’t.
 

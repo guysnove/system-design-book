@@ -57,7 +57,22 @@ Workflow engines such as Temporal, AWS Step Functions, or Azure Durable Function
 
 Events are contracts, just like APIs, so they deserve design. Here is a good order placed event. It has a unique event ID, which consumers will use to detect duplicates. A type, and a schema version. The time it happened. And the important business data: order, customer, items, and total.
 
-<figure markdown="span">![Code: Designing a good event](../../assets/fig/09-16.webp){ width=1280 height=503 loading=lazy }</figure>
+```{ .text title="OrderPlaced (version 2)" }
+{
+  "event_id": "evt_01HZX3…",            ← unique: for deduplication
+  "type": "OrderPlaced", "version": 2,
+  "occurred_at": "2026-11-03T18:04:05Z",
+  "order_id": 7731, "customer_id": 981,
+  "items": [ { "product_id": 42, "qty": 2, "unit_price": 25.00 } ],
+  "total": 50.00, "currency": "USD"
+}
+```
+
+```{ .text title="Rules of thumb" }
+Past tense name · unique ID · timestamp · schema version
+Carry enough data that most consumers needn't call back
+Evolve like APIs: add fields; don't remove or rename
+```
 
 Rules of thumb: name events in the past tense, always include a unique ID, a timestamp, and a version. Carry enough data that most consumers do not need to call back to the order service for details, which would recreate the coupling we wanted to remove.
 

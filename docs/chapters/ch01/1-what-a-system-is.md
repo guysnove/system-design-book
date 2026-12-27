@@ -73,7 +73,21 @@ For example, how should the code that saves a message be organized so it is easy
 
 Inside system design itself, there are two common levels of detail. They are called high-level design, often shortened to HLD, and low-level design, or LLD. High-level design is the big picture. On the left, you see boxes and arrows: the client, the server, the database, and how requests flow between them.
 
-<figure markdown="span">![Code: High-Level Design vs Low-Level Design](../../assets/fig/01-10.webp){ width=1280 height=562 loading=lazy }</figure>
+<figure markdown="span">![Picture: High-level design vs low-level design. It shows: on the left the client, the server and the database with arrows between them; on the right the details inside the server](../../assets/fig/01-10.webp){ width=1280 height=562 loading=lazy }</figure>
+
+```{ .text title="Inside the server: a message, and two functions" }
+Message
+  id            integer
+  sender_id     integer
+  recipient_id  integer
+  body          text (≤ 2000)
+  created_at    timestamp
+
+send_message(sender, to, text)
+    → message_id
+get_messages(user, since)
+    → list of Message
+```
 
 A high-level design answers the question: what are the major parts, and how do they fit together? You could explain it on a whiteboard in five minutes. Low-level design zooms into one of those boxes. On the right, you see the details of the server: the exact shape of a message record, the functions the server provides, and their inputs and outputs.
 

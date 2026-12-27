@@ -13,7 +13,17 @@ lesson: 3
 
 Configuration comes from the environment, the twelve-factor principle from [Chapter 17](../ch17/index.md). A frozen settings object reads the maximum message length, which store to use, and the version, each with a safe default. Frozen means nothing can change settings while the program runs, avoiding confusing behavior. The same container image runs everywhere. In development, the store is in memory.
 
-<figure markdown="span">![Code: Configuration from the environment](../../assets/fig/28-21.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+@dataclass(frozen=True)
+class Settings:
+    max_message_len: int = int(os.getenv("MAX_MESSAGE_LEN", "4096"))
+    store: str = os.getenv("STORE", "memory")     # memory | postgres
+    version: str = os.getenv("APP_VERSION", "dev")
+
+# Same image everywhere (Ch 17); only the environment differs:
+#   dev:   STORE=memory
+#   prod:  STORE=postgres  DATABASE_URL=<from secrets manager>  APP_VERSION=1.42
+```
 
 In production, it’s Postgres, with the database address coming from the secrets manager of [Chapter 16](../ch16/index.md), and the version set by the pipeline. One more rule: validate configuration at startup, and refuse to start if something required is missing. Crashing at startup is far better than failing on the first real request.
 
@@ -21,7 +31,17 @@ In production, it’s Postgres, with the database address coming from the secret
 
 Fail fast on bad configuration. At startup, check every setting: if the store is Postgres, the database address must exist; the maximum message length must be in a sensible range. If anything is wrong, refuse to start, with a clear list of problems.
 
-<figure markdown="span">![Code: Fail fast on bad configuration](../../assets/fig/28-22.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+def load_settings() -> Settings:
+    s = Settings()
+    problems = []
+    if s.store == "postgres" and not os.getenv("DATABASE_URL"): problems.append("DATABASE_URL missing")
+    if not 1 <= s.max_message_len <= 65_536: problems.append("MAX_MESSAGE_LEN out of range")
+    if problems:
+        raise SystemExit("refusing to start: " + "; ".join(problems))   # crash at deploy, not at 3 a.m.
+    log.info("config", store=s.store, max_len=s.max_message_len, version=s.version)  # never log secrets
+    return s
+```
 
 A deployment with a broken configuration then fails immediately, during the canary, with an obvious message, instead of at three in the morning on the first unusual request. And log the effective configuration at startup, except secrets, so debugging starts from facts.
 
@@ -29,7 +49,18 @@ A deployment with a broken configuration then fails immediately, during the cana
 
 Feature flags, from [Chapter 17](../ch17/index.md), appear in code as simple checks: if the show edits flag is enabled for this user, return messages with their edit history; otherwise, the old behavior. Three rules keep flags healthy. Default to off, and stay safe if the flag service is unreachable.
 
-<figure markdown="span">![Code: Feature flags in code](../../assets/fig/28-23.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .python }
+def history(self, chat_id, user, after_seq=0, limit=50):
+    ...
+    if self.flags.enabled("show_edits", user=user):          # Ch 17
+        return [m.with_edits() for m in msgs]
+    return msgs
+
+# Rules for flags in code:
+#  - default OFF, safe if the flag service is unreachable
+#  - each flag has an owner and a removal date
+#  - test both branches
+```
 
 Give each flag an owner and a removal date, because old flags turn into permanent, confusing branches. And test both branches, since both run in production during a rollout.
 
@@ -53,7 +84,18 @@ And design the service to pick up rotated secrets, by re-reading them, or by res
 
 New team members should be productive in minutes. A compose file describes a local environment: Postgres, Kafka, and the chat service itself, configured to use them. The password here is a throwaway development value, never a real secret. One command, docker compose up, runs the whole service with real dependencies on a laptop.
 
-<figure markdown="span">![Code: A local environment in one command](../../assets/fig/28-26.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .yaml }
+# compose.yaml
+services:
+  postgres: { image: postgres:16, environment: { POSTGRES_PASSWORD: dev } }
+  kafka:    { image: apache/kafka:3.8 }
+  chat:
+    build: .
+    environment: { STORE: postgres, DATABASE_URL: postgres://postgres:dev@postgres/chat }
+    depends_on: [postgres, kafka]
+
+# $ docker compose up   → the whole service, with real dependencies, on a laptop
+```
 
 Combined with the in-memory adapter for fast tests, developers can choose: instant unit tests most of the time, and the full stack when they need it.
 
@@ -61,7 +103,19 @@ Combined with the in-memory adapter for fast tests, developers can choose: insta
 
 The database schema lives with the code, as numbered migrations, applied by the pipeline, as in [Chapter 17](../ch17/index.md). The first migration creates the messages table: chat, sequence, sender, body, client ID, and creation time, stored with a time zone. Two lines carry the design.
 
-<figure markdown="span">![Code: Migrations live with the code](../../assets/fig/28-27.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .sql }
+-- migrations/0001_create_messages.sql
+CREATE TABLE messages (
+  chat_id    TEXT   NOT NULL,
+  seq        BIGINT NOT NULL,
+  sender     TEXT   NOT NULL,
+  body       TEXT   NOT NULL,
+  client_id  TEXT   NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (chat_id, seq),                  -- history by chat, in order
+  UNIQUE (chat_id, client_id)                  -- idempotent sends
+);
+```
 
 The primary key on chat and sequence keeps each chat’s history in order, and makes fetching messages after a sequence number efficient, exactly our history query. The unique constraint on chat and client ID makes sends idempotent, in the database itself. Every important rule from the diagram appears somewhere concrete.
 

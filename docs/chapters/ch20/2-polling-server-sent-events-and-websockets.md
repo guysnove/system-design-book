@@ -61,7 +61,17 @@ The server pushes a message from Bruno, then a typing indicator, all on the same
 
 WebSockets carry raw frames, so you design a small protocol on top. Each frame has a type. Send carries a client ID, the chat, and the text. Ack returns the server’s [sequence number](../../glossary.md#sequence-number){.term}. Msg pushes a new message. Recv acknowledges receipt up to a sequence number. Typing is ephemeral.
 
-<figure markdown="span">![Code: What travels over the socket: a small protocol](../../assets/fig/20-14.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .text }
+→ {"t":"send",   "cid":"c-881", "chat":7, "text":"hi Bruno!"}
+← {"t":"ack",    "cid":"c-881", "seq":1042}
+← {"t":"msg",    "chat":7, "seq":1043, "from":"bruno", "text":"hey!"}
+→ {"t":"recv",   "chat":7, "upto":1043}
+← {"t":"typing", "chat":7, "user":"bruno"}
+→ {"t":"resume", "chats":{"7":1043, "9":88}}       # after reconnect
+
+# Each frame has a type 't'. Version the protocol; compress (or use a
+# binary format like protobuf) when traffic is large.
+```
 
 And resume, sent after a reconnect, lists the last sequence number seen in each chat. Version this protocol from the start, because old app versions will stay in use for years. And when traffic is large, compress it, or use a compact binary format like protocol buffers instead of JSON.
 
@@ -89,7 +99,22 @@ That makes gRPC streaming a good fit inside the backend, for example between gat
 
 Here is a real WebSocket chat server, a small runnable Python program using the websockets library. It keeps a dictionary called online, mapping each user to their open connection. When a user connects, the first frame says who they are; in a real system, that would be a verified token.
 
-<figure markdown="span">![Code: A real WebSocket chat (runnable)](../../assets/fig/20-17.webp){ width=1280 height=452 loading=lazy }</figure>
+```{ .python }
+online = {}                                   # user -> open connection
+async def handler(ws):
+    user = await ws.recv(); online[user] = ws   # first frame: who am I
+    async for raw in ws:
+        msg = json.loads(raw)
+        if msg["to"] in online:                 # recipient connected here?
+            await online[msg["to"]].send(json.dumps({"from": user, "text": msg["text"]}))
+        await ws.send(json.dumps({"ack": msg["id"]}))
+
+# Output (two clients on localhost):
+# ada:   got 'hey Ada :)' from bruno in 0.7 ms (pushed, no polling)
+# ada:   server ack for ada-0
+# bruno: server ack for bruno-0
+# bruno: got 'hi Bruno!' from ada in 0.5 ms (pushed, no polling)
+```
 
 For every message, if the recipient is connected, the server pushes it to them immediately, and sends an acknowledgement back to the sender. The real output, with two clients, Ada and Bruno, on one machine: Ada receives Bruno’s message in 0.7 milliseconds, pushed by the server, with no polling. Each sender gets an acknowledgement. Notice the online dictionary.
 

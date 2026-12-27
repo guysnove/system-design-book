@@ -57,7 +57,16 @@ Users are never affected. It is ideal for risky rewrites, like a new search engi
 
 The decision can be automatic. Here is the core of a canary judge from our small runnable program. It rolls back if the canary’s error rate is more than twice the baseline’s, or if its p99 latency is more than 20% higher. Otherwise, it promotes. We simulate ten minutes of traffic for two releases.
 
-<figure markdown="span">![Code: Automatic canary analysis (runnable)](../../assets/fig/17-28.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .python }
+def judge(base, canary, max_ratio=2.0, max_p99_increase=0.20):
+    if canary["rate"] > max(base["rate"] * max_ratio, 0.001): return "ROLLBACK: error rate"
+    if canary["p99"] > base["p99"] * (1 + max_p99_increase):  return "ROLLBACK: latency"
+    return "PROMOTE"
+
+# 10 minutes of traffic to each version (simulated), then:
+# v1.43 (good)  errors   150/60000 = 0.25%  baseline 0.22%  p99 186 vs 175 ms -> PROMOTE
+# v1.44 (bug)   errors  1898/60000 = 3.16%  baseline 0.18%  p99 201 vs 172 ms -> ROLLBACK: error rate
+```
 
 Version 1.43 has an error rate of 0.25%, against a baseline of 0.22, and slightly higher latency, within limits: promote. Version 1.44 has a bug: 3.16% errors, more than ten times the baseline: automatic rollback. No human had to be awake. Tools like Argo Rollouts, Flagger, and Spinnaker do exactly this in production.
 
@@ -67,7 +76,16 @@ Version 1.43 has an error rate of 0.25%, against a baseline of 0.22, and slightl
 
 Feature flags separate two ideas that used to be one. Deploying means putting new code on servers. Releasing means letting users see a feature. With a flag, the new typing indicator code is deployed, but hidden behind a condition: show it only if the flag is enabled for this user. Then the flag is changed at runtime, with no deployment.
 
-<figure markdown="span">![Code: Feature flags: deploy is not release](../../assets/fig/17-29.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .python }
+if flags.enabled("typing_indicator", user=current_user):
+    show_typing_indicator(chat)
+
+# Flag settings, changed at runtime — no deploy needed:
+#   typing_indicator: on for employees            (Monday)
+#                     on for 10% of users          (Wednesday)
+#                     on for 100%                  (next week)
+#                     OFF for everyone, instantly  (if anything goes wrong)
+```
 
 On Monday, turn it on for employees only. On Wednesday, for 10% of users. Next week, for everyone. If anything goes wrong, switch it off for everyone, instantly. Flags also allow trunk-based development: unfinished features can be merged into main safely, hidden behind a flag.
 

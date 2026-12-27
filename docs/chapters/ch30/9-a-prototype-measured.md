@@ -19,7 +19,17 @@ Step ten: a prototype. Our estimates contain assumptions, like 200,000 connectio
 
 Here’s the load test script, using only the tools from this book. It starts the [Chapter 28](../ch28/index.md) chat service in a separate process, with a hundred chats of 50 members each. Each simulated user loops: post a message with a unique idempotency key, read the last 20 messages, and record the time for the pair.
 
-<figure markdown="span">![Code: The load test script](../../assets/fig/30-55.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+srv = subprocess.Popen([... 'uvicorn.run(build(members=...), port=8099)'])   # Ch 28 app
+async def user(client, n, lat, errors):
+    for k in range(n):
+        t = time.perf_counter()
+        r = await client.post(f"/chats/{chat}/messages", json={"text": f"hello {k}"},
+                              headers={"x-user": u, "idempotency-key": unique_key})
+        await client.get(f"/chats/{chat}/messages", params={"after": 0, "limit": 20}, ...)
+        lat.append((time.perf_counter() - t) * 1000)
+for c in (1, 10, 50): asyncio.run(run(c))    # report req/s, p50, p99, errors
+```
 
 We run it with one, ten, and 50 concurrent users, reporting requests per second, p50, p99, and errors. 30 lines that turn assumptions into measurements.
 
@@ -27,7 +37,15 @@ We run it with one, ten, and 50 concurrent users, reporting requests per second,
 
 Here’s the real load test. We started the [Chapter 28](../ch28/index.md) chat service as a single uvicorn process, and ran asynchronous clients, each repeatedly sending a message, then reading the last 20. An honest caveat: this ran on a small two-core machine that was also busy with other work, so the absolute numbers are modest. The shape of the results is what matters.
 
-<figure markdown="span">![Code: Load testing the Chapter 28 service: real output](../../assets/fig/30-56.webp){ width=1280 height=262 loading=lazy }</figure>
+```{ .text }
+# uvicorn (1 process) + httpx async clients on the same 2-core machine,
+# which was also busy with other work — numbers are illustrative of SHAPE
+# each 'user' loops: POST a message, then GET the last 20 messages
+
+concurrency   1:  399 req/s   send+read p50    3.0 ms   p99    8.3 ms   errors 0
+concurrency  10:  757 req/s   send+read p50   23.4 ms   p99   64.1 ms   errors 0
+concurrency  50:  582 req/s   send+read p50  144.6 ms   p99  536.6 ms   errors 0
+```
 
 With one client: about 400 requests per second, and a send-plus-read takes 3 milliseconds at the median, eight at p99. With ten clients: throughput nearly doubles, to about 750, but the median rises to 23 milliseconds. With 50 clients: throughput falls to about 580, and p99 reaches over half a second. No errors, but the process is clearly saturated.
 

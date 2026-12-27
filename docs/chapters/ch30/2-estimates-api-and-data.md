@@ -43,7 +43,16 @@ And heartbeats: 8 million connections, each pinging every 30 seconds, is about 2
 
 Step three: the API surface. Real-time traffic uses WebSocket frames, from [Chapter 20](../ch20/index.md): send, with a client ID, the chat, and text or a media key; an acknowledgement with the sequence; pushed messages; delivery and read receipts; typing; and resume after reconnecting. REST endpoints, from Chapters 5 and 28, create chats, manage members, and page through history with cursors.
 
-<figure markdown="span">![Code: Relay: API surface](../../assets/fig/30-15.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .text }
+Realtime (WebSocket, Ch 20):
+  send{client_id, chat_id, text|media_key} → ack{client_id, seq}
+  msg{chat_id, seq, …} · recv{chat_id, upto} · read{chat_id, upto} · typing · resume{…}
+REST (Ch 5, 28):
+  POST /chats · POST /chats/{id}/members · GET /chats/{id}/messages?after=&limit=
+  POST /media/uploads → pre-signed URL (Ch 16)
+  POST /reports · POST /blocks · DELETE /me (GDPR, Ch 19)
+Errors: problem+json with trace_id (Ch 28) · Idempotency-Key on all POSTs
+```
 
 Media uploads receive pre-signed URLs. Safety endpoints handle reports and blocks, and a delete account endpoint supports data protection rights. All errors use the problem details format with a trace ID, and every post carries an idempotency key.
 
@@ -69,7 +78,19 @@ Choosing one database for everything would be simpler, and would fail at least o
 
 The messages table, precisely. Partitioned by chat ID, a Snowflake-style identifier from [Chapter 26](../ch26/index.md). A sequence number per chat, assigned by the chat’s owner. The sender. The client ID for idempotency. A kind: text, media, or a system message like Ada joined. The body, or a media key. And the creation time.
 
-<figure markdown="span">![Code: The messages table, precisely](../../assets/fig/30-18.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .sql }
+messages (                                   -- partition key: chat_id
+  chat_id    BIGINT,        -- Snowflake-style ID (Ch 26)
+  seq        BIGINT,        -- per-chat, assigned by the chat's owner
+  sender_id  BIGINT,
+  client_id  TEXT,          -- idempotency
+  kind       SMALLINT,      -- text | media | system
+  body       TEXT,          -- or media_key
+  created_at TIMESTAMPTZ,
+  PRIMARY KEY (chat_id, seq),
+  UNIQUE (chat_id, client_id)
+)
+```
 
 The primary key on chat and sequence makes history reads a fast range scan, and the unique constraint makes retries safe. If the interviewer, or a reviewer, asks how ordering, pagination, or idempotency work, the answer is in these two lines.
 

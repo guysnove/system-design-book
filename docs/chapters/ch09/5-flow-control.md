@@ -45,7 +45,15 @@ Tools that read the database’s change log directly, called change data capture
 
 Kafka’s replayable log hints at a bigger idea, called event sourcing. Instead of storing only the current state, like a balance of 90 dollars, the system stores every event that ever happened to the account: opened, deposited 100, withdrew 30, deposited 20. The current balance is calculated by replaying the events.
 
-<figure markdown="span">![Code: A preview: event sourcing](../../assets/fig/09-37.webp){ width=1280 height=313 loading=lazy }</figure>
+```{ .text title="Store the events, not just the current state" }
+account 55:  Opened(0) → Deposited(100) → Withdrew(30) → Deposited(20)
+current balance = replay: 0 + 100 − 30 + 20 = 90
+```
+
+```{ .text title="Benefits and costs" }
++ full history, audit trail, rebuild any view, time travel
+− harder queries, schema evolution, replays get slow → snapshots
+```
 
 The benefits: a complete history and audit trail, the ability to rebuild any view of the data, and even to ask what the balance was last Tuesday. The costs: querying is harder, event schemas must evolve carefully forever, and replaying millions of events gets slow, so systems keep periodic snapshots. Banks’ ledgers have always worked this way. [Chapter 15](../ch15/index.md) studies event sourcing and its partner pattern, CQRS.
 

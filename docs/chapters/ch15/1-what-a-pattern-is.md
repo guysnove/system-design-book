@@ -13,7 +13,7 @@ lesson: 1
 
 What is an architectural pattern? First, it is a reusable shape: a proven arrangement of components and the way they communicate. Architects of buildings have patterns too, like an open plan office or a courtyard house. Each solves a recurring need. Second, it is a shared vocabulary.
 
-<figure markdown="span">![Code: What is an architectural pattern?](../../assets/fig/15-04.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>A reusable shape</b><ul><li>A proven arrangement of components and how they talk</li><li>Like ‘open-plan office’ or ‘hospital wing’ in buildings</li></ul></div><div><b>A shared vocabulary</b><ul><li>‘Let’s use CQRS here’ replaces a 20-minute explanation</li><li>New engineers recognize the shape quickly</li></ul></div><div><b>A set of trade-offs</b><ul><li>Every pattern solves some problems and creates others</li><li>There is no ‘best’ pattern, only a best fit</li></ul></div></div>
 
 Saying let’s use CQRS here replaces a long explanation, and new engineers recognize the shape quickly. Third, and most important, each pattern is a set of trade-offs. Every pattern solves some problems and creates new ones. There is no best pattern, only the best fit for a particular problem, team, and stage. We will name the costs of each pattern as clearly as its benefits.
 
@@ -21,7 +21,7 @@ Saying let’s use CQRS here replaces a long explanation, and new engineers reco
 
 An analogy: planning a city. Cities are divided into zones: homes here, factories there, shops in between. Each area has a clear purpose. In software, these are layers and services. Roads and traffic rules are the agreed ways to move between areas. You can rebuild a house without moving the roads. In software, those are interfaces and ports.
 
-<figure markdown="span">![Code: An analogy: planning a city](../../assets/fig/15-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Zones (layers, services)</b><ul><li>Homes here, factories there, shops in between</li><li>Each area has a clear purpose</li></ul></div><div><b>Roads and rules (interfaces, ports)</b><ul><li>Agreed ways to move between areas</li><li>Change a building without moving the roads</li></ul></div><div><b>Newspapers (events)</b><ul><li>The city announces news; anyone interested reads it</li><li>The mayor doesn’t phone every citizen</li></ul></div></div>
 
 And the city has newspapers: news is published, and anyone interested reads it. The mayor doesn’t phone every citizen. In software, those are events. Keep this city in mind; every pattern in this chapter has a twin in it.
 

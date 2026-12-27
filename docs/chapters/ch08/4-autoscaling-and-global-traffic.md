@@ -71,7 +71,18 @@ So about 90 seconds for most users, though some devices and resolvers cache long
 
 To make this concrete, here is what a small load balancer configuration looks like in Nginx. An upstream block defines the pool, named shop app, and chooses the least connections algorithm. Three servers are listed with their private addresses and ports. The first two have weight four, and the third, a canary running a new version, has weight one.
 
-<figure markdown="span">![Code: What a load balancer config looks like (Nginx)](../../assets/fig/08-31.webp){ width=1280 height=383 loading=lazy }</figure>
+```{ .nginx title="nginx.conf (excerpt)" }
+upstream shop_app {
+    least_conn;                                  # algorithm
+    server 10.0.1.11:8080 weight=4 max_fails=2 fail_timeout=10s;
+    server 10.0.1.12:8080 weight=4 max_fails=2 fail_timeout=10s;
+    server 10.0.1.13:8080 weight=1;              # canary
+}
+server {
+    listen 443 ssl;  server_name shop.example;
+    location /api/ { proxy_pass http://shop_app; }
+}
+```
 
 Max fails and fail timeout are passive health checking: after two failed requests, a server is skipped for ten seconds. The server block listens on port 443 with TLS for shop.example, and sends paths under /api to the pool. Every idea in this chapter, in ten lines.
 

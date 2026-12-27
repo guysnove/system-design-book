@@ -21,7 +21,7 @@ And the business operates in hundreds of cities, each its own local market. Loca
 
 What has Uber documented? In 2018, Uber’s engineering blog introduced H3, an open source system that divides the Earth’s surface into hexagonal cells, at multiple resolutions. Uber described using it to analyze and optimize things like pricing and dispatch by area. Uber has also written about growing to thousands of microservices, and the complexity that followed.
 
-<figure markdown="span">![Code: Uber: documented](../../assets/fig/25-32.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>H3 (Uber engineering blog, 2018)</b><ul><li>Open-source hexagonal grid that divides the Earth into cells</li><li>Used for pricing, dispatch, and analysis by area</li></ul></div><div><b>Microservices, then domains (Uber blog, 2020)</b><ul><li>Grew to thousands of microservices</li><li>Introduced DOMA: domain-oriented microservice architecture</li></ul></div><div><b>Michelangelo (Uber blog, 2017)</b><ul><li>Internal ML platform: features, training, serving</li><li>Used for predictions such as ETAs</li></ul></div></div>
 
 In 2020 it described a domain-oriented microservice architecture, grouping services into domains with clear gateways, a response to the problems of [Chapter 12](../ch12/index.md). And in 2017, Uber described Michelangelo, its internal machine learning platform, covering features, training, and serving, used for predictions such as estimated arrival times. [Chapter 24](../ch24/index.md)’s lifecycle, as a company-wide platform.
 

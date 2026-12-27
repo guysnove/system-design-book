@@ -21,7 +21,17 @@ Factory creates the right object, without if else chains scattered everywhere. A
 
 Strategy in practice: retry policies, connecting to [Chapter 13](../ch13/index.md). A retry policy produces a list of delays. No retry produces none. Fixed waits one second three times. Exponential with jitter produces random delays that grow: up to a tenth of a second, then two tenths, then four, and so on.
 
-<figure markdown="span">![Code: Strategy in practice: retry policies](../../assets/fig/27-25.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+class RetryPolicy(ABC):
+    def delays(self) -> list[float]: ...
+class NoRetry(RetryPolicy):          delays = lambda self: []
+class Fixed(RetryPolicy):            delays = lambda self: [1, 1, 1]
+class ExpJitter(RetryPolicy):        # Ch 13
+    def delays(self): return [random.uniform(0, 0.1 * 2**i) for i in range(5)]
+
+client = HttpClient(retry=ExpJitter())     # payments
+client = HttpClient(retry=NoRetry())       # non-idempotent call, don't retry blindly
+```
 
 The HTTP client receives a policy: the payments client uses exponential backoff with jitter; a client making a non-idempotent call uses no retry, rather than risking duplicates. The retry logic is written and tested once per policy, and each caller chooses what it needs.
 
@@ -29,7 +39,21 @@ The HTTP client receives a policy: the payments client uses exponential backoff 
 
 The [observer pattern](../../glossary.md#observer){.term}, runnable. A chat keeps a list of listeners. When a message is posted, it calls on message on each listener, without knowing who they are. We subscribe three: a push notifier, an unread counter, and a spam filter. The real output: mum’s message triggers a push notification and increments the badge to one.
 
-<figure markdown="span">![Code: Observer (runnable)](../../assets/fig/27-26.webp){ width=1280 height=425 loading=lazy }</figure>
+```{ .python }
+class Chat:
+    def subscribe(self, listener): self.listeners.append(listener)
+    def post(self, sender, text):
+        for l in self.listeners: l.on_message(self.name, sender, text)  # Chat doesn't know WHO
+c = Chat('family'); c.subscribe(PushNotifier()); c.subscribe(UnreadCounter())
+c.subscribe(SpamFilter())
+
+# Output:
+# [push]   mum in family: Dinner at 8?
+# [badge]  unread = 1
+# [push]   unknown in family: FREE CRYPTO for you!
+# [badge]  unread = 2
+# [spam]   flagged message from unknown
+```
 
 The second message triggers push and the badge, and the spam filter flags it. Adding a new reaction, say message analytics, means one new listener class, and the chat class never changes. This is publish subscribe from [Chapter 15](../ch15/index.md), inside a single program.
 
@@ -37,7 +61,18 @@ The second message triggers push and the badge, and the spam filter flags it. Ad
 
 Factory and adapter, together. A provider’s SMS library has its own shape: create message, with to, from, and body. Our code expects a notifier with send. The adapter, SMS notifier, wraps the library and translates our call into theirs. If we switch providers, only the adapter changes, the same idea as the ports and adapters of [Chapter 15](../ch15/index.md).
 
-<figure markdown="span">![Code: Factory and adapter](../../assets/fig/27-27.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .python }
+class TwilioLikeSdk:                               # a provider's library: different shape
+    def create_message(self, to, from_, body): ...
+
+class SmsNotifier(Notifier):                       # ADAPTER: makes it look like our Notifier
+    def __init__(self, sdk): self.sdk = sdk
+    def send(self, user, text): self.sdk.create_message(to=user.phone, from_=SENDER, body=text)
+
+def notifier_for(channel: str) -> Notifier:        # FACTORY: one place decides the class
+    return {"push": PushNotifier, "email": EmailNotifier,
+            "sms": lambda: SmsNotifier(TwilioLikeSdk())}[channel]()
+```
 
 The factory function, notifier for, is the one place that knows which class to create for each channel name. The rest of the code just asks for a notifier for SMS, and receives something with a send method. No if else chains spread across the codebase.
 
@@ -61,7 +96,19 @@ An order moves from pending, to paid, to shipped, to delivered. Cancel is allowe
 
 The state pattern in code. Each state is a class. By default, cancel raises an illegal transition error. The pending state allows paying, and allows cancelling directly. The paid state allows shipping, and cancelling with a refund. The shipped state doesn’t override cancel, so cancelling a shipped order raises an error automatically. Calling code just says order.state.cancel, and the right behavior happens.
 
-<figure markdown="span">![Code: State pattern in code](../../assets/fig/27-30.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+class OrderState(ABC):
+    def cancel(self, order): raise IllegalTransition(type(self).__name__)
+class Pending(OrderState):
+    def pay(self, order):    order.state = Paid()
+    def cancel(self, order): order.state = Cancelled()
+class Paid(OrderState):
+    def ship(self, order):   order.state = Shipped()
+    def cancel(self, order): refund(order); order.state = Cancelled()
+class Shipped(OrderState): pass                 # cancel() → IllegalTransition
+
+order.state.cancel(order)   # behavior depends on the current state object
+```
 
 Adding a new state, like returned, means adding a class, and the rules for every state are visible in one place.
 

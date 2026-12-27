@@ -29,7 +29,16 @@ The operations that must be correct, holding and selling seats, go to the seats 
 
 Step one: holding a seat, atomically. Each seat is a row, with a status, who holds it, and when the hold expires. To hold seat B12, we run one conditional update: set the status to held, by this user, expiring in ten minutes, but only where the seat is free, or held by someone whose hold has already expired.
 
-<figure markdown="span">![Code: Step 1: Holding a seat atomically](../../assets/fig/14-45.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .sql }
+-- seats(concert_id, seat, status, held_by, hold_expires, version)
+UPDATE seats
+SET status = 'HELD', held_by = :user, hold_expires = now() + interval '10 min'
+WHERE concert_id = 42 AND seat = 'B12'
+  AND (status = 'FREE' OR (status = 'HELD' AND hold_expires < now()));
+
+-- 1 row updated  → the seat is yours for 10 minutes
+-- 0 rows updated → 'Sorry, seat B12 was just taken'
+```
 
 If one row is updated, the seat is yours for ten minutes. If zero rows are updated, someone else got it first, and the fan sees a clear message. Notice: no application lock, no distributed lock. The database decides atomically, per row. Expired holds are released automatically by the condition itself, which is a lease, built from a timestamp.
 

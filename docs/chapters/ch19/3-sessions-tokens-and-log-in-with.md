@@ -39,7 +39,20 @@ The gateway keeps a small, frequently refreshed cache of these valid-after times
 
 Let’s see why a signed token can be trusted, with a small runnable program. A token has three parts, joined by dots: a header saying which algorithm is used, a body with the claims, and a signature, computed from the header and body using a secret key that only the server knows.
 
-<figure markdown="span">![Code: How a signed token resists tampering (runnable)](../../assets/fig/19-21.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .python }
+def sign(payload):
+    head = b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    body = b64(json.dumps(payload).encode())
+    sig  = b64(hmac.new(SECRET, f"{head}.{body}".encode(), hashlib.sha256).digest())
+    return f"{head}.{body}.{sig}"
+
+t = sign({"sub": "ada", "role": "user", "exp": now + 900})
+# Output:
+# token: eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJzdWIiOiAiYWRhIiw...
+# OK: user=ada role=user
+# (attacker edits payload to role=admin, keeps old signature)
+# REJECTED: bad signature
+```
 
 We sign a token for Ada, role user, expiring in 15 minutes. Verification succeeds: user Ada, role user. Notice that the body is only encoded, not encrypted. Anyone can read it, so never put secrets in a token. Now an attacker edits the body, changing the role to admin, and keeps the old signature.
 

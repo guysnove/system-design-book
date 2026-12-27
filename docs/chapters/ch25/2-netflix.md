@@ -29,7 +29,7 @@ The player streams segments from the best cache, adapting bitrate as the network
 
 What has Netflix documented? In its 2016 announcement about completing its cloud migration, Netflix explained that after a major database corruption in 2008 halted DVD shipments for days, it decided to move to Amazon Web Services, rebuilding as many small cloud services, a migration that took about seven years. But video itself doesn’t stream from AWS.
 
-<figure markdown="span">![Code: Netflix: documented](../../assets/fig/25-20.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>The cloud move (Netflix blog, 2016)</b><ul><li>After a major database corruption in 2008, Netflix moved to AWS</li><li>Announced completion of the migration in early 2016</li></ul></div><div><b>Open Connect (Netflix)</b><ul><li>Netflix’s own CDN: cache servers placed inside ISPs and exchange points</li><li>Video bytes come from Open Connect, not from AWS</li></ul></div><div><b>Chaos engineering (Netflix tech blog, since 2011)</b><ul><li>Chaos Monkey randomly terminates production instances</li><li>Inspired the discipline described in Ch 13</li></ul></div></div>
 
 Netflix built Open Connect, its own content delivery network, placing cache servers inside internet providers’ networks and at exchange points, close to viewers, as we mentioned in [Chapter 21](../ch21/index.md). And Netflix famously published Chaos Monkey, a tool that randomly terminates production servers, so engineers must build services that survive it. That idea grew into the chaos engineering we studied in [Chapter 13](../ch13/index.md).
 

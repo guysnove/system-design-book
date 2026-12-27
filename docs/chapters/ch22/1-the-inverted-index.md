@@ -21,7 +21,7 @@ A search engine uses an inverted index to jump straight to matching documents. I
 
 An analogy: a great librarian. They don’t read every book to answer your question. They use the card catalogue: look up a subject, get shelf numbers. That’s the inverted index. They understand what you meant: asked for books on joins, they also bring joining tables and relational algebra. That’s text analysis, synonyms, and semantic search.
 
-<figure markdown="span">![Code: An analogy: the librarian](../../assets/fig/22-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>The card catalogue</b><ul><li>Look up a subject → shelf numbers</li><li>= the inverted index</li></ul></div><div><b>Knowing what you meant</b><ul><li>‘Books on joins?’ → also ‘joining tables’, ‘relational algebra’</li><li>= analysis, synonyms, semantic search</li></ul></div><div><b>“You might also enjoy…”</b><ul><li>‘Readers who borrowed this also borrowed…’</li><li>= recommendations</li></ul></div></div>
 
 And as you check out, they say: readers who borrowed this also enjoyed that one. That’s recommendations. In this chapter, we build a librarian for millions of people at once.
 
@@ -61,7 +61,18 @@ Many indexes also store where each term appears inside each document: join appea
 
 Here is real output from a small search engine we wrote in Python, over six lesson titles. Without stemming, searching sql join ranks join our community second, an introduction page that happens to contain the word join, while lesson six, about fast SQL queries with joins, is missing entirely, because it says joins.
 
-<figure markdown="span">![Code: Stemming changes the results (runnable)](../../assets/fig/22-10.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .text }
+docs: 1 'SQL joins explained…'  4 'Join our community…'  5 'Sharding a SQL database…'
+      6 'Writing fast SQL queries: indexes, joins and query plans'
+
+# Without stemming
+query 'sql join':     1 (1.92) · 4 'Join our community' (1.20) · 5 (0.75)
+query 'fast queries': 2 (1.95) · 6 (1.84)
+
+# With stemming (joins → join, queries → query)
+query 'sql join':     1 (1.64) · 6 'Writing fast SQL queries…' (1.24) · 4 (0.81)
+query 'fast queries': 6 (2.22) · 2 (1.95)
+```
 
 With a simple stemmer that turns joins into join, and queries into query, lesson six rises to second place for sql join, and becomes the top result for fast queries. Same documents, same ranking formula; only the text analysis changed. Most search quality problems start in analysis.
 

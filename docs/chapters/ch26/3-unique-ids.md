@@ -55,7 +55,21 @@ With time-ordered IDs, new inserts land near the end of the index, where recent 
 
 Here is the generator, runnable. If we’re still in the same millisecond, increment the sequence; otherwise reset it to zero. If the clock has moved backwards, refuse, rather than risk a duplicate. Then shift the pieces into place: time, machine, and sequence. The real output: machine seven generates two IDs in the same millisecond, differing only in the sequence.
 
-<figure markdown="span">![Code: Generating Snowflake-style IDs (runnable)](../../assets/fig/26-38.webp){ width=1280 height=425 loading=lazy }</figure>
+```{ .python }
+def next(self, now_ms):
+    if now_ms == self.last: self.seq = (self.seq + 1) & 0xFFF      # 4,096 per ms
+    else: self.seq = 0
+    if now_ms < self.last: raise RuntimeError("clock moved backwards!")
+    self.last = now_ms
+    return ((now_ms - EPOCH) << 22) | (self.m << 12) | self.seq
+
+# Output:
+#   243766237593628672  time=1762185600000  machine=7  seq=0
+#   243766237593628673  time=1762185600000  machine=7  seq=1
+#   243766237593632768  time=1762185600000  machine=8  seq=0
+#   243766237597822976  time=1762185600001  machine=7  seq=0
+# sorted by time: True | years until 41 bits run out: 69.7
+```
 
 Machine eight, in the same millisecond, produces a different ID because its machine bits differ. And machine seven’s next ID, 1 millisecond later, is larger. The IDs are unique, sorted by time, and fit in a normal 64-bit database column. No network call at all.
 

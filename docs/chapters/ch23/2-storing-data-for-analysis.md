@@ -45,7 +45,19 @@ Today, ELT is the common default: extract, load the raw data first, then transfo
 
 Here is what a transformation looks like with dbt. Each model is a SQL file. This one builds the gold daily messages table: per day, country, and app version, the number of messages and distinct active senders, from the silver messages model, excluding test accounts. It is incremental and partitioned by day: each run rebuilds only one day.
 
-<figure markdown="span">![Code: A transformation as code (dbt)](../../assets/fig/23-17.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .sql }
+-- models/gold/daily_messages.sql
+{{ config(materialized='incremental', partition_by='day') }}
+SELECT day, country_code, app_version,
+       count(*)                AS messages,
+       count(DISTINCT user_id) AS active_senders
+FROM {{ ref('silver_messages') }}
+WHERE NOT is_test_account
+{% if is_incremental() %} AND day = '{{ var("run_day") }}' {% endif %}
+GROUP BY 1, 2, 3
+
+-- tests (schema.yml): not_null(day), accepted_values(country_code), …
+```
 
 The ref function declares a dependency on silver messages, so dbt knows the order to build models, and can draw the lineage graph automatically. Tests, declared alongside, check that day is never null, and that country codes are valid. SQL, versioned, reviewed, tested: data transformations treated like software.
 
@@ -53,7 +65,17 @@ The ref function declares a dependency on silver messages, so dbt knows the orde
 
 Good analytics starts with well-designed events. Each event has a name in the past tense, from an agreed tracking plan, so teams don’t invent message sent, msg sent, and sent message for the same thing. A unique event ID allows deduplication. Two timestamps: when it happened on the device, and when we received it, both in UTC.
 
-<figure markdown="span">![Code: Designing analytics events well](../../assets/fig/23-18.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .js }
+{
+  "event": "message_sent",            // past tense, from a tracking plan
+  "event_id": "0b4e…",                // unique → deduplicate
+  "event_time": "2026-11-02T23:59:50Z", // when it happened (device clock, UTC)
+  "received_time": "2026-11-03T00:03:10Z",
+  "user_id": "u_8f21",                // pseudonymous
+  "props": { "chat_type": "group", "has_media": true, "app_version": "8.2.1" },
+  "schema_version": 3
+}
+```
 
 A pseudonymous user ID, never an email address. Properties describing the event, like chat type, whether it has media, and app version, but never the message text. And a schema version, for safe evolution. Notice how this connects the event design of [Chapter 15](../ch15/index.md), the privacy of [Chapter 19](../ch19/index.md), and the [event time](../../glossary.md#event-time){.term} we’re about to study.
 

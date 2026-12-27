@@ -35,7 +35,31 @@ And some caches prefer evicting items that are about to expire anyway. Redis let
 
 Here is LRU in Python, using an ordered dictionary, which remembers the order of its keys. Getting a key moves it to the end, the most recently used position. Putting a key also moves it to the end. If the cache is now over capacity, we pop the first item, which is the least recently used, and evict it.
 
-<figure markdown="span">![Code: LRU eviction in a few lines](../../assets/fig/07-23.webp){ width=1280 height=613 loading=lazy }</figure>
+```{ .python }
+from collections import OrderedDict
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity, self.items = capacity, OrderedDict()
+    def get(self, key):
+        if key not in self.items: return None
+        self.items.move_to_end(key)           # mark as most recently used
+        return self.items[key]
+    def put(self, key, value):
+        self.items[key] = value; self.items.move_to_end(key)
+        if len(self.items) > self.capacity:
+            evicted, _ = self.items.popitem(last=False)   # drop least recently used
+            print("evicted:", evicted)
+c = LRUCache(capacity=2)
+c.put("A", 1); c.put("B", 2)
+c.get("A")                                    # A is now most recently used
+c.put("C", 3)                                 # cache full: who goes?
+print("keys now:", list(c.items))
+```
+
+```{ .text .output title="Output" }
+evicted: B
+keys now: ['A', 'C']
+```
 
 Let’s test it with a capacity of two. Put A, then B. Then read A, which makes A the most recently used. Now put C. The cache is full, so who goes? The real output: B is evicted, because it was used least recently, and the cache holds A and C.
 

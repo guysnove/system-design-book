@@ -33,7 +33,19 @@ But posting an order twice creates two orders. This is why, when a network reque
 
 Put and patch are often confused, so let’s see the difference. A stored user has a name, an email, and a city. Put means: replace the whole resource with exactly this. If the client sends only name and email, the city is gone, because it was not in the replacement. Put is idempotent: sending the same body twice gives the same result.
 
-<figure markdown="span">![Code: PUT vs PATCH](../../assets/fig/05-11.webp){ width=1280 height=432 loading=lazy }</figure>
+```{ .text title="Stored user" }
+{ "name": "Ada", "email": "ada@mail.example", "city": "Lagos" }
+```
+
+```{ .text title="PUT /v1/users/981 — replace the whole resource" }
+body:   { "name": "Ada", "email": "ada@new.example" }
+result: { "name": "Ada", "email": "ada@new.example" }      ← city is gone!
+```
+
+```{ .text title="PATCH /v1/users/981 — change only what you send" }
+body:   { "email": "ada@new.example" }
+result: { "name": "Ada", "email": "ada@new.example", "city": "Lagos" }
+```
 
 Patch means: change only the fields I send. Sending just the new email leaves the name and city untouched. Patch is what most edit screens actually want. Whether a patch is idempotent depends on the operation: setting email to a value is, but, add one to a counter, is not.
 
@@ -43,7 +55,20 @@ When designing, pick the method whose meaning matches what the client is really 
 
 Let’s read a full request carefully. The first line has the method, get, and the path, /v1/products. After the question mark come query parameters, which filter or shape the result: category lamps, sorted by price, at most 20 items. Then headers. The authorization header proves who is calling. The accept header says, please answer in JSON.
 
-<figure markdown="span">![Code: Anatomy of a request and response](../../assets/fig/05-12.webp){ width=1280 height=449 loading=lazy }</figure>
+```{ .text title="Request" }
+GET /v1/products?category=lamps&sort=price&limit=20 HTTP/1.1
+Host: api.shop.example
+Authorization: Bearer eyJhbGciOi…
+Accept: application/json
+```
+
+```{ .text title="Response" }
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: max-age=60
+
+{ "items": [ { "id": 42, "name": "Desk lamp", "price": 25.00 } ], "next_cursor": "eyJpZCI6NDJ9" }
+```
 
 The response starts with the status, 200 okay. The content type header says the body is JSON. The cache control header says this answer may be reused for 60 seconds. And the body contains the items, plus a next cursor, which the client sends back to get the following page.
 

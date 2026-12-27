@@ -31,7 +31,26 @@ To find user 342: root says go left, next node says 250 to 499, and the leaf lis
 
 Let’s measure it. We create a posts table with 1 million rows, each with a random user ID between one and 100,000. The timed function runs a query and measures how long it takes. Our query finds all posts by user 4242. Explain query plan asks the database how it intends to run the query.
 
-<figure markdown="span">![Code: Measuring an index on one million rows](../../assets/fig/06-18.webp){ width=1280 height=499 loading=lazy }</figure>
+```{ .python }
+import random, sqlite3, time
+random.seed(1)
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, body TEXT)")
+db.executemany("INSERT INTO posts (user_id, body) VALUES (?, ?)",
+               ((random.randint(1, 100_000), "hi") for _ in range(1_000_000)))
+def timed(q):
+    t = time.perf_counter(); n = len(db.execute(q).fetchall())
+    return n, (time.perf_counter() - t) * 1000          # rows found, milliseconds
+q = "SELECT * FROM posts WHERE user_id = 4242"
+print(db.execute("EXPLAIN QUERY PLAN " + q).fetchone()[3], timed(q))
+db.execute("CREATE INDEX idx_posts_user ON posts(user_id)")
+print(db.execute("EXPLAIN QUERY PLAN " + q).fetchone()[3], timed(q))
+```
+
+```{ .text .output title="Output" }
+SCAN posts (14, 36.84623599997394)
+SEARCH posts USING INDEX idx_posts_user (user_id=?) (14, 0.08174799995686044)
+```
 
 Without an index, the plan says scan posts: read every row. It found 14 posts in about 37 milliseconds on this machine. Now we create an index on user ID, and run the same query. The plan changes to search using the index. Same 14 posts, in about 0.08 milliseconds. Roughly 400 times faster, and the gap grows as the table grows. Exact timings vary by machine, but the shape of this result is universal.
 
@@ -41,7 +60,17 @@ Without an index, the plan says scan posts: read every row. It found 14 posts in
 
 On a real server database like PostgreSQL, explain analyze runs the query and shows the plan the database chose, with timings. Read it from the inside out. Here: an index scan, using our composite index on user ID and created at, with the condition user ID equals 42, returning 20 rows in hundredths of a millisecond.
 
-<figure markdown="span">![Code: Reading a query plan (PostgreSQL)](../../assets/fig/06-19.webp){ width=1280 height=367 loading=lazy }</figure>
+```{ .text title="EXPLAIN ANALYZE SELECT * FROM posts WHERE user_id = 42 ORDER BY created_at DESC LIMIT 20;" }
+Limit  (actual time=0.031..0.052 rows=20)
+  ->  Index Scan using posts_user_created_idx on posts
+        Index Cond: (user_id = 42)
+        (actual time=0.030..0.049 rows=20)
+Planning Time: 0.11 ms   Execution Time: 0.07 ms
+```
+
+```{ .text title="Warning signs" }
+Seq Scan on a big table · rows estimated 10 vs actual 2,000,000 · Sort with huge row counts
+```
 
 The limit stops early, because the index already delivers rows in the right order, so no sorting is needed. This is what a healthy plan looks like. Warning signs to look for: a sequential scan, which is PostgreSQL’s name for a full table scan, on a big table.
 

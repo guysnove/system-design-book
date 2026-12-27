@@ -29,7 +29,20 @@ Pricing is separated into its own abstraction, pricing strategy, with one method
 
 Step two: the code, from our runnable demo. A spot fits a vehicle if it’s empty, and at least as big. The lot’s enter method sorts spots from smallest to largest, takes the first that fits, and raises lot full if none does. It marks the spot taken, creates a ticket with a new ID, and returns it.
 
-<figure markdown="span">![Code: Step 2: The code (runnable)](../../assets/fig/27-41.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .python }
+class Spot:
+    def fits(self, v): return self.vehicle is None and v.size.value <= self.size.value
+class ParkingLot:
+    def enter(self, v, now):
+        spot = next((s for s in sorted(self.spots, key=lambda s: s.size.value) if s.fits(v)), None)
+        if not spot: raise RuntimeError(f"lot full for {v.size.name}")
+        spot.vehicle = v; t = Ticket(next(self._ids), v, spot, now); self.tickets[t.id] = t; return t
+    def exit(self, ticket_id, now):
+        t = self.tickets.pop(ticket_id); t.spot.vehicle = None
+        return self.pricing.price(minutes_between(t.entered, now))
+class HourlyPricing(PricingStrategy):
+    def price(self, minutes): return math.ceil(minutes / 60) * self.per_hour
+```
 
 Exit removes the ticket, frees the spot, and asks the pricing strategy for the price, given the minutes parked. Hourly pricing rounds up to whole hours. Each class is small, and each method does one thing. Notice the lot never contains a pricing formula: that’s the pricing strategy’s single responsibility.
 
@@ -45,7 +58,17 @@ Errors are part of a class’s interface: document them, and test them, as our f
 
 Step three: running it, with three spots: one small, one medium, one large, and hourly pricing at 250. The real output: the motorbike gets small spot A one; the car gets medium B one. A second car finds no medium spot free, so it takes the large spot C one. Then a bus arrives: lot full.
 
-<figure markdown="span">![Code: Step 3: Running it (real output)](../../assets/fig/27-43.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+lot = ParkingLot([Spot('A1', SMALL), Spot('B1', MEDIUM), Spot('C1', LARGE)], HourlyPricing(2.5))
+
+# Output:
+# motorbike -> spot A1, car -> spot B1
+# second car -> spot C1
+# bus: lot full for LARGE
+# car leaves after 2h10m: $7.50 (hourly)
+lot.pricing = FirstHourFree(HourlyPricing(2.5))       # decorator, swapped at runtime
+# motorbike leaves after 1h30m: $2.50 (first hour free)
+```
 
 The car leaves after two hours ten minutes, which rounds up to three hours: 750. Then the business introduces a promotion: first hour free. We wrap the hourly pricing in a first hour free decorator, and swap it in while the program runs, without changing the parking lot at all.
 
@@ -107,7 +130,19 @@ Reservations become a new reservation service, with a reserved until field on sp
 
 Step seven: tests. Because responsibilities are separated, tests are small and direct. A motorbike in a lot with one small and one large spot takes the small one. First hour free costs nothing for exactly 60 minutes, and 250 for 61: testing the edge of the rule, the place bugs usually hide.
 
-<figure markdown="span">![Code: Step 7: Tests that the design makes easy](../../assets/fig/27-50.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+def test_motorbike_takes_smallest_spot():
+    lot = ParkingLot([Spot('S', SMALL), Spot('L', LARGE)], HourlyPricing(1))
+    assert lot.enter(Vehicle('M', SMALL), T0).spot.id == 'S'
+
+def test_first_hour_free():
+    assert FirstHourFree(HourlyPricing(2.5)).price(60) == 0
+    assert FirstHourFree(HourlyPricing(2.5)).price(61) == 2.5
+
+def test_full_lot_raises():
+    lot = ParkingLot([Spot('S', SMALL)], HourlyPricing(1))
+    with pytest.raises(RuntimeError): lot.enter(Vehicle('C', MEDIUM), T0)
+```
 
 And a car arriving at a lot with only a small spot gets an error. Pricing is tested without building a lot at all. When a design is hard to test, that’s usually a design problem, not a testing problem: the class is doing too much, or creating its own dependencies.
 

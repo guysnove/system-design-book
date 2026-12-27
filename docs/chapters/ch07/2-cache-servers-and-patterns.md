@@ -23,7 +23,19 @@ Sets track membership, like who is online. Sorted sets keep items ordered by sco
 
 Remember [stateless](../../glossary.md#stateless){.term} servers from [Chapter 3](../ch03/index.md), with sessions kept in a shared store? Redis is the most common choice for that store. At login, the server stores a session as a hash, with the user ID and role, and an expiry of 30 minutes.
 
-<figure markdown="span">![Code: Sessions in Redis (Chapter 3, revisited)](../../assets/fig/07-13.webp){ width=1280 height=432 loading=lazy }</figure>
+```{ .text title="Login" }
+HSET session:9f2c… user_id 981 role customer
+EXPIRE session:9f2c… 1800        ← 30 minutes of inactivity
+```
+
+```{ .text title="Every request (any app server)" }
+HGETALL session:9f2c…   → { user_id: 981, role: customer }   (~0.3 ms)
+EXPIRE session:9f2c… 1800        ← slide the timeout forward
+```
+
+```{ .text title="Logout" }
+DEL session:9f2c…
+```
 
 On every request, whichever application server receives it looks up the session in a fraction of a millisecond, and pushes the expiry forward, so active users stay logged in. Logging out simply deletes the key. Here Redis is used as a fast shared store rather than a pure cache: losing it would log everyone out.
 
@@ -41,7 +53,17 @@ Redis offers rich data structures, optional persistence, replication, and atomic
 
 Cache bugs are often key bugs. Good keys are namespaced, starting with the kind of thing, like product. They include a version, so a change in the cached format never reads old data. And they include every input that affects the result: a category page sorted by price, page two, is a different result from page one. Bad keys cause real incidents.
 
-<figure markdown="span">![Code: Designing cache keys](../../assets/fig/07-15.webp){ width=1280 height=367 loading=lazy }</figure>
+```{ .text title="Good keys — namespaced, versioned, include every input" }
+product:42:v3
+category:lamps:sort=price:page=2:v1
+user:981:recommendations:v2
+```
+
+```{ .text title="Bad keys" }
+42                         ← 42 what? collides with other data
+category:lamps             ← forgot sort and page → wrong results returned
+recs                       ← personal data shared across users!
+```
 
 A bare number collides with other data. Forgetting the sort or page parameter returns the wrong page to users. And the worst: forgetting the user ID in a key for personal data, so one user’s recommendations, or worse, account details, are shown to someone else. Always ask: what makes this answer different? Every one of those things belongs in the key.
 
@@ -59,7 +81,30 @@ The next request finds it in the cache. Cache-aside is popular because it is sim
 
 Here is cache-aside in a few lines of Python. A dictionary plays the cache, storing each value with its expiry time. A fake database function sleeps 20 milliseconds, to imitate a real query. get_product builds a key, product:42. If the cache has it, and it has not expired, return it. That is a hit.
 
-<figure markdown="span">![Code: Cache-aside in Python (with a fake slow database)](../../assets/fig/07-17.webp){ width=1280 height=604 loading=lazy }</figure>
+```{ .python }
+import time
+cache = {}                                    # key -> (value, expires_at)
+def slow_db_get_product(pid):
+    time.sleep(0.020)                         # pretend the database takes 20 ms
+    return {"id": pid, "name": "Desk lamp", "price": 25.0}
+def get_product(pid, ttl=60):
+    key = f"product:{pid}"
+    hit = cache.get(key)
+    if hit and hit[1] > time.time():          # cache hit, not expired
+        return hit[0]
+    value = slow_db_get_product(pid)          # cache miss: go to the database
+    cache[key] = (value, time.time() + ttl)   # store a copy for next time
+    return value
+for attempt in (1, 2, 3):
+    t = time.perf_counter(); get_product(42)
+    print(f"call {attempt}: {(time.perf_counter() - t) * 1000:.3f} ms")
+```
+
+```{ .text .output title="Output" }
+call 1: 20.105 ms
+call 2: 0.005 ms
+call 3: 0.001 ms
+```
 
 Otherwise, call the database, store the result with an expiry time 60 seconds in the future, and return it. That is a miss. We call it three times and time each call. The real output: the first call takes about 20 milliseconds, a miss. The second and third take a few microseconds.
 

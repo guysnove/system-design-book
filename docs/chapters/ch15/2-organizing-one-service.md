@@ -63,7 +63,23 @@ The arrow from the adapter now points toward the core. The dependency has been i
 
 Here it is in a small runnable Python program. Message store is the port: it just declares a save method. In memory store is an adapter for tests, keeping messages in a list. Chat service is the core. It receives a store through its constructor, and only knows the port, not which adapter is plugged in.
 
-<figure markdown="span">![Code: Ports and adapters in Python (runnable)](../../assets/fig/15-15.webp){ width=1280 height=479 loading=lazy }</figure>
+```{ .python }
+class MessageStore:                     # PORT: what the core needs
+    def save(self, msg): ...
+class InMemoryStore(MessageStore):      # ADAPTER for tests
+    def __init__(self): self.rows = []
+    def save(self, msg): self.rows.append(msg)
+class ChatService:                      # CORE: rules only, no SQL, no HTTP
+    def __init__(self, store: MessageStore): self.store = store
+    def send(self, chat, sender, text):
+        if not text.strip(): raise ValueError("empty message")
+        if len(text) > 4096: raise ValueError("too long")
+        self.store.save(dict(chat=chat, sender=sender, text=text.strip()))
+
+svc = ChatService(InMemoryStore())      # production: ChatService(PostgresStore())
+# Output:  rejected: empty message
+#          [{'chat': 'c1', 'sender': 'ada', 'text': 'hello!'}]
+```
 
 Its send method contains pure business rules: reject empty messages, reject messages over 4,096 characters, and trim spaces. In the test, we plug in the in-memory store. Sending hello with extra spaces is saved trimmed, and sending only spaces is rejected with empty message, the real output shown here.
 
@@ -99,7 +115,7 @@ When the same logic is reached through many channels, web, mobile, command line,
 
 These architectures often go together with domain-driven design, or DDD, from Eric Evans’ 2003 book. Three of its ideas are especially useful. First, ubiquitous language: the code uses the same words as the business experts. If the bank says ledger entry, the class is called ledger entry, not record two. Second, bounded contexts.
 
-<figure markdown="span">![Code: Domain-driven design in one picture](../../assets/fig/15-19.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Ubiquitous language</b><ul><li>Code uses the same words as the business experts</li><li>If the bank says ‘ledger entry’, the class is LedgerEntry</li></ul></div><div><b>Bounded contexts</b><ul><li>‘Customer’ means different things in Billing and in Support</li><li>Each context has its own model — and often its own service</li></ul></div><div><b>Aggregates</b><ul><li>A cluster of objects changed together, with rules enforced inside</li><li>An Account and its balance rule: one consistency boundary</li></ul></div></div>
 
 The word customer means different things in billing, where it is someone who pays, and in support, where it is someone with a problem. Each context gets its own model, and often its own service. This is one of the best ways to find microservice boundaries. Third, aggregates: a cluster of objects that are always changed together, with their rules enforced inside.
 

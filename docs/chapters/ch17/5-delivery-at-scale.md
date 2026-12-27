@@ -59,7 +59,7 @@ So the biggest win is not a faster test runner, but faster reviews, and releasin
 
 As companies grow, a new problem appears: 50 teams, each building their own pipelines, deployment scripts, and monitoring, with lots of duplicated and inconsistent work. Platform engineering answers with a paved road: a platform team offers ready-made templates, so creating a new service, with its pipeline, security scans, canary deployment, and dashboards, takes ten minutes.
 
-<figure markdown="span">![Code: Platform engineering: paved roads](../../assets/fig/17-42.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>The problem</b><ul><li>50 teams each building their own pipeline, monitoring, deploy scripts</li><li>Lots of duplicated, inconsistent work</li></ul></div><div><b>The paved road</b><ul><li>A platform team offers templates: new service + pipeline + dashboards in 10 minutes</li><li>Teams may leave the road, but the road is the easy way</li></ul></div></div>
 
 Teams may leave the road if they truly need to, but the paved road is the easy way, so most stay on it. Netflix and Spotify are well-known examples of this approach.
 

@@ -45,7 +45,25 @@ It is fast and strict, but harder to read by eye, and less convenient directly f
 
 Let’s look at how a WebSocket actually begins, because it shows protocols cooperating. The client sends a normal HTTP request, but with special headers saying: I would like to upgrade this connection to the WebSocket protocol. If the server agrees, it answers with status code 101, switching protocols. From this moment, the same TCP connection, usually protected by TLS, stops speaking HTTP.
 
-<figure markdown="span">![Code: How a WebSocket starts](../../assets/fig/02-23.webp){ width=1280 height=583 loading=lazy }</figure>
+```{ .text title="Client asks to upgrade" }
+GET /chat HTTP/1.1
+Host: chat.example.com
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+```
+
+```{ .text title="Server agrees" }
+HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
+```
+
+```{ .text title="From now on: messages both ways, any time" }
+→ {"type": "send", "to": "bob", "text": "Free tonight?"}
+← {"type": "ack", "id": "m-81f2"}
+← {"type": "message", "from": "bob", "text": "Yes!"}
+```
 
 Now both sides exchange small messages in either direction, whenever they like. The client sends a chat message. The server acknowledges it. And a moment later, the server pushes a new message from Bob, without the client asking. Because the upgrade starts as ordinary HTTP on port 443, WebSockets work through most firewalls and corporate networks.
 

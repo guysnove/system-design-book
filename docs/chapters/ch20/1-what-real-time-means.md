@@ -21,7 +21,7 @@ This chapter is about soft real-time: updates that should arrive within about a 
 
 An analogy. Polling is like walking to your mailbox every hour: usually it’s empty, and when news does arrive, it waits until you look. A WebSocket is like a phone call: the line stays open, and either side can speak at any moment. But keeping the line open costs something, even in silence.
 
-<figure markdown="span">![Code: An analogy: letters, phone calls, and radio](../../assets/fig/20-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Checking the mailbox</b><ul><li>Walk to the mailbox every hour: polling</li><li>Usually empty; news waits until you look</li></ul></div><div><b>A phone call</b><ul><li>The line stays open; either side speaks any time: WebSocket</li><li>Costs something just to keep the line open</li></ul></div><div><b>A radio station</b><ul><li>One broadcaster, many listeners: SSE / pub-sub</li><li>Listeners don’t talk back on the same channel</li></ul></div></div>
 
 And server-sent events, or publish-subscribe, are like a radio station: one broadcaster, many listeners, who don’t talk back on the same channel. Each fits different needs, and real systems use all three.
 

@@ -41,7 +41,17 @@ A brand new consumer, like a new fraud model, can start from the beginning of br
 
 Pipelines fail and get re-run: a task times out, a machine dies, or a bug is fixed. So every step should be idempotent, the same idea as in [Chapter 13](../ch13/index.md): running it twice gives the same result as once. This version appends yesterday’s counts to a table. If the job is re-run, every number for that day is doubled, silently.
 
-<figure markdown="span">![Code: Idempotent pipelines: safe to re-run](../../assets/fig/23-39.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .sql }
+-- ✗ Appends: re-running doubles the numbers
+INSERT INTO daily_messages SELECT day, country, count(*) FROM silver.messages
+WHERE day = '2026-11-02' GROUP BY 1, 2;
+
+-- ✓ Overwrite exactly one partition: re-run = same result
+INSERT OVERWRITE daily_messages PARTITION (day = '2026-11-02')
+SELECT country, count(*) FROM silver.messages WHERE day = '2026-11-02' GROUP BY 1;
+
+-- (or MERGE on a unique key)
+```
 
 The fixed version overwrites exactly one partition, the day of November second, with freshly computed counts. Running it once, twice, or ten times gives the same table. Merging on a unique key works too. Partitioning tables by date makes this natural, and it also makes backfills easy, as we’ll see.
 

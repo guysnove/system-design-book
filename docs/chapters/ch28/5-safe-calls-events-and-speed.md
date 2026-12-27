@@ -13,7 +13,17 @@ lesson: 5
 
 Every call to another service gets the resilience toolkit of Chapters 12 and 13, configured in one shared client per dependency. A connect timeout of 200 milliseconds, and a read timeout of half a second: never wait forever. Retries with exponential backoff and jitter, at most three attempts, and only for idempotent requests. A circuit breaker that opens after five failures.
 
-<figure markdown="span">![Code: Every outbound call: timeout, retry policy, breaker](../../assets/fig/28-34.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+members_api = HttpClient(
+    base_url=settings.members_url,
+    timeout=Timeout(connect=0.2, read=0.5),        # never wait forever (Ch 13)
+    retry=ExpJitter(max_attempts=3, only_idempotent=True),
+    breaker=CircuitBreaker(failures=5, reset_after=10),   # Ch 12
+    pool=Pool(max_connections=50),                  # bulkhead per dependency
+)
+
+# One shared, reviewed client per dependency — not ad-hoc requests.get() calls
+```
 
 And a connection pool limited to 50, acting as a bulkhead. The rule: one shared, reviewed client per dependency, not scattered ad hoc calls that each forget a timeout. Many production outages trace back to a single outbound call with no timeout. Centralizing it makes the safe way the default way.
 
@@ -21,7 +31,18 @@ And a connection pool limited to 50, acting as a bulkhead. The rule: one shared,
 
 Our architecture said the chat service publishes events. In code, we use the outbox pattern from [Chapter 9](../ch09/index.md). The Postgres adapter inserts the message and an outbox row, message sent, keyed by chat, in one transaction. Both rows are saved, or neither: we can never store a message and lose its event.
 
-<figure markdown="span">![Code: Publishing events safely: the outbox in code](../../assets/fig/28-35.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .python }
+def append(self, chat_id, sender, text, client_id):
+    with self.db.transaction():
+        m = self._insert_message(chat_id, sender, text, client_id)
+        self._insert_outbox(topic="message.sent", key=chat_id,
+                            payload={"chat": chat_id, "seq": m.seq, "sender": sender})
+    return m                                    # both rows, or neither
+
+# separate relay process:
+for row in outbox.unpublished(limit=500):
+    kafka.send(row.topic, key=row.key, value=row.payload); outbox.mark_published(row.id)
+```
 
 A separate relay process reads unpublished outbox rows, sends them to Kafka keyed by chat, preserving each chat’s order, and marks them published. If the relay crashes between sending and marking, the event is sent again, so consumers deduplicate by chat and sequence. A pattern from the whiteboard, implemented in ten lines.
 
@@ -29,7 +50,17 @@ A separate relay process reads unpublished outbox rows, sends them to Kafka keye
 
 Services also run background workers, like a consumer that sends push notifications for new messages. It uses the same structure: a composition root builds the service from settings, and the domain logic stays in the domain. Only the entry point differs: a loop over events, instead of HTTP routes.
 
-<figure markdown="span">![Code: Background workers: same structure, different entry point](../../assets/fig/28-36.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+# app/workers/push_consumer.py — consumes message.sent events
+def main():
+    service = build_push_service(load_settings())      # same composition root idea
+    for event in kafka.consume("message.sent", group="push"):
+        try:
+            service.notify_members(event.chat, event.seq)   # idempotent by (chat, seq)
+            kafka.commit(event)
+        except Retryable: backoff_and_retry(event)
+        except Exception: dead_letter(event); kafka.commit(event)   # Ch 9
+```
 
 For each event, it notifies members, idempotently by chat and sequence, then commits its position. Temporary failures are retried with backoff; anything else goes to a dead-letter queue, from [Chapter 9](../ch09/index.md), so one poison event can’t block the stream forever. The same graceful shutdown rules apply.
 
@@ -45,7 +76,17 @@ Other usual suspects: opening a new database connection per request, instead of 
 
 Caching fits neatly as a decorator around a port, from [Chapter 27](../ch27/index.md). Cached membership wraps any message store. It checks a cache key for this chat and user; on a hit, it answers immediately; on a miss, it asks the real store, and caches the answer for 30 seconds: the cache-aside pattern of [Chapter 7](../ch07/index.md).
 
-<figure markdown="span">![Code: Caching as a decorator around a port](../../assets/fig/28-38.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+class CachedMembership:                              # wraps any MessageStore
+    def __init__(self, inner, cache, ttl=30): ...
+    def is_member(self, chat_id, user):
+        key = f"member:{chat_id}:{user}"
+        hit = self.cache.get(key)
+        if hit is not None: return hit == "1"
+        ok = self.inner.is_member(chat_id, user)
+        self.cache.set(key, "1" if ok else "0", ttl=self.ttl); return ok
+    # on leave/kick: cache.delete(key)  → invalidation (Ch 7)
+```
 
 When someone leaves or is removed from a chat, the key is deleted, so access is revoked immediately, not up to 30 seconds later, an important security detail. The domain code doesn’t change at all; caching is wired in the composition root.
 

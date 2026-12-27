@@ -45,7 +45,19 @@ Per IP address: 20 attempts per minute, generous enough for offices and mobile c
 
 Step three: every API request is checked twice. The gateway handles authentication. It verifies the token’s signature, its issuer, that it was issued for this API, its expiry, and accepts only the expected signature algorithm, never none. The chat service handles authorization, through one shared policy function: can this user read this chat? It checks membership, using a cache that is invalidated when someone leaves a group.
 
-<figure markdown="span">![Code: Step 3: Every API request, checked twice](../../assets/fig/19-53.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+# Gateway: authentication
+claims = verify_jwt(request.headers["Authorization"],
+                    issuer="auth.chat.example", audience="chat-api",
+                    max_age="15m", allowed_algs=["ES256"])   # never 'none'
+
+# Chat service: authorization, in one shared policy function
+def can_read(user_id, chat_id):
+    return membership.contains(chat_id, user_id)       # cached, invalidated on leave
+
+# Test in CI for EVERY endpoint:
+#   user A requests user B's chat → expect 404
+```
 
 And the CI pipeline from [Chapter 17](../ch17/index.md) runs a test for every endpoint: user A requests user B’s chat, and the response must be 404. The bug from our opening story cannot come back silently.
 

@@ -13,7 +13,7 @@ lesson: 4
 
 Models degrade because the world changes, called drift. Data drift means the inputs change: new slang, a new country launch, or a new app version sending different text. Detect it by comparing the distribution of each feature in production with the training data. Concept drift means the relationship itself changes: spammers adopt new tactics, so patterns that meant normal now mean spam.
 
-<figure markdown="span">![Code: Drift: when the world changes](../../assets/fig/24-25.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Data drift</b><ul><li>Inputs change: new slang, a new language, new app version</li><li>Detect: compare feature distributions with training</li></ul></div><div><b>Concept drift</b><ul><li>The meaning changes: spammers adopt new tactics</li><li>Detect: quality on fresh labels (reports, reviews)</li></ul></div><div><b>Prediction drift</b><ul><li>Share flagged jumps from 4% to 11% overnight</li><li>Fast warning signal — investigate before acting</li></ul></div></div>
 
 Detect it by measuring quality on fresh labels, from user reports and human reviews. Prediction drift, the share of messages flagged suddenly jumping from 4% to 11 overnight, is the fastest warning signal. It might be a spam wave, or a broken feature. Investigate before trusting it. Our opening story had all three, and no monitoring.
 

@@ -25,7 +25,7 @@ It is hurt by bugs and by mishandled failures. A payment system can be highly av
 
 Here is an analogy for the whole chapter: a hospital. A hospital cannot simply close when something breaks. So it has backup generators, and several doctors on call. That is redundancy: no single machine or person whose absence stops care. During a disaster, a hospital uses triage: the most urgent patients are treated first, and routine check-ups are postponed.
 
-<figure markdown="span">![Code: An analogy: the hospital](../../assets/fig/13-06.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Redundancy</b><ul><li>Backup generators, more than one doctor on call</li><li>No single person or machine whose absence stops care</li></ul></div><div><b>Degradation and shedding</b><ul><li>During a disaster: triage — the most urgent patients first</li><li>Routine check-ups are postponed, emergencies continue</li></ul></div><div><b>Drills</b><ul><li>Fire drills and power-cut tests before a real emergency</li><li>Practice turns panic into routine</li></ul></div></div>
 
 That is graceful degradation and load shedding. And hospitals run fire drills and test their generators before a real emergency, so that when it happens, everyone knows what to do. That is chaos engineering and game days. Keep the hospital in mind; every technique we learn has a twin there.
 

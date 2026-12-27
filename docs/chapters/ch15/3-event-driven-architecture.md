@@ -39,7 +39,15 @@ A useful rule: choreography for simple, independent reactions, orchestration for
 
 Events come in two styles. A thin event, called an event notification, carries little more than an ID: order placed, order 981. Consumers who need details must call back to the order service to fetch them. Events stay small, but every consumer adds load to the producer, and depends on it being up.
 
-<figure markdown="span">![Code: Two styles of event](../../assets/fig/15-23.webp){ width=1280 height=313 loading=lazy }</figure>
+```{ .text title="Event notification (thin)" }
+OrderPlaced { orderId: 981 }
+Consumers call back to fetch details → small events, more calls, coupling at read time
+```
+
+```{ .text title="Event-carried state transfer (fat)" }
+OrderPlaced { orderId: 981, items: […], total: 54.20, address: … }
+Consumers have everything they need → no callbacks, bigger events, data copied
+```
 
 A fat event, called event-carried state transfer, includes everything consumers are likely to need: the items, the total, and the address. Consumers never call back, so they keep working even if the order service is down. The cost: bigger events, and data copied into several places. Many teams start with fat events for important business facts, and thin ones for high-volume signals.
 
@@ -47,7 +55,17 @@ A fat event, called event-carried state transfer, includes everything consumers 
 
 What does a well-designed event look like? It has a unique event ID, so consumers can detect duplicates. A type, in the past tense, like message sent. A schema version, so the format can evolve safely. And the time it occurred.
 
-<figure markdown="span">![Code: A well-designed event](../../assets/fig/15-24.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .js }
+{
+  "event_id":    "7f3c9e1a-…",          // unique → consumers deduplicate
+  "type":        "MessageSent",          // past tense: a fact
+  "version":     2,                      // schema version
+  "occurred_at": "2026-11-03T10:02:17Z",
+  "producer":    "chat-service",
+  "key":         "chat-7",                // partition key → order per chat
+  "data": { "message_id": 9912, "chat_id": 7, "sender": "ada" }
+}
+```
 
 It names its producer, and has a key, here the chat ID, which the broker uses to keep events for the same chat in order. Then the data itself. Events are a contract between teams, just like an API. Many companies register their event schemas in a schema registry, which checks that new versions don’t break existing consumers.
 

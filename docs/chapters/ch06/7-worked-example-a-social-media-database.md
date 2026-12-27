@@ -43,7 +43,23 @@ Step one: entities and relationships. Users write posts: one-to-many, with a use
 
 Step two: the schema, written for PostgreSQL. Users have a generated ID, a name, and a unique email. Posts reference their author. Notice the two denormalized counters on posts, like count and comment count, which we will justify in a moment. Comments reference both a post and a user.
 
-<figure markdown="span">![Code: Step 2: The schema (PostgreSQL)](../../assets/fig/06-51.webp){ width=1280 height=527 loading=lazy }</figure>
+```{ .sql title="Users, posts, comments" }
+CREATE TABLE users    (id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+                       created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE posts    (id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id),
+                       body TEXT NOT NULL, like_count INT NOT NULL DEFAULT 0,
+                       comment_count INT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE comments (id BIGSERIAL PRIMARY KEY, post_id BIGINT NOT NULL REFERENCES posts(id),
+                       user_id BIGINT NOT NULL REFERENCES users(id), body TEXT NOT NULL,
+                       created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+```
+
+```{ .sql title="Follows, likes — composite primary keys" }
+CREATE TABLE follows (follower_id BIGINT REFERENCES users(id), followee_id BIGINT REFERENCES users(id),
+                      created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (follower_id, followee_id));
+CREATE TABLE likes   (user_id BIGINT REFERENCES users(id), post_id BIGINT REFERENCES posts(id),
+                      PRIMARY KEY (user_id, post_id));
+```
 
 Follows and likes use composite primary keys: the pair of IDs is the key. This has a lovely side effect. The database itself makes it impossible for a user to like the same post twice, or follow the same person twice, because the second insert would violate the primary key. The rule is enforced in one place, for every application, forever.
 
@@ -51,7 +67,15 @@ Follows and likes use composite primary keys: the pair of IDs is the key. This h
 
 Requirements change, so schemas change. Each change is written as a numbered script called a migration, kept in the code repository, and applied in order to every environment. But on a live table with billions of rows, careless changes can lock the table for hours. So teams change schemas in small, safe steps. Suppose we add a visibility setting to posts.
 
-<figure markdown="span">![Code: Changing the schema safely: migrations](../../assets/fig/06-52.webp){ width=1280 height=302 loading=lazy }</figure>
+```{ .sql title="Migration 0007 — add a ‘visibility’ setting to posts" }
+-- step 1 (safe): add a nullable column — instant, no table rewrite
+ALTER TABLE posts ADD COLUMN visibility TEXT;
+-- step 2: deploy app code that writes visibility for new posts
+-- step 3: backfill old rows in small batches
+UPDATE posts SET visibility = 'public' WHERE visibility IS NULL AND id BETWEEN 1 AND 100000;
+-- step 4: when every row is filled, add the constraint
+ALTER TABLE posts ALTER COLUMN visibility SET NOT NULL;
+```
 
 Step one: add the column as nullable, which is nearly instant. Step two: deploy code that fills it for new posts. Step three: fill in old rows in small batches, so the database never locks too much at once. Step four: when every row has a value, add the not null rule.
 
@@ -61,7 +85,20 @@ This careful style is called expand and contract, and it lets the application ke
 
 Step three: write the important queries. The profile: a user’s newest 20 posts, with their counts. The dollar one is a parameter, filled in safely by the database driver. The post page: its comments, oldest first, joined with users to show each commenter’s name. And the home feed: join posts with follows, keeping posts whose author I follow, newest first.
 
-<figure markdown="span">![Code: Step 3: The important queries](../../assets/fig/06-53.webp){ width=1280 height=459 loading=lazy }</figure>
+```{ .sql title="Profile: a user’s newest posts" }
+SELECT id, body, like_count, comment_count, created_at FROM posts
+WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20;
+```
+
+```{ .sql title="Post page: its comments, oldest first" }
+SELECT c.body, u.name FROM comments c JOIN users u ON u.id = c.user_id
+WHERE c.post_id = $1 ORDER BY c.created_at LIMIT 50;
+```
+
+```{ .sql title="Home feed: newest posts from people I follow" }
+SELECT p.* FROM posts p JOIN follows f ON f.followee_id = p.user_id
+WHERE f.follower_id = $1 ORDER BY p.created_at DESC LIMIT 20;
+```
 
 Writing queries before choosing indexes is the right order, because indexes exist to serve queries.
 

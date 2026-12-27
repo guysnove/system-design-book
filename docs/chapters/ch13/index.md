@@ -23,7 +23,7 @@ If our system lost track of the first charge, the landlord may never be told the
 
 Before we start, why does reliability deserve a whole chapter? Because downtime is expensive. For a large online shop, every minute of outage can lose thousands of dollars in sales, and, worse, the trust of customers, which takes much longer to win back. And at scale, failure is not rare: it is normal.
 
-<figure markdown="span">![Code: Why reliability matters](../../assets/fig/13-02.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>Cost of downtime</b><ul><li>A large online shop can lose thousands of dollars per minute</li><li>Lost trust lasts longer than the outage</li></ul></div><div><b>Failure is normal at scale</b><ul><li>10,000 disks with a 2% yearly failure rate → about 4 die every week</li><li>Networks drop packets, deploys go wrong, zones lose power</li></ul></div></div>
 
 Imagine 10,000 disks, each with a 2% chance of failing in a year. That is 200 failures a year, about four every single week. Add network glitches, bad deployments, and power cuts, and you see that something, somewhere, is always broken. So the question is never how do we avoid all failures. It is: how do we keep serving users while parts are failing?
 

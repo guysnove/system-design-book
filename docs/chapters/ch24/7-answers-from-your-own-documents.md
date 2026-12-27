@@ -29,7 +29,19 @@ Fine-tuning changes the model’s weights by training it further on your example
 
 Here is the retrieval step, run on this book’s own text from the first chapters. Each script is split into chunks of 120 words, overlapping by 20, so an idea that crosses a boundary isn’t cut in half. For simplicity, this demo uses TF-IDF vectors; a production system would use an embedding model and hybrid search. The real output: 298 chunks indexed.
 
-<figure markdown="span">![Code: The retrieval step, on this book’s own text (runnable)](../../assets/fig/24-46.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+for f in course_scripts:                         # Chapter_0X_Script.md
+    chunks += split(f, size=120, overlap=20)     # words
+M = TfidfVectorizer(stop_words='english').fit_transform(chunks)
+q = 'What is the difference between cache-aside and write-through caching?'
+
+# Output:
+# indexed 298 chunks from 6 chapters
+#   Ch7 §20  score 0.40: Pattern 2: read-through Pattern two, read-through, moves…
+#   Ch7 §21  score 0.25: writes. In write-through, every write goes to the cache…
+#   Ch7 §18  score 0.22: database. Then the application writes the result into…
+# prompt: 454 words (~590 tokens) -> sent to the LLM
+```
 
 For the question about cache-aside versus write-through, the top three chunks all come from [Chapter 7](../ch07/index.md), the caching chapter: sections 20, 21, and 18, which describe exactly these patterns. The final prompt is about 450 words, roughly 600 tokens, cheap and focused. The LLM then writes the answer, citing [Chapter 7](../ch07/index.md) section 21.
 

@@ -85,7 +85,30 @@ The same log, by the way, is what powers replication to other servers, as we wil
 
 Let’s see atomicity happen. An accounts table, with a check constraint: balance must never go below zero. Ada has 100, Bayo 50. The transfer function wraps two updates in a with block, which in Python’s SQLite library means one transaction: commit if everything succeeds, roll back if anything fails. Notice we deliberately add to Bayo first, then subtract from Ada.
 
-<figure markdown="span">![Code: A transaction that rolls back](../../assets/fig/06-29.webp){ width=1280 height=578 loading=lazy }</figure>
+```{ .python }
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER CHECK (balance >= 0))")
+db.executemany("INSERT INTO accounts VALUES (?, ?)", [("ada", 100), ("bayo", 50)])
+db.commit()
+def transfer(src, dst, amount):
+    try:
+        with db:   # one transaction: commit if all succeed, roll back on any error
+            db.execute("UPDATE accounts SET balance = balance + ? WHERE name = ?", (amount, dst))
+            db.execute("UPDATE accounts SET balance = balance - ? WHERE name = ?", (amount, src))
+        print("transfer ok")
+    except sqlite3.IntegrityError as e:
+        print("rolled back:", e)
+transfer("ada", "bayo", 30)
+transfer("ada", "bayo", 500)
+print(db.execute("SELECT * FROM accounts").fetchall())
+```
+
+```{ .text .output title="Output" }
+transfer ok
+rolled back: CHECK constraint failed: balance >= 0
+[('ada', 70), ('bayo', 80)]
+```
 
 Transfer 30: okay. Then try to transfer 500. Bayo’s balance is increased first, but subtracting 500 from Ada would break the check constraint. The database rejects it, and rolls back the whole transaction, including the addition to Bayo. Final balances: Ada 70, Bayo 80. Money is never created or destroyed. That is atomicity and consistency working together.
 

@@ -45,7 +45,18 @@ The job moves to the ten o’clock bucket atomically. And as a final safety net,
 
 Here’s the heart of it, as a runnable SQLite program. A worker claims a job with one conditional update: set it running, with this owner, a lease 30 seconds long, and one more attempt, but only if it’s pending, or its previous lease expired. Exactly the leases from [Chapter 14](../ch14/index.md). The real output.
 
-<figure markdown="span">![Code: Claiming jobs with leases (runnable)](../../assets/fig/26-60.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .sql }
+UPDATE jobs SET status='RUNNING', owner=?, lease_until=now+30, attempts=attempts+1
+WHERE id=? AND (status='PENDING' OR lease_until < now)      -- atomic claim
+
+# Output:
+# t=100  A claims 1          t=100  B claims 2
+# t=105  B finished job 2;   A crashes while running job 1 ...
+# t=120  C claims None (job 1 lease still valid until 130 -> nothing)
+# t=131  C claims 1 (lease expired -> retried)
+# t=140  C finished job 1    t=200  B claims 3
+#   job (1, 'DONE', 'C', 2)  job (2, 'DONE', 'B', 1)  job (3, 'RUNNING', 'B', 1)
+```
 
 At time 100, worker A claims job one, and B claims job two. B finishes. A crashes while running job one. At 120, worker C finds nothing to claim, because A’s lease is still valid until 130. At 131, the lease has expired, so C claims job one: an automatic retry, on its second attempt.
 

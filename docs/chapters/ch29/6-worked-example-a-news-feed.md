@@ -27,7 +27,17 @@ Here’s what the clarifying conversation might sound like. Chronological or ran
 
 Let’s compute, with a small runnable script. 200 million users posting twice a day is about 4,600 posts per second; viewing 20 times a day is about 46,000 feed reads per second. Reads dominate, ten to one. The real output shows the trade-off.
 
-<figure markdown="span">![Code: News feed: the numbers (runnable)](../../assets/fig/29-41.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+dau, posts_per_user_day, feed_views_per_user_day = 200e6, 2, 20
+avg_followers, celebrity_followers = 200, 50e6
+
+# Output:
+# posts/s ≈ 4,630   feed reads/s ≈ 46,296
+# fan-out on WRITE: 925,926 feed inserts/s (avg 200 followers)
+# one celebrity post on write: 50,000,000 inserts -> at 1M inserts/s = 50 s
+# fan-out on READ: each feed view merges posts from ~200 followees -> 9,259,259 lookups/s
+# hybrid: push for normal users, pull for accounts with > 100k followers, merge at read time
+```
 
 Fan-out on write, copying each post into every follower’s feed when it’s posted, means about 926,000 feed inserts per second, and a single celebrity post means 50 million inserts, about 50 seconds of work at a million per second. Fan-out on read, assembling the feed when viewed, means merging posts from 200 followees per view, about 9 million lookups per second.
 
@@ -37,7 +47,15 @@ Neither extreme works alone. The script’s last line is the answer we’ll desi
 
 The news feed’s API: create a post with text and media keys, follow a user, and get the feed with a cursor and a limit of 20. Data: posts, sharded by post ID; follows, indexed in both directions; and a feed cache per user, a capped list of post IDs in Redis, which can always be rebuilt.
 
-<figure markdown="span">![Code: News feed: API and data model](../../assets/fig/29-42.webp){ width=1280 height=262 loading=lazy }</figure>
+```{ .text }
+POST /posts                    {text, media_keys[]}         → 201 {post_id}
+POST /users/{id}/follow
+GET  /feed?cursor=…&limit=20   → {items: [post…], next_cursor}
+
+posts(post_id PK, author_id, text, media, created_at)        ← shard by post_id
+follows(follower_id, followee_id, created_at)                 ← two indexes / two tables
+feed:{user_id}  (Redis list of post_ids, capped ~800)          ← rebuildable cache
+```
 
 Stating that the feed is a cache, not the source of truth, earns credit: it means losing it is survivable.
 

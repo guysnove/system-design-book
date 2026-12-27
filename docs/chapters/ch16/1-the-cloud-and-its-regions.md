@@ -15,7 +15,7 @@ lesson: 1
 
 What is the cloud? Physically, it is someone else’s data centres: enormous buildings full of servers, networks, and storage, run by a provider. The largest are Amazon Web Services, Microsoft Azure, and Google Cloud. What makes it a cloud is how you get them. You rent resources on demand, through an API or a web console.
 
-<figure markdown="span">![Code: What is “the cloud”?](../../assets/fig/16-04.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Someone else’s data centres</b><ul><li>Huge buildings full of servers, run by a provider</li><li>AWS, Microsoft Azure, Google Cloud, and others</li></ul></div><div><b>Rented on demand, through an API</b><ul><li>Ask for a server → running in about a minute</li><li>Give it back → stop paying</li></ul></div><div><b>Pay for what you use</b><ul><li>Per second, per request, per gigabyte</li><li>Like electricity from the grid instead of your own generator</li></ul></div></div>
 
 Ask for a server, and it is running in about a minute. Give it back, and you stop paying. And you pay for what you use: per second of server time, per request, per gigabyte stored or transferred. It is like buying electricity from the grid, instead of running your own generator.
 

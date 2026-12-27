@@ -13,7 +13,21 @@ lesson: 3
 
 Errors deserve design attention. Here is a bad error response. The status says 200, okay, while the body says it failed, with a useless message. Any program checking the status code will think the request succeeded. A good error response uses the correct status code, here 409, conflict.
 
-<figure markdown="span">![Code: Good error responses](../../assets/fig/05-16.webp){ width=1280 height=476 loading=lazy }</figure>
+```{ .text title="Bad" }
+HTTP/1.1 200 OK
+{ "success": false, "msg": "error" }
+```
+
+```{ .text title="Good" }
+HTTP/1.1 409 Conflict
+{
+  "error": {
+    "code": "OUT_OF_STOCK",
+    "message": "Only 0 left of product 42.",
+    "request_id": "req_8f3a2c"
+  }
+}
+```
 
 The body has a stable, machine-readable code, out of stock, that client programs can check. A human-readable message for developers. And a request ID, which appears in the server’s logs, so when a customer reports a problem, engineers can find exactly what happened. Use the same error shape everywhere in the API. Consistency is a feature.
 
@@ -39,7 +53,21 @@ Many real APIs, including well-known payment APIs, use an action sub-resource in
 
 Lists need conventions for filtering and sorting, and a good API uses the same ones everywhere. Filters are query parameters named after fields: category lamps, max price 50, in stock true. Sorting often uses a sort parameter, with a minus sign meaning descending order, so minus price means most expensive first. Free text search often uses a parameter called q.
 
-<figure markdown="span">![Code: Filtering, sorting, and choosing fields](../../assets/fig/05-19.webp){ width=1280 height=497 loading=lazy }</figure>
+```{ .text title="Filter" }
+GET /v1/products?category=lamps&max_price=50&in_stock=true
+```
+
+```{ .text title="Sort" }
+GET /v1/products?sort=-price          ← minus sign = descending
+```
+
+```{ .text title="Search" }
+GET /v1/products?q=desk+lamp
+```
+
+```{ .text title="Choose fields (smaller responses)" }
+GET /v1/products/42?fields=id,name,price
+```
 
 And some APIs let clients choose which fields to return, to keep responses small, a lighter version of what GraphQL does. None of these is an official standard, which is exactly why consistency within your own API matters so much.
 

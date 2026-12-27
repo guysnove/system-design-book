@@ -79,7 +79,7 @@ They belong in a secrets manager, such as AWS Secrets Manager, HashiCorp Vault, 
 
 Data should be encrypted in two places. In transit: as it travels between users, load balancers, servers, and databases, protected with TLS, the encryption behind HTTPS. That stops eavesdropping on the network. And at rest: on disks, in databases, in buckets, and in backups.
 
-<figure markdown="span">![Code: Encryption at rest and in transit](../../assets/fig/16-36.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>In transit</b><ul><li>TLS (HTTPS) between users, load balancer, servers, databases</li><li>Stops eavesdropping on the network</li></ul></div><div><b>At rest</b><ul><li>Disks, databases, buckets, backups encrypted</li><li>Keys held in a key management service (KMS), access logged</li></ul></div></div>
 
 In the cloud this is usually a single setting, with the keys held in a key management service, which logs every use. If someone steals a disk or a backup file, they get only unreadable data. Turn both on by default.
 

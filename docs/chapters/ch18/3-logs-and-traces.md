@@ -33,7 +33,13 @@ Two rules about content: log enough context to understand the event, such as the
 
 A very effective habit is to write one wide log line per request, sometimes called a canonical log line, at the end of each request, containing everything interesting about it: the route, status, duration, version, client app, region, and zone.
 
-<figure markdown="span">![Code: One wide log line per request](../../assets/fig/18-18.webp){ width=1280 height=207 loading=lazy }</figure>
+```{ .json }
+{"ts":"21:06:12.481", "event":"request", "service":"chat", "version":"1.47",
+ "route":"POST /messages", "status":201, "duration_ms":1240,
+ "user_tier":"free", "client":"android 8.2", "region":"eu", "zone":"b",
+ "chat_size":2400, "db_ms":1140, "db_queries":3, "cache_hit":false,
+ "flags":["big_groups"], "trace_id":"4bf9…"}
+```
 
 Plus business context: the chat size, time spent in the database, number of queries, whether the cache was hit, which [feature flags](../../glossary.md#feature-flag){.term} were active, and the trace ID. With lines like these, the question are slow requests related to chat size, or to a flag, becomes a single query.
 
@@ -87,7 +93,14 @@ Now one trace shows the whole journey: the user sent a message, it was saved, an
 
 Here is a trace, printed as a waterfall by a small program. Each line is a span: its name, when it started, how long it took, and a bar showing it on the timeline. The whole request, post messages, took 1,240 milliseconds. Checking the token took 18. Saving the message took 35.
 
-<figure markdown="span">![Code: Reading a trace (runnable)](../../assets/fig/18-24.webp){ width=1280 height=234 loading=lazy }</figure>
+```{ .text }
+POST /messages             0 ms  1240 ms |##################################################
+auth.check_token           2 ms    18 ms |#
+chat.save_message         22 ms    35 ms |#
+members.list              60 ms  1150 ms |  ##############################################
+  db SELECT members       62 ms  1140 ms |  #############################################
+push.enqueue            1212 ms    20 ms |                                                #
+```
 
 Then members list took 1,150 milliseconds, and almost all of it was one database query, select members, taking 1,140. Pushing the notification took 20. In two seconds of looking, we know exactly where the time went: one slow database query in the members service. No guessing, no restarting random servers.
 

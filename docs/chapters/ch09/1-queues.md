@@ -59,7 +59,16 @@ After a consumer finishes processing a message, it sends an acknowledgment, ofte
 
 A message has two parts. Headers carry metadata about the message. A unique message ID, for deduplication. A correlation ID, which links the message to the original user request, so engineers can follow one checkout across every service’s logs. The message type and schema version, so consumers know how to read it. And the content type and creation time.
 
-<figure markdown="span">![Code: Anatomy of a message](../../assets/fig/09-08.webp){ width=1280 height=340 loading=lazy }</figure>
+```{ .text title="Headers (metadata)" }
+message_id:     8c1f… (unique, for deduplication)
+correlation_id: req_8f3a2c (links to the original request)
+type:           OrderPlaced   ·   schema_version: 2
+content_type:   application/json   ·   created_at: 2026-11-03T18:04:05Z
+```
+
+```{ .json title="Body (payload)" }
+{ "order_id": 7731, "customer_id": 981, "total": 50.00 }
+```
 
 The body, or payload, carries the business data. Keeping metadata in headers means brokers and tools can route, trace, and deduplicate messages without understanding the business data inside. The correlation ID is the same request ID idea from [Chapter 5](../ch05/index.md), carried across asynchronous boundaries.
 

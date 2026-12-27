@@ -23,7 +23,7 @@ On the query side, the app reads directly from these ready-made read models, wit
 
 A key strength of CQRS: one stream of events can feed many read models, each in the best database for its job. An account summary in a key-value store answers show my balance in a millisecond. A searchable history in a search index lets users find cinema, or Sam, or anything over 40 dollars.
 
-<figure markdown="span">![Code: One stream of events, many read models](../../assets/fig/15-34.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Account summary (key-value)</b><ul><li>ada → balance 120, last activity Tue</li><li>Answers ‘show my balance’ in 1 ms</li></ul></div><div><b>Searchable history (search index)</b><ul><li>‘cinema’, ‘Sam’, amount &gt; 40</li><li>Full-text search over transactions</li></ul></div><div><b>Monthly spending (analytics table)</b><ul><li>ada · March · food $210 · travel $90</li><li>Charts without scanning raw events</li></ul></div></div>
 
 And a monthly spending table feeds charts without scanning raw events. Adding a new view later is easy: write a new projector and replay the events. Each model is disposable and rebuildable.
 

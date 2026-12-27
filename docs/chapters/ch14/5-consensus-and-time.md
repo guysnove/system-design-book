@@ -43,7 +43,16 @@ Time is divided into terms, numbered one, two, three, and so on. Each term has a
 
 Here is an election from our small simulation. The leader, node one, in term six, has crashed. Each follower waits a random election timeout, here between 150 and 300 milliseconds. Node four’s timer runs out first, at 176 milliseconds. It becomes a candidate for term seven, votes for itself, and asks the others. It receives four votes out of five.
 
-<figure markdown="span">![Code: A Raft election: simulated](../../assets/fig/14-36.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .text }
+# leader N1 (term 6) has crashed; followers wait a RANDOM time
+election timeouts (ms): {'N2': 210, 'N3': 227, 'N4': 176, 'N5': 251}
+N4 times out first -> becomes candidate for term 7, votes for itself
+votes received: 4 of 5 (majority = 3)
+N4 is LEADER for term 7; sends heartbeats every 50 ms
+
+# Rules: one vote per node per term · vote only for candidates
+#        whose log is at least as up to date as yours
+```
 
 The majority is three, so node four becomes leader for term seven, and immediately sends heartbeats, which reset everyone else’s timers before they can start competing elections. Two rules make this safe. Each node votes only once per term, so two candidates can never both get a majority.
 
@@ -79,7 +88,19 @@ And distributed databases like CockroachDB, Google Spanner, and TiDB use consens
 
 Using a coordination service, leader election takes just a few lines. This sketch uses etcd’s Python client. We create a lease that expires in 15 seconds. Then we run a transaction: if the key /leader/sweeper does not exist yet, create it with our name, attached to our lease. That is a compare and set again, now stored on a Raft cluster.
 
-<figure markdown="span">![Code: Leader election with etcd: in a few lines](../../assets/fig/14-40.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+import etcd3
+client = etcd3.client(host='etcd.internal')
+lease = client.lease(ttl=15)                    # expires if we die
+won, _ = client.transaction(
+    compare=[client.transactions.version('/leader/sweeper') == 0],   # nobody leads
+    success=[client.transactions.put('/leader/sweeper', 'worker-1', lease)],
+    failure=[])
+if won:
+    while True: do_work(); lease.refresh()         # keep leading
+else:
+    watch('/leader/sweeper')                      # wait, then try again
+```
 
 If we won, we do the work and keep refreshing the lease. If we crash, the lease expires, the key disappears, and others can win. If we lost, we watch the key, and try again when it disappears. The etcd revision number of the key can serve as our fencing token. Libraries like the Kubernetes leader election package wrap exactly this pattern.
 
@@ -89,7 +110,7 @@ If we won, we do the work and keep refreshing the lease. If we crash, the lease 
 
 One more trap. It is tempting to order events by timestamp: whichever write has the later time wins. But server clocks disagree by milliseconds or more, and time synchronization can even move a clock backwards. So last write wins by timestamp can silently throw away the newer write.
 
-<figure markdown="span">![Code: Why you cannot trust clocks for ordering](../../assets/fig/14-41.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>Clocks drift and jump</b><ul><li>Server clocks differ by milliseconds; NTP corrections can move them backwards</li><li>‘Last write wins’ by timestamp can silently drop the newer write</li></ul></div><div><b>Use logical order instead</b><ul><li>Counters, versions, terms, log positions</li><li>Lamport clocks: if A caused B, then A’s number &lt; B’s number</li></ul></div></div>
 
 Distributed systems use logical order instead: counters, version numbers, terms, and log positions, which only ever increase. A classic idea is the Lamport clock: each node keeps a counter, and every message carries it, so that if event A caused event B, A’s number is always smaller.
 

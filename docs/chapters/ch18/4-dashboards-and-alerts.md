@@ -41,7 +41,20 @@ Symptom-based alerts fire when users are being hurt: the success rate of sending
 
 The best symptom alerts are based on the error budget from [Chapter 13](../ch13/index.md). Burn rate means how fast you are spending the budget. A burn rate of one spends exactly the whole budget in 30 days. This small program computes it: with an objective of 99.9%, the budget is 0.1% of requests.
 
-<figure markdown="span">![Code: SLO burn-rate alerts (runnable)](../../assets/fig/18-30.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .python }
+budget = 0.001                        # SLO 99.9% → 0.1% of requests may fail
+for window, errors, total in [("last 1 h", 1440, 100_000), ("last 5 min", 140, 8_300)]:
+    rate = errors / total
+    print(f"{window} error rate {rate:.2%}  burn rate {rate / budget:.1f}x")
+
+# Output:
+# last 1 h   error rate 1.44%  burn rate 14.4x
+# last 5 min error rate 1.69%  burn rate 16.9x
+
+# Page if burn > 14.4x over 1 h AND over 5 min:
+#   14.4x for 1 hour spends 2% of a 30-day budget; the 5-min window
+#   confirms it is still happening (so the alert also clears quickly).
+```
 
 In the last hour, 1.44% of requests failed: a burn rate of 14.4. In the last five minutes, 16.9. A widely used rule, from Google’s Site Reliability Workbook: page someone if the burn rate is above 14.4, over both one hour and five minutes. 14.4 for one hour spends 2% of the monthly budget, which is serious.
 
@@ -75,7 +88,17 @@ More than about two pages a night means the system, or its alerts, have a reliab
 
 Every alert should link to a runbook: a short guide written in calm times. It names the alert, explains the user impact, and links the right dashboard. Then first steps, in order. One: check for a deployment or flag change in the last 30 minutes, and roll it back if there is one, because that fixes most incidents fastest.
 
-<figure markdown="span">![Code: Every alert links to a runbook](../../assets/fig/18-34.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .text }
+ALERT  ChatSendSLOBurnFast   (burn 14.4x / 1 h and 5 min)
+Impact:   users fail to send messages; error budget burning fast
+Dashboard: https://grafana.example.com/d/chat-send
+First steps:
+  1. Check the deploy/flag markers — anything in the last 30 min? → roll back
+  2. Errors by region/zone/version → isolated? drain that zone or version
+  3. Check dependencies row: Members p99, DB connections, Redis
+  4. Still unclear after 15 min → escalate to #chat-incident, page backup
+Owner: chat team · Last reviewed: 2026-10-12
+```
 
 Two: break errors down by region, zone, and version, to see if the problem is isolated. Three: check the dependencies. Four: if it’s still unclear after 15 minutes, escalate. It names an owner, and the date it was last reviewed. A good runbook turns a three a.m. panic into a checklist.
 

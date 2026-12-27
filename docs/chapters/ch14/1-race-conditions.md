@@ -23,7 +23,7 @@ Now there are three cooks, each working on a dish at the same moment. That needs
 
 Why do systems work concurrently at all? First, because most of a request’s time is spent waiting: for the database, the network, or the disk. Often 95% of the time. While one request waits, another can use the processor. Doing one thing at a time would waste the machine. Second, because many users arrive at once.
 
-<figure markdown="span">![Code: Why do systems work concurrently at all?](../../assets/fig/14-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Waiting is most of the time</b><ul><li>A request spends ~95% of its time waiting: database, network, disk</li><li>While one waits, another can use the CPU</li></ul></div><div><b>Many users at once</b><ul><li>10,000 users don’t queue politely one after another</li><li>Serving them one by one would take hours</li></ul></div><div><b>Many cores, many machines</b><ul><li>A modern server has 32–128 cores</li><li>Scaling out (Ch 8) means many machines in parallel</li></ul></div></div>
 
 10,000 users do not politely queue one after another. Serving them one by one would take hours. And third, because hardware is parallel. A modern server has dozens of cores, and scaling out, from [Chapter 8](../ch08/index.md), means many machines working at the same time. So concurrency is not optional.
 
@@ -59,7 +59,20 @@ A one use per customer coupon is used twice by two fast clicks. And when a popul
 
 Here is the race in a tiny Python program. The buy function checks the stock, does some other work, which we imitate with a 10-millisecond sleep, and then subtracts one and records the sale. Two threads call buy at the same time, for Ada and for Bruno.
 
-<figure markdown="span">![Code: Seeing it happen (runnable) Python](../../assets/fig/14-09.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .python }
+stock = 1; sold = []
+def buy(name):
+    global stock
+    if stock > 0:              # 1. check
+        time.sleep(0.01)       #    (other work: payment, logging...)
+        stock -= 1             # 2. act
+        sold.append(name)
+
+# two threads call buy('Ada') and buy('Bruno') at the same time
+
+# Output:
+# WITHOUT lock -> sold to: ['Ada', 'Bruno'] stock: -1
+```
 
 And here is the real output: both Ada and Bruno bought the lamp, and the stock is minus one. Both threads passed the check before either one acted. In real systems, the gap between check and act is often tiny, so the bug appears rarely: once in a million requests. That makes race conditions some of the hardest bugs to find.
 

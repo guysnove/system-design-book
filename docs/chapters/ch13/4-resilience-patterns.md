@@ -39,7 +39,23 @@ Now payments cannot answer anyone, so orders’ threads fill up waiting for paym
 
 Here is exponential backoff with jitter in a few lines of Python. The upper limit of each wait doubles with every attempt, starting at half a second, and is capped at eight seconds. The actual wait is a random value between zero and that limit, an approach often called full jitter.
 
-<figure markdown="span">![Code: Exponential backoff with jitter](../../assets/fig/13-32.webp){ width=1280 height=438 loading=lazy }</figure>
+```{ .python }
+import random
+random.seed(11)
+def backoff_delays(attempts, base=0.5, cap=8.0):
+    """Exponential backoff with 'full jitter': wait a random time up to base * 2^n (capped)."""
+    return [round(random.uniform(0, min(cap, base * 2 ** n)), 2) for n in range(attempts)]
+print("no jitter:  ", [min(8.0, 0.5 * 2 ** n) for n in range(6)])
+for client in ("client A", "client B", "client C"):
+    print(f"{client}:   ", backoff_delays(6))
+```
+
+```{ .text .output title="Output" }
+no jitter:   [0.5, 1.0, 2.0, 4.0, 8.0, 8.0]
+client A:    [0.23, 0.56, 1.85, 1.86, 4.06, 4.7]
+client B:    [0.09, 0.51, 1.26, 3.17, 0.75, 2.43]
+client C:    [0.05, 0.81, 1.39, 0.17, 7.86, 7.72]
+```
 
 Without jitter, every client waits exactly the same: half a second, one, two, four, eight, eight. If a thousand clients failed at the same moment, they all retry at the same moments, in synchronized waves. With jitter, the real output shows three clients’ waits scattered: client A waits 0.23 seconds, client B 0.09, client C 0.05, and so on.
 

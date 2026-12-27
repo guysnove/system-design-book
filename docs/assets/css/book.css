@@ -137,6 +137,14 @@
 .slide.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}.slide.sides>div{border:2px solid var(--line);border-top:5px solid var(--client);padding:.7rem .9rem;font-size:.84rem}.slide.sides>div+div{border-top-color:var(--database)}.slide.sides b{display:block;font:600 1rem var(--head)}.slide.sides small{display:block;color:var(--soft);font-size:.76rem;margin-bottom:.4rem}
 .slide.sums{background:var(--sheet);padding:.8rem 1rem}.md-typeset .slide.sums p{margin:0 0 .35rem;font-weight:700}.md-typeset .slide.sums p:last-child{margin:0}.md-typeset .slide.sums .soft{font-weight:400;color:var(--soft)}.md-typeset .slide.sums .key{border-left:5px solid var(--good);padding-left:.6rem}
 
+/* code as text */
+.md-typeset .highlight{max-width:44rem;margin:1.1rem 0 1.4rem}.md-typeset .highlight+.highlight,.md-typeset .highlight+p+.highlight{margin-top:-.5rem}
+.md-typeset .highlight>.filename{background:var(--ink);color:var(--page);font:600 .8rem var(--head);border:0;border-radius:0;padding:.45rem .9rem;margin:0}
+.md-typeset .highlight pre{margin:0}.md-typeset .highlight pre>code{font-size:.72rem;line-height:1.55;padding:.75rem .9rem;border-radius:0;background:var(--sheet);border:1px solid var(--line)}
+.md-typeset .output .filename{background:var(--good);color:var(--page)}.md-typeset .output pre>code{border-left:5px solid var(--good)}
+
+.md-typeset .highlight .err{color:inherit;background:none;border:0}
+
 /* the learning graph */
 #graph .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #graph i{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.4rem;flex:none}

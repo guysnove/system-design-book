@@ -47,7 +47,16 @@ One measurement, and one vertical split, postponed sharding the core users table
 
 In stage two, the activity log moved to a wide-column store. A naive design partitions by user ID alone. For most users, that is fine. But an extremely active account, perhaps an automated integration, accumulates millions of rows in a single partition that grows forever, becoming slow and hot. The fix is a composite [partition key](../../glossary.md#partition-key){.term}: user ID and day.
 
-<figure markdown="span">![Code: Stage 2b: Designing the activity table to avoid hot partitions](../../assets/fig/11-51.webp){ width=1280 height=340 loading=lazy }</figure>
+```{ .text title="Bad: one partition per user forever" }
+PRIMARY KEY ((user_id), at)
+a very active user's partition grows to millions of rows → one hot, huge partition
+```
+
+```{ .text title="Better: bucket by day" }
+PRIMARY KEY ((user_id, day), at)
+each partition = one user's activity for one day: bounded size
+'last 7 days' = read 7 partitions, all for this user
+```
 
 Each partition now holds one user’s activity for one day, so partitions stay bounded in size. Showing the last seven days reads seven partitions, all known in advance. This technique, called time bucketing, is the standard way to model time series in Cassandra-style databases.
 

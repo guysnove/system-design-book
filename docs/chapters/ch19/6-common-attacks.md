@@ -13,7 +13,17 @@ lesson: 6
 
 Now the most common attacks, and their defenses. Injection happens when user input is mixed into code. Here, the program builds a SQL query by pasting the email into a string. An attacker sends a carefully crafted email value, `' OR 1=1`.
 
-<figure markdown="span">![Code: Injection: and the fix: parameterized queries](../../assets/fig/19-35.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+# ✗ Building SQL from user input
+q = f"SELECT * FROM users WHERE email = '{email}'"
+# attacker sends email:   x' OR '1'='1
+# query becomes: SELECT * FROM users WHERE email = 'x' OR '1'='1'   → every user!
+
+# ✓ Parameterized query: data can never become code
+db.execute("SELECT * FROM users WHERE email = %s", (email,))
+
+# Same idea everywhere: shell commands, LDAP, NoSQL queries, templates
+```
 
 The query now asks for users where the email is `x`, or 1 = 1, which is always true, returning every user. We met this briefly in [Chapter 6](../ch06/index.md). The fix is a parameterized query: the SQL and the data are sent separately, so data can never become code, whatever it contains.
 

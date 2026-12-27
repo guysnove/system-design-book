@@ -23,7 +23,17 @@ Four small, safe steps, instead of one risky rename that would break whichever v
 
 Database changes are also code, in numbered migration files, applied by the pipeline exactly once, with tools like Flyway, Liquibase, or Alembic. Migration 42 adds the new column: fast and safe. Migration 43 backfills old rows in small batches of a thousand, pausing between batches, so the database is never overloaded by one giant update.
 
-<figure markdown="span">![Code: Migrations as versioned code](../../assets/fig/17-32.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .sql }
+# migrations/0042_add_display_name.sql   (applied by the pipeline, once)
+ALTER TABLE users ADD COLUMN display_name TEXT;      -- expand: safe, fast
+
+# migrations/0043_backfill_display_name.py           (runs in small batches)
+for batch in users_without_display_name(size=1000):
+    set_display_name(batch, from_column="name"); sleep(0.1)
+
+# migrations/0051_drop_name.sql                      (weeks later: contract)
+ALTER TABLE users DROP COLUMN name;
+```
 
 And weeks later, migration 51 drops the old column, the contract step. Each file is reviewed like any other change, and the database records which migrations it has already applied, so every environment ends up with the same schema.
 

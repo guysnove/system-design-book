@@ -13,7 +13,17 @@ lesson: 2
 
 The API layer translates HTTP into domain calls, and back. FastAPI validates the request against the body model, and requires the user and idempotency key headers; a request without the key is rejected before our code even runs. Then it calls the chat service.
 
-<figure markdown="span">![Code: The API layer: translating HTTP to domain and back](../../assets/fig/28-15.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+@app.post("/chats/{chat_id}/messages", status_code=201)
+def send(chat_id: str, body: SendBody, x_user: str = Header(), idempotency_key: str = Header()):
+    try:
+        m = service.send(chat_id, x_user, body.text, idempotency_key)
+    except NotAMember:
+        raise HTTPException(404, "chat not found")      # don't reveal existence (Ch 19)
+    except InvalidMessage as e:
+        raise HTTPException(422, str(e))
+    return {"seq": m.seq, "text": m.text}
+```
 
 It maps domain errors to HTTP: not a member becomes 404, chat not found, not 403, so outsiders can’t discover which chats exist, the lesson of [Chapter 19](../ch19/index.md). Invalid message becomes 422. And success returns 201 with the sequence number. The handler is thin: about ten lines, with no business rules inside.
 
@@ -29,7 +39,17 @@ They change only through versioning, and they hide internal fields. If you retur
 
 Errors should look the same everywhere. A widely used standard, problem details for HTTP APIs, defined in RFC 9457, uses a type link to documentation, a short title, the status, and a human-readable detail: messages can be at most 4,096 characters; this one has 5,120.
 
-<figure markdown="span">![Code: A consistent error format](../../assets/fig/28-17.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .text }
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+{
+  "type":    "https://docs.example.com/errors/message-too-long",
+  "title":   "Message too long",
+  "status":  422,
+  "detail":  "Messages can be at most 4096 characters; this one has 5120.",
+  "trace_id": "4bf92f35…"
+}
+```
 
 Adding the trace ID lets a support engineer jump straight to the trace and logs from [Chapter 18](../ch18/index.md) when a customer reports the error. Never include stack traces or internal details in responses; they help attackers more than users.
 
@@ -37,7 +57,19 @@ Adding the trace ID lets a support engineer jump straight to the trace and logs 
 
 Pagination, from [Chapter 5](../ch05/index.md), in real code. The history handler takes an after cursor and a limit; the domain caps the limit at a hundred, so no client can request a million rows. The response includes the items, and next after, the last sequence returned, which the client sends back for the next page.
 
-<figure markdown="span">![Code: Cursor pagination in the handler](../../assets/fig/28-18.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+@app.get("/chats/{chat_id}/messages")
+def history(chat_id: str, x_user: str = Header(), after: int = 0, limit: int = 50):
+    msgs = service.history(chat_id, x_user, after, limit)   # domain caps limit at 100
+    return {"items": [...],
+            "next_after": msgs[-1].seq if msgs else after}
+```
+
+```{ .sql }
+-- adapter SQL: uses the (chat_id, seq) primary key — fast at any depth
+SELECT seq, sender, body FROM messages
+WHERE chat_id = $1 AND seq > $2 ORDER BY seq LIMIT $3;
+```
 
 In the Postgres adapter, the query reads messages where the chat matches and the sequence is greater than the cursor, ordered, with a limit. Thanks to the primary key on chat and sequence, this is fast at page one or page 10,000, unlike offset pagination, which gets slower the deeper you go.
 
@@ -45,7 +77,21 @@ In the Postgres adapter, the query reads messages where the chat matches and the
 
 And tests, at the API boundary, using FastAPI’s test client, with the in-memory adapter. Ada sends hi Bruno with extra spaces: 201, sequence one, trimmed text, and Bruno can read it. Sending twice with the same idempotency key returns the same message. Eve, not a member, gets 404. A message longer than the configured maximum gets 422.
 
-<figure markdown="span">![Code: Tests at the API boundary (runnable)](../../assets/fig/28-19.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+def test_send_and_read():
+    r = c.post('/chats/c7/messages', json={'text': '  hi Bruno  '}, headers=H('ada', 'k1'))
+    assert r.status_code == 201 and r.json() == {'seq': 1, 'text': 'hi Bruno'}
+def test_retry_is_idempotent():      # same key twice → same message
+def test_outsider_gets_404():        # eve is not a member
+def test_too_long_rejected():        # 21 chars with max 20 → 422
+def test_health():                   # /healthz → ok
+```
+
+```{ .text title="Running the tests" }
+$ pytest -q
+.....                                                   [100%]
+5 passed in 0.30s
+```
 
 And the health endpoint says OK. The real result: five passed in 0.3 seconds, with no database, no network, and no Docker. Tests this fast run on every save and every commit. The architecture made testing cheap, which is exactly what [Chapter 15](../ch15/index.md) promised.
 

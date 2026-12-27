@@ -53,7 +53,19 @@ Storage emits an object created event, which triggers the resize function. It sa
 
 Step four: the cost estimate, from a small Python script, using round, illustrative prices. Real prices vary by provider, region, and date, so always check the provider’s pricing calculator. Six app containers on average: about 745 dollars. Managed Postgres with a standby: about 1,000. Redis: about 330. The load balancer: about 40. 40 terabytes of object storage: about 920.
 
-<figure markdown="span">![Code: Step 4: The monthly cost estimate (runnable, illustrative prices)](../../assets/fig/16-53.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .text }
+App servers (4 vCPU, on-demand)        6 x   124.10  = $      745
+Managed Postgres primary+standby       1 x  1022.00  = $    1,022
+Redis cache (2 nodes)                  1 x   328.50  = $      328
+Load balancer                          1 x    41.90  = $       42
+Object storage (TB-month)             40 x    23.00  = $      920
+CDN data out (TB)                     60 x    40.00  = $    2,400
+Data out from region (TB)              5 x    90.00  = $      450
+NAT gateway                            2 x    47.85  = $       96
+Logs and metrics                       1 x   600.00  = $      600
+TOTAL (on-demand)                                       $    6,603
+With 1-yr commitment on servers                         $    6,305
+```
 
 The content delivery network, delivering 60 terabytes: about 2,400 dollars, the single biggest item. Data leaving the region: 450. NAT gateways: about 100. Logs and metrics: 600. The total is about 6,600 dollars a month, under our 8,000 budget. Notice the lesson: in a media-heavy app, bandwidth and storage cost far more than servers.
 

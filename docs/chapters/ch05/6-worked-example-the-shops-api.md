@@ -35,7 +35,21 @@ Setting an item’s quantity uses put, because it is idempotent: setting quantit
 
 Step three: write real examples for every endpoint. Adding two lamps: a put to the cart item for product 42, with quantity two. The response returns the whole updated cart, including the total, calculated by the server from database prices, never from anything the client sent. Checkout: a post with an idempotency key, the chosen shipping address, and a saved payment method.
 
-<figure markdown="span">![Code: Step 3: Request and response examples](../../assets/fig/05-40.webp){ width=1280 height=457 loading=lazy }</figure>
+```{ .text title="Add 2 lamps to the cart" }
+PUT /v1/cart/items/42
+Authorization: Bearer eyJ…
+{ "quantity": 2 }
+
+← 200 OK  { "items": [ { "product_id": 42, "name": "Desk lamp", "quantity": 2, "unit_price": 25.00 } ], "total": 50.00 }
+```
+
+```{ .text title="Check out" }
+POST /v1/orders
+Idempotency-Key: 9b2e7c1a-…
+{ "shipping_address_id": 3, "payment_method_id": "pm_77" }
+
+← 201 Created  { "order_id": 7731, "status": "PAID", "total": 50.00 }
+```
 
 Notice there are no card numbers here. The card was saved earlier, directly with the payment provider. The response is 201 with the new order ID. Writing examples like these, before writing code, catches confusing designs early, and becomes the documentation.
 
@@ -51,7 +65,50 @@ And if the payment provider times out, 503, service unavailable, so the app know
 
 Step five: let’s implement a small slice of this API, using only Python’s standard library, to see the contract come alive. A dictionary stores orders. The send helper writes a status code, the JSON content type header, and the JSON body. Post creates an order. It reads the JSON body, validates the quantity, and returns 400 if it is less than one.
 
-<figure markdown="span">![Code: Step 5: A working slice in Python](../../assets/fig/05-42.webp){ width=1280 height=613 loading=lazy }</figure>
+```{ .python }
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json, threading, urllib.error, urllib.request
+
+ORDERS, NEXT_ID = {}, [1]
+class API(BaseHTTPRequestHandler):
+    def send(self, status, body):
+        self.send_response(status); self.send_header("Content-Type", "application/json")
+        self.end_headers(); self.wfile.write(json.dumps(body).encode())
+    def do_POST(self):                                   # POST /v1/orders -> create
+        data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if data.get("quantity", 0) < 1:
+            return self.send(400, {"error": "quantity must be at least 1"})
+        oid = NEXT_ID[0]; NEXT_ID[0] += 1
+        ORDERS[oid] = {"id": oid, "product_id": data["product_id"], "quantity": data["quantity"], "status": "CREATED"}
+        self.send(201, ORDERS[oid])
+    def do_GET(self):                                    # GET /v1/orders/{id} -> read
+        oid = int(self.path.rsplit("/", 1)[1])
+        if oid in ORDERS: self.send(200, ORDERS[oid])
+        else: self.send(404, {"error": "order not found"})
+    def log_message(self, *args): pass                   # keep output quiet
+
+# start the server, and make a small helper that calls it
+server = HTTPServer(("127.0.0.1", 8081), API)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+def call(method, path, body=None):
+    request = urllib.request.Request("http://127.0.0.1:8081" + path, method=method,
+                                     data=json.dumps(body).encode() if body else None)
+    try:
+        with urllib.request.urlopen(request) as r: return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e: return e.code, json.loads(e.read())
+
+print(call("POST", "/v1/orders", {"product_id": 42, "quantity": 1}))
+print(call("POST", "/v1/orders", {"product_id": 42, "quantity": 0}))
+print(call("GET", "/v1/orders/1"))
+print(call("GET", "/v1/orders/9"))
+```
+
+```{ .text .output title="Output" }
+(201, {'id': 1, 'product_id': 42, 'quantity': 1, 'status': 'CREATED'})
+(400, {'error': 'quantity must be at least 1'})
+(200, {'id': 1, 'product_id': 42, 'quantity': 1, 'status': 'CREATED'})
+(404, {'error': 'order not found'})
+```
 
 Otherwise, it assigns a new ID, stores the order with status created, and returns 201 with the order. Get reads the ID from the end of the path, and returns 200 with the order, or 404 with an error body. A small helper called call sends real HTTP requests to the running server.
 
@@ -79,7 +136,18 @@ Every concept from this chapter appears in this one request: REST, status codes,
 
 Step seven: a year later, the business wants multiple currencies. Prices must now include a currency. The non-breaking way: keep price as it is, and add a new currency field. Old app versions ignore the new field, and keep working. The API stays at version 1.
 
-<figure markdown="span">![Code: Step 7: A year later: evolving the API](../../assets/fig/05-45.webp){ width=1280 height=405 loading=lazy }</figure>
+```{ .text title="New requirement" }
+Support multiple currencies: prices must include a currency
+```
+
+```{ .text title="Non-breaking (stays /v1)" }
+{ "price": 25.00, "currency": "USD" }      ← new field added; old apps ignore it
+```
+
+```{ .text title="Breaking (needs /v2)" }
+{ "price": { "amount": 2500, "currency": "USD" } }   ← type changed: number → object
+Run /v1 and /v2 together · announce v1 retirement date · watch v1 traffic fall to ~0
+```
 
 Suppose instead the team wants price to become an object, with an amount in cents and a currency. That changes the type of an existing field, a breaking change, so it needs version 2. Both versions run side by side, the retirement date for version 1 is announced, and the team watches version 1 traffic fall before turning it off.
 

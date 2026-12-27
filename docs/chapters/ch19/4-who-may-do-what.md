@@ -29,7 +29,19 @@ Writing a table like this early forces useful conversations: should support ever
 
 Here is the fix for our opening story. Before: the endpoint required a logged-in user, but returned the messages of any chat ID it was given. Authenticated, but not authorized. After: before returning anything, it checks that this user is a member of this chat.
 
-<figure markdown="span">![Code: Fixing the hook: check ownership on every request](../../assets/fig/19-27.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+# ✗ Before: authenticated, but not authorized
+@app.get("/chats/{chat_id}/messages")
+def messages(chat_id, user=Depends(current_user)):
+    return db.messages(chat_id)
+
+# ✓ After: deny unless the user is a member
+@app.get("/chats/{chat_id}/messages")
+def messages(chat_id, user=Depends(current_user)):
+    if not db.is_member(chat_id, user.id):
+        raise HTTPException(404)        # don't even confirm the chat exists
+    return db.messages(chat_id)
+```
 
 If not, it returns 404, not found, rather than 403, forbidden, so an attacker cannot even learn which chat IDs exist. Better still, put such checks in one shared place, a policy layer or middleware, so a developer cannot forget them on a new endpoint. And write a test for every endpoint that tries to access someone else’s data. This class of bug is called an insecure direct object reference, or IDOR.
 

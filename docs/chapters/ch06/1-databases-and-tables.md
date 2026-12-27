@@ -63,7 +63,15 @@ Notice the numeric type for money: never store money as floating point numbers, 
 
 One special value causes many beginner bugs: null. Null means no value, or unknown. It is not zero, and not an empty string. If Ada’s phone is null, we do not know her phone. An empty string might mean we know she has none. Here is the trap. In SQL, comparing anything with null gives unknown, not true.
 
-<figure markdown="span">![Code: NULL: “unknown”, not “empty”](../../assets/fig/06-08.webp){ width=1280 height=313 loading=lazy }</figure>
+```{ .text title="NULL means ‘no value / unknown’" }
+phone = NULL   ← we don't know Ada's phone
+phone = ''     ← we know she has none (empty string)
+```
+
+```{ .sql title="A classic trap" }
+SELECT * FROM users WHERE phone = NULL;     -- returns NOTHING, ever
+SELECT * FROM users WHERE phone IS NULL;    -- correct
+```
 
 So `WHERE phone = NULL` returns nothing, ever. The correct test is where phone is null. Because nulls complicate logic, a good habit is to declare columns not null unless there is a real reason a value can be missing.
 

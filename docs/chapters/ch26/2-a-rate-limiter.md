@@ -51,7 +51,19 @@ It assumes requests were spread evenly in the previous minute, so it’s an appr
 
 Here’s a token bucket in a few lines of runnable Python. Each time a request arrives, add tokens for the time elapsed, at the refill rate, up to the capacity. If at least one token remains, spend it and allow the request; otherwise reject. Our bucket holds five tokens, refilling one per second. The real output: five quick requests pass, the burst.
 
-<figure markdown="span">![Code: Token bucket vs fixed window (runnable)](../../assets/fig/26-24.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+class TokenBucket:
+    def allow(self, now):
+        self.tokens = min(self.cap, self.tokens + (now - self.t) * self.rate); self.t = now
+        if self.tokens >= 1: self.tokens -= 1; return True
+        return False
+b = TokenBucket(capacity=5, refill_per_s=1)       # bursts of 5, then 1/second
+
+# Output:
+# t=0 OK  t=0.1 OK  t=0.2 OK  t=0.3 OK  t=0.4 OK  t=0.5 429  t=0.6 429
+# t=1.6 OK  t=1.7 429  t=3.0 OK  t=3.1 OK  t=3.2 429
+# fixed window, 20 requests within 1 second around 60s: 20 allowed (limit was 10/min!)
+```
 
 The sixth and seventh, half a second in, are rejected with 429. A second later, one token has refilled, so one request passes, and the next is rejected. After a longer pause, two tokens are available. Bursts, then a steady rate.
 
@@ -69,7 +81,16 @@ The check and the update must happen atomically, in one step, or two gateways co
 
 How is the check made atomic across 50 gateways? One common way: a small Lua script, which Redis runs as a single uninterrupted step. Here, for brevity, a fixed window. It increments the counter for this user and minute, sets an expiry when the key is new, and returns zero if the count exceeds the limit.
 
-<figure markdown="span">![Code: Atomic check-and-update in Redis](../../assets/fig/26-26.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .lua }
+-- Lua script run atomically by Redis: fixed window for brevity
+local current = redis.call('INCR', KEYS[1])          -- e.g. rl:user42:202611031201
+if current == 1 then redis.call('EXPIRE', KEYS[1], 60) end
+if current > tonumber(ARGV[1]) then return 0 end      -- over limit → reject
+return 1                                               -- allow
+
+# Gateway: allowed = redis.evalsha(script, keys=[key], args=[100])
+# Redis runs the whole script without interleaving → no race between gateways
+```
 
 Because Redis executes the whole script without interleaving other commands, two gateways can never both see 99 and both allow request 100. It’s compare and set from [Chapter 14](../ch14/index.md), inside the data store. Token buckets and sliding windows are implemented the same way, just with a few more lines.
 
@@ -93,7 +114,16 @@ When latency rises, a sign of overload, the limit drops, from 120 to 80, sheddin
 
 Tell clients clearly what happened. Return 429, too many requests, with retry after 12 seconds, and headers describing the limit, how many requests remain, and when it resets. Many APIs use headers like these, and a standard for them is being developed. The body explains it in plain language.
 
-<figure markdown="span">![Code: Rate limiter: telling clients what happened](../../assets/fig/26-29.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .text }
+HTTP/1.1 429 Too Many Requests
+Retry-After: 12
+RateLimit-Limit: 100
+RateLimit-Remaining: 0
+RateLimit-Reset: 12
+{ "error": "rate_limited", "message": "Limit 100 requests/min. Try again in 12 s." }
+
+# Well-behaved clients wait Retry-After (+ jitter, Ch 13), never hammer
+```
 
 Well-behaved clients wait for the retry after time, plus a little random jitter, from [Chapter 13](../ch13/index.md), rather than retrying immediately and making things worse. Good rate limiting is half server design, and half a clear contract with clients.
 

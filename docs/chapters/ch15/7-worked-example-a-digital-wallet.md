@@ -41,7 +41,20 @@ Then, asynchronously, the projector updates the balance and history read models,
 
 Here is how the team tests the wallet core, without any database. The first test creates the core with an in-memory event store, deposits 100, and checks that withdrawing 130 raises insufficient funds, and that no event was appended. The second test checks the race from [Chapter 14](../ch14/index.md): two withdrawals of 80 from 100, both loaded at version 2.
 
-<figure markdown="span">![Code: Testing the wallet core: no database needed](../../assets/fig/15-48.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+def test_no_overdraft():
+    w = WalletCore(store=InMemoryEventStore())
+    w.handle(Deposit('ada', 100))
+    with pytest.raises(InsufficientFunds):
+        w.handle(Withdraw('ada', 130))
+    assert w.events('ada')[-1].type == 'Deposited'   # nothing appended
+
+def test_concurrent_withdrawals_cannot_overdraw():
+    # two withdrawals of 80 from 100, both loaded at version 2
+    # first append succeeds, second hits a version conflict, retries,
+    # sees balance 20 → InsufficientFunds
+    ...
+```
 
 The first append succeeds; the second hits a version conflict, retries with fresh data, sees 20, and is refused. These tests run in milliseconds, and they protect the most important rule in the whole wallet.
 

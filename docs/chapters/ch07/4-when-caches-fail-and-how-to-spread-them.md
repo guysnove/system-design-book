@@ -31,7 +31,16 @@ Whoever wins the lock reloads the data. For very hot keys, refresh them in the b
 
 Another subtle problem: requests for things that do not exist. A bot requests product 99999999. The cache misses, the database says not found, and since there is nothing to cache, the next request misses again. 10,000 such requests per second all go straight to the database. This is sometimes called cache penetration.
 
-<figure markdown="span">![Code: Caching “not found” (negative caching)](../../assets/fig/07-29.webp){ width=1280 height=339 loading=lazy }</figure>
+```{ .text title="The problem" }
+GET /v1/products/99999999   ← doesn't exist
+cache miss → database → not found → nothing cached
+a bot repeats this 10,000×/s → every request hits the database
+```
+
+```{ .text title="The fix" }
+SET product:99999999 "NOT_FOUND" EX 30
+next requests are answered from the cache: 404
+```
 
 The fix is negative caching: cache the fact that it was not found, with a short TTL, here 30 seconds. Now repeated requests for missing items are answered from the cache with 404. Combined with rate limiting from [Chapter 5](../ch05/index.md), this protects the database from both buggy clients and attackers.
 

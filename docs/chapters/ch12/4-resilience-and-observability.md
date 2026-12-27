@@ -51,7 +51,45 @@ If it succeeds, the circuit closes, and normal traffic resumes. If it fails, the
 
 Here is a small circuit breaker in Python. It remembers how many failures to tolerate, how long to stay open, its current failure count, its state, and when it opened. When called while open, it checks the cool-down. If the cool-down has not passed, it returns a fallback immediately, without calling the dependency at all.
 
-<figure markdown="span">![Code: A circuit breaker in Python](../../assets/fig/12-34.webp){ width=1280 height=613 loading=lazy }</figure>
+```{ .python }
+import time
+healthy = False
+def recommendations():                                            # a service that is down at first
+    if not healthy: raise ConnectionError("service down")
+    return ["desk lamp"]
+
+class CircuitBreaker:
+    def __init__(self, max_failures=3, reset_after=2.0):
+        self.max_failures, self.reset_after = max_failures, reset_after
+        self.failures, self.state, self.opened_at = 0, "CLOSED", 0.0
+    def call(self, fn):
+        if self.state == "OPEN":
+            if time.time() - self.opened_at < self.reset_after:
+                return "fallback (circuit open, not calling)"     # fail fast
+            self.state = "HALF_OPEN"                              # allow one trial call
+        try:
+            result = fn()
+            self.failures, self.state = 0, "CLOSED"               # success closes the circuit
+            return result
+        except Exception:
+            self.failures += 1
+            if self.state == "HALF_OPEN" or self.failures >= self.max_failures:
+                self.state, self.opened_at = "OPEN", time.time()
+            return "fallback (call failed)"
+cb = CircuitBreaker()
+for i in range(5): print(i + 1, cb.state.ljust(9), cb.call(recommendations))
+time.sleep(2.1); healthy = True
+print(6, "(2 s later)", cb.call(recommendations), "->", cb.state)
+```
+
+```{ .text .output title="Output" }
+1 CLOSED    fallback (call failed)
+2 CLOSED    fallback (call failed)
+3 CLOSED    fallback (call failed)
+4 OPEN      fallback (circuit open, not calling)
+5 OPEN      fallback (circuit open, not calling)
+6 (2 s later) ['desk lamp'] -> CLOSED
+```
 
 Otherwise, it moves to half-open, and lets this one call through as a trial. If the call succeeds, the failure count resets, and the circuit closes. If it fails, the count increases, and the circuit opens if the trial failed or the threshold is reached. We test it with a recommendations service that is down.
 
@@ -83,7 +121,17 @@ OpenTelemetry is the standard way to produce traces, and [Chapter 18](../ch18/in
 
 Logs must change too. Every service writes structured logs, usually JSON lines, rather than free-form text, and every line includes the trace ID. All logs flow to one central system.
 
-<figure markdown="span">![Code: Logs that can be joined together](../../assets/fig/12-37.webp){ width=1280 height=363 loading=lazy }</figure>
+```{ .json title="Gateway log" }
+{"ts":"18:04:05.201","level":"info","trace_id":"7f3a","user":981,"route":"POST /v1/orders","status":201,"ms":1240}
+```
+
+```{ .json title="Orders log" }
+{"ts":"18:04:05.215","level":"info","trace_id":"7f3a","order_id":7731,"event":"saga_started"}
+```
+
+```{ .json title="Payments log" }
+{"ts":"18:04:06.330","level":"warn","trace_id":"7f3a","provider":"cardco","ms":1120,"msg":"slow provider response"}
+```
 
 Now an engineer searches for trace seven f three a, and sees the gateway’s request, the order saga starting, and the payment service’s warning about a slow provider, in order, across three services. Without shared IDs and central collection, debugging 40 services means logging into 40 places, and guessing which lines belong together.
 

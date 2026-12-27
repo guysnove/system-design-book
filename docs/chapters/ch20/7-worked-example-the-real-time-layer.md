@@ -19,7 +19,19 @@ Our demonstration: the real-time layer for the messaging app. 10 million concurr
 
 Step one: a capacity estimate, from a small script. Assumptions: 10 million connections; 200,000 per gateway, a conservative number to be confirmed by load testing; 30 kilobytes per connection; heartbeats every 30 seconds; each user sending one message per minute; and three recipients on average. Results: 50 gateways if each one is completely full. That leaves no room for trouble, so we plan for losing one of three zones. The gateways that remain must hold all 10 million connections, and stay at most 80% full. That takes 32 gateways in each zone: 96 in total.
 
-<figure markdown="span">![Code: Step 1: Capacity estimate (runnable)](../../assets/fig/20-50.webp){ width=1280 height=361 loading=lazy }</figure>
+```{ .python }
+concurrent = 10_000_000; per_gateway = 200_000; mem_per_conn_kb = 30
+heartbeat_s = 30; msgs_per_user_per_min = 1; avg_recipients = 3
+
+# gateways needed: 50 if completely full
+# plan for losing 1 of 3 zones, with the rest at most 80% full:
+#   10,000,000 / (200,000 * 0.8) = 63 left -> 32 per zone -> 96
+# memory per full gateway: 5.7 GB for connections
+# heartbeats: 333,333 pings/s in total (at most 6,667 per gateway)
+# messages sent: 166,667/s  -> deliveries: 500,000/s
+# if one full gateway restarts: 200,000 reconnects; over 60s with jitter
+#   = 3,333/s (vs 200,000 in the same second)
+```
 
 About 5.7 gigabytes of memory per gateway for connections. 333,000 heartbeats per second in total, but only 6,600 per gateway. 167,000 messages sent per second, becoming 500,000 deliveries. And draining a gateway over 60 seconds turns 200,000 simultaneous reconnects into about 3,000 per second.
 

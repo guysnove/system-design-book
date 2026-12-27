@@ -29,7 +29,20 @@ In the shuffle step, all pairs with the same key are brought together, on the sa
 
 Here is MapReduce in miniature, as a runnable Python program over 1 million generated log lines. The map phase runs on four worker processes in parallel. Each counts its own chunk by day and country. Counting locally before the shuffle, called a combiner, means far less data has to move between machines.
 
-<figure markdown="span">![Code: MapReduce in miniature (runnable)](../../assets/fig/23-22.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .python }
+def map_phase(lines):                     # runs on each of 4 worker processes
+    out = Counter()
+    for line in lines:
+        e = json.loads(line); out[(e["day"], e["country"])] += 1   # pre-combined
+    return out
+with Pool(4) as p: partials = p.map(map_phase, chunks)            # map
+# shuffle: group partial counts by key · reduce: sum them
+
+# Output (1,000,000 log lines):
+# ('2026-11-01', 'BR') 100,530   partials: [25124, 25389, 24932, 25085]
+# ('2026-11-01', 'IN') 175,532   partials: [43976, 43883, 43756, 43917]
+# total: 1,000,000
+```
 
 The real output: on November first, Brazil had 100,530 messages, assembled from four partial counts, one per worker. India, 175,532. The total is exactly 1 million, nothing lost or double-counted. Spark would express this in one line, group by day and country, count, and run it across a cluster.
 
@@ -53,7 +66,16 @@ The same engine handles batch jobs, SQL, machine learning, and streaming in smal
 
 Here is the same job written for Spark, in Python. Read the silver messages table from Parquet files in the lake. Filter to one day, which Spark turns into partition pruning: it simply skips every other day’s folder. Then group by day and country, and count.
 
-<figure markdown="span">![Code: The same job in Spark](../../assets/fig/23-25.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .python }
+from pyspark.sql import SparkSession, functions as F
+spark = SparkSession.builder.getOrCreate()
+msgs = spark.read.parquet("s3://lake/silver/messages/")
+daily = (msgs.where(F.col("day") == "2026-11-02")      # partition pruning
+             .groupBy("day", "country")
+             .agg(F.count("*").alias("messages")))
+daily.write.mode("overwrite").partitionBy("day") \
+     .parquet("s3://lake/gold/daily_messages/")        # idempotent per day
+```
 
 Write the result, overwriting that day’s partition only, so the job is idempotent, a point we’ll return to. Spark splits this into map, shuffle, and reduce stages, runs them across the cluster, and retries failed pieces automatically. A few lines of code, potentially thousands of machines.
 
@@ -69,7 +91,17 @@ Then compute daily metrics, and run data quality checks that can block publishin
 
 Here is such a DAG as code, in the style of Apache Airflow. It runs at two every morning. Catch up true means that if the scheduler was down for three days, it runs the missing days. Each task retries three times, ten minutes apart.
 
-<figure markdown="span">![Code: A DAG as code (Airflow-style)](../../assets/fig/23-27.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+with DAG("daily_messages", schedule="0 2 * * *", catchup=True,
+         default_args={"retries": 3, "retry_delay": timedelta(minutes=10)}) as dag:
+    raw     = wait_for_partition(table="bronze.events", day="{{ ds }}")
+    snap    = load_cdc_snapshot(day="{{ ds }}")
+    silver  = spark_job("clean_and_dedupe", day="{{ ds }}")
+    joined  = spark_job("join_users", day="{{ ds }}")
+    gold    = dbt_run(select="gold.daily_*", vars={"run_day": "{{ ds }}"})
+    checks  = dbt_test(select="gold.daily_*")
+    raw >> silver >> joined;  snap >> joined;  joined >> gold >> checks
+```
 
 The tasks: wait for the bronze partition, load the CDC snapshot, clean, join users, run dbt for the gold models, and run their tests. The last line declares the arrows. Every task receives the logical date, ds, so the whole DAG can be run for any past day, which makes backfills a matter of choosing dates.
 

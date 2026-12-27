@@ -83,7 +83,34 @@ It is a lovely example of a small idea from theory making a big difference in pr
 
 Let’s test this claim with a small simulation, written in Python. Three servers, each with two workers. About 55 requests arrive per second. 95% of requests are fast, 50 milliseconds, and 5% are slow, half a second, like a heavy report.
 
-<figure markdown="span">![Code: Simulating round robin vs least connections](../../assets/fig/08-15.webp){ width=1280 height=613 loading=lazy }</figure>
+```{ .python }
+import random
+def simulate(policy, n=50_000, servers=3, workers=2, rate=55, seed=7):
+    random.seed(seed)
+    slots = [[0.0] * workers for _ in range(servers)]   # when each worker slot becomes free
+    ends = [[] for _ in range(servers)]                 # finish times of each server's requests
+    t, rr, lat = 0.0, 0, []
+    for _ in range(n):
+        t += random.expovariate(rate)                   # ~55 requests/second arrive
+        dur = 0.5 if random.random() < 0.05 else 0.05   # 5% slow (500 ms), 95% fast (50 ms)
+        open_conns = [sum(e > t for e in ends[i][-50:]) for i in range(servers)]
+        s = rr % servers if policy == "round robin" else open_conns.index(min(open_conns))
+        rr += 1
+        k = slots[s].index(min(slots[s]))               # earliest free worker on that server
+        start = max(t, slots[s][k]); slots[s][k] = start + dur
+        ends[s].append(start + dur)
+        if dur < 0.1: lat.append(start + dur - t)      # latency of the FAST requests only
+    lat.sort()
+    return [lat[int(len(lat) * q)] * 1000 for q in (0.5, 0.95, 0.99)]
+for policy in ("round robin", "least connections"):
+    p50, p95, p99 = simulate(policy)
+    print(f"{policy:<18} p50 {p50:5.0f} ms   p95 {p95:5.0f} ms   p99 {p99:5.0f} ms")
+```
+
+```{ .text .output title="Output" }
+round robin        p50    50 ms   p95   360 ms   p99   567 ms
+least connections  p50    50 ms   p95   132 ms   p99   301 ms
+```
 
 For each request, the policy picks a server: round robin takes turns, while least connections counts each server’s unfinished requests and picks the smallest. Then the request waits for that server’s earliest free worker, and we record how long the fast requests took in total, including any waiting. The real results, for the fast requests: the median is 50 milliseconds either way.
 

@@ -59,7 +59,7 @@ Third, detection: databases like PostgreSQL watch for cycles of waiting transact
 
 Two more traps, briefly. Starvation means one unlucky worker keeps losing the race for a lock, again and again, and never gets its turn. The fix is fairness: locks or queues that serve requests in arrival order. Livelock is stranger. Two workers detect a conflict, and both politely back off and retry, at exactly the same moment, again and again.
 
-<figure markdown="span">![Code: Two more traps: starvation and livelock](../../assets/fig/14-16.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>Starvation</b><ul><li>One worker keeps losing the race for a lock, forever</li><li>Fix: fair locks (first come, first served), queues</li></ul></div><div><b>Livelock</b><ul><li>Two workers keep politely backing off… at the same moment, forever</li><li>Like two people in a corridor stepping aside the same way — fix: random backoff</li></ul></div></div>
 
 Nobody is stuck waiting, yet no progress is made. It is like two people in a corridor who keep stepping aside in the same direction. The fix you already know from [Chapter 13](../ch13/index.md): add randomness, with jittered backoff. Raft uses exactly this trick with random election timeouts.
 
@@ -69,7 +69,18 @@ Nobody is stuck waiting, yet no progress is made. It is like two people in a cor
 
 Often the simplest fix is to stop reading and then writing in the application, and let the database do both in one atomic statement. The broken version reads the stock into the application, decides, and writes back a number. That is check then act, with a gap.
 
-<figure markdown="span">![Code: Atomic operations: let the database do it](../../assets/fig/14-17.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .sql }
+-- ✗ Read, then write (race condition):
+SELECT stock FROM items WHERE id = 1;          -- app sees 1
+UPDATE items SET stock = 0 WHERE id = 1;       -- app writes 0
+
+-- ✓ One atomic conditional update:
+UPDATE items SET stock = stock - 1
+WHERE id = 1 AND stock > 0;
+-- rows affected = 1 → you got it · 0 → sold out
+
+-- Redis equivalent:  DECR stock:1   (atomic, returns new value)
+```
 
 The fixed version is one statement: update items, set stock to stock minus one, where the ID is one and stock is greater than zero. The database performs the check and the change together, atomically, for that row. Then look at how many rows were affected. One means you got the lamp. Zero means it was already sold out.
 
@@ -81,7 +92,16 @@ No lock in your code, no race, and it works across any number of servers, becaus
 
 Another powerful tool: let database constraints do the work. For the username race, don’t check first and insert later. Create a unique index on the username. Now the database itself guarantees that no two rows can have the same name, no matter how many servers insert at once.
 
-<figure markdown="span">![Code: Let constraints do the work: unique indexes](../../assets/fig/14-18.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .sql }
+CREATE UNIQUE INDEX one_username ON users (lower(username));
+
+-- Two sign-ups for 'ada' arrive at the same moment:
+INSERT INTO users (username) VALUES ('ada');   -- ✓ succeeds
+INSERT INTO users (username) VALUES ('ada');   -- ✗ unique violation
+
+-- App catches the error → 'Username taken, try ada_92?'
+-- Same trick: UNIQUE (concert_id, seat) on tickets; UNIQUE idempotency_key
+```
 
 When two sign-ups for Ada arrive at the same moment, one insert succeeds, and the other fails with a unique violation error. The application catches that error and suggests another name. The same trick protects tickets, with a unique constraint on concert and seat, and payments, with a unique [idempotency](../../glossary.md#idempotency){.term} key. Constraints are race-proof because the database enforces them atomically.
 

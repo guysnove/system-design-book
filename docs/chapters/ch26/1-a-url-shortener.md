@@ -31,7 +31,18 @@ If, as usual, about 20% of links get 80% of clicks, caching the 20 million hotte
 
 The API is tiny. Post /links with the long URL, and optionally an alias and an expiry, returns the short link. Get /code redirects to the long URL with an HTTP redirect status. The data model is one table: an ID, a unique code, the long URL, the owner, and timestamps.
 
-<figure markdown="span">![Code: URL shortener: API and data model](../../assets/fig/26-09.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .text }
+POST /links            { "url": "https://…", "alias": "sale26"?, "expires_at"? }
+  → 201 { "short": "https://sho.rt/FXsl" }
+GET  /{code}           → 301 or 302, Location: https://…
+
+links(
+  id          BIGINT PRIMARY KEY,      -- from the ID generator (Design 3)
+  code        TEXT UNIQUE,             -- base62(id) or custom alias
+  long_url    TEXT,
+  owner_id    BIGINT, created_at, expires_at
+)
+```
 
 The unique constraint on code guarantees no two links ever share a short code, enforced by the database atomically, as in [Chapter 14](../ch14/index.md). That one constraint is our main correctness tool.
 
@@ -45,7 +56,19 @@ Which database? A relational database gives unique constraints, transactions, an
 
 How do we make short codes? The simplest reliable way: give each link a unique numeric ID, and write it in base62, using digits, lowercase, and uppercase letters, like converting a number to a very compact alphabet.
 
-<figure markdown="span">![Code: URL shortener: generating short codes (runnable)](../../assets/fig/26-11.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .python }
+ALPH = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+def base62(n):
+    s = ""
+    while n: n, r = divmod(n, 62); s = ALPH[r] + s
+    return s
+
+# Output:
+# 7 chars of base62 = 3,521,614,606,208 possible codes
+# id 1 -> 1 · id 61 -> Z · id 62 -> 10 · id 125,000,000,000 -> 2crtgcg
+# short code: FXsl -> https://example.com/courses/system-design/chapter-26?utm=mail
+# hash-based alternative (first 7 hex of SHA-256): 54cef8f - needs a collision check
+```
 
 The real output: seven base62 characters give three and a half trillion possible codes, enough for a hundred million links a month for thousands of years. ID 1 becomes 1, 62 becomes 10, and 125 billion becomes just seven characters. Our demo stored a link, got the code FXsl, and resolved it back.
 

@@ -37,7 +37,7 @@ User rights: people can ask to export their data, or delete their account, so de
 
 Finally, how do organizations make security everyone’s job? Shift left: move security earlier, to design time. Threat-model when drawing the first diagram, as we did in this chapter. A design flaw found on a whiteboard costs a tiny fraction of the same flaw found in production.
 
-<figure markdown="span">![Code: Making security everyone’s job](../../assets/fig/19-48.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Shift left</b><ul><li>Threat-model at design time, not after launch</li><li>Fixing a design flaw early costs a fraction of fixing it in production</li></ul></div><div><b>Paved road</b><ul><li>Shared auth library, policy layer, secure templates (Ch 17)</li><li>The secure way is the easy way</li></ul></div><div><b>Security champions</b><ul><li>One trained person per team</li><li>Reviews risky changes, spreads knowledge</li></ul></div></div>
 
 Build a paved road, as in [Chapter 17](../ch17/index.md): a shared authentication library, a central policy layer, and secure templates, so the secure way is also the easy way. And train security champions: one person per team with extra security knowledge, who reviews risky changes and spreads good habits. A small security team cannot review everything. A whole engineering organization that thinks about security can.
 

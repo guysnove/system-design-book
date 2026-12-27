@@ -53,7 +53,22 @@ Three database commits and one bank call, all within the two second latency targ
 
 Here is the core of the idea as a small runnable Python program, using SQLite. The pay function first looks up the key. If the payment already succeeded, it returns already paid. Otherwise it records received, then submitted, committing each time, and only then calls the bank, which deduplicates by key. For testing, it can crash right after the bank call.
 
-<figure markdown="span">![Code: The idempotent payment (runnable) Python](../../assets/fig/13-49.webp){ width=1280 height=452 loading=lazy }</figure>
+```{ .python }
+def pay(key, amount, crash_after_bank=False):
+    row = db.execute("SELECT state FROM payments WHERE key=?", (key,)).fetchone()
+    if row and row[0] == "SUCCEEDED": return "already paid"
+    if not row: db.execute("INSERT ... VALUES (?,?,'RECEIVED')", (key, amount)); db.commit()
+    db.execute("UPDATE payments SET state='SUBMITTED' WHERE key=?", (key,)); db.commit()
+    result = bank_charge(key, amount)      # the bank deduplicates by key
+    if crash_after_bank: raise RuntimeError("server crashed!")
+    db.execute("UPDATE payments SET state='SUCCEEDED' WHERE key=?", (key,)); db.commit()
+    return result
+
+# Output:
+# attempt 1: server crashed!          state after crash: SUBMITTED
+# attempt 2 (retry): approved          attempt 3 (retry): already paid
+# bank charges: {'k-77': 120}          ← exactly one charge
+```
 
 And here is the real output. Attempt one crashes after the bank charged the card. The stored state is submitted. Attempt two, the retry, calls the bank again with the same key, and the bank, recognizing the key, does not charge again. Attempt three finds succeeded, and returns already paid. The bank’s records show exactly one charge of 120. Three attempts, one charge.
 

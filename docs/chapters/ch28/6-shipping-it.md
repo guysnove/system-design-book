@@ -13,7 +13,19 @@ lesson: 6
 
 Packaging, as in Chapters 16 and 17. A small Dockerfile installs dependencies, copies the app, runs as a non-root user, declares a health check, and starts the web server.
 
-<figure markdown="span">![Code: Packaging and the pipeline](../../assets/fig/28-42.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .docker }
+FROM python:3.12-slim
+WORKDIR /srv
+COPY pyproject.toml .
+COPY app/ app/
+RUN pip install --no-cache-dir .
+USER 1000
+HEALTHCHECK CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8080/healthz')"
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+
+# CI (Ch 17): lint → unit/API tests (0.3 s) → build image → contract tests
+#            → integration tests vs real Postgres → staging → canary
+```
 
 The pipeline: lint, then the fast unit and API tests, about a third of a second, build the image, run contract tests against the OpenAPI description, run integration tests against a real Postgres in a container, which also exercise the Postgres adapter with the shared adapter tests, deploy to staging, and release by canary. Every stage maps to a chapter you’ve already learned.
 
@@ -21,7 +33,16 @@ The pipeline: lint, then the fast unit and API tests, about a third of a second,
 
 Always know exactly what’s running. The image is tagged with the commit ID, the health endpoint reports that version, and every log line carries it. During an incident, the first question, what changed, is answered in seconds, and comparing errors by version, as in [Chapter 18](../ch18/index.md), becomes a simple query.
 
-<figure markdown="span">![Code: Versioning what you ship](../../assets/fig/28-43.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .text }
+image:    registry.example.com/chat-service:9f3c2a1        # commit SHA (Ch 17)
+/healthz: {"status": "ok", "version": "9f3c2a1"}
+logs:     every line carries version=9f3c2a1
+
+CHANGELOG.md
+  9f3c2a1  feat: edit message within 15 min (flag show_edits, off)
+  b81e0d4  fix: trim whitespace before length check
+  …
+```
 
 A short changelog, often generated from commit messages, records what each version added or fixed, and which flags guard new features. Small, frequent, well-labelled releases are what make rollbacks boring.
 

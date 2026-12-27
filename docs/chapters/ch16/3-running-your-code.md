@@ -39,7 +39,19 @@ And the same container image runs identically on a developer’s laptop and in p
 
 How is a container image made? With a short recipe called a Dockerfile. Start from a small official Python image. Set a working folder, copy the list of libraries, and install them. Copy the application code. Run as a normal user, not root, for safety. Declare the port, and the command that starts the web server.
 
-<figure markdown="span">![Code: A container image, defined in a Dockerfile](../../assets/fig/16-22.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .docker }
+FROM python:3.12-slim                 # start from a small official image
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+USER 1000                             # don't run as root
+EXPOSE 8080
+CMD ["gunicorn", "-b", "0.0.0.0:8080", "chat.app:app"]
+
+# $ docker build -t chat-api:1.42 .    → an image of ~120 MB
+# $ docker run -p 8080:8080 chat-api:1.42
+```
 
 Docker build turns this recipe into an image, here about 120 megabytes, tagged with a version: chat API 1.42. That exact image is tested, and then the same image runs in staging and production. If version 1.43 has a bug, you simply run 1.42 again.
 
@@ -57,7 +69,20 @@ Managed Kubernetes, such as Amazon EKS, Google GKE, and Azure AKS, runs the cont
 
 In Kubernetes, desired state is written in a YAML file. This one declares a deployment called chat API, and says: I want six replicas, six copies. Each copy runs the image chat API version 1.42, requests two CPUs and 4 gigabytes of memory, which helps the scheduler find space, and has a readiness probe: Kubernetes sends traffic only to copies whose /ready endpoint answers, the deep [health check](../../glossary.md#health-check){.term} from [Chapter 13](../ch13/index.md).
 
-<figure markdown="span">![Code: Desired state in Kubernetes](../../assets/fig/16-24.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .yaml }
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: chat-api }
+spec:
+  replicas: 6                          # 'I want six copies'
+  template:
+    spec:
+      containers:
+      - name: chat-api
+        image: registry.example.com/chat-api:1.42
+        resources: { requests: { cpu: "2", memory: "4Gi" } }
+        readinessProbe: { httpGet: { path: /ready, port: 8080 } }
+```
 
 To deploy a new version, change one line, the image tag, and Kubernetes replaces the copies gradually.
 

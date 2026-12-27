@@ -29,7 +29,18 @@ In the push model, services send their data out, to an agent or collector. This 
 
 Let’s see why percentiles matter, with a small runnable program. We simulate 10,000 request latencies: nine and a half thousand fast ones, around 80 milliseconds, and 500 slow ones, between 0.4 and two seconds, perhaps caused by cache misses. The average is 137 milliseconds. That looks fine. The median, p50, is 81: the typical user is happy. But p99 is 1,652 milliseconds.
 
-<figure markdown="span">![Code: Why averages lie (runnable)](../../assets/fig/18-09.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .python }
+# 10,000 request latencies: 9,500 fast (≈80 ms), 500 slow (0.4–2 s)
+lat = [random.gauss(80, 15) for _ in range(9500)] + \
+      [random.uniform(400, 2000) for _ in range(500)]
+
+# Output:
+# average    137 ms     ← looks fine!
+# p50         81 ms     ← the typical user
+# p95        135 ms
+# p99       1652 ms     ← 1 in 100 requests waits 1.6 seconds
+# p99.9     1969 ms
+```
 
 One request in a hundred waits more than a second and a half. And a user who sends 50 messages a day will hit that slow tail almost every day. The average hid the problem completely. Always alert and design on high percentiles.
 
@@ -55,7 +66,20 @@ Every unique combination of label values is a separate time series that must be 
 
 What does instrumentation look like in code? Here is a sketch with OpenTelemetry in Python. We get a tracer for spans, a counter for messages sent, and a histogram for send duration. In the send function, we start a span called chat send, and attach an attribute: the chat’s size. That attribute would have solved our opening mystery quickly.
 
-<figure markdown="span">![Code: Instrumenting code with OpenTelemetry](../../assets/fig/18-12.webp){ width=1280 height=397 loading=lazy }</figure>
+```{ .python }
+from opentelemetry import trace, metrics
+tracer = trace.get_tracer("chat")
+sent = metrics.get_meter("chat").create_counter("messages_sent_total")
+latency = metrics.get_meter("chat").create_histogram("send_duration_ms")
+
+def send(chat_id, user, text):
+    with tracer.start_as_current_span("chat.send") as span:
+        span.set_attribute("chat.size", members_count(chat_id))
+        t0 = now_ms(); save(chat_id, user, text); fan_out(chat_id)
+        latency.record(now_ms() - t0, {"route": "/messages"})
+        sent.add(1, {"route": "/messages"})
+        log.info("message_sent", chat=chat_id)    # trace_id added automatically
+```
 
 We record the duration in the histogram, add one to the counter, both with a low-cardinality route label, and write a structured log line, to which the library adds the trace ID automatically. Many frameworks add most of this automatically; you add the business-specific details, like chat size.
 

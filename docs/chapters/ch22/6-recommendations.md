@@ -31,7 +31,18 @@ It is plentiful, but noisy: a click isn’t necessarily a like, and a skip might
 
 Here is item-to-item collaborative filtering, the approach Amazon described in a well-known 2003 paper, as a small runnable program. We know which lessons six learners completed. Two lessons are similar if their audiences overlap: we measure it with cosine similarity, the number of shared viewers, divided by the square root of the product of their audience sizes. The real output.
 
-<figure markdown="span">![Code: Item-to-item collaborative filtering (runnable)](../../assets/fig/22-35.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .python }
+watched = {"ada": {sql-joins, indexes, query-plans}, "bruno": {sql-joins, indexes, sharding},
+           "chen": {sql-joins, query-plans, transactions}, "dara": {caching, redis, cdn},
+           "eli": {indexes, query-plans, transactions}, "fay": {caching, cdn, load-balancing}}
+def sim(a, b):   # cosine similarity of the two lessons' audiences
+    return len(viewers[a] & viewers[b]) / sqrt(len(viewers[a]) * len(viewers[b]))
+
+# Output:
+# similar to 'indexes': [(0.67, 'sql-joins'), (0.67, 'query-plans'), (0.58, 'sharding')]
+# recommend for ada:  [(1.63, 'transactions'), (1.15, 'sharding')]
+# recommend for dara: [(1.41, 'load-balancing')]
+```
 
 Lessons most similar to indexes are SQL joins and query plans, then sharding: a database cluster emerged purely from behavior, without anyone labelling topics. For Ada, who completed joins, indexes, and query plans, the top recommendation is transactions, then sharding. For Dara, who studies caching and [CDNs](../../glossary.md#cdn){.term}, it’s load balancing.
 

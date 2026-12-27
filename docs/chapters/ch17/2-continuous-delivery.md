@@ -29,7 +29,7 @@ The same artifact is deployed to staging, where slower integration and end-to-en
 
 How do we name artifacts? For services deployed many times a day, a tag based on the commit ID is ideal: it says exactly which code is inside, and can never be confused with another build. For libraries and public APIs, semantic versioning is common: major, minor, patch, like 2.4.1. A patch increase means a bug fix.
 
-<figure markdown="span">![Code: Naming what you ship](../../assets/fig/17-19.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>Commit-based tag</b><ul><li>chat-api:9f3c2a1 — exactly which code is inside</li><li>Perfect for services deployed many times a day</li></ul></div><div><b>Semantic version</b><ul><li>MAJOR.MINOR.PATCH, e.g. 2.4.1</li><li>MAJOR = breaking change · MINOR = new feature · PATCH = fix</li></ul></div></div>
 
 A minor increase means a new, compatible feature. A major increase means a breaking change, warning users to read the release notes before upgrading. Never reuse a tag for different contents.
 
@@ -53,7 +53,24 @@ And production serves real users. An important truth: staging is never exactly l
 
 Pipelines are also written as code, kept in the repository. This is GitHub Actions. On every push to main, the build job checks out the code, installs libraries, runs the unit tests, builds the container image, tagged with the commit’s unique ID, and pushes it to the registry. The deploy staging job runs only after build succeeds.
 
-<figure markdown="span">![Code: A pipeline as code (GitHub Actions)](../../assets/fig/17-22.webp){ width=1280 height=506 loading=lazy }</figure>
+```{ .yaml }
+on: { push: { branches: [main] } }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements.txt && pytest -q        # unit tests
+      - run: docker build -t $REGISTRY/chat-api:${{ github.sha }} .
+      - run: docker push $REGISTRY/chat-api:${{ github.sha }}
+  deploy-staging:
+    needs: build
+    steps: [ { run: ./deploy.sh staging ${{ github.sha }} && ./e2e.sh staging } ]
+  deploy-prod:
+    needs: deploy-staging
+    environment: production            # can require an approval (delivery)
+    steps: [ { run: ./canary.sh ${{ github.sha }} } ]
+```
 
 It deploys that exact image to staging, and runs end-to-end tests. The deploy prod job runs after staging, and starts a canary release. The environment production line can require a person to approve, which gives continuous delivery. Remove the approval, and it becomes continuous deployment. The whole path to production is now visible, reviewable, and repeatable.
 

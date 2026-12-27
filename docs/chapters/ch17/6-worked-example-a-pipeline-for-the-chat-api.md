@@ -29,7 +29,19 @@ The same image goes to staging, where end-to-end tests run for about ten minutes
 
 Here is how the canary steps can be written as configuration, in the style of Argo Rollouts. Send 5% of traffic to the new version, wait ten minutes, and run an analysis comparing error rate and p99 latency, like our canary judge. If the analysis passes, move to 25%, wait another ten minutes, and then go to 100.
 
-<figure markdown="span">![Code: The canary steps, as configuration](../../assets/fig/17-45.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .yaml }
+# Argo Rollouts-style canary strategy for chat-api
+strategy:
+  canary:
+    steps:
+      - setWeight: 5
+      - pause: { duration: 10m }
+      - analysis: { templates: [ { templateName: error-rate-and-p99 } ] }
+      - setWeight: 25
+      - pause: { duration: 10m }
+      - setWeight: 100
+# analysis fails → traffic returns to stable automatically
+```
 
 If any analysis fails, traffic automatically returns to the stable version. The release process itself is code: reviewed, versioned, and identical every time.
 

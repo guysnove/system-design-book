@@ -41,7 +41,12 @@ Just like the waiter, the kitchen, and the pantry. This three-part shape is call
 
 Step three: what data do we store? Let’s sketch it as two tables. A table is like a spreadsheet: each row is one record, and each column is one piece of information. The users table has one row per person: a unique user ID, a display name, and the date they joined.
 
-<figure markdown="span">![Code: Step 3: Data model](../../assets/fig/01-22.webp){ width=1280 height=529 loading=lazy }</figure>
+```{ .sql }
+SELECT * FROM messages
+WHERE (sender_id = alice AND recipient_id = bob)
+   OR (sender_id = bob   AND recipient_id = alice)
+ORDER BY created_at;
+```
 
 In a real system, there would also be login details, which we will secure properly in [Chapter 19](../ch19/index.md). The messages table has one row per message. A unique message ID. A sender ID and a recipient ID, which point to rows in the users table. The text itself. And a timestamp, the exact time the server accepted the message. Why the timestamp? Because our reliability requirement says messages must appear in order.
 
@@ -51,7 +56,19 @@ To show the conversation between Alice and Bob, the server asks the database for
 
 Step four: how exactly does the client talk to the server? We define an interface called an API, an application programming interface. Think of it as the restaurant’s menu: a fixed list of things you can ask for, and how to ask. Our first operation sends a message.
 
-<figure markdown="span">![Code: Step 4: The API between client and server](../../assets/fig/01-23.webp){ width=1280 height=426 loading=lazy }</figure>
+```{ .text title="Send a message" }
+POST /messages
+  { "to": "bob", "text": "Free tonight?" }
+
+← 201 Created
+  { "id": 1042, "created_at": "2026-11-03T18:04:05Z" }
+```
+
+```{ .text title="Read a conversation" }
+GET /conversations/bob/messages?since=2026-11-03T18:00:00Z
+
+← 200 OK  [ { "id": 1042, "from": "alice", "text": "Free tonight?" } ]
+```
 
 The client makes a post request to the messages address, with the recipient and the text, written in a simple text format called JSON. The server replies with a success code, the new message’s ID, and the time it was stored. Our second operation reads a conversation.
 
@@ -75,7 +92,32 @@ The server looks in the database for Bob’s new messages, finds Alice’s, and 
 
 To make this concrete, here is the heart of that server, written in a few lines of Python. This is a teaching sketch, not production code. A plain Python list called messages stands in for the database table. The send message function receives the sender, the recipient, the text, and the current time.
 
-<figure markdown="span">![Code: The server logic, in a few lines of Python](../../assets/fig/01-25.webp){ width=1280 height=586 loading=lazy }</figure>
+```{ .python }
+messages = []          # stand-in for the database table
+next_id = 1
+
+def send_message(sender, recipient, text, now):
+    global next_id
+    if not text or len(text) > 2000:
+        return {"error": "invalid message"}
+    row = {"id": next_id, "from": sender, "to": recipient,
+           "text": text, "time": now}
+    messages.append(row)           # 1. save first
+    next_id += 1
+    return {"ok": True, "id": row["id"]}  # 2. then confirm
+
+def get_new_messages(user, since):
+    return [m for m in messages
+            if m["to"] == user and m["time"] > since]
+
+print(send_message("alice", "bob", "Free tonight?", 100))
+print(get_new_messages("bob", since=50))
+```
+
+```{ .text .output title="Output" }
+{'ok': True, 'id': 1}
+[{'id': 1, 'from': 'alice', 'to': 'bob', 'text': 'Free tonight?', 'time': 100}]
+```
 
 First, it validates: an empty message, or one longer than 2,000 characters, is rejected with an error. Then it builds a row with a new ID, saves it, and only after saving, returns ok with the ID. Save first, then confirm. That is the same order you saw in the animation. The get new messages function is what Bob’s polling calls.
 

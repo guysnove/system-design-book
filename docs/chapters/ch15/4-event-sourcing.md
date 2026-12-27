@@ -21,7 +21,23 @@ Instead of storing the result, we store every change as an event, in an append-o
 
 Here is event sourcing in a tiny runnable program. The event store is just a list we only ever append to. Each event gets a sequence number. The balance function replays the events in order: deposits add, withdrawals subtract. And the real output. Four events: opened, deposited 100, withdrawn 30, deposited 50. The balance now is 120.
 
-<figure markdown="span">![Code: Event sourcing in Python (runnable)](../../assets/fig/15-28.webp){ width=1280 height=479 loading=lazy }</figure>
+```{ .python }
+events = []                                    # append-only event store
+def append(type_, **data): events.append(dict(seq=len(events)+1, type=type_, **data))
+def balance(account, upto=None):               # state = replay of events
+    b = 0
+    for e in events[:upto]:
+        if e["type"] == "Deposited": b += e["amount"]
+        if e["type"] == "Withdrawn": b -= e["amount"]
+    return b
+
+# Output:
+# {'seq': 1, 'type': 'AccountOpened', 'account': 'ada'}
+# {'seq': 2, 'type': 'Deposited', 'account': 'ada', 'amount': 100}
+# {'seq': 3, 'type': 'Withdrawn', 'account': 'ada', 'amount': 30}
+# {'seq': 4, 'type': 'Deposited', 'account': 'ada', 'amount': 50}
+# balance now: 120          balance after event #3 (time travel): 70
+```
 
 But look at the last line: we can also ask, what was the balance after event three? 70. That is time travel: we can reconstruct the state at any moment in history, just by replaying fewer events. The customer support engineer from our story could now answer: the balance was 70 after a withdrawal of 30, and then 50 was deposited.
 

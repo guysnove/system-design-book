@@ -77,7 +77,16 @@ If a Flink worker dies, the job resumes from its last checkpoint, replaying a fe
 
 Step five: the chief executive’s question, answered properly. The analyst queries the gold daily messages table, joined with the country and date dimensions, for November second, grouped by region. The warehouse reads only a few columns of one daily partition, and answers in about a second, with zero load on the production database.
 
-<figure markdown="span">![Code: Step 5: The CEO’s question, answered properly](../../assets/fig/23-60.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .sql }
+SELECT c.region, d.day, sum(f.messages) AS messages
+FROM gold.daily_messages f
+JOIN dim_country c USING (country_code)
+JOIN dim_date d USING (day)
+WHERE d.day = DATE '2026-11-02'
+GROUP BY 1, 2 ORDER BY messages DESC;
+
+-- reads only a few columns of one partition · ~1.2 s · zero load on production
+```
 
 And because the number comes from a tested, documented gold table listed in the catalog, everyone in the company gets the same answer. That trust is the real product of a data platform.
 
@@ -85,6 +94,15 @@ And because the number comes from a tested, documented gold table listed in the 
 
 Step six: the catalog entry that makes the table trustworthy. The gold daily messages table has an owner, with a help channel, and a precise description: test accounts excluded, and day means the UTC date of the event time. No guessing. Freshness: ready by six, UTC, with the last three days possibly changing.
 
-<figure markdown="span">![Code: Step 6: The catalog entry everyone can find](../../assets/fig/23-61.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .text }
+dataset:     gold.daily_messages
+owner:       analytics-engineering (#data-help)
+description: Messages sent per day, country, app version. Excludes test
+             accounts. Day = UTC date of event_time.
+freshness:   by 06:00 UTC daily; last 3 days may still change (late data)
+upstream:    silver.messages ← bronze.events (Kafka message_sent v3)
+quality:     volume ±30% vs same weekday · unique (day, country, version)
+privacy:     aggregated, no user IDs; groups < 10 senders suppressed
+```
 
 Lineage upstream, back to the Kafka event and its schema version. The quality checks that guard it. And the privacy rules: aggregated, no user IDs, small groups suppressed. A new analyst can find, understand, and trust this number in five minutes.

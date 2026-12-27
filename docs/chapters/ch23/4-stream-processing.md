@@ -21,7 +21,7 @@ Counting by processing time is easy, but gives wrong answers: this message would
 
 An endless stream can’t be totaled, so stream processors group events into windows. Tumbling windows are fixed and don’t overlap: ten o’clock to 10:01, then 10:01 to 10:02. Good for messages per minute. Sliding, or hopping, windows have a fixed size but overlap: the last five minutes, recomputed every minute.
 
-<figure markdown="span">![Code: Windows: grouping an endless stream](../../assets/fig/23-29.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Tumbling</b><ul><li>Fixed, non-overlapping: 10:00–10:01, 10:01–10:02</li><li>Messages per minute</li></ul></div><div><b>Sliding / hopping</b><ul><li>Fixed size, overlapping: last 5 min, every 1 min</li><li>Moving averages, rate alerts</li></ul></div><div><b>Session</b><ul><li>Ends after a gap of inactivity (e.g. 30 min)</li><li>A user’s study session</li></ul></div></div>
 
 Good for moving averages, and rate alerts like more than a hundred failed logins in five minutes. Session windows end after a gap of inactivity, say 30 minutes, so each window captures one user’s study session, however long it was.
 
@@ -37,7 +37,18 @@ Flink keeps large state in an embedded key-value store called RocksDB, on local 
 
 If events can arrive late, when is a window complete? Stream processors use a watermark: a moving estimate saying we believe we’ve now seen all events up to this time. In our small runnable program, the watermark is the latest event time seen, minus 60 seconds of allowed lateness. A one-minute window is emitted once the watermark passes its end.
 
-<figure markdown="span">![Code: Watermarks: when is a window complete? (runnable)](../../assets/fig/23-31.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .python }
+ALLOWED_LATENESS = 60                       # seconds
+watermark = max_event_time_seen - ALLOWED_LATENESS
+# a window [w, w+60) is emitted once watermark passes its end
+
+# arrivals: 10:00:05  10:00:40  10:01:02  10:00:55(late)  10:01:30  10:02:10
+#           10:00:20(VERY late)  10:02:45  10:03:05
+# Output:
+# watermark 10:01:10 -> emit window 10:00 count=3
+# event 10:00:20 IN: window 10:00 already closed -> sent to late-data table
+# watermark 10:02:05 -> emit window 10:01 count=2
+```
 
 Here are the arrivals, including one event from 10:00:55 that arrives late, and one from 10:00:20 that arrives very late. The real output: when the watermark reaches 10:01 and ten seconds, the ten o’clock window is emitted with a count of three, correctly including the slightly late event.
 
@@ -49,7 +60,17 @@ The very late event arrives after the window closed, so instead of being silentl
 
 Stream processors increasingly speak SQL. In Flink SQL, we declare a table backed by a Kafka topic, with an event time column, and a watermark 60 seconds behind it, exactly the rule from our runnable demo. Then a query that looks almost like ordinary SQL: count messages per country, in one-minute tumbling windows, by event time.
 
-<figure markdown="span">![Code: Streaming SQL](../../assets/fig/23-32.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .sql }
+-- Flink SQL: messages per country per minute, by event time
+CREATE TABLE messages (
+  country STRING, event_time TIMESTAMP(3),
+  WATERMARK FOR event_time AS event_time - INTERVAL '60' SECOND
+) WITH ('connector' = 'kafka', 'topic' = 'message_sent', …);
+
+SELECT window_start, country, COUNT(*) AS messages
+FROM TABLE(TUMBLE(TABLE messages, DESCRIPTOR(event_time), INTERVAL '1' MINUTE))
+GROUP BY window_start, window_end, country;
+```
 
 The difference is that it never ends: it emits a new row every time a window closes. Analysts who know SQL can now build streaming jobs.
 

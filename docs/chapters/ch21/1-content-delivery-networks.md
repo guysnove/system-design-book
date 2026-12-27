@@ -23,7 +23,7 @@ The first time someone in Brazil requests a video segment, the São Paulo edge f
 
 An analogy. Imagine a newspaper with one printing press, where every reader must drive to the press to collect their copy. Long trips, and a traffic jam at the press every morning. Real newspapers deliver bundles to local newsstands overnight. Readers walk to the corner, and the press prints once for everyone.
 
-<figure markdown="span">![Code: An analogy: newspaper distribution](../../assets/fig/21-05.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>One printing press</b><ul><li>Every reader drives to the press for their copy</li><li>Long trips, huge traffic jam at the press</li></ul></div><div><b>Local newsstands</b><ul><li>Trucks deliver bundles to newsstands overnight</li><li>Readers walk to the corner; the press prints once</li></ul></div></div>
 
 A CDN’s edges are the newsstands; the origin is the press. The difference: a CDN stocks a newsstand only after the first reader in that neighborhood asks.
 
@@ -31,7 +31,7 @@ A CDN’s edges are the newsstands; the origin is the press. The difference: a C
 
 How does a viewer reach the nearest edge? Two main techniques. With DNS-based routing, from [Chapter 2](../ch02/index.md), our domain name points to the CDN’s DNS service, which answers each lookup with the address of a nearby, healthy edge, based on where the request came from. With anycast, many edge locations all announce the same IP address to the internet.
 
-<figure markdown="span">![Code: How a viewer reaches the nearest edge](../../assets/fig/21-06.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>DNS-based routing</b><ul><li>video.example.com → CDN’s DNS answers with the IP of a nearby, healthy edge</li><li>Uses the location of the viewer’s DNS resolver</li></ul></div><div><b>Anycast</b><ul><li>Many edges announce the SAME IP address</li><li>Internet routing (BGP) carries packets to the nearest one automatically</li></ul></div></div>
 
 The internet’s routing system, called BGP, naturally delivers each packet to the nearest location announcing it. If an edge fails, it stops announcing, and traffic flows to the next nearest. Many CDNs combine both techniques.
 

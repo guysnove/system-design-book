@@ -63,7 +63,18 @@ The golden hammer is using one favorite pattern for every problem: when all you 
 
 When you choose a pattern, write down why. An architecture decision record, or ADR, is a short document, often kept in the code repository. It has a title, a status and date, the context, meaning the problem and constraints, and the decision itself: here, event-source the wallet ledger, but keep profiles as simple tables.
 
-<figure markdown="span">![Code: Record the decision: an Architecture Decision Record](../../assets/fig/15-44.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .text }
+# ADR-014: Event-source the wallet ledger
+Status:   Accepted (2026-03-10)
+Context:  Regulators require a full audit trail; support must explain
+          every balance change; disputes take hours today.
+Decision: Store ledger changes as events (PostgreSQL event table);
+          read models via projectors; profiles stay CRUD.
+Consequences:
+  + complete history, time travel, rebuildable reports
+  − team training; eventual consistency in read models;
+    GDPR handled with per-user encryption keys
+```
 
 And the consequences, good and bad: complete history and rebuildable reports, but team training, [eventual consistency](../../glossary.md#eventual-consistency){.term}, and a plan for privacy laws. A year later, when a new engineer asks why is this so complicated, the answer is written down, with the reasons. If the context changes, a new record replaces the old one.
 

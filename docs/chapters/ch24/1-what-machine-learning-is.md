@@ -23,7 +23,7 @@ The price: it needs data, careful evaluation, and monitoring, because it’s onl
 
 An analogy: training a kitchen apprentice. You don’t hand them 10,000 rules. You show them many dishes: this one is good, this one is burnt. They learn the patterns. You judge them on dishes they’ve never seen, not on the ones they practiced, or you’d only measure their memory.
 
-<figure markdown="span">![Code: An analogy: training an apprentice](../../assets/fig/24-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Examples, not rules</b><ul><li>Show 10,000 dishes: ‘this is good, this is burnt’</li><li>The apprentice learns the patterns</li></ul></div><div><b>Tested on new dishes</b><ul><li>Judge on dishes they’ve never seen</li><li>Not on the ones they practiced</li></ul></div><div><b>Retrained as tastes change</b><ul><li>New ingredients, new customers</li><li>Yesterday’s skills slowly go stale</li></ul></div></div>
 
 And as ingredients and customers change, their skills slowly go stale, so they keep learning. Training, testing on unseen data, and retraining: the three ideas behind every machine learning system.
 
@@ -55,7 +55,18 @@ Monitoring triggers collecting new data and retraining. It’s a loop, not a lin
 
 Let’s train a real, small spam classifier, with scikit-learn, on 3,000 synthetic chat messages, including 2% deliberately wrong labels, as real data always has. Text becomes features with TF-IDF, the same idea as search in [Chapter 22](../ch22/index.md), using single words and pairs of words. A logistic regression model learns from 2,100 messages, and we test on 900 it has never seen.
 
-<figure markdown="span">![Code: Training a spam classifier (runnable)](../../assets/fig/24-09.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .python }
+vec = TfidfVectorizer(ngram_range=(1, 2))           # text → features
+model = LogisticRegression(max_iter=1000)
+model.fit(vec.fit_transform(X_train), y_train)       # 2,100 labelled messages
+p = model.predict_proba(vec.transform(X_test))[:, 1]  # 900 unseen messages
+
+# Output:
+# threshold 0.5: precision 0.986  recall 0.923  (flagged 145 of 900, wrongly 2)
+# threshold 0.9: precision 1.000  recall 0.265  (flagged 41 of 900, wrongly 0)
+# 'claim your free crypto prize now'   -> spam probability 0.87
+# 'free pizza at noon in the kitchen?' -> spam probability 0.18
+```
 
 The real output. With a threshold of 0.5, precision is 98.6%: of the messages flagged as spam, nearly all really were. Recall is 92.3%: we caught most spam. Raise the threshold to 0.9, and precision becomes perfect, but recall falls to 26%: we miss most spam.
 

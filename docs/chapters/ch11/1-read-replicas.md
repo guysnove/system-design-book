@@ -35,7 +35,17 @@ Managed database services do all of this with a few settings, which is a big rea
 
 With replicas, the application must decide where each query goes. This is called read/write separation. The simplest implementation keeps two connection pools: one to the primary, and one to an address that spreads connections across the replicas. Writes always go to the primary. Ordinary reads go to replicas.
 
-<figure markdown="span">![Code: Read/write separation in application code](../../assets/fig/11-05.webp){ width=1280 height=367 loading=lazy }</figure>
+```{ .python title="Two connection pools" }
+primary  = pool("postgres://db-primary.internal/app")
+replicas = pool("postgres://db-replicas.internal/app")   # DNS → several replicas
+```
+
+```{ .python title="Route each query" }
+def get_product(pid):     return replicas.query("SELECT … WHERE id=%s", pid)
+def place_order(order):   return primary.execute("INSERT INTO orders …", order)
+def my_profile(user):     # just edited? read-your-writes → primary
+    pool = primary if user.wrote_recently() else replicas
+```
 
 And reads that must reflect the user’s own recent changes, the read-your-writes guarantee from [Chapter 10](../ch10/index.md), go to the primary for a short while after that user writes. Some frameworks and database proxies can do this routing automatically. The important thing is that it is a deliberate decision, made query by query.
 

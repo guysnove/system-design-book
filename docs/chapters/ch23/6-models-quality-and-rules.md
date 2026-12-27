@@ -53,7 +53,7 @@ Without the check, every dashboard would have shown a 66% collapse in usage, and
 
 As more teams depend on data, three practices keep it trustworthy. A data contract is a promise from a producing team about the schema and meaning of its events, with breaking changes released as new versions, exactly like API versioning in [Chapter 5](../ch05/index.md). Many pipeline breakages come from a renamed field nobody announced.
 
-<figure markdown="span">![Code: Data contracts, lineage, and catalogs](../../assets/fig/23-48.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Data contract</b><ul><li>Producer team promises a schema and meaning for its events</li><li>Breaking change → new version, like an API (Ch 5)</li></ul></div><div><b>Lineage</b><ul><li>Which tables and jobs feed this dashboard?</li><li>Impact analysis before changing a column</li></ul></div><div><b>Catalog</b><ul><li>Searchable list of datasets, owners, descriptions</li><li>‘Where is the official DAU number?’</li></ul></div></div>
 
 Lineage tracks which tables and jobs feed each dashboard, so before changing a column, you can see everything that would break. And a catalog is a searchable list of datasets, with owners and descriptions, answering questions like: where is the official daily active users number? Without these, a company ends up with five different answers to the same question.
 

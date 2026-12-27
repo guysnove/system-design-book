@@ -31,7 +31,7 @@ In [Chapter 1](../ch01/index.md), we separated [functional requirements](../../g
 
 How do teams write functional requirements in practice? A popular format is the user story. It has three parts: as a certain kind of user, I want some capability, so that I get some benefit. As a user, I want to send a text message to a contact, so that I can talk to them without calling. The so that part matters.
 
-<figure markdown="span">![Code: Writing functional requirements: user stories](../../assets/fig/04-05.webp){ width=1280 height=367 loading=lazy }</figure>
+<div class="slide sides"><div><b>User story</b><ul><li>As a user, I want to send a text message to a contact, so that I can talk to them without calling.</li></ul></div><div><b>Acceptance criteria — how we know it is done</b><ul><li>The message appears in the recipient’s chat within 1 s if they are online</li><li>If they are offline, it is delivered when they reconnect</li><li>The sender sees ✓ when stored, ✓✓ when delivered</li><li>Messages longer than 4,096 characters are rejected with a clear error</li></ul></div></div>
 
 It tells engineers the purpose, which helps them make good decisions when details are unclear. A story on its own is still vague, so we add acceptance criteria: specific, testable conditions. The message appears within one second if the recipient is online. Offline recipients get it when they reconnect. The sender sees check marks.
 
@@ -65,7 +65,7 @@ How much data does each action create, and how long must we keep it? Seven days,
 
 Here is what this sounds like in a real conversation. The engineer starts with users and the single most important action. The product manager answers: friends and family chatting, and sending and receiving text messages is everything. Then numbers and geography. About a million daily users at launch, maybe 5 million in two years, mostly in Nigeria and Kenya.
 
-<figure markdown="span">![Code: A requirements conversation, in practice](../../assets/fig/04-09.webp){ width=1280 height=534 loading=lazy }</figure>
+<div class="slide sides"><div><b>Engineer</b><ul><li>Who uses this, and what is the one thing they must be able to do?</li></ul></div><div><b>Product manager</b><ul><li>Friends and family chatting. Sending and receiving text messages is everything.</li></ul></div><div><b>Engineer</b><ul><li>How many people at launch, and in two years? Mostly which countries?</li></ul></div><div><b>Product manager</b><ul><li>About a million daily users, maybe five million in two years. Mostly Nigeria and Kenya.</li></ul></div><div><b>Engineer</b><ul><li>Do users need their full history on a new phone? Photos at launch?</li></ul></div><div><b>Product manager</b><ul><li>Full history, yes. Photos in version two.</li></ul></div></div>
 
 That last answer matters: it suggests placing servers in or near Africa for low latency, and checking local data laws. Then the questions that hide big costs. Do users need full history on a new phone? Yes, which means we must store every message on our servers, not only on phones. Photos at launch? No, version 2.
 

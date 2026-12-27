@@ -13,7 +13,19 @@ lesson: 4
 
 Let’s package a real stream. Using FFmpeg, we took a twelve-second test video, and produced three renditions, at 5,000, 2,800, and 800 kilobits per second, cut into four-second segments, in the HLS format, HTTP live streaming, created by Apple. Here is the real master playlist that came out.
 
-<figure markdown="span">![Code: Packaging HLS for real (runnable)](../../assets/fig/21-29.webp){ width=1280 height=370 loading=lazy }</figure>
+```{ .text }
+$ ffmpeg -i source.mp4 … -b:v:0 5000k -b:v:1 2800k -b:v:2 800k -hls_time 4 …
+
+# master.m3u8 (real output)
+#EXT-X-STREAM-INF:BANDWIDTH=5640800,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2"
+v0.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=3220800,RESOLUTION=1280x720,CODECS="avc1.64001f,mp4a.40.2"
+v1.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=1020800,RESOLUTION=640x360,CODECS="avc1.64001e,mp4a.40.2"
+v2.m3u8
+# v2.m3u8:  #EXTINF:4.0, v2_000.ts   #EXTINF:4.0, v2_001.ts   …
+# segment sizes: 1080p ≈ 2.6 MB · 720p ≈ 1.5 MB · 360p ≈ 0.46 MB (4 s each)
+```
 
 It lists each rendition: its total bandwidth, its resolution, its codecs, and the name of its own playlist. The player reads this first, and chooses. Each rendition’s playlist lists its segments: four seconds each, v2_000.ts, and so on. And the real segment sizes: about 2.6 megabytes per four seconds at 1080p, and under half a megabyte at 360p.
 
@@ -31,7 +43,18 @@ A common choice is four to six seconds for video on demand, and two seconds, or 
 
 With adaptive bitrate streaming, the player chooses the rendition for every segment, based on the network. This small simulation uses a simple rule: estimate a safe bandwidth, 70% of the measured throughput when the buffer of ready video is healthy, but only 50% when the buffer is low, and pick the highest rendition that fits. The real output.
 
-<figure markdown="span">![Code: Adaptive bitrate: the player decides (runnable)](../../assets/fig/21-31.webp){ width=1280 height=343 loading=lazy }</figure>
+```{ .text }
+safe = kbps * 0.7 if buffer > 8 else kbps * 0.5     # careful when the buffer is low
+choice = highest rendition with bitrate <= safe
+
+# Output:
+# seg 0: network  9000 kbps -> pick  720p (2800 kbps), buffer  6.8 s
+# seg 2: network  7000 kbps -> pick  720p (2800 kbps), buffer 11.8 s
+# seg 3: network  2600 kbps -> pick  360p (800 kbps),  buffer 14.6 s   ← train enters tunnel
+# seg 5: network  2500 kbps -> pick  360p (800 kbps),  buffer 19.8 s
+# seg 6: network  6000 kbps -> pick  720p (2800 kbps), buffer 21.9 s
+# seg 7: network  9000 kbps -> pick 1080p (5000 kbps), buffer 23.7 s
+```
 
 At the start, with 9 megabits measured but a small buffer, the player cautiously picks 720p. When the network drops to about two and a half megabits, as if a train entered a tunnel, it switches down to 360p, and the video keeps playing: no spinning wheel. When the network recovers, it climbs back, reaching 1080p once the buffer is large.
 
@@ -51,7 +74,7 @@ Low-latency versions of HLS and DASH publish partial segments sooner, reaching t
 
 For paid content, we must stop people sharing links. Signed URLs or tokens include an expiry time and a signature, created with a secret, just like the tokens in [Chapter 19](../ch19/index.md). The edge verifies them before serving any segment, so a shared link stops working within minutes. Segments can also be encrypted, with the key served only to users entitled to watch.
 
-<figure markdown="span">![Code: Protecting paid content](../../assets/fig/21-33.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Signed URLs and tokens</b><ul><li>…/seg_005.ts?exp=1730650000&amp;sig=9f2c…</li><li>Edge verifies signature + expiry; links stop working quickly</li></ul></div><div><b>Encryption of segments</b><ul><li>Segments encrypted (e.g. AES); key served only to entitled users</li><li>Copying the files alone is useless</li></ul></div><div><b>DRM</b><ul><li>Widevine, FairPlay, PlayReady: device-protected keys</li><li>Required by many film studios; adds licence servers and cost</li></ul></div></div>
 
 Copying the files alone is then useless. And for premium films, studios usually require DRM, digital rights management, such as Widevine, FairPlay, and PlayReady, where the decryption keys are protected by the device itself. It adds licence servers and cost. An online course might use signed URLs and encryption; a film service needs full DRM.
 

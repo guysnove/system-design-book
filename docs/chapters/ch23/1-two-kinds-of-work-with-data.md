@@ -23,7 +23,7 @@ Running OLAP queries on an OLTP database is what went wrong in our story. The fi
 
 An analogy: a restaurant. The kitchen handles many small, fast orders: one soup for table seven. It must never stop during service. That’s OLTP. The accountant asks big questions: what sold best on Fridays this year? Nobody would let the accountant stand in the kitchen during dinner, reading every order slip.
 
-<figure markdown="span">![Code: An analogy: the restaurant kitchen and the accountant](../../assets/fig/23-07.webp){ width=1280 height=313 loading=lazy }</figure>
+<div class="slide sides"><div><b>The kitchen (OLTP)</b><ul><li>Many small, fast orders: ‘one soup, table 7’</li><li>Must never stop during service</li></ul></div><div><b>The accountant (OLAP)</b><ul><li>‘What sold best on Fridays this year?’</li><li>Works from copies of the receipts, in the back office</li></ul></div></div>
 
 Instead, they work from copies of the receipts, in the back office. A data warehouse is that back office.
 
@@ -55,7 +55,17 @@ Warehouses also split the scan across many machines in parallel, the partitionin
 
 Let’s measure it, with a small runnable Python program. We generate 200,000 messages, and store them twice, compressed: once as rows, and once with each column stored separately. The real output. The row layout is about 11 megabytes, and any query must read all of it.
 
-<figure markdown="span">![Code: Row vs column, measured (runnable)](../../assets/fig/23-11.webp){ width=1280 height=316 loading=lazy }</figure>
+```{ .python }
+# 200,000 messages: id, user, country, time, text — compressed with zlib
+row_blob = zlib.compress(all rows as JSON lines)
+cols = {name: zlib.compress(all values of that column)}
+
+# Output:
+# row layout:    10.83 MB to read for ANY query
+# column layout: id 0.42 MB, user 0.52 MB, country 0.11 MB, time 0.47 MB, text 8.03 MB
+# count by country: row 584 ms (read 10.83 MB) | column 31 ms (read 0.11 MB)
+#                   same answer: True
+```
 
 In the column layout, the country column compresses to just 0.11 megabytes, because it contains only six repeating values; the message text is 8 megabytes. Counting by country took 584 milliseconds from rows, and 31 milliseconds from the column, reading about 100 times less data, with the same answer. Real columnar engines add much more cleverness, but this is the core idea.
 

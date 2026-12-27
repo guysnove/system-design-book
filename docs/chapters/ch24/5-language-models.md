@@ -13,7 +13,7 @@ lesson: 5
 
 Now, systems built on large language models, or LLMs, the technology behind today’s chat assistants. From a system designer’s view, an LLM predicts the next token, a small piece of text, again and again, to produce an answer. Trained on huge collections of text, modern models follow instructions remarkably well.
 
-<figure markdown="span">![Code: Large language models, from a system designer’s view](../../assets/fig/24-31.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>What it does</b><ul><li>Predicts the next token, again and again</li><li>Trained on huge text collections; follows instructions</li></ul></div><div><b>What it needs</b><ul><li>Large GPUs / accelerators, or a provider’s API</li><li>Text in (prompt) → text out (completion)</li></ul></div><div><b>What to expect</b><ul><li>Powerful but probabilistic: can be wrong, confidently</li><li>Slow and costly compared with normal APIs</li></ul></div></div>
 
 It needs large GPUs or other accelerators, or you call a provider’s API. Text goes in, called the prompt, and text comes out, called the completion. And what to expect: it is powerful, but probabilistic, and can be wrong while sounding confident, which is often called hallucination. It is also much slower and more expensive per request than a normal API. Good LLM systems are designed around these three facts.
 

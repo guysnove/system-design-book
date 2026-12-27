@@ -33,7 +33,19 @@ Wide-column stores, like Cassandra, spread enormous amounts of data across many 
 
 Let’s make key-value concrete with a shopping cart. The key is a string that encodes what the value is: cart:user:981. The value is the whole cart. The store does not care what is inside. The operations are tiny: get the cart, set the cart, and set an expiry so abandoned carts disappear automatically after 30 days.
 
-<figure markdown="span">![Code: Key-value design: a shopping cart](../../assets/fig/06-38.webp){ width=1280 height=432 loading=lazy }</figure>
+```{ .text title="Key" }
+cart:user:981
+```
+
+```{ .json title="Value" }
+{ "items": [ { "product_id": 42, "qty": 2 } ], "updated": "2026-11-03T18:04:05Z" }
+```
+
+```{ .text title="Operations" }
+GET cart:user:981          → whole cart in ~1 ms
+SET cart:user:981 {…}      → replace it
+EXPIRE cart:user:981 30d   → forget abandoned carts automatically
+```
 
 Each takes about a millisecond, and the store can handle huge numbers of them. What you cannot do is ask, which carts contain product 42? The store only knows keys. That is the trade-off of key-value: blazing speed for known keys, almost no flexibility for other questions.
 
@@ -59,7 +71,19 @@ For [availability](../../glossary.md#availability){.term}, it runs as a replica 
 
 Here is the document model. In MongoDB, a post can be one document that contains everything shown on its page: the author’s name, the body, a list of tags, and even the comments, nested inside. Reading the whole post page is one fast lookup. No joins. Queries can reach inside documents, here finding posts tagged databases.
 
-<figure markdown="span">![Code: The document model (MongoDB)](../../assets/fig/06-41.webp){ width=1280 height=422 loading=lazy }</figure>
+```{ .json title="One document in the ‘posts’ collection" }
+{
+  "_id": "p10",
+  "author": { "id": 1, "name": "Ada" },
+  "body": "Learning SQL",
+  "tags": ["databases", "beginners"],
+  "comments": [ { "by": "Bayo", "text": "Nice!" }, { "by": "Chen", "text": "Same!" } ]
+}
+```
+
+```{ .js title="Query" }
+db.posts.find({ "tags": "databases" }).sort({ "_id": -1 }).limit(20)
+```
 
 The trade-offs: the author’s name is now copied into every post, so renaming Ada means updating many documents, the same anomaly we just learned about. And documents have size limits, so a post with a million comments cannot hold them all inside.
 
@@ -69,7 +93,19 @@ Document databases shine when data is naturally self-contained, like a product w
 
 Cassandra looks like SQL on the surface, but you design differently. Instead of normalizing first and querying later, you start from the question, and build a table for it. Here the question is: a user’s newest posts. The partition key is user ID: all of one user’s posts live together, on the same set of machines.
 
-<figure markdown="span">![Code: Wide-column (Cassandra): design for the query](../../assets/fig/06-42.webp){ width=1280 height=422 loading=lazy }</figure>
+```{ .sql title="Table designed for one question: ‘a user’s newest posts’" }
+CREATE TABLE posts_by_user (
+  user_id    bigint,
+  created_at timestamp,
+  post_id    uuid,
+  body       text,
+  PRIMARY KEY ((user_id), created_at, post_id)
+) WITH CLUSTERING ORDER BY (created_at DESC);
+```
+
+```{ .sql title="The query it makes fast" }
+SELECT body FROM posts_by_user WHERE user_id = 1 LIMIT 20;
+```
 
 Inside the partition, rows are sorted by created at, newest first. So the query, user one’s newest 20 posts, reads one partition, already in order. It is fast no matter how many billions of posts exist, and Cassandra can spread partitions across hundreds of machines.
 

@@ -53,7 +53,17 @@ So every service must follow the versioning rules from [Chapter 5](../ch05/index
 
 Independent deployment depends on consumers that survive change. Suppose the catalog adds new fields to its response, currency and badges, a non-breaking change according to [Chapter 5](../ch05/index.md). A fragile consumer validates the response strictly, sees an unknown field, and fails. The catalog’s harmless change has broken orders.
 
-<figure markdown="span">![Code: The tolerant reader](../../assets/fig/12-15.webp){ width=1280 height=378 loading=lazy }</figure>
+```{ .json title="Catalog response (new version adds fields)" }
+{ "id": 42, "name": "Desk lamp", "price": 25.0, "currency": "USD", "badges": ["eco"] }
+```
+
+```{ .text title="Fragile consumer" }
+strict schema: unknown field 'badges' → error → orders breaks
+```
+
+```{ .text title="Tolerant consumer" }
+read only id, name, price · ignore everything else · default if optional field missing
+```
 
 A tolerant reader reads only the fields it needs, ignores everything else, and uses sensible defaults when optional fields are missing. This principle, be conservative in what you send and liberal in what you accept, is old internet wisdom, and it is essential between independently deployed services.
 

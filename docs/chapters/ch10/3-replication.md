@@ -71,7 +71,15 @@ It wakes up, still believing it is the leader, and starts accepting writes. Two 
 
 A common fencing technique uses numbers. Every time a new leader is elected, the term number increases. Node A led in term seven, froze, and node B was elected in term eight. Every write carries the writer’s term, and the storage, or the other replicas, remember the highest term they have seen. B’s writes, stamped eight, are accepted.
 
-<figure markdown="span">![Code: Fencing tokens: rejecting the past](../../assets/fig/10-24.webp){ width=1280 height=313 loading=lazy }</figure>
+```{ .text title="Each leadership term gets a higher number" }
+term 7: Node A is leader
+A freezes · term 8: Node B elected leader
+```
+
+```{ .text title="Storage remembers the highest term seen" }
+write from B (term 8) → accepted, highest = 8
+write from A (term 7) → REJECTED: stale term
+```
 
 When A wakes up and tries to write with term seven, it is rejected as stale. These numbers are called fencing tokens, or epochs. Raft, which we study in [Chapter 14](../ch14/index.md), uses exactly this idea.
 

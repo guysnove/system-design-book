@@ -21,7 +21,7 @@ Why are messages slow, but only for large group chats, on Android, since six o�
 
 Observability rests on three kinds of data, often called the three pillars. Metrics are numbers measured over time: requests per second, error percentage, p99 latency. They are cheap to store and fast to query, perfect for dashboards and alerts. They tell you that something is wrong.
 
-<figure markdown="span">![Code: The three pillars](../../assets/fig/18-05.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Metrics</b><ul><li>Numbers over time: requests/s, error %, p99 latency</li><li>Cheap, fast, great for dashboards and alerts — ‘something is wrong’</li></ul></div><div><b>Logs</b><ul><li>Timestamped records of events, with details</li><li>Rich context — ‘what exactly happened to this request’</li></ul></div><div><b>Traces</b><ul><li>The path of one request across services, with timings</li><li>‘Where did the time go?’</li></ul></div></div>
 
 Logs are timestamped records of individual events, with details: this user’s request failed, with this error message. They give rich context about what exactly happened. Traces follow one request across all the services it touches, with the time spent in each. They answer: where did the time go? In an investigation, you typically use all three in order: metrics to notice and narrow down, traces to find where, and logs to find exactly why.
 
@@ -29,7 +29,7 @@ Logs are timestamped records of individual events, with details: this user’s r
 
 An analogy: a doctor examining a patient. First, vital signs: temperature, pulse, blood pressure. Quick numbers that say whether something is wrong. Those are metrics. Then the history: ate shellfish at seven, rash at nine. Detailed events in time order. Those are logs. And if needed, a scan that follows the path through the body, showing exactly where a blockage is.
 
-<figure markdown="span">![Code: An analogy: the doctor](../../assets/fig/18-06.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Vital signs = metrics</b><ul><li>Temperature, pulse, blood pressure</li><li>Quick numbers: is something wrong?</li></ul></div><div><b>Medical history = logs</b><ul><li>‘Ate shellfish at 7 pm, rash at 9 pm’</li><li>Detailed events in time order</li></ul></div><div><b>Scan = trace</b><ul><li>Follows the path through the body</li><li>Shows exactly where the blockage is</li></ul></div></div>
 
 That is a trace. A good doctor uses all three, in that order. So does a good engineer.
 

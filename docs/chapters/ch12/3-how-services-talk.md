@@ -89,7 +89,16 @@ If you find that a feature needs a saga across five services just to save one fo
 
 Every rule about [idempotency](../../glossary.md#idempotency){.term} from Chapters 5 and 9 applies between our own services too. Orders calls payments with an idempotency key derived from the order: order 7731, charge. If the call times out and orders retries, or a saga step is replayed, payments recognizes the key and returns the stored result, instead of charging twice.
 
-<figure markdown="span">![Code: Idempotency between services](../../assets/fig/12-29.webp){ width=1280 height=339 loading=lazy }</figure>
+```{ .text title="Orders → Payments (with a key)" }
+POST /internal/v1/charges
+Idempotency-Key: order-7731-charge
+{ "order_id": 7731, "amount": 50.00 }
+```
+
+```{ .text title="Payments" }
+key seen before? → return the stored result (no second charge)
+new key? → charge, store result under the key, return it
+```
 
 Deriving keys from business identifiers, rather than random values, means even a restarted orchestrator produces the same key. In a microservice system, assume every call might be repeated, and make sure repeating it is harmless.
 

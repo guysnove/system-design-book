@@ -25,7 +25,28 @@ When programmers write networking code, they literally open a socket, send bytes
 
 Let’s make sockets concrete with a tiny program you can run on your own computer. We create a [TCP](../../glossary.md#tcp){.term} socket, bind it to port 5050 on this machine, and tell it to listen. This is the server side. The handle function waits for a client to connect. accept returns a new socket for that one conversation.
 
-<figure markdown="span">![Code: Sockets in a few lines of Python](../../assets/fig/02-14.webp){ width=1280 height=580 loading=lazy }</figure>
+```{ .python }
+import socket, threading
+srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)  # a TCP socket
+srv.bind(("127.0.0.1", 5050)); srv.listen()             # listen on port 5050
+def handle():
+    conn, addr = srv.accept()                            # wait for a client
+    data = conn.recv(1024)                               # read bytes
+    conn.sendall(b"got: " + data)                        # reply
+    conn.close()
+threading.Thread(target=handle).start()
+
+cli = socket.create_connection(("127.0.0.1", 5050))     # TCP handshake
+print("client socket:", cli.getsockname())
+cli.sendall(b"hi Bob")
+print("server said:", cli.recv(1024))
+cli.close()
+```
+
+```{ .text .output title="Output" }
+client socket: ('127.0.0.1', 36196)
+server said: b'got: hi Bob'
+```
 
 It reads up to 1,024 bytes, sends back a reply, and closes the connection. We run it in the background on a separate thread. Now the client side. create connection performs the TCP handshake with port 5050. Then we print the client’s own socket: its address and the temporary port the operating system picked for it.
 
@@ -57,7 +78,19 @@ When timeliness matters more than completeness, UDP is often better. And as you 
 
 On top of TCP sits the protocol you use every day without seeing it: HTTP, the Hypertext Transfer Protocol. It was designed for web pages, but today almost every app uses it to talk to servers. HTTP is a request and response protocol. The client sends a request. The first line has a method, which is the action, here get, meaning read.
 
-<figure markdown="span">![Code: HTTP: the language of the web](../../assets/fig/02-17.webp){ width=1280 height=422 loading=lazy }</figure>
+```{ .text title="Request (client → server)" }
+GET /messages?since=1042 HTTP/1.1
+Host: chat.example.com
+Authorization: Bearer eyJhbGciOi...
+Accept: application/json
+```
+
+```{ .text title="Response (server → client)" }
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[{"id": 1043, "from": "bob", "text": "Yes, 7pm?"}]
+```
 
 Then the path, which is the resource we want: messages since number 1,042. Then come headers: extra information, like which site we want, who we are, and what format we accept. The server replies with a response. The first line holds a status code. 200 means okay. You may know 404, not found, and 500, server error.
 

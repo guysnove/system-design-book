@@ -37,7 +37,15 @@ The whole request took 1.24 seconds, and 92% of it was that single query. The tr
 
 Step three: the logs for that trace ID. The members service logged a slow query warning: 1,140 milliseconds, returning 2,400 rows. The database’s query plan shows a sequential scan: it read all 38 million rows of the chat members table, because there is no suitable index for this query.
 
-<figure markdown="span">![Code: Step 3: Logs: find out why](../../assets/fig/18-46.webp){ width=1280 height=262 loading=lazy }</figure>
+```{ .json }
+{"ts":"21:06:12","service":"members","level":"warn","event":"slow_query",
+ "trace_id":"4bf9…","ms":1140,"rows":2400,
+ "query":"SELECT … FROM chat_members WHERE chat_id=$1 ORDER BY joined_at",
+ "plan":"Seq Scan on chat_members (rows scanned: 38,000,000)"}
+
+{"ts":"20:40:03","service":"flags","event":"flag_changed",
+ "flag":"big_groups","from":"10%","to":"50%","by":"maya"}
+```
 
 And the flag service logged the change: big groups, from 10 to 50%, at 8:40. The story is now clear. The big groups feature lets users create very large groups. Before, there were few, so the slow query was rare. At 50%, large groups became common, and the missing index started hurting the tail. Metrics said what and when; traces said where; logs said why.
 

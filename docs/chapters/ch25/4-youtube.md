@@ -21,7 +21,7 @@ Videos are viewed billions of times per day, on every device and network. And re
 
 What has been documented? Around 2019, YouTube reported that more than 500 hours of video were uploaded every minute. A good example of why dates matter: such numbers keep growing, so always quote them with a year.
 
-<figure markdown="span">![Code: YouTube: documented](../../assets/fig/25-46.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Upload scale (YouTube, ~2019)</b><ul><li>Reported: more than 500 hours of video uploaded every minute</li><li>Numbers grow — always check the date</li></ul></div><div><b>Vitess (created at YouTube ~2010; open source)</b><ul><li>Sharding and connection pooling layer for MySQL</li><li>Now a CNCF graduated project used by many companies</li></ul></div><div><b>Custom video chips (Google, 2021)</b><ul><li>‘Argos’ video coding units (VCUs) for transcoding</li><li>Reported large efficiency gains vs general CPUs</li></ul></div></div>
 
 To scale its MySQL databases, YouTube engineers created Vitess, around 2010: a layer that sits in front of many MySQL servers, pooling connections and routing queries to the right shard, so applications see one database. Vitess was open-sourced, and is now a graduated Cloud Native Computing Foundation project, used by other large companies. [Chapter 11](../ch11/index.md)’s sharding, as a product.
 

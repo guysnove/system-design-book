@@ -71,7 +71,31 @@ One small feature, photos, is 100 times bigger than all the text. This is why re
 
 It is worth turning an estimate into a tiny script. At the top, each assumption becomes a named constant, with a comment explaining it. Then each formula is one line: messages per day, average and peak requests per second, and storage per day and per year. Notice the divide by one e nine, which converts bytes to gigabytes.
 
-<figure markdown="span">![Code: The estimate as a tiny Python script](../../assets/fig/04-38.webp){ width=1280 height=613 loading=lazy }</figure>
+```{ .python }
+DAU = 1_000_000            # daily active users
+MSGS_PER_USER = 40         # messages sent per user per day
+BYTES_PER_MSG = 200        # text + IDs + timestamps
+PEAK_FACTOR = 5            # busiest second vs average
+SECONDS_PER_DAY = 86_400
+
+msgs_per_day = DAU * MSGS_PER_USER
+avg_rps = msgs_per_day / SECONDS_PER_DAY
+peak_rps = avg_rps * PEAK_FACTOR
+storage_day_gb = msgs_per_day * BYTES_PER_MSG / 1e9
+storage_year_tb = storage_day_gb * 365 / 1000
+
+print(f"messages/day:   {msgs_per_day:,}")
+print(f"average writes: {avg_rps:,.0f} per second")
+print(f"peak writes:    {peak_rps:,.0f} per second")
+print(f"storage:        {storage_day_gb:.1f} GB/day, {storage_year_tb:.2f} TB/year")
+```
+
+```{ .text .output title="Output" }
+messages/day:   40,000,000
+average writes: 463 per second
+peak writes:    2,315 per second
+storage:        8.0 GB/day, 2.92 TB/year
+```
 
 Running it prints exactly what we calculated by hand: 40 million messages a day, 463 writes per second on average, about 2,300 at peak, and 2.92 terabytes per year. Now, when a product manager asks, what if users send 100 messages a day? You change one number, and rerun. Spreadsheets work just as well. What matters is that the assumptions are visible and easy to change.
 

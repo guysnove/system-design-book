@@ -45,7 +45,40 @@ Fifth, let unique constraints in the database reject a second shipment for the s
 
 Let’s follow these ideas run in a small Python program. A queue holds messages for three orders, plus a duplicate delivery of order 102. The email service is flaky: it times out 40% of the time. The consumer loop takes a message, and first checks whether its ID was already processed. If so, it skips it.
 
-<figure markdown="span">![Code: Retries, duplicates, and a dead-letter queue in Python](../../assets/fig/09-27.webp){ width=1280 height=613 loading=lazy }</figure>
+```{ .python }
+import queue, random
+random.seed(8)
+q, dead_letters, processed = queue.Queue(), [], set()
+def send_email(msg):                                   # flaky downstream service
+    if random.random() < 0.4: raise TimeoutError("email service timeout")
+for oid in (101, 102, 103): q.put({"id": f"order-{oid}", "attempt": 1})
+q.put({"id": "order-102", "attempt": 1})              # a duplicate delivery!
+while not q.empty():
+    msg = q.get()
+    if msg["id"] in processed:                         # idempotency check
+        print(f"skip duplicate {msg['id']}"); continue
+    try:
+        send_email(msg); processed.add(msg["id"])
+        print(f"done   {msg['id']} (attempt {msg['attempt']})")
+    except TimeoutError:
+        if msg["attempt"] < 3:
+            q.put({**msg, "attempt": msg["attempt"] + 1})   # retry later
+            print(f"retry  {msg['id']} (attempt {msg['attempt']} failed)")
+        else:
+            dead_letters.append(msg); print(f"DLQ    {msg['id']} after 3 attempts")
+print("dead letter queue:", [m["id"] for m in dead_letters])
+```
+
+```{ .text .output title="Output" }
+retry  order-101 (attempt 1 failed)
+done   order-102 (attempt 1)
+retry  order-103 (attempt 1 failed)
+skip duplicate order-102
+done   order-101 (attempt 2)
+retry  order-103 (attempt 2 failed)
+DLQ    order-103 after 3 attempts
+dead letter queue: ['order-103']
+```
 
 Otherwise it sends the email and records the ID. If sending times out, and this was attempt one or two, it puts the message back with the attempt number increased, to retry later. After the third failure, it moves the message to a dead-letter queue, instead of retrying forever. The real output: order 101 fails once, then succeeds on attempt two.
 
@@ -65,7 +98,14 @@ Also distinguish errors: a timeout is worth retrying, but a message with invalid
 
 Queues can also schedule work for later. Many brokers support delayed messages, which become visible only after a set time. A classic use: when a shopper starts a bank transfer payment, publish a message, cancel if unpaid, to be delivered after 30 minutes. When it arrives, the consumer checks the order. Still waiting for payment? Cancel it and release the stock.
 
-<figure markdown="span">![Code: Delayed and scheduled messages](../../assets/fig/09-29.webp){ width=1280 height=285 loading=lazy }</figure>
+```{ .text title="On checkout" }
+publish  CancelIfUnpaid { order_id: 7731 }   deliver_after: 30 minutes
+```
+
+```{ .text title="30 minutes later" }
+consumer: order 7731 still PENDING_PAYMENT?  yes → cancel + release stock
+                         no  → already paid, do nothing (idempotent)
+```
 
 Already paid? Do nothing. Notice the check makes the consumer idempotent and safe even if the customer paid at minute 29. Delayed messages replace fragile timers held in a server’s memory, which would be lost on restart. Backoff retries are often implemented the same way.
 

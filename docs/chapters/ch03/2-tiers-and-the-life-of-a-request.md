@@ -69,7 +69,30 @@ Every arrow on this diagram is a place where time is spent and something can fai
 
 Here is that lifecycle in a tiny program, using only Python’s standard library. A dictionary called products stands in for the database. The Shop class handles get requests. It takes the last part of the path, so /products/42 becomes 42, and looks up the product. If it exists, the status is 200. If not, 404.
 
-<figure markdown="span">![Code: A tiny application server in Python](../../assets/fig/03-14.webp){ width=1280 height=613 loading=lazy }</figure>
+```{ .python }
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json, threading, urllib.request
+PRODUCTS = {"42": {"name": "Desk lamp", "price": 25.0, "stock": 3}}
+class Shop(BaseHTTPRequestHandler):
+    def do_GET(self):
+        pid = self.path.split("/")[-1]            # "/products/42" -> "42"
+        product = PRODUCTS.get(pid)
+        self.send_response(200 if product else 404)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(product or {"error": "not found"}).encode())
+    def log_message(self, *args): pass            # keep output quiet
+server = HTTPServer(("127.0.0.1", 8080), Shop)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+print(urllib.request.urlopen("http://127.0.0.1:8080/products/42").read().decode())
+try: urllib.request.urlopen("http://127.0.0.1:8080/products/7")
+except Exception as e: print(e)
+```
+
+```{ .text .output title="Output" }
+{"name": "Desk lamp", "price": 25.0, "stock": 3}
+HTTP Error 404: Not Found
+```
 
 Then it sends a header saying the body is JSON, and writes the body. These two lines start the server on port 8080, listening in the background. Finally, we act as a client. Requesting product 42 returns the lamp as JSON. Requesting product seven returns the error 404, not found.
 

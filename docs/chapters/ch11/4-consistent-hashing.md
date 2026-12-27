@@ -51,7 +51,28 @@ If node A fails, B and C still hold K, and reads and writes continue with the [q
 
 Let’s measure it. We hash 100,000 user keys. The naive method takes the hash modulo the number of servers. The ring class places each node at 100 positions, its virtual nodes, sorted around the ring. To find a key’s node, it uses binary search, bisect, to find the first point clockwise from the key’s hash, wrapping around at the end.
 
-<figure markdown="span">![Code: Measuring it: modulo vs consistent hashing](../../assets/fig/11-27.webp){ width=1280 height=540 loading=lazy }</figure>
+```{ .python }
+import bisect, hashlib
+def h(s): return int(hashlib.md5(s.encode()).hexdigest(), 16)
+keys = [f"user:{i}" for i in range(100_000)]
+def modulo(key, n): return h(key) % n                       # naive: hash mod number of servers
+class Ring:
+    def __init__(self, nodes, vnodes=100):                    # each node owns many points on the ring
+        self.points = sorted((h(f"{n}#{v}"), n) for n in nodes for v in range(vnodes))
+        self.hashes = [p for p, _ in self.points]
+    def node(self, key):                                      # first point clockwise from the key
+        i = bisect.bisect(self.hashes, h(key)) % len(self.points)
+        return self.points[i][1]
+before = {k: modulo(k, 4) for k in keys}; after = {k: modulo(k, 5) for k in keys}
+print(f"modulo 4 -> 5 servers: {sum(before[k] != after[k] for k in keys) / len(keys):.0%} of keys move")
+r4, r5 = Ring(["A", "B", "C", "D"]), Ring(["A", "B", "C", "D", "E"])
+print(f"consistent hashing 4 -> 5: {sum(r4.node(k) != r5.node(k) for k in keys) / len(keys):.0%} of keys move")
+```
+
+```{ .text .output title="Output" }
+modulo 4 -> 5 servers: 80% of keys move
+consistent hashing 4 -> 5: 20% of keys move
+```
 
 Then we go from four servers to five, and count how many keys changed servers. The real output: with modulo, 80% of keys move. With consistent hashing, 20% move, which is exactly the share the new fifth server should own. Moving 20% of the data instead of 80 can be the difference between an easy afternoon and a week-long, risky migration.
 

@@ -37,7 +37,7 @@ The story is consistent with how Amazon has later described service ownership an
 
 What has Amazon documented? In 2007, Amazon published the Dynamo paper, describing the key-value store behind its shopping cart, designed so that adding to the cart always works, even during failures. It combined consistent hashing, replication, quorums, and versioning with vector clocks, nearly every idea from Chapters 10 and 11, in one system. Dynamo strongly influenced Cassandra and others.
 
-<figure markdown="span">![Code: Amazon: documented](../../assets/fig/25-61.webp){ width=1280 height=459 loading=lazy }</figure>
+<div class="slide sides"><div><b>Dynamo paper (SOSP 2007)</b><ul><li>Key-value store behind the shopping cart: ‘always writeable’</li><li>Consistent hashing, replication, quorums, vector clocks</li></ul></div><div><b>Item-to-item CF (IEEE Internet Computing, 2003)</b><ul><li>‘Customers who bought this also bought…’</li><li>The method from our Ch 22 demo</li></ul></div><div><b>The Builders’ Library (AWS, since 2019)</b><ul><li>Articles by Amazon engineers: timeouts, retries, jitter, shuffle sharding…</li><li>Practices from Ch 13, written by the people who use them</li></ul></div></div>
 
 In 2003, Amazon engineers published the item-to-item [collaborative filtering](../../glossary.md#collaborative){.term} approach behind customers who bought this also bought, the method we implemented in [Chapter 22](../ch22/index.md). And since 2019, the Amazon Builders’ Library has published articles by Amazon engineers on timeouts, retries, backoff with jitter, and shuffle sharding: many practices from [Chapter 13](../ch13/index.md), explained by the people who use them daily.
 
@@ -87,7 +87,16 @@ AWS publishes blog posts after Prime Day sharing statistics about the scale its 
 
 Amazon’s practice for learning from incidents, described in AWS Well-Architected guidance, is called a correction of error. It records what happened, with a timeline and customer impact; why it happened, often using five whys to dig past the first cause; the data that supports the analysis; and what was learned.
 
-<figure markdown="span">![Code: Amazon: learning from incidents (documented: “Correction of Error”)](../../assets/fig/25-67.webp){ width=1280 height=288 loading=lazy }</figure>
+```{ .text }
+Correction of Error (COE) — outline described in AWS Well-Architected guidance
+  What happened?            timeline, customer impact
+  Why? (5 whys)             root causes, contributing factors
+  What data supports it?    metrics, logs
+  What did we learn?
+  Action items              owner + due date, tracked to completion
+
+# Blameless; reviewed widely; the same shape as Ch 13's postmortem
+```
 
 And action items, each with an owner and due date, tracked to completion. It’s blameless, and reviewed widely, so lessons spread across teams. It’s the postmortem from [Chapter 13](../ch13/index.md), institutionalized. Much of what makes these companies reliable is culture, written down.
 

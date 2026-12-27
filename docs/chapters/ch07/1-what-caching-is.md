@@ -65,7 +65,20 @@ Responses from external APIs, which may be slow, rate limited, or even charged p
 
 Client-side caching is controlled by the server, through the cache control header we met in [Chapter 5](../ch05/index.md). A product image whose file name contains a fingerprint of its content can be cached for a year. If the image changes, it gets a new file name, so a stale copy is never shown. This trick is called cache busting.
 
-<figure markdown="span">![Code: Client-side caching with HTTP headers](../../assets/fig/07-09.webp){ width=1280 height=459 loading=lazy }</figure>
+```{ .text title="A product image — never changes" }
+GET /static/lamp.4f9a2c.jpg
+← Cache-Control: public, max-age=31536000, immutable
+```
+
+```{ .text title="A product response — may change" }
+GET /v1/products/42
+← Cache-Control: public, max-age=60    ETag: "v7"
+```
+
+```{ .text title="My account — personal, sensitive" }
+GET /v1/me/orders
+← Cache-Control: private, no-store
+```
 
 An API response that might change can be cached for a short time, here 60 seconds, plus an ETag for cheap revalidation. And personal, sensitive data, like your orders, is marked private and no store: no shared cache may keep it, and ideally not even the device.
 
@@ -85,7 +98,23 @@ Many systems use both: a tiny in-process cache for a few extremely hot items, an
 
 The simplest in-process cache is built into Python. The lru_cache decorator remembers a function’s results, keyed by its arguments. This idea is called memoization. Our shipping cost function pretends to be slow, half a second, like a complicated calculation or a remote call. The first call with Nigeria and two kilograms takes half a second: a miss.
 
-<figure markdown="span">![Code: Caching inside code: memoization](../../assets/fig/07-11.webp){ width=1280 height=441 loading=lazy }</figure>
+```{ .python }
+from functools import lru_cache
+import time
+@lru_cache(maxsize=1024)            # remember up to 1,024 recent results
+def shipping_cost(country, weight_kg):
+    time.sleep(0.5)                 # pretend: slow calculation or remote call
+    return round(5 + 2.5 * weight_kg, 2)
+t = time.perf_counter(); print(shipping_cost("NG", 2), f"{time.perf_counter() - t:.3f}s")
+t = time.perf_counter(); print(shipping_cost("NG", 2), f"{time.perf_counter() - t:.6f}s")
+print(shipping_cost.cache_info())
+```
+
+```{ .text .output title="Output" }
+10.0 0.500s
+10.0 0.000003s
+CacheInfo(hits=1, misses=1, maxsize=1024, currsize=1)
+```
 
 The second identical call takes 3 microseconds: a hit. And cache info reports one hit, one miss. Notice the name: least recently used, with a maximum of 1,024 entries, exactly the eviction policy we will study. Memoization is perfect for pure functions, whose result depends only on their inputs.
 
