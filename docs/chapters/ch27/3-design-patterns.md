@@ -11,7 +11,7 @@ lesson: 3
 
 ### Design patterns: named solutions to recurring problems { #s24 data-t=1118 }
 
-Design patterns are named solutions to recurring problems in code, catalogd in the 1994 book by four authors, often called the Gang of Four. Strategy lets you swap an algorithm, like pricing rules. Observer lets many parts react to one event: a new message triggers push, the unread badge, and the spam check.
+Design patterns are named solutions to recurring problems in code, cataloged in the 1994 book by four authors, often called the Gang of Four. Strategy lets you swap an algorithm, like pricing rules. Observer lets many parts react to one event: a new message triggers push, the unread badge, and the spam check.
 
 <div class="slide"><table><thead><tr><th scope="col">Pattern</th><th scope="col">Problem it solves</th><th scope="col">Messaging / parking example</th></tr></thead><tbody><tr><td>Strategy</td><td>Swap an algorithm</td><td>Pricing rules; retry policies</td></tr><tr><td>Observer</td><td>Many parts react to one event</td><td>New message → push, badge, spam check</td></tr><tr><td>Factory</td><td>Create the right object without if/else everywhere</td><td>notifier_for(‘sms’) → SmsNotifier</td></tr><tr><td>Adapter</td><td>Make an incompatible interface fit</td><td>Wrap a provider’s SDK as our Notifier</td></tr><tr><td>Decorator</td><td>Add behavior by wrapping</td><td>Retry(Logging(EmailNotifier))</td></tr><tr><td>State</td><td>Behavior depends on a lifecycle stage</td><td>Trip: requested → matched → … (Ch 25)</td></tr></tbody></table></div>
 

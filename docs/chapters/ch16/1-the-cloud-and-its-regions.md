@@ -97,9 +97,9 @@ And fifth, for disaster recovery, choose a second region far enough away not to 
 
 ### Distance costs time { #s13 data-t=669 }
 
-Why does region choice matter so much for speed? Light in optical fiber travels at about 200,000 kilometers per second, roughly 1 millisecond per hundred kilometers, one way. A user in Lisbon reaching Frankfurt, about 1,900 kilometers along fiber routes, waits roughly 20 to 30 milliseconds per round trip. A user in São Paulo, about 10,000 kilometers away, waits about 200 milliseconds.
+Why does region choice matter so much for speed? Light in optical fiber travels at about 200,000 kilometers per second, so 100 kilometers take about half a millisecond one way, or 1 millisecond there and back. A user in Lisbon reaching Frankfurt, about 1,900 kilometers along fiber routes, waits roughly 20 to 30 milliseconds per round trip. A user in São Paulo, about 10,000 kilometers away, waits about 200 milliseconds.
 
-<div class="slide sums"><p class="soft">Light in fiber ≈ 200,000 km/s → ~1 ms per 100 km, one way</p><p>Lisbon → Frankfurt ≈ 1,900 km by fiber route → ~20-30 ms round trip</p><p>Sao Paulo → Frankfurt ≈ 10,000 km → ~200 ms round trip</p><p class="key">An app making 5 sequential calls: 5 × 200 ms = 1 second of pure waiting</p></div>
+<div class="slide sums"><p class="soft">Light in fiber ≈ 200,000 km/s → ~1 ms per 100 km, there and back</p><p>Lisbon → Frankfurt ≈ 1,900 km by fiber route → ~20-30 ms round trip</p><p>Sao Paulo → Frankfurt ≈ 10,000 km → ~200 ms round trip</p><p class="key">An app making 5 sequential calls: 5 × 200 ms = 1 second of pure waiting</p></div>
 
 If the app makes five sequential calls, that São Paulo user waits a full second, just for physics. No faster server can fix it. Only moving data or computation closer, with a nearer region, or the edge, helps.
 

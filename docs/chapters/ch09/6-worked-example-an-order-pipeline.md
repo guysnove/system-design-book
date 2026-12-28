@@ -79,7 +79,7 @@ Step five: size the pipeline. 2,300 orders per minute is about 38 per second, an
 
 38 per second needs ten consumers at full speed, or about 16 at 60%. Since consumers in a group cannot exceed partitions, we choose 32 partitions, leaving room to scale up for catch-up.
 
-And after a ten minute outage, the backlog of about 23,000 payments would clear, with 32 consumers handling 128 per second, while new orders keep arriving at 38, in roughly four and a half minutes. Calculations like this turn “it should catch up” into a number you can promise.
+And after a ten minute outage, the backlog of about 23,000 payments would clear, with 32 consumers handling 128 per second, while new orders keep arriving at 38, in a little more than four minutes. Calculations like this turn “it should catch up” into a number you can promise.
 
 ### Step 5b: The pipeline dashboard during a sale { #s48 data-t=2678 }
 
